@@ -1,0 +1,289 @@
+---
+import { siteData } from "../data/siteData.ts";
+import "../styles/style.css";
+
+const notionTopUrl =
+  "https://narumincho.notion.site/22961d0ee2924074a22ce37f405b941a";
+const archiveTopUrl =
+  "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/index.html";
+const iconUrl = new URL("/icon.png", Astro.site).href;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{siteData.title}</title>
+    <meta name="description" content={siteData.description} />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="canonical" href={siteData.url + "/"} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={siteData.url + "/"} />
+    <meta property="og:title" content={siteData.title} />
+    <meta property="og:description" content={siteData.description} />
+    <meta property="og:image" content={iconUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@naru_mincho" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="container">
+        <div class="hero-avatar-wrapper">
+          <img
+            src="/icon.png"
+            alt="ナルミンチョのアイコン"
+            class="hero-avatar"
+            width="108"
+            height="108"
+          />
+        </div>
+        <h1 class="hero-title">{siteData.title}</h1>
+        <div class="hero-author">{siteData.author}</div>
+        <div class="hero-bio">
+          {siteData.bio.map((line) => <p>{line}</p>)}
+        </div>
+        <div class="accounts-grid" aria-label="アカウント・リンク">
+          {
+            siteData.accounts.map((account) => (
+              <a
+                href={account.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={["account-chip", { "chip-notion": account.id === "notion" }]}
+                aria-label={account.name}
+              >
+                <Fragment set:html={account.iconSvg} />
+                <span>{account.name}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="section" id="web-apps">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <div class="section-icon">✨</div>
+            <h2 class="section-title">ナルミンチョが作った Webアプリなど</h2>
+          </div>
+          <p class="section-desc">
+            Notion ページに掲載されている Web アプリケーション一覧です。
+          </p>
+        </div>
+        <div class="cards-grid">
+          {
+            siteData.webApps.map((app) => (
+              <article class="card">
+                <div class="card-header">
+                  <h3 class="card-title">{app.title}</h3>
+                </div>
+                {app.description && <p class="card-desc">{app.description}</p>}
+                <div class="card-links">
+                  <a
+                    href={app.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary"
+                  >
+                    アプリを開く
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M7 17l9.2-9.2M17 17V8H8" />
+                    </svg>
+                  </a>
+                  {app.notionPageId && (
+                    <a
+                      href={`https://narumincho.notion.site/${app.notionPageId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-secondary"
+                    >
+                      Notion ページ
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
+                      </svg>
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="section" id="archive-2018">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <div class="section-icon">🎮</div>
+            <h2 class="section-title">
+              プチコン3号 RPG「DESIRED Route」・NPIME・Gladsheim
+            </h2>
+          </div>
+          <p class="section-desc">
+            2018年のホームページで公開されていた創作物・技術解説記録です。
+          </p>
+        </div>
+        <div class="cards-grid">
+          {
+            siteData.peticomProjects.map((p) => (
+              <article class="card wide">
+                <div class="card-header">
+                  <h3 class="card-title">{p.title}</h3>
+                  <span class="card-category-badge badge-peticom">
+                    プチコン3号・2018記録
+                  </span>
+                </div>
+                <p class="card-desc">{p.description}</p>
+                {p.publicKey && (
+                  <div class="public-key-box">
+                    <span class="public-key-label">
+                      N プチコン漢字入力 Beta の公開キー
+                    </span>
+                    <div class="public-key-val-wrap">
+                      <code class="public-key-val">{p.publicKey}</code>
+                      <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy={p.publicKey}
+                        title="公開キーをコピー"
+                      >
+                        コピー
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {p.articles.length > 0 && (
+                  <div class="archive-articles">
+                    <div class="archive-articles-title">当時の紹介・技術記事</div>
+                    <div class="archive-article-tags">
+                      {p.articles.map((art) => (
+                        <a
+                          href={art.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="archive-article-link"
+                        >
+                          {art.title}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </article>
+            ))
+          }
+        </div>
+        <div class="history-banner">
+          <div class="history-banner-text">
+            <h3>2018年 当時サイトのアーカイブ</h3>
+            <p>
+              プチコン3号 RPG「DESIRED Route」のウィンドウ挙動や漢字フォント解説、NPIME、Gladsheim
+              の当時のページはこちらから閲覧できます。
+            </p>
+          </div>
+          <a
+            href={archiveTopUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            当時のサイトを開く
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <section class="section" id="notion-articles">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <div class="section-icon">📝</div>
+            <h2 class="section-title">ナルミンチョが書いた 記事</h2>
+          </div>
+          <p class="section-desc">
+            Notion ページに記録されている記事（全 {siteData.notionArticles.length} 件）の一覧です。
+          </p>
+        </div>
+        <div class="notion-articles-card">
+          <ul class="notion-articles-list">
+            {
+              siteData.notionArticles.map((art) => (
+                <li class="notion-article-item">
+                  <div class="notion-article-main">
+                    <span class="notion-article-title">{art.title}</span>
+                    <div class="notion-article-meta">
+                      {art.tag && <span class="article-tag">{art.tag}</span>}
+                      {art.date && <span class="article-date">{art.date}</span>}
+                    </div>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+          <div style="margin-top: 20px; text-align: center;">
+            <a
+              href={notionTopUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              Notion で記事を読む
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-links">
+          {
+            siteData.accounts.map((account) => (
+              <a href={account.url} target="_blank" rel="noopener noreferrer">
+                {account.id === "notion" ? "Notion" : account.name}
+              </a>
+            ))
+          }
+        </div>
+        <p>&copy; ナルミンチョ. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const toast = document.querySelector<HTMLElement>(".toast");
+      let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+      const showToast = (message: string) => {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+      };
+
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+        button.addEventListener("click", async () => {
+          const text = button.dataset.copy ?? "";
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "済!";
+            showToast(`公開キー「${text}」をコピーしました！`);
+            setTimeout(() => (button.textContent = "コピー"), 2000);
+          } catch {
+            showToast("コピーに失敗しました");
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
