@@ -3,7 +3,7 @@ title: "Nプチコン漢字入力(N Petitcom IME)"
 kind: article
 order: 29
 tags: ["プチコン","font"]
-createdAt: 2022-01-21T00:43:00.000Z
+createdAt: 2019-10-15T06:29:05.000Z
 updatedAt: 2023-03-05T04:29:09.467Z
 notionId: "3d8cbde56ef243bcbebc6e2a1916cc1d"
 ---

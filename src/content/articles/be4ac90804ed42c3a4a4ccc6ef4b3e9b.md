@@ -3,7 +3,7 @@ title: "アドベントカレンダー 20歳の-遺書- ナルミンチョ版"
 kind: article
 order: 27
 tags: ["Advent Calendar","definy","DESIRED Route"]
-createdAt: 2022-01-21T01:12:00.000Z
+createdAt: 2019-12-21T15:00:00.000Z
 updatedAt: 2022-05-04T23:21:00.001Z
 notionId: "be4ac90804ed42c3a4a4ccc6ef4b3e9b"
 ---
