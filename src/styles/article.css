@@ -189,6 +189,16 @@
   overflow-x: auto;
 }
 
+/* データベースの行ページのプロパティ */
+.prose table.page-props {
+  min-width: 0;
+}
+
+.prose table.page-props th {
+  width: 7em;
+  color: var(--text-muted);
+}
+
 .indent {
   padding-left: 1.5em;
 }
