@@ -27,6 +27,42 @@
   background: #120d16;
 }
 
+.ko-hero-inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px 32px;
+  align-items: start;
+}
+
+.ko-hero-inner .ko-lead {
+  margin-bottom: 8px;
+}
+
+/* スマホでは画像はタイトルと説明の右だけ、数字は下に全幅で並べる */
+.ko-hero-inner > .ko-stats {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 800px) {
+  .ko-hero-inner > .ko-stats {
+    grid-column: 1;
+  }
+
+  .ko-hero-image {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+.ko-hero-image {
+  width: clamp(96px, 26vw, 240px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid #fb718540;
+}
+
 .ko-eyebrow {
   font-size: 0.75rem;
   font-weight: 700;
@@ -112,6 +148,45 @@
 
 .ko-rules .prose {
   padding: 0 18px 18px;
+}
+
+/* ルールの 1 文とコピーボタン */
+.ko-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.ko-rule pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.ko-rule-copy {
+  flex-shrink: 0;
+  min-width: 5.5em;
+  max-width: 9em;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: #ffffff0a;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.ko-rule-copy:hover {
+  border-color: var(--oni);
+  color: var(--text-primary);
+}
+
+.ko-rule-copy.is-copied {
+  border-color: #4ade80;
+  color: #4ade80;
 }
 
 /* ---------- 一覧 ---------- */
@@ -278,7 +353,7 @@
     border-color 0.25s ease;
 }
 
-.ko-card:hover {
+.ko-card:has(.ko-card-link:hover) {
   transform: translateY(-3px);
   border-color: #fb718566;
 }
@@ -306,7 +381,7 @@
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.ko-card:hover .ko-card-media img {
+.ko-card-link:hover .ko-card-media img {
   transform: scale(1.05);
 }
 

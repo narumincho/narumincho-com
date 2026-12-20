@@ -235,17 +235,6 @@ a:hover {
   transition: background 0.3s ease;
 }
 
-.card:hover {
-  border-color: #38bdf859;
-  background: var(--bg-card-hover);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-}
-
-.card:hover::before {
-  background: var(--accent-cyan);
-}
-
 .card.wide {
   grid-column: span 1;
 }
@@ -492,7 +481,7 @@ a:hover {
   transition: all 0.2s ease;
 }
 
-.notion-article-item:hover {
+.notion-article-item:has(.notion-article-title:hover) {
   background: var(--bg-card-hover);
   border-color: #38bdf84d;
 }

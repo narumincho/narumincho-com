@@ -49,13 +49,18 @@ const PLACE_CHIPS_VISIBLE = 8;
 <BaseLayout title="マイクラ 隠れ鬼" description={`マイクラのサーバーで開催している隠れ鬼の全 ${events.length} 回の記録。会場や参加者で絞り込めます。`}>
   <main class="page-main ko">
     <header class="ko-hero">
-      <div class="container">
-        <span class="ko-eyebrow">Minecraft</span>
-        <h1 class="ko-title">マイクラ 隠れ鬼</h1>
-        <p class="ko-lead">
-          マイクラのサーバーで、毎回ちがう建物や街を会場にして開催している隠れ鬼の記録です。
-          各回のページでは、当日の様子と Flashback で録画したリプレイを公開しています。
-        </p>
+      <div class="container ko-hero-inner">
+        <div class="ko-hero-text">
+          <span class="ko-eyebrow">Minecraft</span>
+          <h1 class="ko-title">マイクラ 隠れ鬼</h1>
+          <p class="ko-lead">
+            マイクラのサーバーで、毎回ちがう建物や街を会場にして開催している隠れ鬼の記録です。
+            各回のページでは、当日の様子と Flashback で録画したリプレイを公開しています。
+          </p>
+        </div>
+        {page.data.cover && (
+          <ResponsiveImg class="ko-hero-image" src={page.data.cover} sizes="(min-width: 800px) 260px, 30vw" alt="隠れ鬼" fetchpriority="high" />
+        )}
         <dl class="ko-stats">
           <div><dt>開催</dt><dd><b>{events.length}</b>回</dd></div>
           <div><dt>会場</dt><dd><b>{places.length}</b>か所</dd></div>
@@ -252,6 +257,42 @@ const PLACE_CHIPS_VISIBLE = 8;
       if (sortSelect) sortSelect.value = state.sort;
       writeUrl();
     };
+
+    /** クリップボードにコピーする。ブラウザが許可しなかったら false */
+    const copyText = (text: string): Promise<boolean> =>
+      navigator.clipboard.writeText(text).then(
+        () => true,
+        () => false,
+      );
+
+    // ルールの各文の右に、チャットに貼るためのコピーボタンを付ける
+    for (const pre of document.querySelectorAll<HTMLElement>(".ko-rules pre")) {
+      const text = (pre.textContent ?? "").trim();
+      const row = document.createElement("div");
+      row.className = "ko-rule";
+      pre.replaceWith(row);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ko-rule-copy";
+      button.textContent = "コピー";
+      button.setAttribute("aria-label", `「${text}」をコピー`);
+      button.addEventListener("click", async () => {
+        if (!(await copyText(text))) {
+          // コピーが許可されないブラウザでは、文を選択して手でコピーしてもらう
+          getSelection()?.selectAllChildren(pre);
+          button.textContent = "選択したのでコピーしてね";
+          setTimeout(() => (button.textContent = "コピー"), 3000);
+          return;
+        }
+        button.textContent = "コピーしました";
+        button.classList.add("is-copied");
+        setTimeout(() => {
+          button.textContent = "コピー";
+          button.classList.remove("is-copied");
+        }, 1500);
+      });
+      row.append(pre, button);
+    }
 
     for (const b of placeButtons) b.addEventListener("click", () => { state.place = b.dataset.place ?? ""; apply(); });
     for (const b of yearButtons) b.addEventListener("click", () => { state.year = b.dataset.year ?? ""; apply(); });
