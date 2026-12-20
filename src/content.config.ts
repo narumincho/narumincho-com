@@ -88,4 +88,26 @@ const minecraftUsers = defineCollection({
   }),
 });
 
-export const collections = { articles, chijoe, minecraftUsers };
+/**
+ * 巨大迷宮への挑戦 (Notion の「巨大迷宮 挑戦者」DB)。
+ * プレイヤー・クリア日・クリアしたか・ダイヤモンドブロックを渡したか・スクリーンショットだけを移植している
+ */
+const giantMazeChallenges = defineCollection({
+  loader: file("src/data/giant-maze-challenges.json", {
+    parser: (text) =>
+      (JSON.parse(text) as { notionId: string }[]).map((challenge, i) => ({ id: String(i + 1), ...challenge })),
+  }),
+  schema: z.object({
+    notionId: z.string(),
+    /** 挑戦したプレイヤーの Minecraft の UUID */
+    players: z.array(z.string()),
+    cleared: z.boolean(),
+    /** 報酬のダイヤモンドブロックを渡したか */
+    diamondBlock: z.boolean(),
+    clearedAt: z.coerce.date().optional(),
+    createdAt: z.coerce.date(),
+    images: z.array(z.string()),
+  }),
+});
+
+export const collections = { articles, chijoe, minecraftUsers, giantMazeChallenges };

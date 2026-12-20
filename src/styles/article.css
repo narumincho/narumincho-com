@@ -470,3 +470,19 @@ mark[class^="notion-"] {
   font-weight: 400;
   color: var(--text-muted);
 }
+
+/* 記事の中の Minecraft のユーザーへのリンク (プレイヤーヘッドつき) */
+.mc-user-link {
+  white-space: nowrap;
+}
+
+.prose .mc-user-link-head {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0 4px 0 1px;
+  vertical-align: -3px;
+  border-radius: 3px;
+  image-rendering: pixelated;
+  background: #1e293b;
+}

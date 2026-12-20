@@ -67,6 +67,24 @@ const responsiveImagesPlugin = {
   },
 };
 
+/**
+ * 記事の Markdown の中の Minecraft のユーザーへのリンクに、プレイヤーヘッドを付ける
+ * (URL は src/lib/entries.ts の minecraftUserPath と minecraftAvatar に合わせる)
+ * @type {import("satteri").HastPluginDefinition}
+ */
+const minecraftUserLinksPlugin = {
+  name: "minecraft-user-links",
+  raw(node) {
+    if (!node.value.includes('href="/minecraft/users/')) return;
+    const value = node.value.replace(
+      /<a href="\/minecraft\/users\/([0-9a-f-]{36})\/">/g,
+      (_, uuid) =>
+        `<a class="mc-user-link" href="/minecraft/users/${uuid}/"><img class="mc-user-link-head" src="https://mc-heads.net/avatar/${uuid}/32" alt="" width="18" height="18" loading="lazy" decoding="async">`,
+    );
+    if (value !== node.value) return { ...node, value };
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://narumincho.com",
@@ -74,6 +92,6 @@ export default defineConfig({
     plugins: [publicHtmlResolve()],
   },
   markdown: {
-    processor: satteri({ hastPlugins: [responsiveImagesPlugin] }),
+    processor: satteri({ hastPlugins: [responsiveImagesPlugin, minecraftUserLinksPlugin] }),
   },
 });

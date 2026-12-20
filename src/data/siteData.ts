@@ -26,12 +26,6 @@ export const siteData = {
   url: "https://narumincho.com",
   description:
     "ナルミンチョの創作記録。Webアプリ、definy、プチコン3号（DESIRED Route / NPIME）などの創作物を紹介しています。",
-  bio: [
-    "世界樹の迷宮に感動し、プチコン3号で RPGを創作(頓挫)。RPG のシナリオを入力するためにIMEつきエディタを作成。",
-    "つくマート、重力星など様々なWebアプリを得意の型安全を意識して開発。",
-    "マイクラのサバイバルサーバーで作った 巨大な迷宮が自信作。",
-    "Elmを元にした最強のビジュアルプログラミング言語などを日々開発中。",
-  ],
   accounts: [
     {
       id: "twitter",

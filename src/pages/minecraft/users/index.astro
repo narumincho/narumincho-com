@@ -6,11 +6,13 @@ import { minecraftAvatar, minecraftUserPath } from "../../../lib/entries.ts";
 import "../../../styles/kakure-oni.css";
 
 const works = await getCollection("chijoe");
+const mazeChallenges = await getCollection("giantMazeChallenges");
 const users = (await getCollection("minecraftUsers"))
   .map((user) => ({
     user,
     oni: user.data.kakureOni.length,
     chijoe: works.filter((w) => w.data.creators.includes(user.data.uuid)).length,
+    maze: mazeChallenges.filter((c) => c.data.players.includes(user.data.uuid)),
   }))
   .sort((a, b) => b.oni - a.oni || b.chijoe - a.chijoe || a.user.data.name.localeCompare(b.user.data.name));
 ---
@@ -39,7 +41,7 @@ const users = (await getCollection("minecraftUsers"))
 
         <ul class="mc-users">
           {
-            users.map(({ user, oni, chijoe }) => (
+            users.map(({ user, oni, chijoe, maze }) => (
               <li data-name={[user.data.name, ...user.data.note].join(" ").toLowerCase()}>
                 <a href={minecraftUserPath(user.data.uuid)}>
                   <img src={minecraftAvatar(user.data.uuid, 64)} alt="" width="40" height="40" loading="lazy" />
@@ -47,6 +49,7 @@ const users = (await getCollection("minecraftUsers"))
                   <span class="mc-users-meta">
                     {oni > 0 && <span>隠れ鬼 {oni}回</span>}
                     {chijoe > 0 && <span>地上絵 {chijoe}点</span>}
+                    {maze.length > 0 && <span>{maze.some((c) => c.data.cleared) ? "迷宮クリア" : "迷宮挑戦"}</span>}
                   </span>
                 </a>
               </li>

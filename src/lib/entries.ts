@@ -9,6 +9,12 @@ export type Chijoe = CollectionEntry<"chijoe">;
 /** 隠れ鬼 開催歴のページ ID */
 export const KAKURE_ONI_ID = "1aa33257b9cf809db362ff9a57c7676e";
 
+/** 巨大迷宮 のページ ID */
+export const GIANT_MAZE_ID = "426bcc108ec94e95a8d9733b3190ad47";
+
+/** 巨大迷宮への挑戦 1 件の、巨大迷宮のページの中での位置 */
+export const giantMazeChallengePath = (id: string): string => `/giant-maze/#challenge-${id}`;
+
 /** もりのパーティー! 地上絵 のページ ID */
 export const CHIJOE_ID = "13433257b9cf80449116fd2f70664468";
 

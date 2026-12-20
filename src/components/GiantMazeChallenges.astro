@@ -1,0 +1,140 @@
+---
+// 巨大迷宮への挑戦の一覧 (プレイヤー・クリア日・スクリーンショット)
+import { getCollection } from "astro:content";
+import PlayerHeads from "./PlayerHeads.astro";
+import ResponsiveImg from "./ResponsiveImg.astro";
+import { formatDate } from "../lib/format.ts";
+
+interface Props {
+  /** 指定すると、そのプレイヤーの挑戦だけを出す */
+  playerUuid?: string;
+}
+
+const { playerUuid } = Astro.props;
+const users = await getCollection("minecraftUsers");
+const challenges = (await getCollection("giantMazeChallenges"))
+  .filter((c) => !playerUuid || c.data.players.includes(playerUuid))
+  .sort((a, b) => Number(a.id) - Number(b.id));
+const clearedCount = challenges.filter((c) => c.data.cleared).length;
+---
+
+{
+  challenges.length > 0 && (
+    <section class="maze-challenges" aria-labelledby="maze-challenges-title">
+      <h2 id="maze-challenges-title">
+        {playerUuid ? "巨大迷宮への挑戦" : "挑戦者"}
+        <span>{challenges.length}組 / クリア {clearedCount}組</span>
+      </h2>
+      <ol>
+        {challenges.map((c) => (
+          <li id={`challenge-${c.id}`} class:list={["maze-challenge", { "is-cleared": c.data.cleared }]}>
+            <div class="maze-challenge-head">
+              <span class="maze-challenge-no">#{c.id}</span>
+              <PlayerHeads users={c.data.players.flatMap((uuid) => users.filter((u) => u.data.uuid === uuid))} variant="chips" />
+            </div>
+            <ul class="maze-challenge-status">
+              <li class={c.data.cleared ? "is-yes" : "is-no"}>{c.data.cleared ? "🏆 クリア" : "未クリア"}</li>
+              {c.data.clearedAt && <li><time datetime={c.data.clearedAt.toISOString()}>{formatDate(c.data.clearedAt)}</time></li>}
+              {c.data.diamondBlock && <li class="is-yes">💎 ダイヤモンドブロックを渡した</li>}
+            </ul>
+            {c.data.images.length > 0 && (
+              <div class="maze-challenge-images">
+                {c.data.images.map((src) => (
+                  <a href={src} target="_blank" rel="noopener">
+                    <ResponsiveImg src={src} sizes="(min-width: 800px) 240px, 45vw" alt="" loading="lazy" />
+                  </a>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+<style>
+  .maze-challenges {
+    margin-top: 48px;
+  }
+
+  .maze-challenges h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  .maze-challenges h2 span {
+    margin-left: 10px;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .maze-challenges > ol {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0;
+  }
+
+  .maze-challenge {
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    scroll-margin-top: 16px;
+  }
+
+  .maze-challenge.is-cleared {
+    border-left: 3px solid #facc15;
+  }
+
+  .maze-challenge-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .maze-challenge-no {
+    font-weight: 800;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .maze-challenge-status {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 0;
+    margin: 10px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .maze-challenge-status .is-yes {
+    color: #fde68a;
+    font-weight: 600;
+  }
+
+  .maze-challenge-status .is-no {
+    color: var(--text-muted);
+  }
+
+  .maze-challenge-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .maze-challenge-images img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+</style>

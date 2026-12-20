@@ -28,9 +28,6 @@ const oniEvents = all
 const latestOni = oniEvents[0];
 const oniHeroImage = oniEvents.map(thumbnailOf).find(Boolean);
 const oniParticipants = minecraftUsers.filter((user) => user.data.kakureOni.length > 0);
-const oniFirstYear = oniEvents.at(-1)?.data.eventDate
-  ? yearOf(oniEvents.at(-1)!.data.eventDate!)
-  : undefined;
 
 // 記事と Webアプリ (新しい順)
 const articles = all.filter((e) => e.data.kind === "article").sort(newestFirst);
@@ -42,18 +39,17 @@ const recent = [...articles, ...webApps]
   .sort(newestFirst)
   .slice(0, 9);
 
-// 記事を年ごとに
-const articlesByYear = Map.groupBy(articles, (e) => yearOf(e.data.createdAt));
+// 記事と Webアプリを同じ一覧に、作成日の年ごとに
+const works = [...articles, ...webApps].sort(
+  (a, b) => b.data.createdAt.getTime() - a.data.createdAt.getTime(),
+);
+const worksByYear = Map.groupBy(works, (e) => yearOf(e.data.createdAt));
+/** 種類で絞り込むときの data-tags の値 (タグと重ならない名前) */
+const KIND_TAG = { article: "種類:記事", webapp: "種類:Webアプリ" } as const;
 const tagCounts = new Map<string, number>();
-for (const tag of articles.flatMap((a) => a.data.tags))
+for (const tag of works.flatMap((a) => a.data.tags))
   tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
 const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
-
-// ヒーローのコラージュ: 最近の更新から画像のあるものを3枚 (隠れ鬼は下のバナーで出す)
-const heroImages = recent
-  .map((e) => ({ entry: e, src: thumbnailOf(e) }))
-  .filter((x): x is { entry: Entry; src: string } => x.src !== undefined)
-  .slice(0, 3);
 
 const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "記事");
 ---
@@ -63,14 +59,8 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
     <div class="container home-hero-inner">
       <div class="home-hero-text">
         <div class="home-hero-id">
-          <img src="/icon.png" alt="ナルミンチョのアイコン" class="home-hero-avatar" width="72" height="72" />
-          <div>
-            <h1 class="home-hero-title">{siteData.title}</h1>
-            <div class="home-hero-author">{siteData.author}</div>
-          </div>
-        </div>
-        <div class="home-hero-bio">
-          {siteData.bio.map((line) => <p>{line}</p>)}
+          <img src="/icon.png" alt="ナルミンチョのアイコン" class="home-hero-avatar" width="48" height="48" />
+          <h1 class="home-hero-title">{siteData.title}</h1>
         </div>
         <div class="home-accounts" aria-label="アカウント・リンク">
           {
@@ -89,15 +79,6 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
           }
         </div>
       </div>
-      <div class="home-hero-collage" aria-hidden="true">
-        {
-          heroImages.map(({ entry, src }, i) => (
-            <a href={entryPath(entry)} class={`collage-item collage-${i}`} tabindex="-1">
-              <ResponsiveImg src={src} sizes="340px" fetchpriority={i === 0 ? "high" : "auto"} />
-            </a>
-          ))
-        }
-      </div>
     </div>
   </header>
 
@@ -109,7 +90,6 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
             <div class="oni-banner">
               {oniHeroImage && <ResponsiveImg class="oni-banner-bg" src={oniHeroImage} sizes="(min-width: 1120px) 1080px, 100vw" />}
               <div class="oni-banner-body">
-                <span class="eyebrow">いま力を入れていること</span>
                 <h2 class="oni-title" id="oni-title">
                   マイクラ 隠れ鬼
                 </h2>
@@ -179,18 +159,13 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                 })
               }
             </ol>
-            {oniFirstYear && <p class="oni-since">{oniFirstYear}年から開催</p>}
           </div>
         </section>
       )
     }
 
-    <section class="home-section" id="recent" aria-labelledby="recent-title">
+    <section class="home-section home-section-recent" id="recent" aria-label="最近の更新">
       <div class="container">
-        <div class="home-section-head">
-          <span class="eyebrow">Recent</span>
-          <h2 id="recent-title">最近の更新</h2>
-        </div>
         <div class="bento">
           {
             recent.map((e, i) => {
@@ -214,55 +189,16 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
       </div>
     </section>
 
-    <section class="home-section" id="web-apps" aria-labelledby="apps-title">
-      <div class="container">
-        <div class="home-section-head">
-          <span class="eyebrow">Web Apps</span>
-          <h2 id="apps-title">ナルミンチョが作った Webアプリなど</h2>
-        </div>
-        <div class="app-grid">
-          {
-            webApps.map((app) => {
-              const src = thumbnailOf(app);
-              return (
-                <article class="app-card">
-                  <a href={entryPath(app)} class="app-card-media" tabindex="-1" aria-hidden="true">
-                    {src ? <ResponsiveImg src={src} sizes="(min-width: 1000px) 270px, (min-width: 640px) 50vw, 100vw" loading="lazy" /> : <span class="app-card-noimg">{app.data.icon ?? "✨"}</span>}
-                  </a>
-                  <div class="app-card-body">
-                    <h3>
-                      <a href={entryPath(app)}>
-                        {app.data.icon && <span class="article-icon">{app.data.icon}</span>}
-                        {app.data.title}
-                      </a>
-                    </h3>
-                    <time datetime={app.data.createdAt.toISOString()}>{formatDate(app.data.createdAt)}</time>
-                    {app.data.url && (
-                      <a href={app.data.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                        アプリを開く
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M7 17l9.2-9.2M17 17V8H8" />
-                        </svg>
-                      </a>
-                    )}
-                  </div>
-                </article>
-              );
-            })
-          }
-        </div>
-      </div>
-    </section>
-
     <section class="home-section" id="articles" aria-labelledby="articles-title">
       <div class="container">
         <div class="home-section-head">
-          <span class="eyebrow">Articles</span>
-          <h2 id="articles-title">ナルミンチョが書いた 記事</h2>
-          <p>これまでに書いた記事 全 {articles.length} 件</p>
+          <h2 id="articles-title">記事と Webアプリ</h2>
+          <p>記事 {articles.length} 件、Webアプリ {webApps.length} 件</p>
         </div>
-        <div class="tag-filter" role="group" aria-label="タグで絞り込む">
+        <div class="tag-filter" role="group" aria-label="種類とタグで絞り込む">
           <button type="button" class="tag-filter-btn is-active" data-tag="">すべて</button>
+          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.webapp}>Webアプリ<span>{webApps.length}</span></button>
+          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.article}>記事<span>{articles.length}</span></button>
           {
             tags.map(([tag, count]) => (
               <button type="button" class="tag-filter-btn" data-tag={tag}>
@@ -274,25 +210,31 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
         </div>
         <div class="year-groups">
           {
-            [...articlesByYear].map(([year, list]) => (
+            [...worksByYear].map(([year, list]) => (
               <section class="year-group" data-year-group>
                 <h3 class="year-label">{year}</h3>
                 <ul class="article-rows">
                   {list.map((a) => {
                     const src = thumbnailOf(a);
                     return (
-                      <li class="article-row" data-tags={a.data.tags.join("\n")}>
+                      <li class="article-row" data-tags={[KIND_TAG[a.data.kind === "webapp" ? "webapp" : "article"], ...a.data.tags].join("\n")}>
                         <a href={entryPath(a)} class="article-row-link">
                           <span class="article-row-thumb">
                             {src ? <ResponsiveImg src={src} sizes="64px" loading="lazy" /> : <span>{a.data.icon ?? "📝"}</span>}
                           </span>
                           <span class="article-row-text">
-                            <span class="article-row-title">{a.data.title}</span>
+                            <span class="article-row-title">
+                              {a.data.kind === "webapp" && <span class="article-row-kind">Webアプリ</span>}
+                              {a.data.title}
+                            </span>
                             <time datetime={a.data.createdAt.toISOString()}>{formatDate(a.data.createdAt)}</time>
                           </span>
                         </a>
-                        {a.data.tags.length > 0 && (
+                        {(a.data.tags.length > 0 || a.data.url) && (
                           <span class="article-row-tags">
+                            {a.data.url && (
+                              <a class="article-row-open" href={a.data.url} target="_blank" rel="noopener noreferrer">アプリを開く ↗</a>
+                            )}
                             {a.data.tags.map((tag) => (
                               <a class="article-tag" href={tagPath(tag)}>{tag}</a>
                             ))}
