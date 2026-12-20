@@ -165,16 +165,6 @@ a:hover {
   fill: currentColor;
 }
 
-.account-chip.chip-notion {
-  border-color: #fbbf244d;
-  color: #fde68a;
-}
-
-.account-chip.chip-notion:hover {
-  border-color: var(--accent-amber);
-  box-shadow: 0 4px 12px #fbbf2433;
-}
-
 /* Section Header */
 .section {
   padding: 40px 0;

@@ -1,42 +1,81 @@
 ---
 import { getCollection } from "astro:content";
-import ArticleList from "../components/ArticleList.astro";
 import { siteData } from "../data/siteData.ts";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  KAKURE_ONI_ID,
+  newestFirst,
+  thumbnailOf,
+  yearOf,
+  type Entry,
+} from "../lib/entries.ts";
+import { formatDate, formatShortDate, tagPath } from "../lib/format.ts";
+import "../styles/home.css";
 
 const all = await getCollection("articles");
-const byOrder = (a: { data: { order: number } }, b: { data: { order: number } }) =>
-  a.data.order - b.data.order;
-const webApps = all.filter((a) => a.data.kind === "webapp").sort(byOrder);
-const articles = all.filter((a) => a.data.kind === "article").sort(byOrder);
-const tags = [...new Set(articles.flatMap((a) => a.data.tags))];
+
+// 隠れ鬼
+const kakureOni = all.find((e) => e.id === KAKURE_ONI_ID);
+const oniEvents = all
+  .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
+  .sort(newestFirst);
+const latestOni = oniEvents[0];
+const oniHeroImage = oniEvents.map(thumbnailOf).find(Boolean);
+const oniParticipants = new Set(oniEvents.flatMap((e) => e.data.participants));
+const oniFirstYear = oniEvents.at(-1)?.data.eventDate
+  ? yearOf(oniEvents.at(-1)!.data.eventDate!)
+  : undefined;
+const ONI_STRIP_COUNT = 12;
+
+// 記事と Webアプリ (新しい順)
+const articles = all.filter((e) => e.data.kind === "article").sort(newestFirst);
+const webApps = all.filter((e) => e.data.kind === "webapp").sort(newestFirst);
+
+// 最近の更新: 隠れ鬼 開催歴以外の記事と Webアプリ
+const recent = [...articles, ...webApps]
+  .filter((e) => e.id !== KAKURE_ONI_ID)
+  .sort(newestFirst)
+  .slice(0, 9);
+
+// 記事を年ごとに
+const articlesByYear = Map.groupBy(articles, (e) => yearOf(e.data.createdAt));
+const tagCounts = new Map<string, number>();
+for (const tag of articles.flatMap((a) => a.data.tags))
+  tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
+
+// ヒーローのコラージュ: 最近の更新から画像のあるものを3枚 (隠れ鬼は下のバナーで出す)
+const heroImages = recent
+  .map((e) => ({ entry: e, src: thumbnailOf(e) }))
+  .filter((x): x is { entry: Entry; src: string } => x.src !== undefined)
+  .slice(0, 3);
+
+const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "記事");
 ---
 
 <BaseLayout>
-    <header class="hero">
-      <div class="container">
-        <div class="hero-avatar-wrapper">
-          <img
-            src="/icon.png"
-            alt="ナルミンチョのアイコン"
-            class="hero-avatar"
-            width="108"
-            height="108"
-          />
+  <header class="home-hero">
+    <div class="home-hero-glow" aria-hidden="true"></div>
+    <div class="container home-hero-inner">
+      <div class="home-hero-text reveal">
+        <div class="home-hero-id">
+          <img src="/icon.png" alt="ナルミンチョのアイコン" class="home-hero-avatar" width="72" height="72" />
+          <div>
+            <h1 class="home-hero-title">{siteData.title}</h1>
+            <div class="home-hero-author">{siteData.author}</div>
+          </div>
         </div>
-        <h1 class="hero-title">{siteData.title}</h1>
-        <div class="hero-author">{siteData.author}</div>
-        <div class="hero-bio">
+        <div class="home-hero-bio">
           {siteData.bio.map((line) => <p>{line}</p>)}
         </div>
-        <div class="accounts-grid" aria-label="アカウント・リンク">
+        <div class="home-accounts" aria-label="アカウント・リンク">
           {
             siteData.accounts.map((account) => (
               <a
                 href={account.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class:list={["account-chip", { "chip-notion": account.id === "notion" }]}
+                class="account-chip"
                 aria-label={account.name}
               >
                 <Fragment set:html={account.iconSvg} />
@@ -46,89 +85,255 @@ const tags = [...new Set(articles.flatMap((a) => a.data.tags))];
           }
         </div>
       </div>
-    </header>
+      <div class="home-hero-collage" aria-hidden="true">
+        {
+          heroImages.map(({ entry, src }, i) => (
+            <a href={`/articles/${entry.id}/`} class={`collage-item collage-${i}`} tabindex="-1">
+              <img src={src} alt="" decoding="async" fetchpriority={i === 0 ? "high" : "auto"} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </header>
 
-    <main class="container">
-      <section class="section" id="web-apps">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-icon">✨</div>
-            <h2 class="section-title">ナルミンチョが作った Webアプリなど</h2>
-          </div>
-          <p class="section-desc">
-            これまでに作った Web アプリケーションなどの一覧です。
-          </p>
-        </div>
-        <div class="cards-grid">
-          {
-            webApps.map((app) => (
-              <article class="card">
-                <div class="card-header">
-                  <h3 class="card-title">
-                    {app.data.icon && <span class="article-icon">{app.data.icon}</span>}
-                    {app.data.title}
-                  </h3>
-                </div>
-                <div class="card-links">
-                  {app.data.url && (
-                    <a
-                      href={app.data.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="btn btn-primary"
-                    >
-                      アプリを開く
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M7 17l9.2-9.2M17 17V8H8" />
-                      </svg>
-                    </a>
-                  )}
-                  <a href={`/articles/${app.id}/`} class="btn btn-secondary">
-                    紹介ページ
+  <main>
+    {
+      kakureOni && latestOni && (
+        <section class="oni" id="kakure-oni" aria-labelledby="oni-title">
+          <div class="container">
+            <div class="oni-banner reveal">
+              {oniHeroImage && <img class="oni-banner-bg" src={oniHeroImage} alt="" decoding="async" />}
+              <div class="oni-banner-body">
+                <span class="eyebrow">いま力を入れていること</span>
+                <h2 class="oni-title" id="oni-title">
+                  マイクラ 隠れ鬼
+                </h2>
+                <p class="oni-lead">
+                  マイクラのサーバーで、毎回ちがう建物や街を会場にして隠れ鬼を開催しています。
+                  各回の様子と、Flashback で録画したリプレイを公開中。
+                </p>
+                <dl class="oni-stats">
+                  <div>
+                    <dt>開催</dt>
+                    <dd>
+                      <span class="stat-num" data-count={oniEvents.length}>{oniEvents.length}</span>回
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>参加者</dt>
+                    <dd>
+                      <span class="stat-num" data-count={oniParticipants.size}>{oniParticipants.size}</span>人
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>最新の開催</dt>
+                    <dd class="stat-date">{formatShortDate(latestOni.data.eventDate!)}</dd>
+                  </div>
+                </dl>
+                <div class="oni-actions">
+                  <a href={`/articles/${KAKURE_ONI_ID}/`} class="btn btn-oni">
+                    開催歴とルールを見る
+                  </a>
+                  <a href={`/articles/${latestOni.id}/`} class="btn btn-ghost">
+                    最新回: {latestOni.data.title}
                   </a>
                 </div>
-              </article>
+              </div>
+            </div>
+
+            <div class="oni-strip-head reveal">
+              <h3>最近の開催</h3>
+              <div class="strip-controls">
+                <button type="button" class="strip-btn" data-strip="prev" aria-label="前へ">‹</button>
+                <button type="button" class="strip-btn" data-strip="next" aria-label="次へ">›</button>
+              </div>
+            </div>
+            <ol class="oni-strip" data-strip-track>
+              {
+                oniEvents.slice(0, ONI_STRIP_COUNT).map((e, i) => {
+                  const src = thumbnailOf(e);
+                  return (
+                    <li class="oni-card reveal" style={`--i: ${i}`}>
+                      <a href={`/articles/${e.id}/`}>
+                        <div class="oni-card-media">
+                          {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <div class="oni-card-noimg">🏃</div>}
+                          <span class="oni-card-no">#{oniEvents.length - i}</span>
+                        </div>
+                        <div class="oni-card-body">
+                          <time datetime={e.data.eventDate!.toISOString()}>{formatShortDate(e.data.eventDate!)}</time>
+                          <span class="oni-card-title">{e.data.title}</span>
+                          {e.data.eventPlace && e.data.eventPlace !== e.data.title && (
+                            <span class="oni-card-place">📍 {e.data.eventPlace}</span>
+                          )}
+                          {e.data.participants.length > 0 && (
+                            <span class="oni-card-people">{e.data.participants.length}人参加</span>
+                          )}
+                        </div>
+                      </a>
+                    </li>
+                  );
+                })
+              }
+              <li class="oni-card oni-card-more reveal">
+                <a href={`/articles/${KAKURE_ONI_ID}/`}>
+                  <span>全 {oniEvents.length} 回の開催歴を見る</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            </ol>
+            {oniFirstYear && <p class="oni-since">{oniFirstYear}年から開催</p>}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="home-section" id="recent" aria-labelledby="recent-title">
+      <div class="container">
+        <div class="home-section-head reveal">
+          <span class="eyebrow">Recent</span>
+          <h2 id="recent-title">最近の更新</h2>
+        </div>
+        <div class="bento">
+          {
+            recent.map((e, i) => {
+              const src = thumbnailOf(e);
+              return (
+                <a href={`/articles/${e.id}/`} class:list={["bento-item", "reveal", { "bento-large": i === 0, "has-image": src }]} style={`--i: ${i}`}>
+                  {src && <img src={src} alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />}
+                  <div class="bento-body">
+                    <span class="bento-kind">{kindLabel(e)}</span>
+                    <span class="bento-title">
+                      {e.data.icon && <span class="article-icon">{e.data.icon}</span>}
+                      {e.data.title}
+                    </span>
+                    <time datetime={e.data.createdAt.toISOString()}>{formatDate(e.data.createdAt)}</time>
+                  </div>
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="web-apps" aria-labelledby="apps-title">
+      <div class="container">
+        <div class="home-section-head reveal">
+          <span class="eyebrow">Web Apps</span>
+          <h2 id="apps-title">ナルミンチョが作った Webアプリなど</h2>
+        </div>
+        <div class="app-grid">
+          {
+            webApps.map((app, i) => {
+              const src = thumbnailOf(app);
+              return (
+                <article class="app-card reveal" style={`--i: ${i % 4}`}>
+                  <a href={`/articles/${app.id}/`} class="app-card-media" tabindex="-1" aria-hidden="true">
+                    {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span class="app-card-noimg">{app.data.icon ?? "✨"}</span>}
+                  </a>
+                  <div class="app-card-body">
+                    <h3>
+                      <a href={`/articles/${app.id}/`}>
+                        {app.data.icon && <span class="article-icon">{app.data.icon}</span>}
+                        {app.data.title}
+                      </a>
+                    </h3>
+                    <time datetime={app.data.createdAt.toISOString()}>{formatDate(app.data.createdAt)}</time>
+                    {app.data.url && (
+                      <a href={app.data.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                        アプリを開く
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M7 17l9.2-9.2M17 17V8H8" />
+                        </svg>
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="articles" aria-labelledby="articles-title">
+      <div class="container">
+        <div class="home-section-head reveal">
+          <span class="eyebrow">Articles</span>
+          <h2 id="articles-title">ナルミンチョが書いた 記事</h2>
+          <p>これまでに書いた記事 全 {articles.length} 件</p>
+        </div>
+        <div class="tag-filter reveal" role="group" aria-label="タグで絞り込む">
+          <button type="button" class="tag-filter-btn is-active" data-tag="">すべて</button>
+          {
+            tags.map(([tag, count]) => (
+              <button type="button" class="tag-filter-btn" data-tag={tag}>
+                {tag}
+                <span>{count}</span>
+              </button>
             ))
           }
         </div>
-      </section>
+        <div class="year-groups">
+          {
+            [...articlesByYear].map(([year, list]) => (
+              <section class="year-group" data-year-group>
+                <h3 class="year-label">{year}</h3>
+                <ul class="article-rows">
+                  {list.map((a) => {
+                    const src = thumbnailOf(a);
+                    return (
+                      <li class="article-row reveal" data-tags={a.data.tags.join("\n")}>
+                        <a href={`/articles/${a.id}/`} class="article-row-link">
+                          <span class="article-row-thumb">
+                            {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span>{a.data.icon ?? "📝"}</span>}
+                          </span>
+                          <span class="article-row-text">
+                            <span class="article-row-title">{a.data.title}</span>
+                            <time datetime={a.data.createdAt.toISOString()}>{formatDate(a.data.createdAt)}</time>
+                          </span>
+                        </a>
+                        {a.data.tags.length > 0 && (
+                          <span class="article-row-tags">
+                            {a.data.tags.map((tag) => (
+                              <a class="article-tag" href={tagPath(tag)}>{tag}</a>
+                            ))}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+      </div>
+    </section>
 
-      <section class="section" id="archive-2018">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-icon">🎮</div>
-            <h2 class="section-title">
-              プチコン3号 RPG「DESIRED Route」・NPIME
-            </h2>
-          </div>
-          <p class="section-desc">
-            2018年のホームページで公開されていた創作物・技術解説記録です。
-          </p>
+    <section class="home-section" id="archive-2018" aria-labelledby="archive-title">
+      <div class="container">
+        <div class="home-section-head reveal">
+          <span class="eyebrow">2018</span>
+          <h2 id="archive-title">プチコン3号 RPG「DESIRED Route」・NPIME</h2>
+          <p>2018年のホームページで公開していた創作物・技術解説の記録です。</p>
         </div>
         <div class="cards-grid">
           {
             siteData.peticomProjects.map((p) => (
-              <article class="card wide">
+              <article class="card wide reveal">
                 <div class="card-header">
                   <h3 class="card-title">{p.title}</h3>
-                  <span class="card-category-badge badge-peticom">
-                    プチコン3号・2018記録
-                  </span>
+                  <span class="card-category-badge badge-peticom">プチコン3号・2018記録</span>
                 </div>
                 <p class="card-desc">{p.description}</p>
                 {p.publicKey && (
                   <div class="public-key-box">
-                    <span class="public-key-label">
-                      N プチコン漢字入力 Beta の公開キー
-                    </span>
+                    <span class="public-key-label">N プチコン漢字入力 Beta の公開キー</span>
                     <div class="public-key-val-wrap">
                       <code class="public-key-val">{p.publicKey}</code>
-                      <button
-                        type="button"
-                        class="copy-btn"
-                        data-copy={p.publicKey}
-                        title="公開キーをコピー"
-                      >
+                      <button type="button" class="copy-btn" data-copy={p.publicKey} title="公開キーをコピー">
                         コピー
                       </button>
                     </div>
@@ -139,9 +344,7 @@ const tags = [...new Set(articles.flatMap((a) => a.data.tags))];
                     <div class="archive-articles-title">当時の紹介・技術記事</div>
                     <div class="archive-article-tags">
                       {p.articles.map((art) => (
-                        <a href={art.url} class="archive-article-link">
-                          {art.title}
-                        </a>
+                        <a href={art.url} class="archive-article-link">{art.title}</a>
                       ))}
                     </div>
                   </div>
@@ -150,7 +353,7 @@ const tags = [...new Set(articles.flatMap((a) => a.data.tags))];
             ))
           }
         </div>
-        <div class="history-banner">
+        <div class="history-banner reveal">
           <div class="history-banner-text">
             <h3>2018年 当時サイトのアーカイブ</h3>
             <p>
@@ -158,60 +361,104 @@ const tags = [...new Set(articles.flatMap((a) => a.data.tags))];
               の当時のページはこちらから閲覧できます。
             </p>
           </div>
-          <a href="/archive/2018/" class="btn btn-secondary">
-            当時のサイトを開く
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
-            </svg>
-          </a>
+          <a href="/archive/2018/" class="btn btn-secondary">当時のサイトを開く</a>
         </div>
-      </section>
+      </div>
+    </section>
+  </main>
 
-      <section class="section" id="notion-articles">
-        <div class="section-header">
-          <div class="section-title-wrap">
-            <div class="section-icon">📝</div>
-            <h2 class="section-title">ナルミンチョが書いた 記事</h2>
-          </div>
-          <p class="section-desc">
-            これまでに書いた記事（全 {articles.length} 件）の一覧です。
-          </p>
-        </div>
-        <div class="tag-list">
-          {tags.map((tag) => <a class="article-tag" href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
-        </div>
-        <div class="notion-articles-card">
-          <ArticleList articles={articles} />
-        </div>
-      </section>
-    </main>
+  <div class="toast" role="status" aria-live="polite"></div>
 
-    <div class="toast" role="status" aria-live="polite"></div>
+  <script>
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    <script>
-      const toast = document.querySelector<HTMLElement>(".toast");
-      let toastTimer: ReturnType<typeof setTimeout> | undefined;
-
-      const showToast = (message: string) => {
-        if (!toast) return;
-        toast.textContent = message;
-        toast.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
-      };
-
-      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-        button.addEventListener("click", async () => {
-          const text = button.dataset.copy ?? "";
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = "済!";
-            showToast(`公開キー「${text}」をコピーしました！`);
-            setTimeout(() => (button.textContent = "コピー"), 2000);
-          } catch {
-            showToast("コピーに失敗しました");
+    // スクロールで要素をふわっと表示する
+    const revealTargets = document.querySelectorAll<HTMLElement>(".reveal");
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      for (const el of revealTargets) el.classList.add("is-visible");
+    } else {
+      document.documentElement.classList.add("js-reveal");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
           }
-        });
-      }
-    </script>
+        },
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      for (const el of revealTargets) observer.observe(el);
+    }
+
+    // 隠れ鬼の数字をカウントアップ
+    for (const el of document.querySelectorAll<HTMLElement>("[data-count]")) {
+      const target = Number(el.dataset.count);
+      if (reduceMotion || !target) continue;
+      const counter = new IntersectionObserver(([entry]) => {
+        if (!entry?.isIntersecting) return;
+        counter.disconnect();
+        const start = performance.now();
+        const step = (now: number) => {
+          const t = Math.min(1, (now - start) / 900);
+          el.textContent = String(Math.round(target * (1 - (1 - t) ** 3)));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        el.textContent = "0";
+        requestAnimationFrame(step);
+      });
+      counter.observe(el);
+    }
+
+    // 隠れ鬼の横スクロール
+    const track = document.querySelector<HTMLElement>("[data-strip-track]");
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-strip]")) {
+      button.addEventListener("click", () => {
+        if (!track) return;
+        const dir = button.dataset.strip === "next" ? 1 : -1;
+        track.scrollBy({ left: dir * track.clientWidth * 0.8, behavior: reduceMotion ? "auto" : "smooth" });
+      });
+    }
+
+    // 記事のタグ絞り込み
+    const filterButtons = document.querySelectorAll<HTMLButtonElement>(".tag-filter-btn");
+    for (const button of filterButtons) {
+      button.addEventListener("click", () => {
+        const tag = button.dataset.tag ?? "";
+        for (const b of filterButtons) b.classList.toggle("is-active", b === button);
+        for (const row of document.querySelectorAll<HTMLElement>(".article-row")) {
+          const rowTags = row.dataset.tags?.split("\n") ?? [];
+          row.hidden = tag !== "" && !rowTags.includes(tag);
+          row.classList.add("is-visible");
+        }
+        for (const group of document.querySelectorAll<HTMLElement>("[data-year-group]")) {
+          group.hidden = group.querySelectorAll(".article-row:not([hidden])").length === 0;
+        }
+      });
+    }
+
+    // 公開キーのコピー
+    const toast = document.querySelector<HTMLElement>(".toast");
+    let toastTimer: ReturnType<typeof setTimeout> | undefined;
+    const showToast = (message: string) => {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+    };
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+      button.addEventListener("click", async () => {
+        const text = button.dataset.copy ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = "済!";
+          showToast(`公開キー「${text}」をコピーしました！`);
+          setTimeout(() => (button.textContent = "コピー"), 2000);
+        } catch {
+          showToast("コピーに失敗しました");
+        }
+      });
+    }
+  </script>
 </BaseLayout>

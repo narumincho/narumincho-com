@@ -24,6 +24,12 @@ const articles = defineCollection({
     parent: z.string().optional(),
     createdAt: z.coerce.date(),
     updatedAt: z.coerce.date(),
+    /** 開催日 (隠れ鬼の各回のみ) */
+    eventDate: z.coerce.date().optional(),
+    /** 開催場所 (隠れ鬼の各回のみ) */
+    eventPlace: z.string().optional(),
+    /** 参加者 (隠れ鬼の各回のみ) */
+    participants: z.array(z.string()).default([]),
     notionId: z.string(),
   }),
 });

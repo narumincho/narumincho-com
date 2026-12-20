@@ -57,13 +57,13 @@ const isTop = Astro.url.pathname === "/";
           {
             siteData.accounts.map((account) => (
               <a href={account.url} target="_blank" rel="noopener noreferrer">
-                {account.id === "notion" ? "Notion" : account.name}
+                {account.name}
               </a>
             ))
           }
           <a href="/archive/2018/">2018年のサイト</a>
         </div>
-        <p>&copy; ナルミンチョ. All rights reserved.</p>
+        <p>&copy; ナルミンチョ</p>
       </div>
     </footer>
   </body>
