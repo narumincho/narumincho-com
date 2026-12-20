@@ -134,11 +134,5 @@ export const siteData = {
         },
       ],
     },
-    {
-      id: "gladsheim",
-      title: "Gladsheim",
-      description: "Gladsheim の制作記録。当時のページは残っていません。",
-      articles: [],
-    },
   ] as PeticomProject[],
 };
