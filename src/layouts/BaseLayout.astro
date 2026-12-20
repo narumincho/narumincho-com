@@ -53,16 +53,6 @@ const isTop = Astro.url.pathname === "/";
 
     <footer>
       <div class="container">
-        <div class="footer-links">
-          {
-            siteData.accounts.map((account) => (
-              <a href={account.url} target="_blank" rel="noopener noreferrer">
-                {account.name}
-              </a>
-            ))
-          }
-          <a href="/archive/2018/">2018年のサイト</a>
-        </div>
         <p>&copy; ナルミンチョ</p>
       </div>
     </footer>

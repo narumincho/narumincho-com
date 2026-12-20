@@ -3,17 +3,22 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "thumbnails": "node scripts/thumbnails.mjs",
+    "predev": "node scripts/thumbnails.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/thumbnails.mjs",
     "build": "astro build",
-    "preview": "astro build && wrangler dev",
-    "deploy": "astro build && wrangler deploy",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
     "check": "astro check"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.0",
     "astro": "^7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "wrangler": "^4.176.0"
   }

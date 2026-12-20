@@ -1,9 +1,12 @@
 ---
 import { getCollection } from "astro:content";
 import { siteData } from "../data/siteData.ts";
+import ResponsiveImg from "../components/ResponsiveImg.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
+  entryPath,
   KAKURE_ONI_ID,
+  KAKURE_ONI_PATH,
   newestFirst,
   thumbnailOf,
   yearOf,
@@ -25,7 +28,6 @@ const oniParticipants = new Set(oniEvents.flatMap((e) => e.data.participants));
 const oniFirstYear = oniEvents.at(-1)?.data.eventDate
   ? yearOf(oniEvents.at(-1)!.data.eventDate!)
   : undefined;
-const ONI_STRIP_COUNT = 12;
 
 // 記事と Webアプリ (新しい順)
 const articles = all.filter((e) => e.data.kind === "article").sort(newestFirst);
@@ -55,7 +57,6 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
 
 <BaseLayout>
   <header class="home-hero">
-    <div class="home-hero-glow" aria-hidden="true"></div>
     <div class="container home-hero-inner">
       <div class="home-hero-text reveal">
         <div class="home-hero-id">
@@ -88,8 +89,8 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
       <div class="home-hero-collage" aria-hidden="true">
         {
           heroImages.map(({ entry, src }, i) => (
-            <a href={`/articles/${entry.id}/`} class={`collage-item collage-${i}`} tabindex="-1">
-              <img src={src} alt="" decoding="async" fetchpriority={i === 0 ? "high" : "auto"} />
+            <a href={entryPath(entry.id)} class={`collage-item collage-${i}`} tabindex="-1">
+              <ResponsiveImg src={src} sizes="340px" fetchpriority={i === 0 ? "high" : "auto"} />
             </a>
           ))
         }
@@ -103,7 +104,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
         <section class="oni" id="kakure-oni" aria-labelledby="oni-title">
           <div class="container">
             <div class="oni-banner reveal">
-              {oniHeroImage && <img class="oni-banner-bg" src={oniHeroImage} alt="" decoding="async" />}
+              {oniHeroImage && <ResponsiveImg class="oni-banner-bg" src={oniHeroImage} sizes="(min-width: 1120px) 1080px, 100vw" />}
               <div class="oni-banner-body">
                 <span class="eyebrow">いま力を入れていること</span>
                 <h2 class="oni-title" id="oni-title">
@@ -132,32 +133,28 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                   </div>
                 </dl>
                 <div class="oni-actions">
-                  <a href={`/articles/${KAKURE_ONI_ID}/`} class="btn btn-oni">
+                  <a href={KAKURE_ONI_PATH} class="btn btn-oni">
                     開催歴とルールを見る
-                  </a>
-                  <a href={`/articles/${latestOni.id}/`} class="btn btn-ghost">
-                    最新回: {latestOni.data.title}
                   </a>
                 </div>
               </div>
             </div>
 
-            <div class="oni-strip-head reveal">
+            <div class="oni-latest-head reveal">
               <h3>最近の開催</h3>
-              <div class="strip-controls">
-                <button type="button" class="strip-btn" data-strip="prev" aria-label="前へ">‹</button>
-                <button type="button" class="strip-btn" data-strip="next" aria-label="次へ">›</button>
-              </div>
+              <a href={KAKURE_ONI_PATH} class="oni-all-link">
+                全 {oniEvents.length} 回の一覧へ <span aria-hidden="true">→</span>
+              </a>
             </div>
-            <ol class="oni-strip" data-strip-track>
+            <ol class="oni-latest">
               {
-                oniEvents.slice(0, ONI_STRIP_COUNT).map((e, i) => {
+                oniEvents.slice(0, 3).map((e, i) => {
                   const src = thumbnailOf(e);
                   return (
                     <li class="oni-card reveal" style={`--i: ${i}`}>
-                      <a href={`/articles/${e.id}/`}>
+                      <a href={entryPath(e.id)}>
                         <div class="oni-card-media">
-                          {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <div class="oni-card-noimg">🏃</div>}
+                          {src ? <ResponsiveImg src={src} sizes="(min-width: 900px) 360px, 100vw" loading="lazy" /> : <div class="oni-card-noimg">🏃</div>}
                           <span class="oni-card-no">#{oniEvents.length - i}</span>
                         </div>
                         <div class="oni-card-body">
@@ -175,12 +172,6 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                   );
                 })
               }
-              <li class="oni-card oni-card-more reveal">
-                <a href={`/articles/${KAKURE_ONI_ID}/`}>
-                  <span>全 {oniEvents.length} 回の開催歴を見る</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </li>
             </ol>
             {oniFirstYear && <p class="oni-since">{oniFirstYear}年から開催</p>}
           </div>
@@ -199,8 +190,8 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
             recent.map((e, i) => {
               const src = thumbnailOf(e);
               return (
-                <a href={`/articles/${e.id}/`} class:list={["bento-item", "reveal", { "bento-large": i === 0, "has-image": src }]} style={`--i: ${i}`}>
-                  {src && <img src={src} alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />}
+                <a href={entryPath(e.id)} class:list={["bento-item", "reveal", { "bento-large": i === 0, "has-image": src }]} style={`--i: ${i}`}>
+                  {src && <ResponsiveImg src={src} sizes={i === 0 ? "(min-width: 900px) 540px, 100vw" : "(min-width: 900px) 270px, 50vw"} loading={i < 3 ? "eager" : "lazy"} />}
                   <div class="bento-body">
                     <span class="bento-kind">{kindLabel(e)}</span>
                     <span class="bento-title">
@@ -230,7 +221,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
               return (
                 <article class="app-card reveal" style={`--i: ${i % 4}`}>
                   <a href={`/articles/${app.id}/`} class="app-card-media" tabindex="-1" aria-hidden="true">
-                    {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span class="app-card-noimg">{app.data.icon ?? "✨"}</span>}
+                    {src ? <ResponsiveImg src={src} sizes="(min-width: 1000px) 270px, (min-width: 640px) 50vw, 100vw" loading="lazy" /> : <span class="app-card-noimg">{app.data.icon ?? "✨"}</span>}
                   </a>
                   <div class="app-card-body">
                     <h3>
@@ -285,9 +276,9 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                     const src = thumbnailOf(a);
                     return (
                       <li class="article-row reveal" data-tags={a.data.tags.join("\n")}>
-                        <a href={`/articles/${a.id}/`} class="article-row-link">
+                        <a href={entryPath(a.id)} class="article-row-link">
                           <span class="article-row-thumb">
-                            {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span>{a.data.icon ?? "📝"}</span>}
+                            {src ? <ResponsiveImg src={src} sizes="64px" loading="lazy" /> : <span>{a.data.icon ?? "📝"}</span>}
                           </span>
                           <span class="article-row-text">
                             <span class="article-row-title">{a.data.title}</span>
@@ -408,16 +399,6 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
         requestAnimationFrame(step);
       });
       counter.observe(el);
-    }
-
-    // 隠れ鬼の横スクロール
-    const track = document.querySelector<HTMLElement>("[data-strip-track]");
-    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-strip]")) {
-      button.addEventListener("click", () => {
-        if (!track) return;
-        const dir = button.dataset.strip === "next" ? 1 : -1;
-        track.scrollBy({ left: dir * track.clientWidth * 0.8, behavior: reduceMotion ? "auto" : "smooth" });
-      });
     }
 
     // 記事のタグ絞り込み

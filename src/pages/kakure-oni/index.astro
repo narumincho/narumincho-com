@@ -1,0 +1,259 @@
+---
+// マイクラ 隠れ鬼の開催一覧。場所・年・参加者で絞り込める
+import { getCollection, getEntry, render } from "astro:content";
+import ResponsiveImg from "../../components/ResponsiveImg.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { KAKURE_ONI_ID, newestFirst, thumbnailOf, yearOf } from "../../lib/entries.ts";
+import { formatShortDate } from "../../lib/format.ts";
+import "../../styles/article.css";
+import "../../styles/kakure-oni.css";
+
+const page = await getEntry("articles", KAKURE_ONI_ID);
+if (!page) throw new Error("隠れ鬼 開催歴のページがありません");
+const { Content: Rules } = await render(page);
+
+const events = (await getCollection("articles"))
+  .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
+  .sort(newestFirst);
+
+const countBy = (values: string[]) => {
+  const counts = new Map<string, number>();
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja"));
+};
+
+const places = countBy(events.flatMap((e) => (e.data.eventPlace ? [e.data.eventPlace] : [])));
+const years = [...new Set(events.map((e) => yearOf(e.data.eventDate!)))].sort((a, b) => b - a);
+const players = countBy(events.flatMap((e) => e.data.participants));
+const totalEntries = events.reduce((sum, e) => sum + e.data.participants.length, 0);
+const first = events.at(-1)!;
+const PLACE_CHIPS_VISIBLE = 8;
+---
+
+<BaseLayout title="マイクラ 隠れ鬼" description={`マイクラのサーバーで開催している隠れ鬼の全 ${events.length} 回の記録。会場や参加者で絞り込めます。`}>
+  <main class="page-main ko">
+    <header class="ko-hero">
+      <div class="container">
+        <span class="ko-eyebrow">Minecraft</span>
+        <h1 class="ko-title">マイクラ 隠れ鬼</h1>
+        <p class="ko-lead">
+          マイクラのサーバーで、毎回ちがう建物や街を会場にして開催している隠れ鬼の記録です。
+          各回のページでは、当日の様子と Flashback で録画したリプレイを公開しています。
+        </p>
+        <dl class="ko-stats">
+          <div><dt>開催</dt><dd><b>{events.length}</b>回</dd></div>
+          <div><dt>会場</dt><dd><b>{places.length}</b>か所</dd></div>
+          <div><dt>参加者</dt><dd><b>{players.length}</b>人</dd></div>
+          <div><dt>のべ参加</dt><dd><b>{totalEntries}</b>人</dd></div>
+          <div><dt>初回</dt><dd class="ko-stat-date">{formatShortDate(first.data.eventDate!)}</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="container ko-body">
+      <details class="ko-rules">
+        <summary>ルール</summary>
+        <div class="prose">
+          <Rules />
+        </div>
+      </details>
+
+      <section aria-labelledby="ko-list-title">
+        <div class="ko-list-head">
+          <h2 id="ko-list-title">開催一覧</h2>
+          <p class="ko-result" aria-live="polite"><span data-result-count>{events.length}</span> 回</p>
+        </div>
+
+        <div class="ko-filters" data-filters>
+          <div class="ko-filter-row">
+            <span class="ko-filter-label">会場</span>
+            <div class="ko-chips" data-place-chips>
+              <button type="button" class="ko-chip is-active" data-place="">すべて</button>
+              {
+                places.map(([place, count], i) => (
+                  <button type="button" class="ko-chip" data-place={place} hidden={i >= PLACE_CHIPS_VISIBLE ? true : undefined} data-extra={i >= PLACE_CHIPS_VISIBLE ? "" : undefined}>
+                    {place}
+                    <span>{count}</span>
+                  </button>
+                ))
+              }
+              {places.length > PLACE_CHIPS_VISIBLE && (
+                <button type="button" class="ko-chip ko-chip-more" data-more-places>
+                  ほか {places.length - PLACE_CHIPS_VISIBLE} か所
+                </button>
+              )}
+            </div>
+          </div>
+          <div class="ko-filter-row">
+            <span class="ko-filter-label">年</span>
+            <div class="ko-chips">
+              <button type="button" class="ko-chip is-active" data-year="">すべて</button>
+              {years.map((year) => <button type="button" class="ko-chip" data-year={year}>{year}年</button>)}
+            </div>
+          </div>
+          <div class="ko-filter-row">
+            <label class="ko-filter-label" for="ko-player">参加者</label>
+            <div class="ko-player">
+              <input id="ko-player" type="search" list="ko-player-list" placeholder="Minecraft のユーザー名" autocomplete="off" data-player />
+              <datalist id="ko-player-list">
+                {players.map(([name]) => <option value={name} />)}
+              </datalist>
+            </div>
+            <label class="ko-sort">
+              <span class="visually-hidden">並び順</span>
+              <select data-sort>
+                <option value="new">新しい順</option>
+                <option value="old">古い順</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <ol class="ko-grid" data-grid>
+          {
+            events.map((e, i) => {
+              const src = thumbnailOf(e);
+              const no = events.length - i;
+              return (
+                <li
+                  class="ko-card"
+                  data-no={no}
+                  data-place={e.data.eventPlace ?? ""}
+                  data-year={yearOf(e.data.eventDate!)}
+                  data-players={e.data.participants.join("\n").toLowerCase()}
+                >
+                  <a href={`/articles/${e.id}/`} class="ko-card-link">
+                    <div class="ko-card-media">
+                      {src ? (
+                        <ResponsiveImg src={src} sizes="(min-width: 1000px) 340px, (min-width: 640px) 50vw, 100vw" loading={i < 6 ? "eager" : "lazy"} />
+                      ) : (
+                        <div class="ko-card-noimg" aria-hidden="true">🏃</div>
+                      )}
+                      <span class="ko-card-no">#{no}</span>
+                    </div>
+                    <div class="ko-card-body">
+                      <time datetime={e.data.eventDate!.toISOString()}>{formatShortDate(e.data.eventDate!)}</time>
+                      <h3>{e.data.title}</h3>
+                    </div>
+                  </a>
+                  <div class="ko-card-foot">
+                    {e.data.eventPlace && (
+                      <button type="button" class="ko-card-place" data-pick-place={e.data.eventPlace} title="この会場で絞り込む">
+                        📍 {e.data.eventPlace}
+                      </button>
+                    )}
+                    {e.data.participants.length > 0 && (
+                      <span class="ko-card-people">{e.data.participants.length}人参加</span>
+                    )}
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ol>
+        <p class="ko-empty" data-empty hidden>条件に合う開催はありません。</p>
+      </section>
+
+      <section class="ko-players" aria-labelledby="ko-players-title">
+        <h2 id="ko-players-title">よく参加している人</h2>
+        <ol class="ko-ranking">
+          {
+            players.slice(0, 12).map(([name, count]) => (
+              <li>
+                <button type="button" data-pick-player={name}>
+                  <span class="ko-rank-name">{name}</span>
+                  <span class="ko-rank-count">{count}回</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const grid = document.querySelector<HTMLElement>("[data-grid]");
+    const cards = [...document.querySelectorAll<HTMLElement>(".ko-card")];
+    const countEl = document.querySelector<HTMLElement>("[data-result-count]");
+    const emptyEl = document.querySelector<HTMLElement>("[data-empty]");
+    const playerInput = document.querySelector<HTMLInputElement>("[data-player]");
+    const sortSelect = document.querySelector<HTMLSelectElement>("[data-sort]");
+    const placeButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-place]")].filter((b) => b.classList.contains("ko-chip"));
+    const yearButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-year]")].filter((b) => b.classList.contains("ko-chip"));
+
+    const state = { place: "", year: "", player: "", sort: "new" };
+
+    const readUrl = () => {
+      const params = new URLSearchParams(location.search);
+      state.place = params.get("place") ?? "";
+      state.year = params.get("year") ?? "";
+      state.player = params.get("player") ?? "";
+      state.sort = params.get("sort") === "old" ? "old" : "new";
+    };
+
+    const writeUrl = () => {
+      const params = new URLSearchParams();
+      if (state.place) params.set("place", state.place);
+      if (state.year) params.set("year", state.year);
+      if (state.player) params.set("player", state.player);
+      if (state.sort === "old") params.set("sort", "old");
+      const query = params.toString();
+      history.replaceState(null, "", query ? `?${query}` : location.pathname);
+    };
+
+    const showAllPlaces = () => {
+      for (const b of document.querySelectorAll<HTMLElement>("[data-extra]")) b.hidden = false;
+      document.querySelector<HTMLElement>("[data-more-places]")?.remove();
+    };
+
+    const apply = () => {
+      const player = state.player.trim().toLowerCase();
+      let shown = 0;
+      for (const card of cards) {
+        const ok =
+          (!state.place || card.dataset.place === state.place) &&
+          (!state.year || card.dataset.year === state.year) &&
+          (!player || (card.dataset.players ?? "").split("\n").some((p) => p.includes(player)));
+        card.hidden = !ok;
+        if (ok) shown++;
+      }
+      const sorted = [...cards].sort((a, b) =>
+        state.sort === "old" ? Number(a.dataset.no) - Number(b.dataset.no) : Number(b.dataset.no) - Number(a.dataset.no),
+      );
+      grid?.append(...sorted);
+      if (countEl) countEl.textContent = String(shown);
+      if (emptyEl) emptyEl.hidden = shown > 0;
+      for (const b of placeButtons) b.classList.toggle("is-active", (b.dataset.place ?? "") === state.place);
+      for (const b of yearButtons) b.classList.toggle("is-active", (b.dataset.year ?? "") === state.year);
+      if (state.place && placeButtons.some((b) => b.dataset.place === state.place && b.hidden)) showAllPlaces();
+      if (playerInput && playerInput.value !== state.player) playerInput.value = state.player;
+      if (sortSelect) sortSelect.value = state.sort;
+      writeUrl();
+    };
+
+    for (const b of placeButtons) b.addEventListener("click", () => { state.place = b.dataset.place ?? ""; apply(); });
+    for (const b of yearButtons) b.addEventListener("click", () => { state.year = b.dataset.year ?? ""; apply(); });
+    document.querySelector("[data-more-places]")?.addEventListener("click", showAllPlaces);
+    playerInput?.addEventListener("input", () => { state.player = playerInput.value; apply(); });
+    sortSelect?.addEventListener("change", () => { state.sort = sortSelect.value; apply(); });
+
+    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-pick-place]")) {
+      b.addEventListener("click", () => {
+        state.place = b.dataset.pickPlace ?? "";
+        apply();
+        document.querySelector("[data-filters]")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-pick-player]")) {
+      b.addEventListener("click", () => {
+        state.player = b.dataset.pickPlayer ?? "";
+        apply();
+        document.querySelector("[data-filters]")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    readUrl();
+    apply();
+  </script>
+</BaseLayout>

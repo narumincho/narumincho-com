@@ -42,28 +42,6 @@
   padding: 64px 0 56px;
 }
 
-.home-hero-glow {
-  position: absolute;
-  inset: -30% -10% auto;
-  height: 140%;
-  background:
-    radial-gradient(40% 50% at 20% 30%, #38bdf833, #00000000 70%),
-    radial-gradient(35% 45% at 80% 20%, #818cf833, #00000000 70%),
-    radial-gradient(30% 40% at 70% 80%, #fb718526, #00000000 70%);
-  filter: blur(20px);
-  animation: glow-drift 18s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-@keyframes glow-drift {
-  from {
-    transform: translate3d(-3%, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3%, 4%, 0) scale(1.08);
-  }
-}
-
 .home-hero-inner {
   position: relative;
   display: grid;
@@ -98,10 +76,7 @@
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  background: linear-gradient(120deg, #ffffff 30%, #7dd3fc 70%, #c4b5fd);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: #00000000;
+  color: #ffffff;
 }
 
 .home-hero-author {
@@ -236,9 +211,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, #0b0a12f2 0%, #0b0a12cc 40%, #0b0a1233 75%, #0b0a1200),
-    linear-gradient(0deg, #0b0a12e6, #0b0a1200 60%);
+  /* 画像の上の文字を読めるようにする暗い重ね */
+  background: linear-gradient(90deg, #0b0a12f2 0%, #0b0a12b3 45%, #0b0a1200 80%);
 }
 
 .oni-banner-body {
@@ -257,10 +231,7 @@
   font-weight: 900;
   line-height: 1.1;
   letter-spacing: -0.01em;
-  background: linear-gradient(100deg, #ffffff 20%, #fecdd3 60%, var(--oni-warm));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: #00000000;
+  color: #ffffff;
   margin-bottom: 14px;
 }
 
@@ -311,7 +282,7 @@
 }
 
 .btn-oni {
-  background: linear-gradient(120deg, var(--oni-strong), var(--oni-warm));
+  background: var(--oni-strong);
   color: #ffffff;
   box-shadow: 0 6px 20px -6px #f43f5ecc;
 }
@@ -322,80 +293,41 @@
   box-shadow: 0 10px 26px -6px #f43f5ee6;
 }
 
-.btn-ghost {
-  background: #ffffff14;
-  color: #ffffff;
-  border: 1px solid #ffffff33;
-  backdrop-filter: blur(8px);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.btn-ghost:hover {
-  background: #ffffff26;
-  color: #ffffff;
-}
-
-/* 横スクロールの開催一覧 */
-.oni-strip-head {
+/* 最近の開催 (最新 3 回) */
+.oni-latest-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
   margin: 36px 0 14px;
 }
 
-.oni-strip-head h3 {
+.oni-latest-head h3 {
   font-size: 1.15rem;
   font-weight: 700;
 }
 
-.strip-controls {
-  display: none;
-  gap: 8px;
-}
-
-@media (min-width: 768px) {
-  .strip-controls {
-    display: flex;
-  }
-}
-
-.strip-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font-size: 1.4rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.strip-btn:hover {
-  border-color: var(--oni);
+.oni-all-link {
+  font-weight: 600;
   color: var(--oni);
+  white-space: nowrap;
 }
 
-.oni-strip {
+.oni-all-link:hover {
+  color: #fda4af;
+}
+
+.oni-latest {
   list-style: none;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(78%, 260px);
   gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 4px 4px 18px;
-  margin: 0 -4px;
-  scrollbar-width: thin;
-  scrollbar-color: #fb718566 #00000000;
+  grid-template-columns: 1fr;
 }
 
-.oni-card {
-  scroll-snap-align: start;
+@media (min-width: 640px) {
+  .oni-latest {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .oni-card > a {
@@ -482,19 +414,6 @@
   color: var(--text-secondary);
 }
 
-.oni-card-more > a {
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 200px;
-  background: linear-gradient(140deg, #f43f5e26, #fb923c1a);
-  border-color: #fb718540;
-  font-weight: 700;
-  color: #fecdd3;
-  text-align: center;
-  padding: 20px;
-}
-
 .oni-since {
   color: var(--text-muted);
   font-size: 0.85rem;
@@ -544,7 +463,7 @@
   align-items: flex-end;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
-  background: linear-gradient(140deg, #1e2942, #111726);
+  background: var(--bg-secondary);
   color: #ffffff;
 }
 
@@ -660,7 +579,7 @@
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: linear-gradient(140deg, #1e2942, #111726);
+  background: var(--bg-secondary);
 }
 
 .app-card-media img {
@@ -886,7 +805,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-hero-glow,
   .collage-item {
     animation: none;
   }

@@ -1,0 +1,466 @@
+/* マイクラ 隠れ鬼の一覧ページ */
+
+.ko {
+  --oni: #fb7185;
+  --oni-strong: #f43f5e;
+  --oni-soft: #f43f5e1f;
+  padding-bottom: 80px;
+}
+
+.ko .container {
+  max-width: 1120px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- ヘッダー ---------- */
+.ko-hero {
+  padding: 48px 0 32px;
+  border-bottom: 1px solid var(--border-color);
+  background: #120d16;
+}
+
+.ko-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--oni);
+}
+
+.ko-title {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900;
+  line-height: 1.15;
+  margin: 4px 0 12px;
+}
+
+.ko-lead {
+  max-width: 640px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+
+.ko-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ko-stats > div {
+  min-width: 110px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.ko-stats dt {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.ko-stats dd {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.ko-stats b {
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin-right: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ko-stats .ko-stat-date {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 2.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ko-body {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding-top: 32px;
+}
+
+/* ---------- ルール ---------- */
+.ko-rules {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.ko-rules > summary {
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 700;
+}
+
+.ko-rules .prose {
+  padding: 0 18px 18px;
+}
+
+/* ---------- 一覧 ---------- */
+.ko-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.ko-list-head h2,
+.ko-players h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.ko-result {
+  color: var(--text-secondary);
+}
+
+.ko-result span {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.ko-filters {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: #0e131ff2;
+  backdrop-filter: blur(10px);
+  scroll-margin-top: 12px;
+}
+
+.ko-filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ko-filter-label {
+  flex-shrink: 0;
+  width: 3.5em;
+  padding-top: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ko-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ko-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: #ffffff08;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.ko-chip span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.ko-chip:hover {
+  border-color: #fb718580;
+  color: var(--text-primary);
+}
+
+.ko-chip.is-active {
+  background: var(--oni-strong);
+  border-color: var(--oni-strong);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ko-chip.is-active span {
+  color: #ffffffcc;
+}
+
+.ko-chip-more {
+  border-style: dashed;
+}
+
+.ko-player {
+  flex: 1;
+  max-width: 320px;
+}
+
+.ko-player input,
+.ko-sort select {
+  width: 100%;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: #ffffff0a;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.ko-player input:focus,
+.ko-sort select:focus {
+  outline: 2px solid #fb718599;
+  outline-offset: 1px;
+}
+
+.ko-sort {
+  margin-left: auto;
+}
+
+.ko-grid {
+  list-style: none;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .ko-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1000px) {
+  .ko-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.ko-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease;
+}
+
+.ko-card:hover {
+  transform: translateY(-3px);
+  border-color: #fb718566;
+}
+
+.ko-card-link {
+  display: block;
+  color: var(--text-primary);
+}
+
+.ko-card-link:hover {
+  color: var(--text-primary);
+}
+
+.ko-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #1f1420;
+}
+
+.ko-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ko-card:hover .ko-card-media img {
+  transform: scale(1.05);
+}
+
+.ko-card-noimg {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  font-size: 2.2rem;
+}
+
+.ko-card-no {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  background: #0b0a12d9;
+  color: #fecdd3;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ko-card-body {
+  padding: 12px 14px 6px;
+}
+
+.ko-card-body time {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--oni);
+  font-variant-numeric: tabular-nums;
+}
+
+.ko-card-body h3 {
+  font-size: 1rem;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.ko-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 14px;
+  margin-top: auto;
+}
+
+.ko-card-place {
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid #fb718540;
+  background: var(--oni-soft);
+  color: #fecdd3;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ko-card-place:hover {
+  border-color: var(--oni);
+}
+
+.ko-card-people {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ko-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* ---------- よく参加している人 ---------- */
+.ko-ranking {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  margin-top: 14px;
+  counter-reset: rank;
+}
+
+.ko-ranking li {
+  counter-increment: rank;
+}
+
+.ko-ranking button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ko-ranking button::before {
+  content: counter(rank);
+  width: 1.6em;
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ko-ranking button:hover {
+  border-color: #fb718566;
+}
+
+.ko-rank-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ko-rank-count {
+  font-size: 0.78rem;
+  color: var(--oni);
+  font-weight: 700;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 639px) {
+  .ko-filter-row {
+    flex-wrap: wrap;
+  }
+
+  .ko-filter-label {
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .ko-filters {
+    position: static;
+  }
+
+  .ko-sort {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ko-card,
+  .ko-card-media img {
+    transition: none;
+  }
+}

@@ -3,3 +3,4 @@ dist/
 .astro/
 .wrangler/
 r2-upload/
+public/thumbs/

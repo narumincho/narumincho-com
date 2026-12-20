@@ -1,7 +1,9 @@
 // @ts-check
+import { satteri } from "@astrojs/markdown-satteri";
 import { defineConfig } from "astro/config";
 import fs from "node:fs";
 import path from "node:path";
+import { responsiveImage } from "./src/lib/thumbs.mjs";
 
 /**
  * 開発サーバーでも Cloudflare Workers Static Assets と同じように
@@ -38,10 +40,40 @@ const publicHtmlResolve = () => ({
   },
 });
 
+/**
+ * 記事の Markdown の中の画像に、縮小画像の srcset と幅・高さを付ける。
+ * Notion から移植した記事の画像は HTML のまま書かれていて、Sätteri では
+ * raw ノード (HTML の文字列) として渡されるので、文字列の中の <img> を書き換える
+ * @type {import("satteri").HastPluginDefinition}
+ */
+const responsiveImagesPlugin = {
+  name: "responsive-images",
+  raw(node) {
+    if (!node.value.includes("<img")) return;
+    const value = node.value.replace(
+      /(class="gallery-card">)?<img src="([^"]+)"([^>]*)>/g,
+      (whole, galleryCard = "", src, attrs) => {
+        if (attrs.includes("srcset=")) return whole;
+        const img = responsiveImage(src);
+        if (!img.srcset) return whole;
+        const sizes = galleryCard
+          ? "(min-width: 800px) 240px, 45vw"
+          : "(min-width: 800px) 760px, calc(100vw - 40px)";
+        const size = attrs.includes("width=") ? "" : ` width="${img.width}" height="${img.height}"`;
+        return `${galleryCard}<img src="${src}" srcset="${img.srcset}" sizes="${sizes}"${size}${attrs}>`;
+      },
+    );
+    if (value !== node.value) return { ...node, value };
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://narumincho.com",
   vite: {
     plugins: [publicHtmlResolve()],
+  },
+  markdown: {
+    processor: satteri({ hastPlugins: [responsiveImagesPlugin] }),
   },
 });
