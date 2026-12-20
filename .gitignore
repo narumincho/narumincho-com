@@ -1,5 +1,1 @@
-_fresh/
 node_modules/
-vendor/
-.wrangler/
-.DS_Store
