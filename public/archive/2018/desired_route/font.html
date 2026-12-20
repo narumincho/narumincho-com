@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>漢字の表示とフォント | ナルミンチョの創作記録</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="shortcut icon" href="../image/icon.png">
+<main>
+  <header>
+    <a href="../index.html"><img alt="ナルミンチョの創作記録のロゴ" src="../image/header.svg"></a>
+  </header>
+  <h1>漢字の表示とフォント</h1>
+  <div class="date">2015年9月22日</div>
+  <h2>漢字表示処理を自作する理由</h2>
+  <p>
+    プチコン3号は、文字が小さいです。 こんな小さな文字を見ていると目が疲れてきます。 それと漢字が表示さませんでした。 (今はプチコン3号の更新により美咲フォントによってJIS第1水準相当までの漢字が表示される)
+    <br>
+    <img class="auto" src="image/font_petitcom3.jpg" alt="プチコンの標準フォント">
+  </p>
+  <h2>経緯</h2>
+  <p>
+    そこで、16x16の1マスに手書きで文字を書いて、BGで表示することにしました。 (グラフィック面に書いてもいいのですが、グラフィックは速度が遅いため使いませんでした)
+    <br>
+    <img class="auto" src="image/font_freehand.jpg" alt="BGでのウィンドウ表示(手書き)">
+  </p>
+  <p>
+    もちろんダメダメなので、MicrosoftWordのMSゴッシクで50音を入力して、コピーし、 ペイントに貼り付けて、パソコンの画面を見ながら、フォントを入力しました。
+    <br>
+    <img class="auto" src="image/paint.png" alt="ペイントの表示">
+    <img class="auto" src="image/font_message.jpg" alt="BGでのウィンドウ表示(MSゴッシク)">
+  </p>
+  <p>
+    しかし、BGでやると1文字1文字の色を変えられないので、 スプライトを使うことにしました。 (BGCOLOR命令で、できそうだが1チップごとの指定ではない。 レイヤーを何枚か使えばできなくもないが、 あんまりウィンドウにBGを何枚も使いたくなかった。)
+    <br>
+    <img class="auto" src="image/font_sprite.jpg" alt="スプライトでのウィンドウ表示">
+  </p>
+  <p>
+    が、この方法だと、文字の種類がGRP4の512x512のサイズに左右されてしまい 他の画像との調整も含めて、160種類の漢字しか使えませんでした。
+    <img class="auto" src="image/font_data.jpg" alt="GRP4の文字領域">
+  </p>
+  <p>
+    そこで、ほしけんさんの
+    <a href="http://wiki.hosiken.jp/petc3gou/?Toukou%2F%A5%D7%A5%C1%A5%B3%A5%F3%B4%C1%BB%FA%A5%E9%A5%A4%A5%D6%A5%E9%A5%EA">
+    プチコン漢字表示ライブラリ
+   </a> を使うことになりました。 このライブラリは素晴らしく、 フォントデータはテキスト形式なので、 GRPを使わず、JIS第2水準までの漢字が扱えます。 ですが、グラフィック面に直接書くタイプなので、改造をし、 ひらがなカタカナはGRP4に最初から書いておき、 漢字が、必要になったらGRP4に書いて、スプライトで使うようにしました。 うまく漢字を分担させる機能もあり、普通に使うよりも速度が上がっていると思います。
+  </p>
+  <div class="miiverse-post" lang="ja" data-miiverse-cite="https://miiverse.nintendo.net/posts/AYIHAAAEAABEVRTpX5d9oQ" data-miiverse-embedded-version="1"></div>
+  <script async src="https://miiverse.nintendo.net/js/embedded.min.js" charset="utf-8"></script>
+  <p>
+    漢字表示ライブラリには、 沢山のフォントとエフェクトをサポートしていますが、 東雲ゴシック16を右にずらした 影つきの書体のみを使用することにしました。 また、東雲フォントはパブリックドメインなので、 著作権に心配することもなくなりました。
+  </p>
+  <h2>その後の発展</h2>
+  <p>
+    今回のRPGでは、フォントの処理方法は、これに決定しましたが、 また作ることがあれば、複数のサイズのフォントを扱えるようにしたいです。 (SPSCALE命令でもできなくはないが、縮小すると輪郭がギザギザして見える)
+  </p>
+  <hr>
+  <div id="return-home">
+    <a href="../index.html">ホームに戻る</a>
+  </div>
+</main>
+<footer>© 2015-2017 narumincho</footer>
+
+</html>

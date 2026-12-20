@@ -20,4 +20,10 @@ npm run preview  # ビルドして wrangler dev で Workers 上と同じ配信�
 npm run deploy   # ビルドして Cloudflare Workers にデプロイ
 ```
 
-コンテンツは `src/data/siteData.ts`、ページは `src/pages/index.astro` で管理しています
+## コンテンツ
+
+- `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名が `/articles/<id>/` になる)
+- `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
+- `public/archive/2018/`: 2018 年のサイト (R2 から移植)
+- `public/assets/`: 旧 narumincho.com の画像 (記事から参照)
+- `src/data/siteData.ts`: プロフィール・アカウント・プチコン関連のリンク

@@ -1,0 +1,70 @@
+---
+import { siteData } from "../data/siteData.ts";
+import "../styles/style.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const { title, description = siteData.description, image = "/icon.png" } =
+  Astro.props;
+const fullTitle = title ? `${title} | ${siteData.title}` : siteData.title;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
+const isTop = Astro.url.pathname === "/";
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content={isTop ? "website" : "article"} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@naru_mincho" />
+  </head>
+  <body>
+    {
+      !isTop && (
+        <nav class="site-nav">
+          <div class="container site-nav-inner">
+            <a href="/" class="site-nav-home">
+              <img src="/icon.png" alt="" width="28" height="28" />
+              {siteData.title}
+            </a>
+          </div>
+        </nav>
+      )
+    }
+
+    <slot />
+
+    <footer>
+      <div class="container">
+        <div class="footer-links">
+          {
+            siteData.accounts.map((account) => (
+              <a href={account.url} target="_blank" rel="noopener noreferrer">
+                {account.id === "notion" ? "Notion" : account.name}
+              </a>
+            ))
+          }
+          <a href="/archive/2018/">2018年のサイト</a>
+        </div>
+        <p>&copy; ナルミンチョ. All rights reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -11,14 +11,6 @@ export interface ArchiveArticle {
   url: string;
 }
 
-export interface WebAppItem {
-  id: string;
-  title: string;
-  description?: string;
-  url: string;
-  notionPageId?: string;
-}
-
 export interface PeticomProject {
   id: string;
   title: string;
@@ -27,11 +19,6 @@ export interface PeticomProject {
   articles: ArchiveArticle[];
 }
 
-export interface NotionArticleItem {
-  title: string;
-  tag?: string;
-  date?: string;
-}
 
 export const siteData = {
   title: "ナルミンチョの創作記録",
@@ -88,64 +75,8 @@ export const siteData = {
     },
   ] as AccountLink[],
 
-  // ✨ ナルミンチョが作った Webアプリなど (Notion 掲載の 8 件)
-  webApps: [
-    {
-      id: "deno-vscode",
-      title: "Deno で VSCode 拡張機能を作れるライブラリ",
-      description:
-        "Rust の SWC で公式の d.ts ファイルのコードを解析し構築している",
-      url: "https://jsr.io/@narumincho/vscode",
-      notionPageId: "Deno-VSCode-c926691c13224b8980f8d5cf30062794",
-    },
-    {
-      id: "definy",
-      title: "代数的データ型をサポートしたビジュアルプログラミング言語 definy",
-      url: "https://definy.app/?hl=ja",
-      notionPageId: "definy-06a613db71624fd09a8682c898e2011b",
-    },
-    {
-      id: "cop4k",
-      title: "重力星",
-      url: "https://cop4k.csb.app/",
-      notionPageId: "9b2d50b0d7d34f9883ced2c99f618ee0",
-    },
-    {
-      id: "tsukumart",
-      title: "つくマート",
-      url: "https://tsukumart.com/",
-      notionPageId: "2a3806b3761c4ce7a81d74be0731eaac",
-    },
-    {
-      id: "ue45oh",
-      title: "2桁掛け算暗算トレーニング",
-      url: "https://ue45oh.csb.app/",
-      notionPageId: "2-e7241c01cca44fde800b4c1b404e5efd",
-    },
-    {
-      id: "vscode-definy",
-      title: "VSCode 拡張機能版 definy",
-      description:
-        "definy は シンプルさを重視した新しいプログラミング言語です. まだまだ開発中であり, できることは限られます. 上のコードを書いた状態で, add にマウスをホバーすると評価結果を見ることができます.",
-      url:
-        "https://marketplace.visualstudio.com/items?itemName=narumincho.definy",
-      notionPageId: "VSCode-definy-1e0f2d2c58a44c6dbfb53473d16ae352",
-    },
-    {
-      id: "nonogram",
-      title: "narumincho nonogram | お絵かきロジックを解いてくれるアプリ",
-      url: "https://nonogram.narumincho.com/",
-      notionPageId: "narumincho-nonogram-0aedef5cb5d942799bda754ebb96b3a5",
-    },
-    {
-      id: "image-color-canvas-world",
-      title: "アップロードした画像の色に合わせて自動で配置するサイト",
-      url: "https://image-color-canvas-world.deno.dev/",
-      notionPageId: "88789a08cd7e49d5b84ae04e72a24b94",
-    },
-  ] as WebAppItem[],
 
-  // 2018年サイトの創作記録
+  // 2018年サイトの創作記録 (public/archive/2018)
   peticomProjects: [
     {
       id: "desired-route",
@@ -155,43 +86,35 @@ export const siteData = {
       articles: [
         {
           title: "ウィンドウの挙動",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/desired_route/window.html",
+          url: "/archive/2018/desired_route/window",
         },
         {
           title: "漢字の表示",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/desired_route/font.html",
+          url: "/archive/2018/desired_route/font",
         },
         {
           title: "リストの選択の挙動",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/desired_route/list.html",
+          url: "/archive/2018/desired_route/list",
         },
         {
           title: "GUIの配色",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/desired_route/guicolor.html",
+          url: "/archive/2018/desired_route/guicolor",
         },
         {
           title: "エンカウント",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/desired_route/encount.html",
+          url: "/archive/2018/desired_route/encount",
         },
         {
           title: "入力の挙動",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/desired_route/input.html",
+          url: "/archive/2018/desired_route/input",
         },
         {
           title: "Excelでのデータ作成",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/desired_route/excel.html",
+          url: "/archive/2018/desired_route/excel",
         },
         {
           title: "星の図形",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/desired_route/star.html",
+          url: "/archive/2018/desired_route/star",
         },
       ],
     },
@@ -203,205 +126,19 @@ export const siteData = {
       articles: [
         {
           title: "対応している文字",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/npime/char.html",
+          url: "/archive/2018/npime/char",
         },
         {
           title: "変換プログラム",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/npime/convert_prg.html",
+          url: "/archive/2018/npime/convert_prg",
         },
       ],
     },
     {
       id: "gladsheim",
       title: "Gladsheim",
-      description: "Gladsheim の制作記録。",
-      articles: [
-        {
-          title: "Gladsheim2018-07",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/Gladsheim/201807/index.html",
-        },
-        {
-          title: "Gladsheim2018-08",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/Gladsheim/201808/index.html",
-        },
-        {
-          title: "Gladsheim2018-09",
-          url:
-            "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/Gladsheim/201809/index.html",
-        },
-      ],
+      description: "Gladsheim の制作記録。当時のページは残っていません。",
+      articles: [],
     },
   ] as PeticomProject[],
-
-  // 📝 ナルミンチョが書いた 記事 (Notion 掲載の 33 件)
-  notionArticles: [
-    {
-      title: "もりぱ 2026年福袋の旅",
-      tag: "⛏️ Minecraft",
-      date: "August 16, 2026",
-    },
-    {
-      title: "隠れ鬼 開催歴",
-      tag: "⛏️ Minecraft",
-      date: "December 13, 2025",
-    },
-    {
-      title: "もりのパーティー! 地上絵",
-      tag: "⛏️ Minecraft",
-      date: "November 5, 2024",
-    },
-    {
-      title: "Blender で 十二・十二面体 を作る",
-      tag: "Blender",
-      date: "March 19, 2025",
-    },
-    {
-      title: "バズクリワールド 2.0",
-      tag: "⛏️ Minecraft",
-      date: "May 3, 2023",
-    },
-    {
-      title: "Minecraft のクラウド exaroton 試してみた",
-      tag: "⛏️ Minecraft",
-      date: "September 10, 2024",
-    },
-    {
-      title: "PowerShell で指定したポートを使っているプロセスを特定する",
-      tag: "PowerShell",
-      date: "February 3, 2023",
-    },
-    {
-      title: "DESIRED Route のコード",
-      tag: "DESIRED Route",
-      date: "December 7, 2022",
-    },
-    {
-      title:
-        "Unity で VRoid Studio の キャラクターを FBXに変換せずに Mixamo のアニメーションで動かす",
-      tag: "Unity",
-      date: "November 5, 2022",
-    },
-    {
-      title: "definy について 考えていること",
-      tag: "definy",
-      date: "December 7, 2022",
-    },
-    {
-      title: "JS, TS, Deno ハンズオン資料",
-      tag: "TypeScript",
-      date: "December 12, 2022",
-    },
-    {
-      title: "音階の面白い表現を紹介",
-      date: "September 22, 2022",
-    },
-    {
-      title: "Slack 未読パターン",
-      date: "July 13, 2022",
-    },
-    {
-      title: "HIDELIKE GB のフォントを作った",
-      tag: "font, プチコン",
-      date: "July 26, 2024",
-    },
-    {
-      title: "definy が改善すること",
-      tag: "definy",
-      date: "May 5, 2022",
-    },
-    {
-      title: "クッキーラン キャロット味クッキー が かわいい",
-      tag: "クッキーラン",
-      date: "May 5, 2022",
-    },
-    {
-      title: "DESIRED Routeについて",
-      tag: "DESIRED Route",
-      date: "September 9, 2025",
-    },
-    {
-      title: "メッセージウィンドウの話",
-      tag: "DESIRED Route, UI",
-      date: "February 6, 2026",
-    },
-    {
-      title: "DESIRED RouteとNPIMEのフォントの描画処理",
-      tag: "font, DESIRED Route",
-      date: "February 6, 2026",
-    },
-    {
-      title: "星の図形について",
-      tag: "DESIRED Route",
-      date: "May 5, 2022",
-    },
-    {
-      title: "DESIRED Routeに登場する予定だった敵モンスター",
-      tag: "DESIRED Route",
-      date: "May 5, 2022",
-    },
-    {
-      title: "アドベントカレンダー 20歳の-遺書- ナルミンチョ版",
-      tag: "Advent Calendar, definy, DESIRED Route",
-      date: "May 5, 2022",
-    },
-    {
-      title: "型システムと協力して世界を構築する",
-      tag: "Advent Calendar",
-      date: "May 5, 2022",
-    },
-    {
-      title: "Nプチコン漢字入力(N Petitcom IME)",
-      tag: "プチコン, font",
-      date: "March 5, 2023",
-    },
-    {
-      title: "モンスターとのエンカウントについて",
-      tag: "DESIRED Route",
-      date: "May 5, 2022",
-    },
-    {
-      title: "UIの配色",
-      tag: "UI, DESIRED Route",
-      date: "May 5, 2022",
-    },
-    {
-      title: "リストUIのボタン操作の挙動",
-      tag: "UI, DESIRED Route",
-      date: "May 5, 2022",
-    },
-    {
-      title: "単体SVGと埋め込みSVG",
-      tag: "SVG",
-      date: "May 5, 2022",
-    },
-    {
-      title: "SVGの基本",
-      tag: "SVG",
-      date: "May 5, 2022",
-    },
-    {
-      title:
-        "PowerShell で フォルダ内のファイルに対して 再帰的にコマンドを実行する",
-      tag: "PowerShell",
-      date: "May 5, 2022",
-    },
-    {
-      title: "Notion のデータベスでランダムに1つだけ表示する方法",
-      tag: "Notion",
-      date: "May 5, 2022",
-    },
-    {
-      title: "definy 識別子の仕様",
-      tag: "definy",
-      date: "May 5, 2022",
-    },
-    {
-      title: "M5Stack Narumincho Watch",
-      date: "June 14, 2023",
-    },
-  ] as NotionArticleItem[],
 };

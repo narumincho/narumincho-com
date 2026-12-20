@@ -597,3 +597,59 @@ footer {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ---------- 共通ナビ (トップ以外) ---------- */
+.site-nav {
+  border-bottom: 1px solid var(--border-color);
+  background: #090d16cc;
+  backdrop-filter: blur(12px);
+}
+
+.site-nav-inner {
+  display: flex;
+  align-items: center;
+  height: 56px;
+}
+
+.site-nav-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.site-nav-home img {
+  border-radius: 50%;
+}
+
+.page-main {
+  flex: 1;
+  padding-bottom: 64px;
+}
+
+a.notion-article-title {
+  display: block;
+}
+
+a.notion-article-title:hover {
+  color: var(--accent-cyan);
+  text-decoration: none;
+}
+
+.article-icon {
+  margin-right: 0.35em;
+}
+
+a.article-tag:hover {
+  text-decoration: none;
+  filter: brightness(1.2);
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+}

@@ -1,0 +1,84 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate, tagPath } from "../../lib/format.ts";
+import "../../styles/article.css";
+
+export async function getStaticPaths() {
+  const all = await getCollection("articles");
+  return all.map((article) => ({
+    params: { id: article.id },
+    props: {
+      article,
+      parent: all.find((a) => a.id === article.data.parent),
+    },
+  }));
+}
+
+const { article, parent } = Astro.props;
+const { Content } = await render(article);
+const { data } = article;
+const kindLabel = { article: "記事", webapp: "Webアプリ", subpage: "ページ" }[data.kind];
+const description = (article.body ?? "")
+  .replace(/<[^>]+>/g, " ")
+  .replace(/[#*`>\\_[\]()|-]+/g, " ")
+  .replace(/\s+/g, " ")
+  .trim()
+  .slice(0, 120);
+---
+
+<BaseLayout title={data.title} description={description || data.title} image={data.cover}>
+  {data.cover && <div class="article-cover"><img src={data.cover} alt="" /></div>}
+  <main class="container page-main">
+    <article class="article">
+      <header class="article-header">
+        {
+          parent && (
+            <a class="article-parent" href={`/articles/${parent.id}/`}>
+              ← {parent.data.icon} {parent.data.title}
+            </a>
+          )
+        }
+        {data.icon && <div class="article-header-icon">{data.icon}</div>}
+        {data.iconImage && <img class="article-header-icon-image" src={data.iconImage} alt="" />}
+        <h1 class="article-title">{data.title}</h1>
+        <div class="article-meta">
+          <span class="article-kind">{kindLabel}</span>
+          {data.tags.map((tag) => <a class="article-tag" href={tagPath(tag)}>{tag}</a>)}
+          <time datetime={data.createdAt.toISOString()}>作成 {formatDate(data.createdAt)}</time>
+          <time datetime={data.updatedAt.toISOString()}>更新 {formatDate(data.updatedAt)}</time>
+        </div>
+        {
+          data.url && (
+            <a href={data.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              アプリを開く
+            </a>
+          )
+        }
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+    </article>
+  </main>
+
+  <script>
+    // Notion の「目次」ブロックを見出しから組み立てる
+    for (const toc of document.querySelectorAll<HTMLElement>("[data-toc]")) {
+      const headings = document.querySelectorAll<HTMLHeadingElement>(".prose h2[id], .prose h3[id], .prose h4[id]");
+      const list = document.createElement("ul");
+      for (const h of headings) {
+        const li = document.createElement("li");
+        li.className = `toc-${h.tagName.toLowerCase()}`;
+        const a = document.createElement("a");
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent;
+        li.append(a);
+        list.append(li);
+      }
+      toc.append(list);
+    }
+  </script>
+</BaseLayout>

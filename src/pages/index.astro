@@ -1,34 +1,18 @@
 ---
+import { getCollection } from "astro:content";
+import ArticleList from "../components/ArticleList.astro";
 import { siteData } from "../data/siteData.ts";
-import "../styles/style.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
 
-const notionTopUrl =
-  "https://narumincho.notion.site/22961d0ee2924074a22ce37f405b941a";
-const archiveTopUrl =
-  "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/index.html";
-const iconUrl = new URL("/icon.png", Astro.site).href;
+const all = await getCollection("articles");
+const byOrder = (a: { data: { order: number } }, b: { data: { order: number } }) =>
+  a.data.order - b.data.order;
+const webApps = all.filter((a) => a.data.kind === "webapp").sort(byOrder);
+const articles = all.filter((a) => a.data.kind === "article").sort(byOrder);
+const tags = [...new Set(articles.flatMap((a) => a.data.tags))];
 ---
 
-<!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{siteData.title}</title>
-    <meta name="description" content={siteData.description} />
-    <link rel="icon" type="image/png" href="/icon.png" />
-    <link rel="apple-touch-icon" href="/icon.png" />
-    <link rel="canonical" href={siteData.url + "/"} />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={siteData.url + "/"} />
-    <meta property="og:title" content={siteData.title} />
-    <meta property="og:description" content={siteData.description} />
-    <meta property="og:image" content={iconUrl} />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:site" content="@naru_mincho" />
-  </head>
-  <body>
+<BaseLayout>
     <header class="hero">
       <div class="container">
         <div class="hero-avatar-wrapper">
@@ -72,42 +56,36 @@ const iconUrl = new URL("/icon.png", Astro.site).href;
             <h2 class="section-title">ナルミンチョが作った Webアプリなど</h2>
           </div>
           <p class="section-desc">
-            Notion ページに掲載されている Web アプリケーション一覧です。
+            これまでに作った Web アプリケーションなどの一覧です。
           </p>
         </div>
         <div class="cards-grid">
           {
-            siteData.webApps.map((app) => (
+            webApps.map((app) => (
               <article class="card">
                 <div class="card-header">
-                  <h3 class="card-title">{app.title}</h3>
+                  <h3 class="card-title">
+                    {app.data.icon && <span class="article-icon">{app.data.icon}</span>}
+                    {app.data.title}
+                  </h3>
                 </div>
-                {app.description && <p class="card-desc">{app.description}</p>}
                 <div class="card-links">
-                  <a
-                    href={app.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-primary"
-                  >
-                    アプリを開く
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M7 17l9.2-9.2M17 17V8H8" />
-                    </svg>
-                  </a>
-                  {app.notionPageId && (
+                  {app.data.url && (
                     <a
-                      href={`https://narumincho.notion.site/${app.notionPageId}`}
+                      href={app.data.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="btn btn-secondary"
+                      class="btn btn-primary"
                     >
-                      Notion ページ
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
+                      アプリを開く
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 17l9.2-9.2M17 17V8H8" />
                       </svg>
                     </a>
                   )}
+                  <a href={`/articles/${app.id}/`} class="btn btn-secondary">
+                    紹介ページ
+                  </a>
                 </div>
               </article>
             ))
@@ -161,12 +139,7 @@ const iconUrl = new URL("/icon.png", Astro.site).href;
                     <div class="archive-articles-title">当時の紹介・技術記事</div>
                     <div class="archive-article-tags">
                       {p.articles.map((art) => (
-                        <a
-                          href={art.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="archive-article-link"
-                        >
+                        <a href={art.url} class="archive-article-link">
                           {art.title}
                         </a>
                       ))}
@@ -185,12 +158,7 @@ const iconUrl = new URL("/icon.png", Astro.site).href;
               の当時のページはこちらから閲覧できます。
             </p>
           </div>
-          <a
-            href={archiveTopUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-secondary"
-          >
+          <a href="/archive/2018/" class="btn btn-secondary">
             当時のサイトを開く
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
@@ -206,56 +174,17 @@ const iconUrl = new URL("/icon.png", Astro.site).href;
             <h2 class="section-title">ナルミンチョが書いた 記事</h2>
           </div>
           <p class="section-desc">
-            Notion ページに記録されている記事（全 {siteData.notionArticles.length} 件）の一覧です。
+            これまでに書いた記事（全 {articles.length} 件）の一覧です。
           </p>
         </div>
+        <div class="tag-list">
+          {tags.map((tag) => <a class="article-tag" href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
+        </div>
         <div class="notion-articles-card">
-          <ul class="notion-articles-list">
-            {
-              siteData.notionArticles.map((art) => (
-                <li class="notion-article-item">
-                  <div class="notion-article-main">
-                    <span class="notion-article-title">{art.title}</span>
-                    <div class="notion-article-meta">
-                      {art.tag && <span class="article-tag">{art.tag}</span>}
-                      {art.date && <span class="article-date">{art.date}</span>}
-                    </div>
-                  </div>
-                </li>
-              ))
-            }
-          </ul>
-          <div style="margin-top: 20px; text-align: center;">
-            <a
-              href={notionTopUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-secondary"
-            >
-              Notion で記事を読む
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
-              </svg>
-            </a>
-          </div>
+          <ArticleList articles={articles} />
         </div>
       </section>
     </main>
-
-    <footer>
-      <div class="container">
-        <div class="footer-links">
-          {
-            siteData.accounts.map((account) => (
-              <a href={account.url} target="_blank" rel="noopener noreferrer">
-                {account.id === "notion" ? "Notion" : account.name}
-              </a>
-            ))
-          }
-        </div>
-        <p>&copy; ナルミンチョ. All rights reserved.</p>
-      </div>
-    </footer>
 
     <div class="toast" role="status" aria-live="polite"></div>
 
@@ -285,5 +214,4 @@ const iconUrl = new URL("/icon.png", Astro.site).href;
         });
       }
     </script>
-  </body>
-</html>
+</BaseLayout>
