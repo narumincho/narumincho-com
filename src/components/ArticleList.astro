@@ -15,7 +15,7 @@ const { articles } = Astro.props;
     articles.map((article) => (
       <li class="notion-article-item">
         <div class="notion-article-main">
-          <a class="notion-article-title" href={entryPath(article.id)}>
+          <a class="notion-article-title" href={entryPath(article)}>
             {article.data.icon && <span class="article-icon">{article.data.icon}</span>}
             {article.data.title}
           </a>

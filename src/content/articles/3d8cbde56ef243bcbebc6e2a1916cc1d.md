@@ -1,5 +1,6 @@
 ---
 title: "Nプチコン漢字入力(N Petitcom IME)"
+slug: "n-petitcom-ime"
 kind: article
 order: 29
 tags: ["プチコン","font"]

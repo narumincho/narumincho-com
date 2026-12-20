@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { siteData } from "../data/siteData.ts";
+import PlayerHeads from "../components/PlayerHeads.astro";
 import ResponsiveImg from "../components/ResponsiveImg.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
@@ -8,6 +9,7 @@ import {
   KAKURE_ONI_ID,
   KAKURE_ONI_PATH,
   newestFirst,
+  participantsOf,
   thumbnailOf,
   yearOf,
   type Entry,
@@ -16,6 +18,7 @@ import { formatDate, formatShortDate, tagPath } from "../lib/format.ts";
 import "../styles/home.css";
 
 const all = await getCollection("articles");
+const minecraftUsers = await getCollection("minecraftUsers");
 
 // 隠れ鬼
 const kakureOni = all.find((e) => e.id === KAKURE_ONI_ID);
@@ -24,7 +27,7 @@ const oniEvents = all
   .sort(newestFirst);
 const latestOni = oniEvents[0];
 const oniHeroImage = oniEvents.map(thumbnailOf).find(Boolean);
-const oniParticipants = new Set(oniEvents.flatMap((e) => e.data.participants));
+const oniParticipants = minecraftUsers.filter((user) => user.data.kakureOni.length > 0);
 const oniFirstYear = oniEvents.at(-1)?.data.eventDate
   ? yearOf(oniEvents.at(-1)!.data.eventDate!)
   : undefined;
@@ -58,7 +61,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
 <BaseLayout>
   <header class="home-hero">
     <div class="container home-hero-inner">
-      <div class="home-hero-text reveal">
+      <div class="home-hero-text">
         <div class="home-hero-id">
           <img src="/icon.png" alt="ナルミンチョのアイコン" class="home-hero-avatar" width="72" height="72" />
           <div>
@@ -89,7 +92,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
       <div class="home-hero-collage" aria-hidden="true">
         {
           heroImages.map(({ entry, src }, i) => (
-            <a href={entryPath(entry.id)} class={`collage-item collage-${i}`} tabindex="-1">
+            <a href={entryPath(entry)} class={`collage-item collage-${i}`} tabindex="-1">
               <ResponsiveImg src={src} sizes="340px" fetchpriority={i === 0 ? "high" : "auto"} />
             </a>
           ))
@@ -103,7 +106,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
       kakureOni && latestOni && (
         <section class="oni" id="kakure-oni" aria-labelledby="oni-title">
           <div class="container">
-            <div class="oni-banner reveal">
+            <div class="oni-banner">
               {oniHeroImage && <ResponsiveImg class="oni-banner-bg" src={oniHeroImage} sizes="(min-width: 1120px) 1080px, 100vw" />}
               <div class="oni-banner-body">
                 <span class="eyebrow">いま力を入れていること</span>
@@ -118,13 +121,13 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                   <div>
                     <dt>開催</dt>
                     <dd>
-                      <span class="stat-num" data-count={oniEvents.length}>{oniEvents.length}</span>回
+                      <span class="stat-num">{oniEvents.length}</span>回
                     </dd>
                   </div>
                   <div>
                     <dt>参加者</dt>
                     <dd>
-                      <span class="stat-num" data-count={oniParticipants.size}>{oniParticipants.size}</span>人
+                      <span class="stat-num">{oniParticipants.length}</span>人
                     </dd>
                   </div>
                   <div>
@@ -140,7 +143,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
               </div>
             </div>
 
-            <div class="oni-latest-head reveal">
+            <div class="oni-latest-head">
               <h3>最近の開催</h3>
               <a href={KAKURE_ONI_PATH} class="oni-all-link">
                 全 {oniEvents.length} 回の一覧へ <span aria-hidden="true">→</span>
@@ -151,8 +154,8 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                 oniEvents.slice(0, 3).map((e, i) => {
                   const src = thumbnailOf(e);
                   return (
-                    <li class="oni-card reveal" style={`--i: ${i}`}>
-                      <a href={entryPath(e.id)}>
+                    <li class="oni-card">
+                      <a href={entryPath(e)}>
                         <div class="oni-card-media">
                           {src ? <ResponsiveImg src={src} sizes="(min-width: 900px) 360px, 100vw" loading="lazy" /> : <div class="oni-card-noimg">🏃</div>}
                           <span class="oni-card-no">#{oniEvents.length - i}</span>
@@ -163,8 +166,11 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                           {e.data.eventPlace && e.data.eventPlace !== e.data.title && (
                             <span class="oni-card-place">📍 {e.data.eventPlace}</span>
                           )}
-                          {e.data.participants.length > 0 && (
-                            <span class="oni-card-people">{e.data.participants.length}人参加</span>
+                          {participantsOf(e, minecraftUsers).length > 0 && (
+                            <span class="oni-card-people">
+                              <PlayerHeads users={participantsOf(e, minecraftUsers)} variant="stack" max={8} />
+                              {participantsOf(e, minecraftUsers).length}人参加
+                            </span>
                           )}
                         </div>
                       </a>
@@ -181,7 +187,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
 
     <section class="home-section" id="recent" aria-labelledby="recent-title">
       <div class="container">
-        <div class="home-section-head reveal">
+        <div class="home-section-head">
           <span class="eyebrow">Recent</span>
           <h2 id="recent-title">最近の更新</h2>
         </div>
@@ -190,7 +196,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
             recent.map((e, i) => {
               const src = thumbnailOf(e);
               return (
-                <a href={entryPath(e.id)} class:list={["bento-item", "reveal", { "bento-large": i === 0, "has-image": src }]} style={`--i: ${i}`}>
+                <a href={entryPath(e)} class:list={["bento-item", { "bento-large": i === 0, "has-image": src }]}>
                   {src && <ResponsiveImg src={src} sizes={i === 0 ? "(min-width: 900px) 540px, 100vw" : "(min-width: 900px) 270px, 50vw"} loading={i < 3 ? "eager" : "lazy"} />}
                   <div class="bento-body">
                     <span class="bento-kind">{kindLabel(e)}</span>
@@ -210,22 +216,22 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
 
     <section class="home-section" id="web-apps" aria-labelledby="apps-title">
       <div class="container">
-        <div class="home-section-head reveal">
+        <div class="home-section-head">
           <span class="eyebrow">Web Apps</span>
           <h2 id="apps-title">ナルミンチョが作った Webアプリなど</h2>
         </div>
         <div class="app-grid">
           {
-            webApps.map((app, i) => {
+            webApps.map((app) => {
               const src = thumbnailOf(app);
               return (
-                <article class="app-card reveal" style={`--i: ${i % 4}`}>
-                  <a href={`/articles/${app.id}/`} class="app-card-media" tabindex="-1" aria-hidden="true">
+                <article class="app-card">
+                  <a href={entryPath(app)} class="app-card-media" tabindex="-1" aria-hidden="true">
                     {src ? <ResponsiveImg src={src} sizes="(min-width: 1000px) 270px, (min-width: 640px) 50vw, 100vw" loading="lazy" /> : <span class="app-card-noimg">{app.data.icon ?? "✨"}</span>}
                   </a>
                   <div class="app-card-body">
                     <h3>
-                      <a href={`/articles/${app.id}/`}>
+                      <a href={entryPath(app)}>
                         {app.data.icon && <span class="article-icon">{app.data.icon}</span>}
                         {app.data.title}
                       </a>
@@ -250,12 +256,12 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
 
     <section class="home-section" id="articles" aria-labelledby="articles-title">
       <div class="container">
-        <div class="home-section-head reveal">
+        <div class="home-section-head">
           <span class="eyebrow">Articles</span>
           <h2 id="articles-title">ナルミンチョが書いた 記事</h2>
           <p>これまでに書いた記事 全 {articles.length} 件</p>
         </div>
-        <div class="tag-filter reveal" role="group" aria-label="タグで絞り込む">
+        <div class="tag-filter" role="group" aria-label="タグで絞り込む">
           <button type="button" class="tag-filter-btn is-active" data-tag="">すべて</button>
           {
             tags.map(([tag, count]) => (
@@ -275,8 +281,8 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                   {list.map((a) => {
                     const src = thumbnailOf(a);
                     return (
-                      <li class="article-row reveal" data-tags={a.data.tags.join("\n")}>
-                        <a href={entryPath(a.id)} class="article-row-link">
+                      <li class="article-row" data-tags={a.data.tags.join("\n")}>
+                        <a href={entryPath(a)} class="article-row-link">
                           <span class="article-row-thumb">
                             {src ? <ResponsiveImg src={src} sizes="64px" loading="lazy" /> : <span>{a.data.icon ?? "📝"}</span>}
                           </span>
@@ -305,7 +311,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
 
     <section class="home-section" id="archive-2018" aria-labelledby="archive-title">
       <div class="container">
-        <div class="home-section-head reveal">
+        <div class="home-section-head">
           <span class="eyebrow">2018</span>
           <h2 id="archive-title">プチコン3号 RPG「DESIRED Route」・NPIME</h2>
           <p>2018年のホームページで公開していた創作物・技術解説の記録です。</p>
@@ -313,7 +319,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
         <div class="cards-grid">
           {
             siteData.peticomProjects.map((p) => (
-              <article class="card wide reveal">
+              <article class="card wide">
                 <div class="card-header">
                   <h3 class="card-title">{p.title}</h3>
                   <span class="card-category-badge badge-peticom">プチコン3号・2018記録</span>
@@ -344,7 +350,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
             ))
           }
         </div>
-        <div class="history-banner reveal">
+        <div class="history-banner">
           <div class="history-banner-text">
             <h3>2018年 当時サイトのアーカイブ</h3>
             <p>
@@ -361,46 +367,6 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
   <div class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // スクロールで要素をふわっと表示する
-    const revealTargets = document.querySelectorAll<HTMLElement>(".reveal");
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      for (const el of revealTargets) el.classList.add("is-visible");
-    } else {
-      document.documentElement.classList.add("js-reveal");
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        },
-        { rootMargin: "0px 0px -8% 0px" },
-      );
-      for (const el of revealTargets) observer.observe(el);
-    }
-
-    // 隠れ鬼の数字をカウントアップ
-    for (const el of document.querySelectorAll<HTMLElement>("[data-count]")) {
-      const target = Number(el.dataset.count);
-      if (reduceMotion || !target) continue;
-      const counter = new IntersectionObserver(([entry]) => {
-        if (!entry?.isIntersecting) return;
-        counter.disconnect();
-        const start = performance.now();
-        const step = (now: number) => {
-          const t = Math.min(1, (now - start) / 900);
-          el.textContent = String(Math.round(target * (1 - (1 - t) ** 3)));
-          if (t < 1) requestAnimationFrame(step);
-        };
-        el.textContent = "0";
-        requestAnimationFrame(step);
-      });
-      counter.observe(el);
-    }
-
     // 記事のタグ絞り込み
     const filterButtons = document.querySelectorAll<HTMLButtonElement>(".tag-filter-btn");
     for (const button of filterButtons) {
@@ -410,7 +376,6 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
         for (const row of document.querySelectorAll<HTMLElement>(".article-row")) {
           const rowTags = row.dataset.tags?.split("\n") ?? [];
           row.hidden = tag !== "" && !rowTags.includes(tag);
-          row.classList.add("is-visible");
         }
         for (const group of document.querySelectorAll<HTMLElement>("[data-year-group]")) {
           group.hidden = group.querySelectorAll(".article-row:not([hidden])").length === 0;

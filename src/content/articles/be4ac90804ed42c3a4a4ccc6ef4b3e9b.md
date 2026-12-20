@@ -1,5 +1,6 @@
 ---
 title: "アドベントカレンダー 20歳の-遺書- ナルミンチョ版"
+slug: "will"
 kind: article
 order: 27
 tags: ["Advent Calendar","definy","DESIRED Route"]

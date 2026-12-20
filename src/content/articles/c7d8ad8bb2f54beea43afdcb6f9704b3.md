@@ -1,5 +1,6 @@
 ---
 title: "クッキーラン キャロット味クッキー が かわいい"
+slug: "cookie-run-carrot-cookie"
 kind: article
 order: 21
 icon: "🥕"

@@ -2,15 +2,38 @@ import type { CollectionEntry } from "astro:content";
 
 export type Entry = CollectionEntry<"articles">;
 
+export type MinecraftUser = CollectionEntry<"minecraftUsers">;
+
+export type Chijoe = CollectionEntry<"chijoe">;
+
 /** 隠れ鬼 開催歴のページ ID */
 export const KAKURE_ONI_ID = "1aa33257b9cf809db362ff9a57c7676e";
+
+/** もりのパーティー! 地上絵 のページ ID */
+export const CHIJOE_ID = "13433257b9cf80449116fd2f70664468";
 
 /** 隠れ鬼の一覧ページ */
 export const KAKURE_ONI_PATH = "/kakure-oni/";
 
-/** 記事のページの URL (隠れ鬼 開催歴だけは専用の一覧ページ) */
-export const entryPath = (id: string): string =>
-  id === KAKURE_ONI_ID ? KAKURE_ONI_PATH : `/articles/${id}/`;
+/** 専用のページ (src/pages/) で表示する記事 */
+export const CUSTOM_PAGE_IDS: ReadonlySet<string> = new Set([KAKURE_ONI_ID, CHIJOE_ID]);
+
+/** 記事のページの URL */
+export const entryPath = (entry: Entry): string => `/${entry.data.slug}/`;
+
+/** Minecraft のユーザーのページの URL */
+export const minecraftUserPath = (uuid: string): string => `/minecraft/users/${uuid}/`;
+
+/** 地上絵のページの URL */
+export const chijoePath = (no: number): string => `/chijoe/${no}/`;
+
+/** Minecraft のユーザーの顔の画像 */
+export const minecraftAvatar = (uuid: string, size = 64): string =>
+  `https://mc-heads.net/avatar/${uuid}/${size}`;
+
+/** 隠れ鬼の回の参加者 (Minecraft ユーザー DB の「隠れ鬼 参加」から) */
+export const participantsOf = (event: Entry, users: readonly MinecraftUser[]): MinecraftUser[] =>
+  users.filter((user) => user.data.kakureOni.includes(event.id));
 
 /** カバー画像か、本文の最初の画像 */
 export const thumbnailOf = (entry: Entry): string | undefined =>

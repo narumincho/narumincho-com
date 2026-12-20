@@ -416,3 +416,57 @@ mark[class^="notion-"] {
 .toc .toc-h4 {
   padding-left: 2em;
 }
+
+/* 作者などの Minecraft ユーザー */
+.user-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 3px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: #ffffff0a;
+}
+
+.user-chip img {
+  border-radius: 50%;
+  image-rendering: pixelated;
+}
+
+/* 前後のページ */
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+  font-weight: 600;
+}
+
+.pager a:last-child {
+  text-align: right;
+}
+
+/* 隠れ鬼の回の参加者 */
+.participants {
+  margin-bottom: 28px;
+}
+
+.participants h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.participants h2 span {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}

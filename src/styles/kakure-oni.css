@@ -1,4 +1,4 @@
-/* マイクラ 隠れ鬼の一覧ページ */
+/* 隠れ鬼・地上絵・Minecraft ユーザーのページ (色は .theme-* で切り替える) */
 
 .ko {
   --oni: #fb7185;
@@ -224,6 +224,7 @@
 }
 
 .ko-player input,
+.ko-player select,
 .ko-sort select {
   width: 100%;
   padding: 6px 12px;
@@ -236,6 +237,7 @@
 }
 
 .ko-player input:focus,
+.ko-player select:focus,
 .ko-sort select:focus {
   outline: 2px solid #fb718599;
   outline-offset: 1px;
@@ -394,7 +396,7 @@
   counter-increment: rank;
 }
 
-.ko-ranking button {
+.ko-ranking a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -404,13 +406,15 @@
   border: 1px solid var(--border-color);
   background: var(--bg-card);
   color: var(--text-primary);
-  font: inherit;
   font-size: 0.88rem;
-  cursor: pointer;
-  text-align: left;
 }
 
-.ko-ranking button::before {
+.ko-ranking img {
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.ko-ranking a::before {
   content: counter(rank);
   width: 1.6em;
   font-weight: 800;
@@ -418,7 +422,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ko-ranking button:hover {
+.ko-ranking a:hover {
   border-color: #fb718566;
 }
 
@@ -463,4 +467,196 @@
   .ko-card-media img {
     transition: none;
   }
+}
+
+.ko-players-all {
+  margin-top: 14px;
+}
+
+.ko-players-all a {
+  font-weight: 600;
+  color: var(--oni);
+}
+
+/* ---------- 色の切り替え ---------- */
+.ko.theme-chijoe {
+  --oni: #4ade80;
+  --oni-strong: #16a34a;
+  --oni-soft: #22c55e1f;
+}
+
+.ko.theme-minecraft {
+  --oni: #7dd3fc;
+  --oni-strong: #0284c7;
+  --oni-soft: #38bdf81f;
+}
+
+.ko.theme-chijoe .ko-hero {
+  background: #0d1611;
+}
+
+.ko.theme-minecraft .ko-hero {
+  background: #0c1420;
+}
+
+.ko-intro {
+  max-width: 760px;
+}
+
+/* ---------- 地上絵のカード ---------- */
+.ko-card-media-square {
+  aspect-ratio: 1;
+  background: #121a14;
+}
+
+.ko-card-media-square img {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ko-card-kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--oni);
+}
+
+.ko-card-price {
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  background: var(--oni-soft);
+  color: var(--oni);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ko-grid-compact {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+@media (min-width: 1000px) {
+  .ko-grid-compact {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.ko-all {
+  font-weight: 600;
+  color: var(--oni);
+}
+
+/* ---------- Minecraft ユーザー ---------- */
+.mc-user-head {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.mc-user-skin {
+  flex-shrink: 0;
+  width: 120px;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.mc-user-name {
+  overflow-wrap: anywhere;
+}
+
+.mc-user-ids {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.mc-user-ids code {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.mc-user-links {
+  margin-bottom: 20px;
+}
+
+.mc-user-links a {
+  font-weight: 600;
+  color: var(--oni);
+}
+
+.mc-users {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.mc-users a {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.mc-users a:hover {
+  border-color: var(--oni);
+  color: var(--text-primary);
+}
+
+.mc-users img {
+  grid-row: span 2;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+
+.mc-users-name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-users-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.mc-mentions {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mc-mentions a {
+  font-weight: 600;
+}
+
+@media (max-width: 639px) {
+  .mc-user-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .mc-user-skin {
+    width: 80px;
+  }
+}
+
+.ko-card-people {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }

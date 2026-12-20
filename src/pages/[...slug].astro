@@ -1,16 +1,17 @@
 ---
 import { getCollection, render } from "astro:content";
-import ResponsiveImg from "../../components/ResponsiveImg.astro";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { entryPath, KAKURE_ONI_ID } from "../../lib/entries.ts";
-import { formatDate, tagPath } from "../../lib/format.ts";
-import "../../styles/article.css";
+import ResponsiveImg from "../components/ResponsiveImg.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PlayerHeads from "../components/PlayerHeads.astro";
+import { CUSTOM_PAGE_IDS, entryPath, KAKURE_ONI_ID, participantsOf } from "../lib/entries.ts";
+import { formatDate, tagPath } from "../lib/format.ts";
+import "../styles/article.css";
 
 export async function getStaticPaths() {
   const all = await getCollection("articles");
-  // 隠れ鬼 開催歴は専用の一覧ページ (/kakure-oni/) で出す
-  return all.filter((article) => article.id !== KAKURE_ONI_ID).map((article) => ({
-    params: { id: article.id },
+  // 隠れ鬼と地上絵の一覧は専用のページ (src/pages/kakure-oni/, src/pages/chijoe/) で出す
+  return all.filter((article) => !CUSTOM_PAGE_IDS.has(article.id)).map((article) => ({
+    params: { slug: article.data.slug },
     props: {
       article,
       parent: all.find((a) => a.id === article.data.parent),
@@ -20,6 +21,9 @@ export async function getStaticPaths() {
 
 const { article, parent } = Astro.props;
 const { Content } = await render(article);
+// 隠れ鬼の回なら参加者 (Minecraft ユーザー DB の「隠れ鬼 参加」から)
+const participants =
+  article.data.parent === KAKURE_ONI_ID ? participantsOf(article, await getCollection("minecraftUsers")) : [];
 const { data } = article;
 const kindLabel = { article: "記事", webapp: "Webアプリ", subpage: "ページ" }[data.kind];
 const description = (article.body ?? "")
@@ -37,7 +41,7 @@ const description = (article.body ?? "")
       <header class="article-header">
         {
           parent && (
-            <a class="article-parent" href={entryPath(parent.id)}>
+            <a class="article-parent" href={entryPath(parent)}>
               ← {parent.data.icon} {parent.data.title}
             </a>
           )
@@ -59,6 +63,15 @@ const description = (article.body ?? "")
           )
         }
       </header>
+
+      {
+        participants.length > 0 && (
+          <section class="participants" aria-labelledby="participants-title">
+            <h2 id="participants-title">参加者 <span>{participants.length}人</span></h2>
+            <PlayerHeads users={participants} variant="chips" />
+          </section>
+        )
+      }
 
       <div class="prose">
         <Content />

@@ -1,5 +1,6 @@
 ---
 title: "deploy の playground 使おうかと思ってたやつ"
+slug: "deno-deploy-playground"
 kind: subpage
 order: 53
 createdAt: 2022-11-04T12:12:34.128Z
@@ -38,4 +39,4 @@ serve((req: Request) => new Response("Hello World"));
 - JavaScript とは
 - TypeScript とは
 
-<a class="page-link" href="/articles/67b4d7e83ac3461694353de0cf1c7592/">📄 エディタの操作 Tips</a>
+<a class="page-link" href="/deno-deploy-playground/editor-tips/">📄 エディタの操作 Tips</a>

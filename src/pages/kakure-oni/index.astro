@@ -1,9 +1,19 @@
 ---
 // マイクラ 隠れ鬼の開催一覧。場所・年・参加者で絞り込める
 import { getCollection, getEntry, render } from "astro:content";
+import PlayerHeads from "../../components/PlayerHeads.astro";
 import ResponsiveImg from "../../components/ResponsiveImg.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { KAKURE_ONI_ID, newestFirst, thumbnailOf, yearOf } from "../../lib/entries.ts";
+import {
+  entryPath,
+  KAKURE_ONI_ID,
+  minecraftAvatar,
+  minecraftUserPath,
+  newestFirst,
+  participantsOf,
+  thumbnailOf,
+  yearOf,
+} from "../../lib/entries.ts";
 import { formatShortDate } from "../../lib/format.ts";
 import "../../styles/article.css";
 import "../../styles/kakure-oni.css";
@@ -12,6 +22,7 @@ const page = await getEntry("articles", KAKURE_ONI_ID);
 if (!page) throw new Error("隠れ鬼 開催歴のページがありません");
 const { Content: Rules } = await render(page);
 
+const users = await getCollection("minecraftUsers");
 const events = (await getCollection("articles"))
   .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
   .sort(newestFirst);
@@ -24,8 +35,13 @@ const countBy = (values: string[]) => {
 
 const places = countBy(events.flatMap((e) => (e.data.eventPlace ? [e.data.eventPlace] : [])));
 const years = [...new Set(events.map((e) => yearOf(e.data.eventDate!)))].sort((a, b) => b - a);
-const players = countBy(events.flatMap((e) => e.data.participants));
-const totalEntries = events.reduce((sum, e) => sum + e.data.participants.length, 0);
+const participants = new Map(events.map((e) => [e.id, participantsOf(e, users)]));
+/** 参加回数の多い順 */
+const players = users
+  .map((user) => ({ user, count: user.data.kakureOni.length }))
+  .filter(({ count }) => count > 0)
+  .sort((a, b) => b.count - a.count || a.user.data.name.localeCompare(b.user.data.name));
+const totalEntries = players.reduce((sum, { count }) => sum + count, 0);
 const first = events.at(-1)!;
 const PLACE_CHIPS_VISIBLE = 8;
 ---
@@ -96,7 +112,7 @@ const PLACE_CHIPS_VISIBLE = 8;
             <div class="ko-player">
               <input id="ko-player" type="search" list="ko-player-list" placeholder="Minecraft のユーザー名" autocomplete="off" data-player />
               <datalist id="ko-player-list">
-                {players.map(([name]) => <option value={name} />)}
+                {players.map(({ user }) => <option value={user.data.name} />)}
               </datalist>
             </div>
             <label class="ko-sort">
@@ -120,9 +136,9 @@ const PLACE_CHIPS_VISIBLE = 8;
                   data-no={no}
                   data-place={e.data.eventPlace ?? ""}
                   data-year={yearOf(e.data.eventDate!)}
-                  data-players={e.data.participants.join("\n").toLowerCase()}
+                  data-players={participants.get(e.id)!.map((u) => u.data.name).join("\n").toLowerCase()}
                 >
-                  <a href={`/articles/${e.id}/`} class="ko-card-link">
+                  <a href={entryPath(e)} class="ko-card-link">
                     <div class="ko-card-media">
                       {src ? (
                         <ResponsiveImg src={src} sizes="(min-width: 1000px) 340px, (min-width: 640px) 50vw, 100vw" loading={i < 6 ? "eager" : "lazy"} />
@@ -142,8 +158,11 @@ const PLACE_CHIPS_VISIBLE = 8;
                         📍 {e.data.eventPlace}
                       </button>
                     )}
-                    {e.data.participants.length > 0 && (
-                      <span class="ko-card-people">{e.data.participants.length}人参加</span>
+                    {participants.get(e.id)!.length > 0 && (
+                      <span class="ko-card-people">
+                        <PlayerHeads users={participants.get(e.id)!} variant="stack" max={6} />
+                        {participants.get(e.id)!.length}人参加
+                      </span>
                     )}
                   </div>
                 </li>
@@ -158,16 +177,18 @@ const PLACE_CHIPS_VISIBLE = 8;
         <h2 id="ko-players-title">よく参加している人</h2>
         <ol class="ko-ranking">
           {
-            players.slice(0, 12).map(([name, count]) => (
+            players.slice(0, 12).map(({ user, count }) => (
               <li>
-                <button type="button" data-pick-player={name}>
-                  <span class="ko-rank-name">{name}</span>
+                <a href={minecraftUserPath(user.data.uuid)}>
+                  <img src={minecraftAvatar(user.data.uuid, 32)} alt="" width="24" height="24" loading="lazy" />
+                  <span class="ko-rank-name">{user.data.name}</span>
                   <span class="ko-rank-count">{count}回</span>
-                </button>
+                </a>
               </li>
             ))
           }
         </ol>
+        <p class="ko-players-all"><a href="/minecraft/users/">参加者を含む Minecraft のユーザー一覧へ →</a></p>
       </section>
     </div>
   </main>
@@ -245,14 +266,6 @@ const PLACE_CHIPS_VISIBLE = 8;
         document.querySelector("[data-filters]")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
-    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-pick-player]")) {
-      b.addEventListener("click", () => {
-        state.player = b.dataset.pickPlayer ?? "";
-        apply();
-        document.querySelector("[data-filters]")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-
     readUrl();
     apply();
   </script>

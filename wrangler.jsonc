@@ -2,8 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "narumincho-com",
   "compatibility_date": "2026-12-20",
-  // Worker スクリプトは持たず、astro build の出力を静的アセットとして配信する
+  // astro build の出力を静的アセットとして配信する。
+  // アセットに無いパスだけ Worker が受けて、昔の URL を転送する
+  "main": "./worker/index.ts",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
   }
 }

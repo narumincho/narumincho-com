@@ -1,0 +1,92 @@
+---
+// Minecraft のユーザーのプレイヤーヘッドを並べる
+// chips: 名前つきでユーザーページへのリンクにする / stack: 顔だけを重ねて並べる (max 人まで)
+import { minecraftAvatar, minecraftUserPath, type MinecraftUser } from "../lib/entries.ts";
+
+interface Props {
+  users: readonly MinecraftUser[];
+  variant: "chips" | "stack";
+  max?: number;
+}
+
+const { users, variant, max = 8 } = Astro.props;
+const shown = variant === "stack" ? users.slice(0, max) : users;
+const rest = users.length - shown.length;
+---
+
+{
+  variant === "chips" ? (
+    <ul class="player-chips">
+      {shown.map((user) => (
+        <li>
+          <a class="player-chip" href={minecraftUserPath(user.data.uuid)}>
+            <img src={minecraftAvatar(user.data.uuid, 32)} alt="" width="24" height="24" loading="lazy" />
+            {user.data.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <span class="player-stack" title={users.map((u) => u.data.name).join(", ")}>
+      {shown.map((user) => (
+        <img src={minecraftAvatar(user.data.uuid, 32)} alt={user.data.name} width="22" height="22" loading="lazy" />
+      ))}
+      {rest > 0 && <span class="player-stack-rest">+{rest}</span>}
+    </span>
+  )
+}
+
+<style>
+  .player-chips {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+  }
+
+  .player-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 12px 3px 3px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: #ffffff0a;
+    color: var(--text-primary);
+    font-size: 0.88rem;
+  }
+
+  .player-chip:hover {
+    border-color: var(--accent-cyan);
+    color: var(--text-primary);
+  }
+
+  .player-chip img,
+  .player-stack img {
+    border-radius: 4px;
+    image-rendering: pixelated;
+    background: #1e293b;
+  }
+
+  .player-stack {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .player-stack img {
+    border: 2px solid var(--bg-card, #111726);
+    margin-left: -6px;
+  }
+
+  .player-stack img:first-child {
+    margin-left: 0;
+  }
+
+  .player-stack-rest {
+    margin-left: 6px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+</style>

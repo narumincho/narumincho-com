@@ -1,5 +1,6 @@
 ---
 title: "巨大迷宮 の建築風景 [ネタバレあり]"
+slug: "giant-maze/building"
 kind: subpage
 order: 55
 icon: "🏗️"

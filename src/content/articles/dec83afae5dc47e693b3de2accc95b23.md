@@ -1,5 +1,6 @@
 ---
 title: "3. HTTP サーバーを作成する"
+slug: "deno-hands-on/3-http-server"
 kind: subpage
 order: 52
 icon: "🌐"

@@ -22,7 +22,10 @@ npm run deploy   # ビルドして Cloudflare Workers にデプロイ
 
 ## コンテンツ
 
-- `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名が `/articles/<id>/` になる)
+- `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名は Notion のページ ID、URL は frontmatter の `slug`)
+- `src/content/chijoe/*.md`: もりのパーティーの地上絵 (`/chijoe/<番号>/`)
+- `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`
+- `worker/index.ts`: 静的アセットに無いパスだけ受けて、2018 年のサイトや Notion の古い URL を今のページへ転送する
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)
