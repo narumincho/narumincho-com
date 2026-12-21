@@ -9,6 +9,17 @@ export type Chijoe = CollectionEntry<"chijoe">;
 /** 隠れ鬼 開催歴のページ ID */
 export const KAKURE_ONI_ID = "1aa33257b9cf809db362ff9a57c7676e";
 
+export type MinecraftPlace = CollectionEntry<"minecraftPlaces">;
+
+export const minecraftPlacePath = (slug: string): string => `/minecraft/places/${slug}/`;
+
+/** 場所の名前 (記事の eventPlace、地上絵の place) から場所を引く。DB にない名前はビルドを止める */
+export const placeByName = (places: readonly MinecraftPlace[], name: string): MinecraftPlace => {
+  const place = places.find((p) => p.data.name === name);
+  if (!place) throw new Error(`src/data/minecraft-places.json に「${name}」がありません`);
+  return place;
+};
+
 /** 巨大迷宮 のページ ID */
 export const GIANT_MAZE_ID = "426bcc108ec94e95a8d9733b3190ad47";
 

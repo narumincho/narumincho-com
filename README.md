@@ -18,6 +18,7 @@ npm install
 npm run dev      # Astro の開発サーバー
 npm run preview  # ビルドして wrangler dev で Workers 上と同じ配信を確認
 npm run deploy   # ビルドして Cloudflare Workers にデプロイ
+npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 ```
 
 ## コンテンツ
@@ -25,6 +26,9 @@ npm run deploy   # ビルドして Cloudflare Workers にデプロイ
 - `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名は Notion のページ ID、URL は frontmatter の `slug`)
 - `src/content/chijoe/*.md`: もりのパーティーの地上絵 (`/chijoe/<番号>/`)
 - `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`
+- `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す
+- `src/data/giant-maze-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
+- `src/data/zenn-articles.json`: Zenn の記事 (トップの一覧に zenn.dev へのリンクとして並べる)
 - `worker/index.ts`: 静的アセットに無いパスだけ受けて、2018 年のサイトや Notion の古い URL を今のページへ転送する
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)

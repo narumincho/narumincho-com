@@ -639,3 +639,12 @@
   color: var(--accent-cyan);
   white-space: nowrap;
 }
+
+.article-row-kind.is-zenn {
+  background: #3ea8ff26;
+  color: #7cc4ff;
+}
+
+.article-row-external {
+  color: var(--text-muted);
+}

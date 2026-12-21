@@ -1,0 +1,165 @@
+---
+// マイクラの場所 1 か所のページ。隠れ鬼の会場としての開催歴と、そこで買った地上絵を出す
+import { getCollection } from "astro:content";
+import PlayerHeads from "../../../components/PlayerHeads.astro";
+import ResponsiveImg from "../../../components/ResponsiveImg.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import {
+  chijoePath,
+  entryPath,
+  KAKURE_ONI_ID,
+  minecraftPlacePath,
+  newestFirst,
+  participantsOf,
+  thumbnailOf,
+  type MinecraftPlace,
+} from "../../../lib/entries.ts";
+import { formatShortDate } from "../../../lib/format.ts";
+import "../../../styles/article.css";
+import "../../../styles/kakure-oni.css";
+
+export async function getStaticPaths() {
+  const places = await getCollection("minecraftPlaces");
+  return places.map((place) => ({ params: { slug: place.data.slug }, props: { place } }));
+}
+
+interface Props {
+  place: MinecraftPlace;
+}
+
+const { place } = Astro.props;
+const { data } = place;
+const places = await getCollection("minecraftPlaces");
+const parent = places.find((p) => p.data.slug === data.parent);
+const children = places.filter((p) => p.data.parent === data.slug);
+const users = await getCollection("minecraftUsers");
+const articles = await getCollection("articles");
+const allEvents = articles.filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate).sort(newestFirst);
+const eventNo = new Map(allEvents.map((e, i) => [e.id, allEvents.length - i]));
+const events = allEvents.filter((e) => e.data.eventPlace === data.name);
+const works = (await getCollection("chijoe"))
+  .filter((w) => w.data.place === data.name)
+  .sort((a, b) => b.data.no - a.data.no);
+const article = articles.find((a) => a.data.slug === data.article);
+const owners = users.filter((u) => data.owners.includes(u.data.uuid));
+/** この会場の隠れ鬼に参加した人 (参加回数の多い順) */
+const participantCounts = new Map<string, number>();
+for (const e of events) for (const u of participantsOf(e, users)) participantCounts.set(u.id, (participantCounts.get(u.id) ?? 0) + 1);
+const participants = users
+  .filter((u) => participantCounts.has(u.id))
+  .sort((a, b) => participantCounts.get(b.id)! - participantCounts.get(a.id)! || a.data.name.localeCompare(b.data.name));
+const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.image)?.data.image;
+---
+
+<BaseLayout title={`${data.name} | Minecraft の場所`} description={`Minecraft の場所「${data.name}」での隠れ鬼の開催歴や地上絵`} image={image}>
+  <main class="page-main ko theme-minecraft">
+    <header class="ko-hero">
+      <div class="container ko-hero-inner">
+        <div class="ko-hero-text">
+          <a class="ko-eyebrow" href="/minecraft/places/">Minecraft の場所</a>
+          <h1 class="ko-title">{data.name}</h1>
+          {parent && <p class="mc-place-parent">📍 <a href={minecraftPlacePath(parent.data.slug)}>{parent.data.name}</a> の中</p>}
+          {owners.length > 0 && <div class="mc-place-owners"><PlayerHeads users={owners} variant="chips" /></div>}
+          {article && <p class="mc-user-links"><a href={entryPath(article)}>{article.data.icon} {article.data.title} →</a></p>}
+        </div>
+        {image && <ResponsiveImg class="ko-hero-image ko-hero-image-wide" src={image} sizes="(min-width: 800px) 360px, 40vw" alt="" fetchpriority="high" />}
+        {(events.length > 0 || works.length > 0) && (
+          <dl class="ko-stats">
+            {events.length > 0 && <div><dt>隠れ鬼</dt><dd><b>{events.length}</b>回開催</dd></div>}
+            {events.length > 0 && <div><dt>参加者</dt><dd><b>{participants.length}</b>人</dd></div>}
+            {events.length > 0 && <div><dt>初回</dt><dd class="ko-stat-date">{formatShortDate(events.at(-1)!.data.eventDate!)}</dd></div>}
+            {works.length > 0 && <div><dt>地上絵</dt><dd><b>{works.length}</b>点</dd></div>}
+          </dl>
+        )}
+      </div>
+    </header>
+
+    <div class="container ko-body">
+      {
+        children.length > 0 && (
+          <section aria-labelledby="children-title">
+            <div class="ko-list-head">
+              <h2 id="children-title">中にある場所</h2>
+            </div>
+            <ul class="mc-mentions">
+              {children.map((c) => <li><a href={minecraftPlacePath(c.data.slug)}>📍 {c.data.name}</a></li>)}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        events.length > 0 && (
+          <section aria-labelledby="events-title">
+            <div class="ko-list-head">
+              <h2 id="events-title">ここで開催した隠れ鬼</h2>
+              <a class="ko-all" href={`/kakure-oni/?place=${encodeURIComponent(data.name)}`}>隠れ鬼の一覧でこの会場を見る →</a>
+            </div>
+            <ol class="ko-grid ko-grid-compact">
+              {events.map((e) => {
+                const src = thumbnailOf(e);
+                const people = participantsOf(e, users);
+                return (
+                  <li class="ko-card">
+                    <a href={entryPath(e)} class="ko-card-link">
+                      <div class="ko-card-media">
+                        {src ? <ResponsiveImg src={src} sizes="(min-width: 1000px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">🏃</div>}
+                        <span class="ko-card-no">#{eventNo.get(e.id)}</span>
+                      </div>
+                      <div class="ko-card-body">
+                        <time datetime={e.data.eventDate!.toISOString()}>{formatShortDate(e.data.eventDate!)}</time>
+                        <h3>{e.data.title}</h3>
+                        {people.length > 0 && (
+                          <span class="ko-card-people">
+                            <PlayerHeads users={people} variant="stack" max={6} />
+                            {people.length}人参加
+                          </span>
+                        )}
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        participants.length > 0 && (
+          <section aria-labelledby="participants-title">
+            <div class="ko-list-head">
+              <h2 id="participants-title">ここでの隠れ鬼に参加した人</h2>
+            </div>
+            <PlayerHeads users={participants} variant="chips" />
+          </section>
+        )
+      }
+
+      {
+        works.length > 0 && (
+          <section aria-labelledby="works-title">
+            <div class="ko-list-head">
+              <h2 id="works-title">ここで買った地上絵</h2>
+            </div>
+            <ol class="ko-grid ko-grid-compact">
+              {works.map((w) => (
+                <li class="ko-card">
+                  <a href={chijoePath(w.data.no)} class="ko-card-link">
+                    <div class="ko-card-media ko-card-media-square">
+                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 1000px) 260px, 50vw" loading="lazy" />}
+                    </div>
+                    <div class="ko-card-body">
+                      {w.data.floor && <span class="ko-card-kicker">{w.data.floor}</span>}
+                      <h3>{w.data.title}</h3>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+    </div>
+  </main>
+</BaseLayout>

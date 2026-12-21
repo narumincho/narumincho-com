@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "check": "astro check"
+    "check": "astro check",
+    "zenn": "node scripts/zenn.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",

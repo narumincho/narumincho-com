@@ -88,6 +88,40 @@ const minecraftUsers = defineCollection({
   }),
 });
 
+/** Zenn に書いた記事 (npm run zenn で更新)。中身は移さず zenn.dev へのリンクとして並べる */
+const zennArticles = defineCollection({
+  loader: file("src/data/zenn-articles.json", {
+    parser: (text) => (JSON.parse(text) as { url: string }[]).map((article) => ({ id: article.url, ...article })),
+  }),
+  schema: z.object({
+    title: z.string(),
+    url: z.url(),
+    emoji: z.string(),
+    publishedAt: z.coerce.date(),
+  }),
+});
+
+/**
+ * マイクラの場所 (隠れ鬼の会場、地上絵の購入場所など)。
+ * 記事の eventPlace や地上絵の place は、この name で指す
+ */
+const minecraftPlaces = defineCollection({
+  loader: file("src/data/minecraft-places.json", {
+    parser: (text) => (JSON.parse(text) as { slug: string }[]).map((place) => ({ id: place.slug, ...place })),
+  }),
+  schema: z.object({
+    /** URL に使う名前 (/minecraft/places/<slug>/) */
+    slug: z.string().regex(/^[a-z0-9-]+$/),
+    name: z.string(),
+    /** この場所を含む、より大きな場所の slug */
+    parent: z.string().optional(),
+    /** この場所について書いた記事の slug */
+    article: z.string().optional(),
+    /** 持ち主・建てた人の Minecraft の UUID */
+    owners: z.array(z.uuid()).default([]),
+  }),
+});
+
 /**
  * 巨大迷宮への挑戦 (Notion の「巨大迷宮 挑戦者」DB)。
  * プレイヤー・クリア日・クリアしたか・ダイヤモンドブロックを渡したか・スクリーンショットだけを移植している
@@ -110,4 +144,4 @@ const giantMazeChallenges = defineCollection({
   }),
 });
 
-export const collections = { articles, chijoe, minecraftUsers, giantMazeChallenges };
+export const collections = { articles, chijoe, minecraftUsers, minecraftPlaces, giantMazeChallenges, zennArticles };

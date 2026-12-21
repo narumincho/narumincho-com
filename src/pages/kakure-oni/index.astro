@@ -8,9 +8,11 @@ import {
   entryPath,
   KAKURE_ONI_ID,
   minecraftAvatar,
+  minecraftPlacePath,
   minecraftUserPath,
   newestFirst,
   participantsOf,
+  placeByName,
   thumbnailOf,
   yearOf,
 } from "../../lib/entries.ts";
@@ -34,6 +36,9 @@ const countBy = (values: string[]) => {
 };
 
 const places = countBy(events.flatMap((e) => (e.data.eventPlace ? [e.data.eventPlace] : [])));
+const placeEntries = await getCollection("minecraftPlaces");
+/** 会場の名前 → 場所のページ */
+const placePaths = Object.fromEntries(places.map(([name]) => [name, minecraftPlacePath(placeByName(placeEntries, name).data.slug)]));
 const years = [...new Set(events.map((e) => yearOf(e.data.eventDate!)))].sort((a, b) => b - a);
 const participants = new Map(events.map((e) => [e.id, participantsOf(e, users)]));
 /** 参加回数の多い順 */
@@ -105,6 +110,9 @@ const PLACE_CHIPS_VISIBLE = 8;
               )}
             </div>
           </div>
+          <p class="ko-place-page" data-place-page hidden>
+            <a href="" data-place-paths={JSON.stringify(placePaths)}></a>
+          </p>
           <div class="ko-filter-row">
             <span class="ko-filter-label">年</span>
             <div class="ko-chips">
@@ -193,7 +201,10 @@ const PLACE_CHIPS_VISIBLE = 8;
             ))
           }
         </ol>
-        <p class="ko-players-all"><a href="/minecraft/users/">参加者を含む Minecraft のユーザー一覧へ →</a></p>
+        <p class="ko-players-all">
+          <a href="/minecraft/users/">参加者を含む Minecraft のユーザー一覧へ →</a>
+          <a href="/minecraft/places/">会場を含む Minecraft の場所の一覧へ →</a>
+        </p>
       </section>
     </div>
   </main>
@@ -207,6 +218,10 @@ const PLACE_CHIPS_VISIBLE = 8;
     const sortSelect = document.querySelector<HTMLSelectElement>("[data-sort]");
     const placeButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-place]")].filter((b) => b.classList.contains("ko-chip"));
     const yearButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-year]")].filter((b) => b.classList.contains("ko-chip"));
+
+    const placePage = document.querySelector<HTMLElement>("[data-place-page]");
+    const placeLink = placePage?.querySelector<HTMLAnchorElement>("a");
+    const placePaths: Record<string, string> = JSON.parse(placeLink?.dataset.placePaths ?? "{}");
 
     const state = { place: "", year: "", player: "", sort: "new" };
 
@@ -253,6 +268,15 @@ const PLACE_CHIPS_VISIBLE = 8;
       for (const b of placeButtons) b.classList.toggle("is-active", (b.dataset.place ?? "") === state.place);
       for (const b of yearButtons) b.classList.toggle("is-active", (b.dataset.year ?? "") === state.year);
       if (state.place && placeButtons.some((b) => b.dataset.place === state.place && b.hidden)) showAllPlaces();
+      // 会場で絞り込んでいるときは、その場所のページへのリンクを出す
+      if (placePage && placeLink) {
+        const path = placePaths[state.place];
+        placePage.hidden = !path;
+        if (path) {
+          placeLink.href = path;
+          placeLink.textContent = `📍 ${state.place} のページへ →`;
+        }
+      }
       if (playerInput && playerInput.value !== state.player) playerInput.value = state.player;
       if (sortSelect) sortSelect.value = state.sort;
       writeUrl();

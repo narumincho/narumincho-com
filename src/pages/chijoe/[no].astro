@@ -2,7 +2,7 @@
 // 地上絵 1 点のページ
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { chijoePath, minecraftAvatar, minecraftUserPath, type Chijoe } from "../../lib/entries.ts";
+import { chijoePath, minecraftAvatar, minecraftPlacePath, minecraftUserPath, placeByName, type Chijoe } from "../../lib/entries.ts";
 import { formatDate } from "../../lib/format.ts";
 import "../../styles/article.css";
 
@@ -25,11 +25,17 @@ const { data } = work;
 const { Content } = await render(work);
 const users = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
 
-const props: [string, string | undefined][] = [
+const places = await getCollection("minecraftPlaces");
+// 「非売品」は場所ではないのでリンクにしない
+const placeHref =
+  data.place && data.place !== "非売品" ? minecraftPlacePath(placeByName(places, data.place).data.slug) : undefined;
+
+/** [項目名, 値, リンク先] */
+const props: [string, string | undefined, string?][] = [
   ["状態", data.status],
   ["地上絵博物館", data.floor],
   ["購入価格", data.price !== undefined ? `${data.price.toLocaleString("ja-JP")} どんぐり` : undefined],
-  ["購入場所", data.place],
+  ["購入場所", data.place, placeHref],
   ["座標", data.coordinates],
   ["使っている地図", data.maps !== undefined ? `${data.maps} 枚` : undefined],
 ];
@@ -51,8 +57,8 @@ const props: [string, string | undefined][] = [
       <div class="table-wrap">
         <table class="page-props">
           <tbody>
-            {props.filter(([, value]) => value).map(([name, value]) => (
-              <tr><th>{name}</th><td>{value}</td></tr>
+            {props.filter(([, value]) => value).map(([name, value, href]) => (
+              <tr><th>{name}</th><td>{href ? <a href={href}>📍 {value}</a> : value}</td></tr>
             ))}
             {data.creators.length > 0 && (
               <tr>

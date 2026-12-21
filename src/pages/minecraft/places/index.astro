@@ -1,0 +1,60 @@
+---
+// マイクラの場所の一覧 (隠れ鬼の会場、地上絵の購入場所など)
+import { getCollection } from "astro:content";
+import ResponsiveImg from "../../../components/ResponsiveImg.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { KAKURE_ONI_ID, minecraftPlacePath, newestFirst, thumbnailOf } from "../../../lib/entries.ts";
+import "../../../styles/kakure-oni.css";
+
+const events = (await getCollection("articles"))
+  .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
+  .sort(newestFirst);
+const works = await getCollection("chijoe");
+const places = (await getCollection("minecraftPlaces"))
+  .map((place) => {
+    const placeEvents = events.filter((e) => e.data.eventPlace === place.data.name);
+    const placeWorks = works.filter((w) => w.data.place === place.data.name);
+    return {
+      place,
+      oni: placeEvents.length,
+      chijoe: placeWorks.length,
+      image: placeEvents.map(thumbnailOf).find(Boolean) ?? placeWorks.find((w) => w.data.image)?.data.image,
+    };
+  })
+  .sort((a, b) => b.oni - a.oni || b.chijoe - a.chijoe || a.place.data.name.localeCompare(b.place.data.name, "ja"));
+---
+
+<BaseLayout title="Minecraft の場所" description={`隠れ鬼の会場や地上絵を買った場所など、記録に登場する Minecraft の場所 ${places.length} か所`}>
+  <main class="page-main ko theme-minecraft">
+    <header class="ko-hero">
+      <div class="container">
+        <span class="ko-eyebrow">Minecraft</span>
+        <h1 class="ko-title">場所</h1>
+        <p class="ko-lead">隠れ鬼の会場や、地上絵を買った場所など、記録に登場する場所 {places.length} か所です。</p>
+      </div>
+    </header>
+
+    <div class="container ko-body">
+      <ol class="ko-grid ko-grid-compact">
+        {
+          places.map(({ place, oni, chijoe, image }) => (
+            <li class="ko-card">
+              <a href={minecraftPlacePath(place.data.slug)} class="ko-card-link">
+                <div class="ko-card-media">
+                  {image ? <ResponsiveImg src={image} sizes="(min-width: 1000px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">📍</div>}
+                </div>
+                <div class="ko-card-body">
+                  <h3>{place.data.name}</h3>
+                  <span class="mc-users-meta">
+                    {oni > 0 && <span>隠れ鬼 {oni}回</span>}
+                    {chijoe > 0 && <span>地上絵 {chijoe}点</span>}
+                  </span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </main>
+</BaseLayout>

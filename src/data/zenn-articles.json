@@ -1,0 +1,62 @@
+[
+  {
+    "title": "Deno Lint Plugin で T[] を Array<T> にさせる",
+    "url": "https://zenn.dev/narumincho/articles/deno-lint-plugin",
+    "emoji": "✒️",
+    "publishedAt": "2025-12-19T00:00:02.843+09:00"
+  },
+  {
+    "title": "TypeScript では T[] ではなく ReadonlyArray<T> を使おう",
+    "url": "https://zenn.dev/narumincho/articles/typescript-readonly-array",
+    "emoji": "⚠️",
+    "publishedAt": "2025-08-11T18:00:05.852+09:00"
+  },
+  {
+    "title": "Deno で import \"npm:react\" したときに型を扱えるように",
+    "url": "https://zenn.dev/narumincho/articles/deno-react-import",
+    "emoji": "🙌",
+    "publishedAt": "2024-12-10T00:00:01.260+09:00"
+  },
+  {
+    "title": "TypeScriptでオーバーロードありのメソッドの型定義をreadonlyにする",
+    "url": "https://zenn.dev/narumincho/articles/typescript-readonly-method-overloading",
+    "emoji": "🍞",
+    "publishedAt": "2024-07-15T08:43:29.692+09:00"
+  },
+  {
+    "title": "Rust の SWC で TypeScript のコードの解析と生成をする",
+    "url": "https://zenn.dev/narumincho/articles/299f91c9ab3100",
+    "emoji": "👀",
+    "publishedAt": "2023-03-08T12:55:05.005+09:00"
+  },
+  {
+    "title": "deno.land/x/vscode を使って VSCode 拡張機能を作成する",
+    "url": "https://zenn.dev/narumincho/articles/deno-vscode-extension",
+    "emoji": "🛠️",
+    "publishedAt": "2022-12-10T10:00:00.000+09:00"
+  },
+  {
+    "title": "Deno で https:// から import しても動くモジュールにする",
+    "url": "https://zenn.dev/narumincho/articles/231e1e5347fa9d",
+    "emoji": "🌐",
+    "publishedAt": "2022-12-09T10:39:46.202+09:00"
+  },
+  {
+    "title": "deno fmt をコードの中で呼ぶ",
+    "url": "https://zenn.dev/narumincho/articles/4d6df4d9f41016",
+    "emoji": "🙌",
+    "publishedAt": "2022-09-21T15:07:49.792+09:00"
+  },
+  {
+    "title": "Dart で条件を満たしたものだけが入る型を作る",
+    "url": "https://zenn.dev/narumincho/articles/d4f45fd538092f",
+    "emoji": "🦁",
+    "publishedAt": "2022-06-17T10:08:45.847+09:00"
+  },
+  {
+    "title": "Rust でコードを書いているタイミングで URLのパースのエラーを検知する",
+    "url": "https://zenn.dev/narumincho/articles/1507775ba5a990",
+    "emoji": "🔗",
+    "publishedAt": "2022-05-29T16:44:46.302+09:00"
+  }
+]

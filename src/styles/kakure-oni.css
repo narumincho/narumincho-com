@@ -545,7 +545,20 @@
 }
 
 .ko-players-all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
   margin-top: 14px;
+}
+
+.ko-place-page {
+  margin-top: 4px;
+}
+
+.ko-place-page a {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--oni);
 }
 
 .ko-players-all a {
@@ -752,4 +765,23 @@
   border-radius: 3px;
   image-rendering: pixelated;
   background: #1e293b;
+}
+
+/* ---------- 場所 ---------- */
+.ko-hero-image.ko-hero-image-wide {
+  width: clamp(120px, 34vw, 360px);
+  aspect-ratio: 16 / 10;
+}
+
+.mc-place-parent {
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+}
+
+.mc-place-owners {
+  margin-bottom: 12px;
+}
+
+.ko-card-body .mc-users-meta {
+  margin-top: 6px;
 }
