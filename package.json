@@ -8,8 +8,8 @@
     "dev": "astro dev",
     "prebuild": "node scripts/thumbnails.mjs",
     "build": "astro build",
-    "preview": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
+    "preview": "npm run build && wrangler d1 migrations apply narumincho-com --local && wrangler dev",
+    "deploy": "npm run build && wrangler deploy && wrangler d1 migrations apply narumincho-com --remote",
     "check": "astro check",
     "zenn": "node scripts/zenn.mjs"
   },

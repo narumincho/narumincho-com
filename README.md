@@ -16,8 +16,8 @@ Node.js のバージョンは `.node-version` を参照 (fnm などで切り替�
 ```sh
 npm install
 npm run dev      # Astro の開発サーバー
-npm run preview  # ビルドして wrangler dev で Workers 上と同じ配信を確認
-npm run deploy   # ビルドして Cloudflare Workers にデプロイ
+npm run preview  # ビルドし、ローカルの D1 にテーブルを作って wrangler dev で Workers 上と同じ配信を確認
+npm run deploy   # ビルドして Cloudflare Workers にデプロイし、本番の D1 にもテーブルの変更を適用
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 ```
 
@@ -29,7 +29,8 @@ npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す
 - `src/data/giant-maze-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
 - `src/data/zenn-articles.json`: Zenn の記事 (トップの一覧に zenn.dev へのリンクとして並べる)
-- `worker/index.ts`: 静的アセットに無いパスだけ受けて、2018 年のサイトや Notion の古い URL を今のページへ転送する
+- `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`) もここで受ける
+- `migrations/`: Cloudflare D1 (`narumincho-com`) のテーブル。いいね数 (`likes`) とアクセスログ (`access_logs`、IP アドレスは保存しない)。D1 は初めての `wrangler deploy` で自動で作られる
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)

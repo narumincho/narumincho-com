@@ -1,0 +1,177 @@
+---
+// 何回でも押せるいいねボタン。数は Worker の /api/likes/<id> (Cloudflare D1) に保存する
+interface Props {
+  /** 記事のページ ID */
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div class="like" data-like={id}>
+  <button type="button" class="like-button" aria-label="いいね (何回でも押せます)">
+    <span class="like-heart" aria-hidden="true">♥</span>
+    <span class="like-count" data-like-count aria-live="polite">…</span>
+  </button>
+  <span class="like-hint">何回でも押せます</span>
+</div>
+
+<script>
+  /** 連打をまとめて送るまでの待ち時間 */
+  const SEND_DELAY = 800;
+  /** Worker が 1 回で受け付ける上限 */
+  const MAX_ADD = 100;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-like]")) {
+    const id = root.dataset.like!;
+    const button = root.querySelector<HTMLButtonElement>(".like-button")!;
+    const countEl = root.querySelector<HTMLElement>("[data-like-count]")!;
+    const endpoint = `/api/likes/${id}`;
+    /** サーバーが返した数 (取れなかったら undefined) */
+    let serverCount: number | undefined;
+    /** まだ送っていない分 */
+    let pending = 0;
+    /** 送っている途中の分 */
+    let sending = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const render = () => {
+      countEl.textContent = serverCount === undefined ? (pending + sending > 0 ? `+${pending + sending}` : "…") : (serverCount + pending + sending).toLocaleString("ja-JP");
+    };
+
+    const send = async () => {
+      timer = undefined;
+      if (pending === 0 || sending > 0) return;
+      sending = Math.min(pending, MAX_ADD);
+      pending -= sending;
+      try {
+        const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ add: sending }) });
+        if (response.ok) serverCount = ((await response.json()) as { count: number }).count;
+      } catch {
+        // 送れなかった分は数えない (開発サーバーなど API が無いとき)
+      }
+      sending = 0;
+      render();
+      if (pending > 0) timer = setTimeout(send, SEND_DELAY);
+    };
+
+    button.addEventListener("click", () => {
+      pending++;
+      render();
+      // 押すたびにハートを弾ませ、+1 を浮かべる
+      button.classList.remove("is-pop");
+      void button.offsetWidth;
+      button.classList.add("is-pop");
+      const plus = document.createElement("span");
+      plus.className = "like-plus";
+      plus.textContent = "+1";
+      plus.style.setProperty("--dx", `${Math.round(Math.random() * 40 - 20)}px`);
+      plus.addEventListener("animationend", () => plus.remove());
+      root.append(plus);
+      if (timer === undefined) timer = setTimeout(send, SEND_DELAY);
+    });
+
+    // 送る前にページを離れたら、残りをまとめて送る
+    addEventListener("pagehide", () => {
+      if (pending > 0) navigator.sendBeacon(endpoint, JSON.stringify({ add: Math.min(pending, MAX_ADD) }));
+      pending = 0;
+    });
+
+    fetch(endpoint)
+      .then((r) => (r.ok ? (r.json() as Promise<{ count: number }>) : undefined))
+      .then((body) => {
+        if (body) serverCount = body.count;
+      })
+      .catch(() => {})
+      .finally(render);
+  }
+</script>
+
+<style>
+  .like {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 48px 0 8px;
+  }
+
+  .like-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px 10px 18px;
+    border: 1px solid #f43f5e66;
+    border-radius: 999px;
+    background: #f43f5e14;
+    color: #ffe4e6;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .like-button:hover {
+    border-color: #fb7185;
+    background: #f43f5e24;
+  }
+
+  .like-heart {
+    color: #fb7185;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .like-button.is-pop .like-heart {
+    animation: like-pop 0.3s ease-out;
+  }
+
+  .like-count {
+    min-width: 2ch;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .like-hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .like :global(.like-plus) {
+    position: absolute;
+    top: 0;
+    left: calc(50% + var(--dx));
+    color: #fb7185;
+    font-weight: 800;
+    pointer-events: none;
+    animation: like-float 0.8s ease-out forwards;
+  }
+
+  @keyframes like-pop {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+
+  @keyframes like-float {
+    from {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate(-50%, -44px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .like-button.is-pop .like-heart,
+    .like :global(.like-plus) {
+      animation: none;
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 // マイクラ 隠れ鬼の開催一覧。場所・年・参加者で絞り込める
 import { getCollection, getEntry, render } from "astro:content";
+import LikeButton from "../../components/LikeButton.astro";
 import PlayerHeads from "../../components/PlayerHeads.astro";
 import ResponsiveImg from "../../components/ResponsiveImg.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -206,6 +207,8 @@ const PLACE_CHIPS_VISIBLE = 8;
           <a href="/minecraft/places/">会場を含む Minecraft の場所の一覧へ →</a>
         </p>
       </section>
+
+      <LikeButton id={page.id} />
     </div>
   </main>
 

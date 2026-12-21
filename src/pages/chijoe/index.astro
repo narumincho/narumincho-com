@@ -2,6 +2,7 @@
 // もりのパーティー! 地上絵 の一覧。フロア・状態・作者で絞り込める
 import { getCollection, getEntry, render } from "astro:content";
 import ResponsiveImg from "../../components/ResponsiveImg.astro";
+import LikeButton from "../../components/LikeButton.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { CHIJOE_ID, chijoePath, minecraftAvatar, minecraftUserPath } from "../../lib/entries.ts";
 import "../../styles/article.css";
@@ -131,6 +132,8 @@ const totalMaps = works.reduce((sum, w) => sum + (w.data.maps ?? 0), 0);
         </ol>
         <p class="ko-empty" data-empty hidden>条件に合う地上絵はありません。</p>
       </section>
+
+      <LikeButton id={page.id} />
     </div>
   </main>
 

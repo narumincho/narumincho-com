@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import ResponsiveImg from "../components/ResponsiveImg.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import GiantMazeChallenges from "../components/GiantMazeChallenges.astro";
+import LikeButton from "../components/LikeButton.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
 import { CUSTOM_PAGE_IDS, entryPath, GIANT_MAZE_ID, KAKURE_ONI_ID, participantsOf } from "../lib/entries.ts";
 import { formatDate, tagPath } from "../lib/format.ts";
@@ -79,6 +80,8 @@ const description = (article.body ?? "")
       </div>
 
       {article.id === GIANT_MAZE_ID && <GiantMazeChallenges />}
+
+      <LikeButton id={article.id} />
 
     </article>
   </main>
