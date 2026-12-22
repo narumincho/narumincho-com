@@ -21,7 +21,8 @@ interface D1Database {
 
 interface Env {
   readonly ASSETS: { fetch(request: Request | URL | string): Promise<Response> };
-  readonly DB: D1Database;
+  /** プルリクエストのプレビューには無い (wrangler.jsonc の previews) */
+  readonly DB?: D1Database;
 }
 
 interface ExecutionContext {
@@ -52,9 +53,12 @@ const json = (body: unknown, status = 200): Response =>
   });
 
 const handleLikes = async (request: Request, url: URL, env: Env): Promise<Response> => {
+  const db = env.DB;
+  if (!db) return json({ error: "プレビューではいいねを使えません" }, 503);
+
   if (url.pathname === "/api/likes/") {
     if (request.method !== "GET") return new Response(null, { status: 405, headers: { allow: "GET" } });
-    const { results } = await env.DB.prepare("SELECT id, count FROM likes").all<{ id: string; count: number }>();
+    const { results } = await db.prepare("SELECT id, count FROM likes").all<{ id: string; count: number }>();
     return json(Object.fromEntries(results.map(({ id, count }) => [id, count])));
   }
 
@@ -62,7 +66,7 @@ const handleLikes = async (request: Request, url: URL, env: Env): Promise<Respon
   if (!id || !(await loadLikeTargets(env, url.origin)).has(id)) return json({ error: "not found" }, 404);
 
   if (request.method === "GET") {
-    const row = await env.DB.prepare("SELECT count FROM likes WHERE id = ?").bind(id).first<{ count: number }>();
+    const row = await db.prepare("SELECT count FROM likes WHERE id = ?").bind(id).first<{ count: number }>();
     return json({ count: row?.count ?? 0 });
   }
   if (request.method === "POST") {
@@ -72,7 +76,7 @@ const handleLikes = async (request: Request, url: URL, env: Env): Promise<Respon
     if (typeof add !== "number" || !Number.isInteger(add) || add < 1 || add > MAX_ADD) {
       return json({ error: `add は 1 から ${MAX_ADD} の整数` }, 400);
     }
-    const row = await env.DB.prepare(
+    const row = await db.prepare(
       "INSERT INTO likes (id, count) VALUES (?1, ?2) ON CONFLICT (id) DO UPDATE SET count = count + ?2 RETURNING count",
     )
       .bind(id, add)
@@ -133,8 +137,8 @@ const shouldLog = (request: Request, response: Response): boolean =>
 /** 長すぎる値で D1 を圧迫しないように切る */
 const clip = (value: string | null, max = 1000): string | null => (value === null ? null : value.slice(0, max));
 
-const logAccess = (request: Request, url: URL, response: Response, env: Env): Promise<unknown> =>
-  env.DB.prepare(
+const logAccess = (request: Request, url: URL, response: Response, db: D1Database): Promise<unknown> =>
+  db.prepare(
     "INSERT INTO access_logs (time, method, path, query, status, location, referrer, user_agent, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
   )
     .bind(
@@ -172,7 +176,7 @@ export default {
     if (url.pathname.startsWith("/api/likes/")) return handleLikes(request, url, env);
     const response = await route(request, url, env);
     // 記録はレスポンスを返したあとに行う (表示を遅くしない)
-    if (shouldLog(request, response)) ctx.waitUntil(logAccess(request, url, response, env));
+    if (env.DB && shouldLog(request, response)) ctx.waitUntil(logAccess(request, url, response, env.DB));
     return response;
   },
 };

@@ -19,5 +19,8 @@
       "binding": "DB",
       "database_name": "narumincho-com"
     }
-  ]
+  ],
+  // プルリクエストのプレビュー (Workers Builds が wrangler preview で作る) の設定。
+  // 上の d1_databases は引き継がれないので、プレビューは D1 なしで動き、本番のいいね数とアクセスログには触らない
+  "previews": {}
 }
