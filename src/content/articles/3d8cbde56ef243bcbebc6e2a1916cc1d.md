@@ -1,5 +1,6 @@
 ---
 title: "Nプチコン漢字入力(N Petitcom IME)"
+description: "プチコン3号で日本語の文章を編集できるアプリ「Nプチコン漢字入力 (N Petitcom IME)」の紹介。フリック入力に対応し、入力の途中で変換候補が出ます。"
 slug: "n-petitcom-ime"
 kind: article
 order: 29

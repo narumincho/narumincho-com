@@ -1,5 +1,6 @@
 ---
 title: "アドベントカレンダー 20歳の-遺書- ナルミンチョ版"
+description: "definy をなぜ作るのかを、子供の頃の話から振り返る記事。CPS Lab Advent Calendar 2019 の22日目の記事です。"
 slug: "will"
 kind: article
 order: 27

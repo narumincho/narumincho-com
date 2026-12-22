@@ -1,5 +1,6 @@
 ---
 title: "deploy の playground 使おうかと思ってたやつ"
+description: "Deno Deploy の Playground で、最初の HTTP サーバーを動かすまでの手順。"
 slug: "deno-deploy-playground"
 kind: subpage
 order: 53

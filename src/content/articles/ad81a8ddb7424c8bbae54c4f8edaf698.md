@@ -1,5 +1,6 @@
 ---
 title: "巨大迷宮 の建築風景 [ネタバレあり]"
+description: "Minecraft の巨大迷宮を建築したときの記録。最初の試作から頂上への階段まで、製作風景をスクリーンショットで紹介します。ネタバレあり。"
 slug: "giant-labyrinth/building"
 kind: subpage
 order: 55
