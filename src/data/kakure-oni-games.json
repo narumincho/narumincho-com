@@ -52,7 +52,7 @@
       {"uuid":"7eb41908-c8bb-4a46-9f92-aaba1c276130","name":"kasuku33","from":0,"to":900},
       {"uuid":"4bcbca1d-49b3-47dc-a69d-6ebe4fbf2ab4","name":"coddlfish","from":214,"to":900,"exits":[[0,240]]},
       {"uuid":"8765e3ee-6d9b-4f85-8f7f-e60867965383","name":"sabineko_427","from":0,"to":900},
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"yuzuki0061600","from":0,"to":900},
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"yuzuki0061600","from":0,"to":900},
       {"uuid":"85c6a9e3-f5ff-4ea7-8aa1-17e00027b6b2","name":"MonnTotto","from":0,"to":900},
       {"uuid":"0f931108-8208-4d71-9171-a6f7ac2a5c8d","name":"osyaberisyounen","from":0,"to":900},
       {"uuid":"d3b3783b-f09b-4c34-86d2-c4494feef22a","name":"ShiroqRi","from":0,"to":900},
@@ -75,7 +75,7 @@
       {"uuid":"bb075143-c528-4fcc-aa2e-8074a13f54a3","name":"Uboot_Samon","from":0,"to":1200},
       {"uuid":"c8a9dc91-d585-4eb9-bfb0-217125032fef","name":"_hunisuke_monkey","from":0,"to":1200},
       {"uuid":"4bcbca1d-49b3-47dc-a69d-6ebe4fbf2ab4","name":"coddlfish","from":0,"to":1200,"exits":[[355,374]]},
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"yuzuki0061600","from":0,"to":1200},
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"yuzuki0061600","from":0,"to":1200},
       {"uuid":"5ab811ed-9bf8-463a-ab32-bc667c2a8ae6","name":"keybooo865","from":0,"to":1200},
       {"uuid":"55eaa012-5e4f-4cfb-9627-9bb01672ab0a","name":"rokuharatandai3","from":0,"to":1200},
       {"uuid":"40154c2e-59f2-48a6-9a0f-6751491f3fdd","name":"Falp06","from":0,"to":1200},
@@ -115,7 +115,7 @@
     "no": 11, "length": 900,
     "players": [
       {"uuid":"2d476e55-b8ae-4656-b0d9-e7e946bf98dc","name":"shsw00","from":0,"to":900},
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"yuzuki0061600","from":0,"to":900},
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"yuzuki0061600","from":0,"to":900},
       {"uuid":"d8911e72-bac4-45fd-8a5f-66e1cd93f4b4","name":"MG42_","from":0,"to":900},
       {"uuid":"35120b0c-4e0d-4e02-866a-877ba61c1804","name":"tacosuke1205","from":0,"to":900},
       {"uuid":"bb075143-c528-4fcc-aa2e-8074a13f54a3","name":"Uboot_Samon","from":0,"to":900},
@@ -131,7 +131,7 @@
   {
     "no": 12, "length": 900,
     "players": [
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"yuzuki0061600","from":0,"to":900},
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"yuzuki0061600","from":0,"to":900},
       {"uuid":"55eaa012-5e4f-4cfb-9627-9bb01672ab0a","name":"rokuharatandai3","from":0,"to":900},
       {"uuid":"847152cb-7755-45b1-a252-eb7ae3a42cd7","name":"PandaDash334","from":0,"to":900},
       {"uuid":"40154c2e-59f2-48a6-9a0f-6751491f3fdd","name":"Falp06","from":0,"to":900},
@@ -150,7 +150,7 @@
     "players": [
       {"uuid":"8af46b64-e4f8-427c-a67d-030b1c91709a","name":"akito67","from":0,"to":900},
       {"uuid":"1abfe48a-0c95-4651-b0b3-6d694b36bc2f","name":"sirasukundayo","from":0,"to":900},
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"yuzuki0061600","from":0,"to":900},
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"yuzuki0061600","from":0,"to":900},
       {"uuid":"5d55d36a-9eaa-4978-a18f-455f354640f6","name":"narumincho","from":0,"to":900},
       {"uuid":"498ce75e-c4d2-475a-aeba-419272ee8bc5","name":"omochintyo","from":0,"to":900},
       {"uuid":"d8911e72-bac4-45fd-8a5f-66e1cd93f4b4","name":"MG42_","from":0,"to":900},
@@ -164,7 +164,7 @@
     "players": [
       {"uuid":"5d55d36a-9eaa-4978-a18f-455f354640f6","name":"narumincho","from":0,"to":900},
       {"uuid":"bb075143-c528-4fcc-aa2e-8074a13f54a3","name":"Uboot_Samon","from":0,"to":900},
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"yuzuki0061600","from":0,"to":900},
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"yuzuki0061600","from":0,"to":900},
       {"uuid":"40154c2e-59f2-48a6-9a0f-6751491f3fdd","name":"Falp06","from":0,"to":900},
       {"uuid":"d8911e72-bac4-45fd-8a5f-66e1cd93f4b4","name":"MG42_","from":0,"to":900},
       {"uuid":"c8a9dc91-d585-4eb9-bfb0-217125032fef","name":"_hunisuke_monkey","from":0,"to":900}
@@ -180,7 +180,7 @@
       {"uuid":"42304df6-ba3d-4bc4-8a1b-437fd84aef6f","name":"Kafiristan","from":0,"to":900},
       {"uuid":"40154c2e-59f2-48a6-9a0f-6751491f3fdd","name":"Falp06","from":0,"to":900},
       {"uuid":"5d55d36a-9eaa-4978-a18f-455f354640f6","name":"narumincho","from":0,"to":900},
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"yuzuki0061600","from":0,"to":900}
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"yuzuki0061600","from":0,"to":900}
     ],
     "oni": [[1,0,98],[3,0,55],[2,55,151],[4,98,127],[0,127,506],[4,151,220],[1,220,265],[5,265,309],[3,309,410],[4,410,459],[5,459,555],[3,506,564],[1,555,668],[0,564,752],[4,752,777],[2,777,900]],
     "catches": [[55,3,2],[98,1,4],[127,4,0],[151,2,4],[220,4,1],[265,1,5],[309,5,3],[410,3,4],[459,4,5],[506,0,3],[555,5,1],[564,3,0],[752,0,4],[777,4,2]]
@@ -206,7 +206,7 @@
       {"uuid":"a73b9ca7-647f-42e4-8c8d-8325b0ba1c39","name":"ARAchang","from":0,"to":880},
       {"uuid":"5d55d36a-9eaa-4978-a18f-455f354640f6","name":"narumincho","from":0,"to":880},
       {"uuid":"5ab811ed-9bf8-463a-ab32-bc667c2a8ae6","name":"keybooo865","from":0,"to":880},
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"yuzuki0061600","from":0,"to":880},
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"yuzuki0061600","from":0,"to":880},
       {"uuid":"0f931108-8208-4d71-9171-a6f7ac2a5c8d","name":"osyaberisyounen","from":0,"to":880},
       {"uuid":"40154c2e-59f2-48a6-9a0f-6751491f3fdd","name":"Falp06","from":0,"to":880}
     ],
@@ -582,7 +582,7 @@
       {"uuid":"ce1e1a09-f458-4ee2-97ff-d6abf6ab9816","name":"T_rex192","from":0,"to":612},
       {"uuid":"6371dca0-7136-4c43-a8a5-745c95cf8aa2","name":"rin_kai","from":0,"to":612},
       {"uuid":"1d1256e6-68d5-4ebe-9172-b1a1dcf59c51","name":"tawashi0627","from":0,"to":612},
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"cocola147","from":0,"to":612},
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"cocola147","from":0,"to":612},
       {"uuid":"d8911e72-bac4-45fd-8a5f-66e1cd93f4b4","name":"Subman_42","from":0,"to":612},
       {"uuid":"4a43406e-1278-4709-91eb-47239d68fccd","name":"creeper_215","from":0,"to":612},
       {"uuid":"847152cb-7755-45b1-a252-eb7ae3a42cd7","name":"PandaDash334","from":0,"to":612}
@@ -600,7 +600,7 @@
       {"uuid":"2d1776e3-e587-4801-a866-91afe3d61583","name":"Akina8910","from":0,"to":604},
       {"uuid":"55eaa012-5e4f-4cfb-9627-9bb01672ab0a","name":"rokuharatandai3","from":0,"to":604},
       {"uuid":"40154c2e-59f2-48a6-9a0f-6751491f3fdd","name":"Falp06","from":0,"to":604},
-      {"uuid":"bdd3959d-ba96-4685-86e4-512c937064e7","name":"cocola147","from":0,"to":604},
+      {"uuid":"ce5c0953-756e-4d28-bd6a-fe97a7767935","name":"cocola147","from":0,"to":604},
       {"uuid":"d8911e72-bac4-45fd-8a5f-66e1cd93f4b4","name":"Subman_42","from":0,"to":604}
     ],
     "oni": [[0,0,149],[1,0,40],[2,40,121],[3,121,184],[1,149,203],[4,184,257],[5,203,299],[1,257,350],[6,299,324],[4,324,363],[0,350,435],[6,363,393],[2,393,473],[4,435,507],[5,473,542],[3,507,543],[4,542,575],[1,543,604],[2,575,604]],

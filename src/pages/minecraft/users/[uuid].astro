@@ -1,7 +1,7 @@
 ---
 // Minecraft のユーザー 1 人のページ。URL は Minecraft の UUID
 import { getCollection } from "astro:content";
-import GiantMazeChallenges from "../../../components/GiantMazeChallenges.astro";
+import GiantLabyrinthChallenges from "../../../components/GiantLabyrinthChallenges.astro";
 import ResponsiveImg from "../../../components/ResponsiveImg.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import {
@@ -39,7 +39,7 @@ const works = (await getCollection("chijoe"))
   .filter((w) => w.data.creators.includes(data.uuid))
   .sort((a, b) => b.data.no - a.data.no);
 const path = minecraftUserPath(data.uuid);
-const mazeChallenges = (await getCollection("giantMazeChallenges")).filter((c) => c.data.players.includes(data.uuid));
+const labyrinthChallenges = (await getCollection("giantLabyrinthChallenges")).filter((c) => c.data.players.includes(data.uuid));
 /** 本文でこのユーザーに触れている記事 (隠れ鬼の各回は上に別で出す) */
 const mentioned = articles
   .filter((a) => a.data.parent !== KAKURE_ONI_ID && a.body?.includes(path))
@@ -62,13 +62,25 @@ const mentioned = articles
           <p class="mc-user-links">
             <a href={`https://namemc.com/profile/${data.uuid}`} target="_blank" rel="noopener noreferrer">NameMC で見る ↗</a>
           </p>
+          {data.formerAccounts.map((former) => (
+            <div class="mc-user-former">
+              <p>旧アカウント <b>{former.name}</b></p>
+              <dl class="mc-user-ids">
+                <dt>UUID</dt>
+                <dd><code>{former.uuid}</code></dd>
+              </dl>
+              <p class="mc-user-links">
+                <a href={`https://namemc.com/profile/${former.uuid}`} target="_blank" rel="noopener noreferrer">{former.name} を NameMC で見る ↗</a>
+              </p>
+            </div>
+          ))}
           <dl class="ko-stats">
             {joined.length > 0 && <div><dt>隠れ鬼</dt><dd><b>{joined.length}</b>回参加</dd></div>}
             {works.length > 0 && <div><dt>地上絵</dt><dd><b>{works.length}</b>点</dd></div>}
-            {mazeChallenges.length > 0 && (
+            {labyrinthChallenges.length > 0 && (
               <div>
                 <dt>巨大迷宮</dt>
-                <dd>{mazeChallenges.some((c) => c.data.cleared) ? <b>クリア</b> : <b>挑戦</b>}</dd>
+                <dd>{labyrinthChallenges.some((c) => c.data.cleared) ? <b>クリア</b> : <b>挑戦</b>}</dd>
               </div>
             )}
           </dl>
@@ -82,7 +94,6 @@ const mentioned = articles
           <section aria-labelledby="joined-title">
             <div class="ko-list-head">
               <h2 id="joined-title">参加した隠れ鬼</h2>
-              <a class="ko-all" href={`/kakure-oni/?player=${encodeURIComponent(data.name)}`}>一覧で見る →</a>
             </div>
             <ol class="ko-grid ko-grid-compact">
               {joined.map((e) => {
@@ -132,7 +143,7 @@ const mentioned = articles
         )
       }
 
-      <GiantMazeChallenges playerUuid={data.uuid} />
+      <GiantLabyrinthChallenges playerUuid={data.uuid} />
 
       {
         mentioned.length > 0 && (
@@ -149,7 +160,7 @@ const mentioned = articles
         )
       }
 
-      {joined.length === 0 && works.length === 0 && mazeChallenges.length === 0 && mentioned.length === 0 && <p class="ko-empty">このユーザーの記録はまだありません。</p>}
+      {joined.length === 0 && works.length === 0 && labyrinthChallenges.length === 0 && mentioned.length === 0 && <p class="ko-empty">このユーザーの記録はまだありません。</p>}
     </div>
   </main>
 </BaseLayout>

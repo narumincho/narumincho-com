@@ -16,6 +16,7 @@ import {
   yearOf,
   youtubeUrl,
 } from "../lib/entries.ts";
+import { MORINO_PARTY_URL } from "../lib/server-map.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
 import { formatDate, formatShortDate, tagPath } from "../lib/format.ts";
 import { REPLAY_VIDEOS } from "../lib/replays.ts";
@@ -181,7 +182,7 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
                     マイクラ 隠れ鬼
                   </h2>
                   <p class="oni-lead">
-                    マイクラのサーバーで、毎回ちがう建物や街を会場にして隠れ鬼を開催しています。
+                    マイクラのサーバー <a href={MORINO_PARTY_URL}>もりのパーティ!</a> で、毎回ちがう建物や街を会場にして隠れ鬼を開催しています。
                     各回の様子と、Flashback で録画したリプレイを公開中。
                   </p>
                   <dl class="oni-stats">

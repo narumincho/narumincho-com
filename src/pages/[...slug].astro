@@ -2,11 +2,11 @@
 import { getCollection, render } from "astro:content";
 import ResponsiveImg from "../components/ResponsiveImg.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import GiantMazeChallenges from "../components/GiantMazeChallenges.astro";
+import GiantLabyrinthChallenges from "../components/GiantLabyrinthChallenges.astro";
 import LikeButton from "../components/LikeButton.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
 import XPosts from "../components/XPosts.astro";
-import { CUSTOM_PAGE_IDS, entryPath, GIANT_MAZE_ID, KAKURE_ONI_ID, participantsOf } from "../lib/entries.ts";
+import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, KAKURE_ONI_ID, participantsOf } from "../lib/entries.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
 import { formatDate, tagPath } from "../lib/format.ts";
 import { replayNumber, replayPath } from "../lib/replays.ts";
@@ -27,8 +27,8 @@ export async function getStaticPaths() {
 const { article, parent } = Astro.props;
 const { Content } = await render(article);
 // 隠れ鬼の回なら参加者 (Minecraft ユーザー DB の「隠れ鬼 参加」から)
-const participants =
-  article.data.parent === KAKURE_ONI_ID ? participantsOf(article, await getCollection("minecraftUsers")) : [];
+const isOniEvent = article.data.parent === KAKURE_ONI_ID;
+const participants = isOniEvent ? participantsOf(article, await getCollection("minecraftUsers")) : [];
 const { data } = article;
 const replay = replayNumber(article);
 /** X の投稿へのリンクカードがあるか (あるページだけで埋め込みのスクリプトを読む) */
@@ -57,12 +57,15 @@ const description = (article.body ?? "")
         {data.icon && <div class="article-header-icon">{data.icon}</div>}
         {data.iconImage && <img class="article-header-icon-image" src={data.iconImage} alt="" />}
         <h1 class="article-title">{data.title}</h1>
-        <div class="article-meta">
-          <span class="article-kind">{kindLabel}</span>
-          {data.tags.map((tag) => <a class="article-tag" href={tagPath(tag)}>{tag}</a>)}
-          <time datetime={data.createdAt.toISOString()}>作成 {formatDate(data.createdAt)}</time>
-          <time datetime={data.updatedAt.toISOString()}>更新 {formatDate(data.updatedAt)}</time>
-        </div>
+        {/* 隠れ鬼の回は、開催日があれば足りる */}
+        {!isOniEvent && (
+          <div class="article-meta">
+            <span class="article-kind">{kindLabel}</span>
+            {data.tags.map((tag) => <a class="article-tag" href={tagPath(tag)}>{tag}</a>)}
+            <time datetime={data.createdAt.toISOString()}>作成 {formatDate(data.createdAt)}</time>
+            <time datetime={data.updatedAt.toISOString()}>更新 {formatDate(data.updatedAt)}</time>
+          </div>
+        )}
         {
           data.url && (
             <a href={data.url} target="_blank" rel="noopener noreferrer" class:list={["btn", isDeadLink(data.url) ? ["btn-secondary", DEAD_LINK_CLASS] : "btn-primary"]}>
@@ -87,7 +90,7 @@ const description = (article.body ?? "")
       </div>
       {hasXPost && <XPosts />}
 
-      {article.id === GIANT_MAZE_ID && <GiantMazeChallenges />}
+      {article.id === GIANT_LABYRINTH_ID && <GiantLabyrinthChallenges />}
 
       <LikeButton id={article.id} />
 

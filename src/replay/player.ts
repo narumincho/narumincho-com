@@ -282,6 +282,11 @@ export class Player {
     if (this.#hatModel) this.#parts.head.add(this.#hatModel);
   }
 
+  /** 名札を除いた、体と頭にかぶっているもの */
+  get model(): THREE.Object3D {
+    return this.#model;
+  }
+
   state(t: number): State {
     const k = this.#track;
     const i = Math.max(0, Math.min(this.#last, Math.floor(t)));

@@ -106,7 +106,6 @@ const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.
           <section aria-labelledby="events-title">
             <div class="ko-list-head">
               <h2 id="events-title">ここで開催した隠れ鬼</h2>
-              <a class="ko-all" href={`/kakure-oni/?place=${encodeURIComponent(data.name)}`}>隠れ鬼の一覧でこの会場を見る →</a>
             </div>
             <ol class="ko-grid ko-grid-compact">
               {events.map((e) => {

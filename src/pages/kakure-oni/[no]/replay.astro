@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { entryPath, KAKURE_ONI_ID, minecraftPlacePath, placeByName, thumbnailOf } from "../../../lib/entries.ts";
 import { formatShortDate } from "../../../lib/format.ts";
-import { flashbackOf, REPLAY_VIDEOS, replayNumber, replayPath } from "../../../lib/replays.ts";
+import { REPLAY_VIDEOS, replayNumber, replayPath } from "../../../lib/replays.ts";
 import "../../../styles/replay.css";
 
 export async function getStaticPaths() {
@@ -24,7 +24,7 @@ export async function getStaticPaths() {
 const { no, event, previous, next } = Astro.props;
 const place = event.data.eventPlace;
 const placeHref = place && minecraftPlacePath(placeByName(await getCollection("minecraftPlaces"), place).data.slug);
-const flashback = flashbackOf(event);
+const { flashback } = event.data;
 const video = REPLAY_VIDEOS[no];
 const legends = [
   ["oni", "鬼"],
@@ -85,6 +85,7 @@ const legends = [
         <button type="button" data-r="next-change" title="鬼が替わる少し前へ進む">次の交代 ›</button>
         <button type="button" data-r="chase" aria-pressed="false">鬼を追う</button>
         <button type="button" data-r="overview" aria-pressed="true">全体を見る</button>
+        <button type="button" data-r="glow" title="壁の向こうの人も枠で見えるようにする (G)" aria-keyshortcuts="G" aria-pressed="false">発光表示</button>
         <label class="rp-full-only">
           <span class="rp-hidden">だれを見るか</span>
           <select data-r="watch"></select>
@@ -128,9 +129,10 @@ const legends = [
         </label>
         <div>
           {flashback && (
-            <a class="rp-download" href={flashback.href} download>
-              Flashback の録画をダウンロード (zip{flashback.size && `, ${flashback.size}`})
-            </a>
+            <p>
+              <a class="rp-download" href={flashback.url} download>Flashback の録画をダウンロード (zip, {flashback.size})</a><br />
+              マイクラの Mod <a href="https://modrinth.com/mod/flashback">Flashback</a> で再生できます
+            </p>
           )}
           <p><span class="rp-coordinate" data-r="coordinate"></span></p>
           <p><a data-r="map" href="https://seikatsumain.map.morino.party/">🗺️ いま見ている場所をサーバーの地図で開く</a></p>
@@ -142,6 +144,7 @@ const legends = [
             <li>その人を見ているときにドラッグすると、追ったまま、まわりを回せます。「3人称」をもう一度押すと背中側に戻ります</li>
             <li>F5 で、ゲームと同じように 1人称 → 3人称 (背中側) → 3人称 (正面) と切り替わります。ページの再読み込みは Ctrl + R (Mac は ⌘ + R) を使ってください</li>
             <li>「鬼を追う」で、いまの鬼を自動で追います。「次の交代」は、鬼が替わる 3 秒前へ移ります</li>
+            <li>「発光表示」か G で、ゲームの発光エフェクトのように、壁の向こうにいる人も枠と名前で見えます。鬼は赤い枠です</li>
             <li>全体のときは、ドラッグで回転、ホイールやピンチで拡大、Shift か右ボタンのドラッグで移動</li>
             {video && <li>「当日の動画も流す」で、YouTube の動画を同じ時刻で流します。動画の中で止めたり飛ばしたりしても、リプレイがついていきます (4 倍以上のときは止め絵)</li>}
             <li>自由カメラ: W A S D で移動、スペースか E で上昇、Shift か Q で下降、W を素早く 2 回で速く、ホイールで速さ</li>

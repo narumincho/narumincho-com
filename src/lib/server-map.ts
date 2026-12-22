@@ -1,4 +1,6 @@
-/** もりのパーティー! の生活サーバー (メイン) の地図 */
+/** もりのパーティ! (隠れ鬼を開催しているマイクラのサーバー) */
+export const MORINO_PARTY_URL = "https://morino.party/";
+/** もりのパーティ! の生活サーバー (メイン) の地図 */
 export const MAP_ORIGIN = "https://seikatsumain.map.morino.party/";
 
 export interface MapLocation {

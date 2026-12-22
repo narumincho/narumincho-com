@@ -35,6 +35,8 @@ const articles = defineCollection({
     eventDate: z.coerce.date().optional(),
     /** 開催場所 (隠れ鬼の各回のみ) */
     eventPlace: z.string().optional(),
+    /** Flashback の録画 (隠れ鬼の各回のみ)。各回に 1 つで、録画していない回は書かない */
+    flashback: z.object({ url: z.url(), size: z.string() }).optional(),
     notionId: z.string(),
   }),
 });
@@ -84,7 +86,9 @@ const minecraftUsers = defineCollection({
     notionId: z.string().optional(),
     /** 旧名などのメモ */
     note: z.array(z.string()).default([]),
-    /** 参加した隠れ鬼の回 (記事の ID) */
+    /** 前に使っていた別のアカウント。記録は今のアカウントにまとめる */
+    formerAccounts: z.array(z.object({ uuid: z.uuid(), name: z.string(), notionId: z.string().optional() })).default([]),
+    /** 参加した隠れ鬼の回 (記事の ID)。前のアカウントで参加した回も含む */
     kakureOni: z.array(z.string()).default([]),
   }),
 });
@@ -154,8 +158,8 @@ const minecraftPlaces = defineCollection({
  * 巨大迷宮への挑戦 (Notion の「巨大迷宮 挑戦者」DB)。
  * プレイヤー・クリア日・クリアしたか・ダイヤモンドブロックを渡したか・スクリーンショットだけを移植している
  */
-const giantMazeChallenges = defineCollection({
-  loader: file("src/data/giant-maze-challenges.json", {
+const giantLabyrinthChallenges = defineCollection({
+  loader: file("src/data/giant-labyrinth-challenges.json", {
     parser: (text) =>
       (JSON.parse(text) as { notionId: string }[]).map((challenge, i) => ({ id: String(i + 1), ...challenge })),
   }),
@@ -172,4 +176,4 @@ const giantMazeChallenges = defineCollection({
   }),
 });
 
-export const collections = { articles, chijoe, minecraftUsers, minecraftPlaces, giantMazeChallenges, zennArticles, youtubeVideos };
+export const collections = { articles, chijoe, minecraftUsers, minecraftPlaces, giantLabyrinthChallenges, zennArticles, youtubeVideos };

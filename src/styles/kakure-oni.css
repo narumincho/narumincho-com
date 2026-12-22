@@ -133,21 +133,153 @@
   padding-top: 32px;
 }
 
-/* ---------- ルール ---------- */
-.ko-rules {
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
+/* ---------- 隠れ鬼の一覧 (上の部分を小さくして、開いてすぐカードが見えるようにする) ---------- */
+.ko-compact .ko-hero {
+  padding: 14px 0 0;
 }
 
-.ko-rules > summary {
-  cursor: pointer;
-  padding: 14px 18px;
+.ko-hero-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ko-hero-icon {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.ko-compact .ko-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+}
+
+.ko-compact .ko-lead {
+  max-width: none;
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.ko-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ko-compact .ko-tabs {
+  border-bottom: 0;
+}
+
+.ko-compact .ko-tab {
+  margin-bottom: 0;
+  padding: 6px 16px;
+}
+
+@media (max-width: 639px) {
+  .ko-compact .ko-tab {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 359px) {
+  .ko-compact .ko-tab {
+    padding-inline: 5px;
+  }
+
+  .ko-rules-open {
+    padding-inline: 8px;
+  }
+}
+
+.ko-compact .ko-body {
+  gap: 24px;
+  padding-top: 16px;
+}
+
+/* ---------- ルール ---------- */
+.ko-rules-open {
+  flex-shrink: 0;
+  padding: 3px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: #ffffff0a;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.82rem;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.ko-rules-open:hover {
+  border-color: var(--oni);
+  color: var(--text-primary);
+}
+
+.ko-rules {
+  width: min(760px, calc(100vw - 24px));
+  max-height: min(85dvh, 800px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  color-scheme: dark;
+  overscroll-behavior: contain;
+}
+
+.ko-rules::backdrop {
+  background: #05070db3;
+}
+
+/* 開いている間は、後ろのページを動かさない */
+html:has(.ko-rules[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.ko-rules-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 18px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+}
+
+.ko-rules-head h2 {
+  font-size: 1.1rem;
+}
+
+.ko-rules-head button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ko-rules-head button:hover {
+  background: #ffffff14;
+  color: var(--text-primary);
 }
 
 .ko-rules .prose {
-  padding: 0 18px 18px;
+  padding: 8px 18px 18px;
 }
 
 /* ルールの 1 文とコピーボタン */
@@ -327,10 +459,6 @@
 
 .ko-chip.is-active span {
   color: #ffffffcc;
-}
-
-.ko-chip-more {
-  border-style: dashed;
 }
 
 .ko-player {
@@ -605,16 +733,6 @@
   margin-top: 14px;
 }
 
-.ko-place-page {
-  margin-top: 4px;
-}
-
-.ko-place-page a {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--oni);
-}
-
 .ko-players-all a {
   font-weight: 600;
   color: var(--oni);
@@ -681,9 +799,71 @@
   }
 }
 
-.ko-all {
-  font-weight: 600;
-  color: var(--oni);
+/* スマホでも 2 列に並べる */
+.ko-grid-dense {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .ko-grid-dense {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .ko-grid-dense {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ko-grid-dense .ko-card {
+  position: relative;
+}
+
+/* 「3Dリプレイ」は画像の右上に重ねる */
+.ko-grid-dense .ko-card-replay {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.ko-grid-dense .ko-card-no {
+  top: 8px;
+  left: 8px;
+}
+
+@media (max-width: 639px) {
+  .ko-grid-dense :is(.ko-card-no, .ko-card-replay) {
+    padding-inline: 7px;
+    font-size: 0.68rem;
+  }
+}
+
+.ko-grid-dense .ko-card-people {
+  white-space: nowrap;
+}
+
+/* 人数を横に書いているので、「+3」は出さない */
+.ko-grid-dense .player-stack-rest {
+  display: none;
+}
+
+.ko-grid-dense .ko-card-media {
+  aspect-ratio: 16 / 9;
+}
+
+.ko-grid-dense .ko-card-body {
+  padding: 8px 10px 4px;
+}
+
+.ko-grid-dense .ko-card-body h3 {
+  font-size: 0.92rem;
+}
+
+.ko-grid-dense .ko-card-foot {
+  gap: 6px;
+  padding: 2px 10px 10px;
 }
 
 /* ---------- Minecraft ユーザー ---------- */
@@ -726,6 +906,18 @@
 .mc-user-links a {
   font-weight: 600;
   color: var(--oni);
+}
+
+.mc-user-former {
+  margin-bottom: 20px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-color);
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.mc-user-former .mc-user-links {
+  margin-bottom: 0;
 }
 
 .mc-users {

@@ -14,7 +14,7 @@
   { "slug": "hana-meiro", "name": "花めいろ", "locations": [{ "x": 4938, "y": 78, "z": 3371, "zoom": 4 }] },
   { "slug": "sunken-round-temple", "name": "海底に沈む円形の神殿", "locations": [{ "x": -200, "y": 36, "z": -4518, "zoom": 4 }] },
   { "slug": "tokyo-tower-open-pit", "name": "東京タワー露天掘り場", "locations": [{ "x": -3025, "y": 1, "z": 313, "zoom": 4 }] },
-  { "slug": "giant-maze-prismarine", "name": "巨大迷宮 プリズマリンの迷宮", "article": "giant-maze", "locations": [{ "x": -9583, "y": 64, "z": -1571, "zoom": 5 }] },
+  { "slug": "giant-labyrinth-prismarine", "name": "巨大迷宮 プリズマリンの迷宮", "article": "giant-labyrinth", "locations": [{ "x": -9583, "y": 64, "z": -1571, "zoom": 5 }] },
   { "slug": "panda-town-panda-minami-station", "name": "パンダ街のパンダ南駅", "locations": [{ "x": 4754, "y": 77, "z": 2334, "zoom": 4 }] },
   { "slug": "panda-town-panda-hotel", "name": "パンダ街 熊猫ホテル", "locations": [{ "x": 4660, "y": 84, "z": 2103, "zoom": 4 }] },
   { "slug": "ghibli-park-aburaya", "name": "ジブリパーク「油屋」", "locations": [{ "x": 3699, "y": 114, "z": -2542, "zoom": 4 }] },

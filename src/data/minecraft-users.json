@@ -125,7 +125,29 @@
     "name": "cocola147",
     "notionId": "3a033257b9cf80fa90a7d90a40769c6b",
     "note": [],
-    "kakureOni": []
+    "formerAccounts": [
+      {
+        "uuid": "bdd3959d-ba96-4685-86e4-512c937064e7",
+        "name": "yuzuki0061600",
+        "notionId": "2dd33257b9cf802c99bbe4a39140b5df"
+      }
+    ],
+    "kakureOni": [
+      "1fd33257b9cf80cdab54eaadb60a134d",
+      "1ef33257b9cf8000872cffc4a2d6434f",
+      "1e833257b9cf80c78533e817cf98a6ea",
+      "1dd33257b9cf80eabc40cc03566ecb36",
+      "1ac33257b9cf800da546d02b130641da",
+      "1d233257b9cf80b19b3bef0eef9283c8",
+      "1ac33257b9cf80ce99f6eb3c6636a972",
+      "1ac33257b9cf8038848ed1d0fbc70816",
+      "1ab33257b9cf8028b0f3d50454e4938b",
+      "1ab33257b9cf80cd8337e93c006575a8",
+      "1ab33257b9cf800b9ceafa50bc3a56d1",
+      "1ab33257b9cf802296f1ef3b06c13889",
+      "3e633257b9cf8063b817c99e4606a221",
+      "3ed33257b9cf80dcb45ed5a8b0ac2aa7"
+    ]
   },
   {
     "uuid": "4bcbca1d-49b3-47dc-a69d-6ebe4fbf2ab4",
@@ -1122,28 +1144,6 @@
     "notionId": "2e433257b9cf800cb8c0c0508ee4c53e",
     "note": [],
     "kakureOni": []
-  },
-  {
-    "uuid": "bdd3959d-ba96-4685-86e4-512c937064e7",
-    "name": "yuzuki0061600 → cocola147",
-    "notionId": "2dd33257b9cf802c99bbe4a39140b5df",
-    "note": [],
-    "kakureOni": [
-      "1fd33257b9cf80cdab54eaadb60a134d",
-      "1ef33257b9cf8000872cffc4a2d6434f",
-      "1e833257b9cf80c78533e817cf98a6ea",
-      "1dd33257b9cf80eabc40cc03566ecb36",
-      "1ac33257b9cf800da546d02b130641da",
-      "1d233257b9cf80b19b3bef0eef9283c8",
-      "1ac33257b9cf80ce99f6eb3c6636a972",
-      "1ac33257b9cf8038848ed1d0fbc70816",
-      "1ab33257b9cf8028b0f3d50454e4938b",
-      "1ab33257b9cf80cd8337e93c006575a8",
-      "1ab33257b9cf800b9ceafa50bc3a56d1",
-      "1ab33257b9cf802296f1ef3b06c13889",
-      "3e633257b9cf8063b817c99e4606a221",
-      "3ed33257b9cf80dcb45ed5a8b0ac2aa7"
-    ]
   },
   {
     "uuid": "d701df0d-1ce4-4014-a7d6-b896ed99724a",

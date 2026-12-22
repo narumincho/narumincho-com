@@ -30,10 +30,10 @@ npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取�
 
 - `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名は Notion のページ ID、URL は frontmatter の `slug`)
 - `src/content/chijoe/*.md`: もりのパーティーの地上絵 (`/chijoe/<番号>/`)
-- `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`
+- `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`。アカウントを変えた人は今のアカウントにまとめ、前のものを `formerAccounts` に書く (前の URL は今のページへ転送する)
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.mjs` の `SKIPPED`
-- `src/data/giant-maze-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
+- `src/data/giant-labyrinth-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
 - `src/data/zenn-articles.json`: Zenn の記事 (トップの一覧に zenn.dev へのリンクとして並べる)
 - `src/data/youtube-videos.json`: YouTube の動画 (トップの一覧に YouTube へのリンクとして並べる)。隠れ鬼の動画を 3D リプレイと同じ時刻で流すには、`src/lib/replays.ts` の `REPLAY_VIDEOS` に足す
 - `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`、一覧用に全部の数を返す `/api/likes/`) もここで受ける
@@ -50,7 +50,7 @@ npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取�
 
 ## 隠れ鬼の 3D リプレイ
 
-Flashback の録画は `kakure-oni-<回 (2桁)>.zip` という名前で `r2-upload/flashback/` に置き (git には入れない)、R2 (`old-narumincho-com` バケット) の `flashback/` にも上げて、記事にリンクを貼る。そのあと次を実行する
+Flashback の録画は `kakure-oni-<回 (2桁)>.zip` という名前で `r2-upload/flashback/` に置き (git には入れない)、R2 (`old-narumincho-com` バケット) の `flashback/` にも上げて、記事の frontmatter の `flashback` に URL と大きさを書く (録画は各回に 1 つ)。そのあと次を実行する
 
 ```sh
 node scripts/replay/convert.mjs 48  # 回を省くと全部
@@ -59,6 +59,6 @@ node scripts/replay/convert.mjs 48  # 回を省くと全部
 - ブロックの形とテクスチャは、Modrinth App が保存した Minecraft の jar から読む。スキンは textures.minecraft.net から取る
 - 鬼の時間は、記録の画像がある回 (1〜6, 8〜17) は `scripts/replay/tables.json`、ほかの回は頭にかぶったものから決める
 - ゲームの開始と終了の時刻は `scripts/replay/games.mjs`
-- 録画の中の名前が今と違う人 (改名、サブアカウント) は、`src/data/minecraft-users.json` の `note` か、`scripts/replay/names.mjs` の `RENAMED` で今のユーザーと結びつける
+- 録画の中の名前が今と違う人 (改名、サブアカウント) は、`src/data/minecraft-users.json` の `formerAccounts` か `note`、または `scripts/replay/names.mjs` の `RENAMED` で今のユーザーと結びつける
 - 第1回の「動画のカメラに合わせる」の位置は `scripts/replay/video-1.json`。1 行が動画の 1 カットで、`panes` が動画と重ねて合わせた位置 (画面を分けているカットは 2 つ)、`f`・`pose`・`cam` はその前の位置の記録。前の位置のほうがよいカットは `"use":"before"` を足すと、前の位置で表示する
 - 録画した人から見えなかったところは、サーバーが偽のブロックを送っていることがあるので、石で埋めている

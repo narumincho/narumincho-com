@@ -29,10 +29,13 @@ export const placeByName = (places: readonly MinecraftPlace[], name: string): Mi
 };
 
 /** 巨大迷宮 のページ ID */
-export const GIANT_MAZE_ID = "426bcc108ec94e95a8d9733b3190ad47";
+export const GIANT_LABYRINTH_ID = "426bcc108ec94e95a8d9733b3190ad47";
+
+/** 巨大迷宮 のページの URL */
+export const GIANT_LABYRINTH_PATH = "/giant-labyrinth/";
 
 /** 巨大迷宮への挑戦 1 件の、巨大迷宮のページの中での位置 */
-export const giantMazeChallengePath = (id: string): string => `/giant-maze/#challenge-${id}`;
+export const giantLabyrinthChallengePath = (id: string): string => `${GIANT_LABYRINTH_PATH}#challenge-${id}`;
 
 /** もりのパーティー! 地上絵 のページ ID */
 export const CHIJOE_ID = "13433257b9cf80449116fd2f70664468";

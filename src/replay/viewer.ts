@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { loadReplay, type Replay, type Shot } from "./data.ts";
 import type { Film } from "./film.ts";
+import { Glow } from "./glow.ts";
 import { Drops, itemName, Items, loadImage, Player, type State } from "./player.ts";
 import { serverMapUrl } from "../lib/server-map.ts";
 import { World } from "./world.ts";
@@ -99,6 +100,9 @@ async function start(replay: Replay, base: string) {
   let chasing = false;
   let fly: { x: number; y: number; z: number; yaw: number; pitch: number } | undefined;
   let flySpeed = 12;
+  /** 発光表示 (壁の向こうの人も枠で見える)。使うまで用意しない */
+  let glow: Glow | undefined;
+  let glowing = false;
   let clipY = 1e9;
 
   // 全体の表示は、みんなの真ん中のあたりを上から見る
@@ -378,6 +382,13 @@ async function start(replay: Replay, base: string) {
   const overview = $<HTMLButtonElement>("overview");
   overview.addEventListener("click", () => select(-1));
 
+  const glowButton = $<HTMLButtonElement>("glow");
+  const toggleGlow = () => {
+    glowing = !glowing;
+    glowButton.setAttribute("aria-pressed", String(glowing));
+  };
+  glowButton.addEventListener("click", toggleGlow);
+
   const clip = $<HTMLInputElement>("clip");
   const updateClip = () => {
     const v = Number(clip.value);
@@ -444,6 +455,8 @@ async function start(replay: Replay, base: string) {
     else if (e.code === "KeyL") t = Math.min(T, t + 10 * TPS);
     else if (e.code === "KeyF") {
       if (!e.repeat) toggleFull();
+    } else if (e.code === "KeyG") {
+      if (!e.repeat) toggleGlow();
     } else if (e.key === "Escape" && screen.classList.contains("is-full")) setFull(false);
     else if (target.closest("input")) return;
     else if (e.key === "ArrowRight") t = Math.min(T, t + 100);
@@ -700,12 +713,18 @@ async function start(replay: Replay, base: string) {
     return (i: number) => a[i]! + (b[i]! - a[i]!) * f;
   };
   const filmShot = (at: number): number => video?.shots.findIndex((s) => at >= s.a && at < s.b) ?? -1;
+  const draw = () => {
+    renderer.render(scene, camera);
+    if (!glowing) return;
+    glow ??= new Glow();
+    glow.render(renderer, scene, camera, players.filter((p) => p.root.visible).map((p) => ({ model: p.model, oni: p.isOni(t) })));
+  };
   /** 動画と同じところにカメラを置いて描く */
   const renderFilm = (shot: Shot) => {
     const panes = beforeFix || shot.use === "before" ? undefined : shot.panes;
     if (!panes) {
       placeBefore(shot);
-      renderer.render(scene, camera);
+      draw();
       return;
     }
     const { x: w, y: h } = renderer.getSize(new THREE.Vector2());
@@ -728,7 +747,7 @@ async function start(replay: Replay, base: string) {
         renderer.setScissor(left, h - bottom, right - left, bottom - top);
       }
       renderer.setScissorTest(r !== undefined);
-      renderer.render(scene, camera);
+      draw();
     }
     renderer.setScissorTest(false);
   };
@@ -860,7 +879,7 @@ async function start(replay: Replay, base: string) {
       const s = p.state(t);
       if (i === view) current = s;
       p.root.visible = s.on && !(i === view && mode === "fp");
-      if (p.root.visible) p.pose(t, s, view < 0 && !fly && !videoCamera, Math.max(1, p.root.position.distanceTo(camera.position) / 16));
+      if (p.root.visible) p.pose(t, s, glowing || (view < 0 && !fly && !videoCamera), Math.max(1, p.root.position.distanceTo(camera.position) / 16));
     });
     const cut = videoCamera ? filmShot(t) : -1;
     if (cut !== shownCut) {
@@ -891,7 +910,7 @@ async function start(replay: Replay, base: string) {
     }
     drops.sync(t, camera.position);
     if (shot) renderFilm(shot);
-    else renderer.render(scene, camera);
+    else draw();
 
     const missing = current && !current.on;
     if (ready && missing === message.hidden) say(missing ? "この時間は録画に映っていません" : "");
