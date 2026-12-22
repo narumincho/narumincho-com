@@ -766,7 +766,7 @@ async function convert(no) {
       : {}),
   };
   fs.writeFileSync(path.join(out, "data.bin"), gz(JSON.stringify(data)));
-  const bytes = fs.readdirSync(out).filter((f) => f !== "video.mp4").reduce((a, f) => a + fs.statSync(path.join(out, f)).size, 0);
+  const bytes = fs.readdirSync(out).reduce((a, f) => a + fs.statSync(path.join(out, f)).size, 0);
   console.log(
     `第${no}回 ${rec.meta.version_string} ${(ticks / 1200).toFixed(1)}分 ${NX}x${NY}x${NZ} (${dimension.replace("minecraft:", "")}) 参加者 ${list.length}/${rows.length} ` +
       `見た目 ${alive.size} 変化 ${changes.length} 絵 ${mapIds.length}+${frameQuads.length} 落とし物 ${usefulDrops.length} チャット ${chat.length} アイテム ${items.length} ${(bytes / 1e6).toFixed(2)}MB` +

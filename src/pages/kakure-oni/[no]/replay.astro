@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { entryPath, KAKURE_ONI_ID, minecraftPlacePath, placeByName, thumbnailOf } from "../../../lib/entries.ts";
 import { formatShortDate } from "../../../lib/format.ts";
-import { flashbackOf, replayNumber, replayPath } from "../../../lib/replays.ts";
+import { flashbackOf, REPLAY_VIDEOS, replayNumber, replayPath } from "../../../lib/replays.ts";
 import "../../../styles/replay.css";
 
 export async function getStaticPaths() {
@@ -25,6 +25,7 @@ const { no, event, previous, next } = Astro.props;
 const place = event.data.eventPlace;
 const placeHref = place && minecraftPlacePath(placeByName(await getCollection("minecraftPlaces"), place).data.slug);
 const flashback = flashbackOf(event);
+const video = REPLAY_VIDEOS[no];
 const legends = [
   ["oni", "鬼"],
   ["touch", "タッチされていた"],
@@ -94,11 +95,12 @@ const legends = [
       </div>
 
       <aside class="rp-side">
-        {no === 1 && (
+        {video && (
           <div class="rp-film">
-            <video data-r="film" data-src="/replay/1/video.mp4" muted playsinline hidden></video>
-            <button type="button" data-r="load-film">当日の動画も一緒に流す (16 MB)</button>
-            <button type="button" data-r="follow" aria-pressed="false">動画のカメラに合わせる</button>
+            <div class="rp-film-video" data-r="film" data-youtube={video.youtube} data-start={video.start} hidden></div>
+            <button type="button" data-r="load-film">▶ 当日の動画も流す (YouTube・音あり)</button>
+            {/* 動画のカメラの位置は、第1回の分だけ調べてある */}
+            {no === 1 && <button type="button" data-r="follow" aria-pressed="false">動画のカメラに合わせる</button>}
           </div>
         )}
         <h2 id="chat-title">チャット</h2>
@@ -139,6 +141,7 @@ const legends = [
             <li>その人を見ているときにドラッグすると、追ったまま、まわりを回せます。「3人称」をもう一度押すと背中側に戻ります</li>
             <li>「鬼を追う」で、いまの鬼を自動で追います。「次の交代」は、鬼が替わる 3 秒前へ移ります</li>
             <li>全体のときは、ドラッグで回転、ホイールやピンチで拡大、Shift か右ボタンのドラッグで移動</li>
+            {video && <li>「当日の動画も流す」で、YouTube の動画を同じ時刻で流します。動画の中で止めたり飛ばしたりしても、リプレイがついていきます (4 倍以上のときは止め絵)</li>}
             <li>自由カメラ: W A S D で移動、スペースか E で上昇、Shift か Q で下降、W を素早く 2 回で速く、ホイールで速さ</li>
             <li>K かスペースで再生と停止、← → で 5 秒、J と L で 10 秒ずつ移動、F で全画面。帯やチャットを押すと、その時刻へ移ります</li>
           </ul>

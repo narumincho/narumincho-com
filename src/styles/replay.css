@@ -326,12 +326,25 @@
   gap: 6px;
 }
 
-.rp-film video {
-  display: block;
+.rp-film-video {
   width: 100%;
   aspect-ratio: 16 / 9;
+  /* YouTube の埋め込みは 200px 以上の高さが要る */
+  min-height: 200px;
+  overflow: hidden;
   border-radius: var(--radius-sm);
   background: #000;
+}
+
+.rp-film-video[hidden] {
+  display: none;
+}
+
+.rp-film-video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .rp-side ol {
@@ -707,15 +720,20 @@
     max-height: none;
   }
 
+  /* 動画は 3D 表示と一緒に見えるようにすぐ下へ、チャットは鬼の表の下へ */
   .rp-side {
-    grid-column: 1;
-    grid-row: auto;
+    display: contents;
+  }
+
+  .rp-side > :is(h2, ol) {
     order: 1;
-    contain: none;
+  }
+
+  .rp-side h2 {
+    margin-bottom: -6px;
   }
 
   .rp-side ol {
-    flex: none;
     height: 220px;
   }
 

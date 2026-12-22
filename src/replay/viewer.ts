@@ -1,6 +1,7 @@
 // 隠れ鬼の 3D リプレイの画面。録画の時刻 t (1/20 秒) を進めながら、世界・参加者・表・チャットを合わせて動かす
 import * as THREE from "three";
 import { loadReplay, type Replay, type Shot } from "./data.ts";
+import type { Film } from "./film.ts";
 import { Drops, itemName, Items, loadImage, Player, type State } from "./player.ts";
 import { serverMapUrl } from "../lib/server-map.ts";
 import { World } from "./world.ts";
@@ -618,9 +619,41 @@ async function start(replay: Replay, base: string) {
     refresh();
   });
 
-  // ---------- 第1回の動画。リプレイと同じ時刻で流し、カメラも動画に合わせられる
+  // ---------- 当日の動画 (YouTube)。リプレイと同じ時刻で流す。押されるまで YouTube にはつながない
+  let film: Film | undefined;
+  const filmBox = root.querySelector<HTMLElement>("[data-r=film]");
+  const loadFilm = root.querySelector<HTMLButtonElement>("[data-r=load-film]");
+  loadFilm?.addEventListener("click", async () => {
+    if (!filmBox) return;
+    const fail = (error: unknown) => {
+      console.error(error);
+      film = undefined;
+      filmBox.hidden = true;
+      filmBox.replaceChildren();
+      loadFilm.hidden = false;
+      loadFilm.disabled = false;
+      loadFilm.textContent = "動画を再生できませんでした。もう一度";
+    };
+    loadFilm.disabled = true;
+    loadFilm.textContent = "動画を読み込んでいます…";
+    filmBox.hidden = false;
+    try {
+      const { createFilm } = await import("./film.ts");
+      film = await createFilm(filmBox, filmBox.dataset.youtube!, Number(filmBox.dataset.start), {
+        get t() { return t; },
+        set t(v) { t = clamp(v, 0, T); },
+        get speed() { return speed; },
+        set speed(v) { speed = v; $<HTMLSelectElement>("speed").value = String(v); },
+        get playing() { return playing; },
+        setPlaying,
+      }, fail);
+      loadFilm.hidden = true;
+    } catch (error) {
+      fail(error);
+    }
+  });
+  // 第1回は、カメラも動画に合わせられる
   const { video } = data;
-  const film = root.querySelector<HTMLVideoElement>("[data-r=film]");
   const follow = root.querySelector<HTMLButtonElement>("[data-r=follow]");
   follow?.addEventListener("click", () => {
     if (!video) return;
@@ -631,37 +664,6 @@ async function start(replay: Replay, base: string) {
     if (videoCamera && (t < video.off || t >= video.off + video.len)) t = video.off;
     refresh();
   });
-  // 配信元が途中からの読み込み (Range) に対応していなくても好きな時刻へ移れるように、全部読んでから流す
-  const loadFilm = root.querySelector<HTMLButtonElement>("[data-r=load-film]");
-  loadFilm?.addEventListener("click", async () => {
-    if (!film) return;
-    loadFilm.disabled = true;
-    loadFilm.textContent = "動画を読み込んでいます…";
-    try {
-      const res = await fetch(film.dataset.src!);
-      if (!res.ok) throw new Error(String(res.status));
-      film.src = URL.createObjectURL(await res.blob());
-      film.hidden = false;
-      loadFilm.hidden = true;
-    } catch {
-      loadFilm.disabled = false;
-      loadFilm.textContent = "動画を読み込めませんでした。もう一度";
-    }
-  });
-  const syncFilm = () => {
-    if (!video || !film || !film.duration) return;
-    const at = (t - video.off) / TPS;
-    const want = clamp(at, 0, film.duration - 0.05);
-    const rate = clamp(speed, 0.25, 16);
-    if (playing && at >= 0 && at < film.duration - 0.05) {
-      if (film.playbackRate !== rate) film.playbackRate = rate;
-      if (film.paused) void film.play().catch(() => {});
-      if (!film.seeking && Math.abs(film.currentTime - want) > 0.4 + 0.05 * rate) film.currentTime = want;
-    } else {
-      if (!film.paused) film.pause();
-      if (!film.seeking && Math.abs(film.currentTime - want) > 0.07) film.currentTime = want;
-    }
-  };
   const mix = (list: number[][], at: number) => {
     let k = 0;
     while (k + 1 < list.length && list[k + 1]![0]! <= at) k++;
@@ -775,8 +777,9 @@ async function start(replay: Replay, base: string) {
   const frame = (now: number) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    film?.step(dt);
     if (playing) {
-      t += dt * TPS * speed;
+      if (!film) t += dt * TPS * speed;
       if (t >= T) {
         t = T;
         setPlaying(false);
@@ -815,7 +818,6 @@ async function start(replay: Replay, base: string) {
     }
     drops.sync(t, camera.position);
     renderer.render(scene, camera);
-    syncFilm();
 
     const missing = current && !current.on;
     if (ready && missing === message.hidden) say(missing ? "この時間は録画に映っていません" : "");
