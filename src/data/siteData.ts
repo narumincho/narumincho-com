@@ -43,7 +43,7 @@ export const siteData = {
   author: "ナルミンチョ",
   url: "https://narumincho.com",
   description:
-    "ナルミンチョの創作記録。Webアプリ、definy、プチコン3号（DESIRED Route / NPIME）などの創作物を紹介しています。",
+    "ナルミンチョの創作記録。マイクラのサーバー「もりのパーティ!」の隠れ鬼と地上絵、Webアプリ、definy、プチコン3号の作品などを紹介しています。",
   accounts: [
     {
       id: "twitter",
