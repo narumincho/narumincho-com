@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import { entryPath } from "../lib/entries.ts";
 import { formatDate, tagPath } from "../lib/format.ts";
+import LikeCount from "./LikeCount.astro";
 
 interface Props {
   articles: CollectionEntry<"articles">[];
@@ -28,6 +29,7 @@ const { articles } = Astro.props;
             <time class="article-date" datetime={article.data.createdAt.toISOString()}>
               {formatDate(article.data.createdAt)}
             </time>
+            <LikeCount id={article.id} />
           </div>
         </div>
       </li>

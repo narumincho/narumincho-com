@@ -121,6 +121,16 @@
   border-radius: 4px;
 }
 
+/* 数式 (MathML)。分数の線と数字の間隔は、数式用のフォントの情報で決まる */
+.prose math {
+  font-family: "STIX Two Math", "Cambria Math", math;
+  font-size: 1.25em;
+}
+
+.prose mfrac {
+  padding-inline: 0.12em;
+}
+
 .prose pre {
   padding: 16px;
   border-radius: var(--radius-sm);
@@ -291,6 +301,7 @@ mark[class^="notion-"] {
 
 /* ブックマーク・リンクカード */
 .link-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -299,6 +310,13 @@ mark[class^="notion-"] {
   border-radius: var(--radius-sm);
   background: #ffffff05;
   color: var(--text-primary);
+}
+
+/* カードでは題名の上に出す */
+.link-card.dead-link::after {
+  order: -1;
+  align-self: flex-start;
+  margin: 0 0 2px;
 }
 
 .link-card:hover {
@@ -323,7 +341,27 @@ mark[class^="notion-"] {
 
 .link-card-url {
   font-size: 0.78rem;
+  line-height: 20px;
   color: var(--text-muted);
+}
+
+/* サイトのアイコン (URL の左に置く)。黒いアイコンも見えるように白い台紙に載せる */
+.prose .link-card-icon {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 2px;
+  border-radius: 4px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.link-card-icon ~ .link-card-url {
+  padding-left: 28px;
 }
 
 .map-link {

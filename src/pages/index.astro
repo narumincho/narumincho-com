@@ -1,8 +1,10 @@
 ---
 import { getCollection } from "astro:content";
 import { siteData } from "../data/siteData.ts";
+import LikeCount from "../components/LikeCount.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
 import ResponsiveImg from "../components/ResponsiveImg.astro";
+import YoutubePlayer from "../components/YoutubePlayer.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
   entryPath,
@@ -12,9 +14,11 @@ import {
   participantsOf,
   thumbnailOf,
   yearOf,
-  type Entry,
+  youtubeUrl,
 } from "../lib/entries.ts";
+import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
 import { formatDate, formatShortDate, tagPath } from "../lib/format.ts";
+import { REPLAY_VIDEOS } from "../lib/replays.ts";
 import "../styles/home.css";
 
 const all = await getCollection("articles");
@@ -27,36 +31,67 @@ const oniEvents = all
   .sort(newestFirst);
 const latestOni = oniEvents[0];
 const oniHeroImage = oniEvents.map(thumbnailOf).find(Boolean);
-const oniParticipants = minecraftUsers.filter((user) => user.data.kakureOni.length > 0);
+/** 参加回数の多い順 */
+const oniParticipants = minecraftUsers
+  .filter((user) => user.data.kakureOni.length > 0)
+  .sort((a, b) => b.data.kakureOni.length - a.data.kakureOni.length || a.data.name.localeCompare(b.data.name));
 
 // 記事と Webアプリ (新しい順)
 const articles = all.filter((e) => e.data.kind === "article").sort(newestFirst);
 const webApps = all.filter((e) => e.data.kind === "webapp").sort(newestFirst);
 
-// 最近の更新: 隠れ鬼 開催歴以外の記事と Webアプリ
-const recent = [...articles, ...webApps]
-  .filter((e) => e.id !== KAKURE_ONI_ID)
-  .sort(newestFirst)
-  .slice(0, 9);
-
-// 記事と Webアプリと Zenn の記事と YouTube の動画を同じ一覧に、作成日の年ごとに
+// 活動履歴: 記事と Webアプリと Zenn の記事と YouTube の動画と OSS へのコントリビュートを同じ一覧に、作成日の年ごとに
 const zennArticles = await getCollection("zennArticles");
 const youtubeVideos = await getCollection("youtubeVideos");
-type Kind = "article" | "webapp" | "zenn" | "youtube";
+
+// 注目アイテム (src/data/siteData.ts の featured で選んだもの)。見つからないものはビルドを止める
+const featured = siteData.featured.map((item) => {
+  if ("youtube" in item) {
+    const video = youtubeVideos.find((v) => v.id === item.youtube);
+    if (!video) throw new Error(`src/data/youtube-videos.json に ${item.youtube} がありません`);
+    return {
+      wide: item.wide,
+      kind: "YouTube",
+      title: video.data.title,
+      href: youtubeUrl(video),
+      date: video.data.publishedAt,
+      // どの動画にもある大きさから選ぶ。sddefault は上下に黒い帯があるが、横長の枠では切れて見えない
+      thumb: `https://i.ytimg.com/vi/${video.id}/${item.wide ? "sddefault" : "mqdefault"}.jpg`,
+      external: true,
+    };
+  }
+  const entry = all.find((e) => e.data.slug === item.slug);
+  if (!entry) throw new Error(`slug が ${item.slug} の記事がありません`);
+  return {
+    wide: item.wide,
+    kind: entry.data.kind === "webapp" ? "Webアプリ" : "記事",
+    title: entry.data.title,
+    icon: entry.data.icon,
+    href: entryPath(entry),
+    date: entry.data.createdAt,
+    thumb: thumbnailOf(entry),
+    external: false,
+  };
+});
+
+type Kind = "article" | "webapp" | "zenn" | "youtube" | "oss";
 interface Row {
   kind: Kind;
+  /** いいねの数を出す記事のページ ID (ほかのサイトを開くものには無い) */
+  likeId?: string;
   title: string;
   href: string;
   date: Date;
   thumb?: string;
   icon: string;
   tags: readonly string[];
-  /** 題名とは別に置くリンク (Webアプリを開く、RTA の記録を見る) */
+  /** 題名とは別に置くリンク (Webアプリを開く、RTA の記録を見る、リリースのブログを読む) */
   link?: { href: string; label: string };
 }
 const rows: Row[] = [
   ...[...articles, ...webApps].map((e): Row => ({
     kind: e.data.kind === "webapp" ? "webapp" : "article",
+    likeId: e.id,
     title: e.data.title,
     href: entryPath(e),
     date: e.data.createdAt,
@@ -76,26 +111,33 @@ const rows: Row[] = [
   ...youtubeVideos.map((v): Row => ({
     kind: "youtube",
     title: v.data.title,
-    href: v.data.short ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`,
+    href: youtubeUrl(v),
     date: v.data.publishedAt,
     thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
     icon: "🎬",
     tags: [],
     link: v.data.speedrunUrl ? { href: v.data.speedrunUrl, label: "speedrun.com の記録" } : undefined,
   })),
+  ...siteData.contributions.map((c): Row => ({
+    kind: "oss",
+    title: c.title,
+    href: c.url,
+    date: new Date(c.mergedAt),
+    icon: c.icon,
+    tags: [],
+    link: c.release,
+  })),
 ].sort((a, b) => b.date.getTime() - a.date.getTime());
 const rowsByYear = Map.groupBy(rows, (row) => yearOf(row.date));
 /** 種類で絞り込むときの data-tags の値 (タグと重ならない名前) */
-const KIND_TAG: Record<Kind, string> = { article: "種類:記事", webapp: "種類:Webアプリ", zenn: "種類:Zenn", youtube: "種類:YouTube" };
-const KIND_BADGE: Partial<Record<Kind, string>> = { webapp: "Webアプリ", zenn: "Zenn", youtube: "YouTube" };
+const KIND_TAG: Record<Kind, string> = { article: "種類:記事", webapp: "種類:Webアプリ", zenn: "種類:Zenn", youtube: "種類:YouTube", oss: "種類:OSS" };
+const KIND_BADGE: Partial<Record<Kind, string>> = { webapp: "Webアプリ", zenn: "Zenn", youtube: "YouTube", oss: "OSS" };
 /** ほかのサイトを開くもの */
-const EXTERNAL: Partial<Record<Kind, string>> = { zenn: "zenn.dev で開く", youtube: "YouTube で開く" };
+const EXTERNAL: Partial<Record<Kind, string>> = { zenn: "zenn.dev で開く", youtube: "YouTube で開く", oss: "GitHub で開く" };
 const tagCounts = new Map<string, number>();
 for (const tag of rows.flatMap((row) => row.tags))
   tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
 const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
-
-const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "記事");
 ---
 
 <BaseLayout>
@@ -134,35 +176,35 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
             <div class="oni-banner">
               {oniHeroImage && <ResponsiveImg class="oni-banner-bg" src={oniHeroImage} sizes="(min-width: 1120px) 1080px, 100vw" />}
               <div class="oni-banner-body">
-                <h2 class="oni-title" id="oni-title">
-                  マイクラ 隠れ鬼
-                </h2>
-                <p class="oni-lead">
-                  マイクラのサーバーで、毎回ちがう建物や街を会場にして隠れ鬼を開催しています。
-                  各回の様子と、Flashback で録画したリプレイを公開中。
-                </p>
-                <dl class="oni-stats">
-                  <div>
-                    <dt>開催</dt>
-                    <dd>
-                      <span class="stat-num">{oniEvents.length}</span>回
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>参加者</dt>
-                    <dd>
-                      <span class="stat-num">{oniParticipants.length}</span>人
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>最新の開催</dt>
-                    <dd class="stat-date">{formatShortDate(latestOni.data.eventDate!)}</dd>
-                  </div>
-                </dl>
-                <div class="oni-actions">
-                  <a href={KAKURE_ONI_PATH} class="btn btn-oni">
-                    開催歴とルールを見る
-                  </a>
+                <div>
+                  <h2 class="oni-title" id="oni-title">
+                    マイクラ 隠れ鬼
+                  </h2>
+                  <p class="oni-lead">
+                    マイクラのサーバーで、毎回ちがう建物や街を会場にして隠れ鬼を開催しています。
+                    各回の様子と、Flashback で録画したリプレイを公開中。
+                  </p>
+                  <dl class="oni-stats">
+                    <div>
+                      <dt>開催</dt>
+                      <dd>
+                        <span class="stat-num">{oniEvents.length}</span>回
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>参加者</dt>
+                      <dd>
+                        <span class="stat-num">{oniParticipants.length}</span>人
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+                <figure class="oni-video">
+                  <YoutubePlayer id={REPLAY_VIDEOS[1]!.youtube} title="隠れ鬼 第1回の動画" />
+                  <figcaption>第1回の動画</figcaption>
+                </figure>
+                <div class="oni-faces">
+                  <PlayerHeads users={oniParticipants} variant="faces" />
                 </div>
               </div>
             </div>
@@ -208,26 +250,28 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
       )
     }
 
-    <section class="home-section home-section-recent" id="recent" aria-label="最近の更新">
+    <section class="home-section home-section-featured" id="featured" aria-label="注目">
       <div class="container">
         <div class="bento">
           {
-            recent.map((e, i) => {
-              const src = thumbnailOf(e);
-              return (
-                <a href={entryPath(e)} class:list={["bento-item", { "bento-large": i === 0, "has-image": src }]}>
-                  {src && <ResponsiveImg src={src} sizes={i === 0 ? "(min-width: 900px) 540px, 100vw" : "(min-width: 900px) 270px, 50vw"} loading={i < 3 ? "eager" : "lazy"} />}
-                  <div class="bento-body">
-                    <span class="bento-kind">{kindLabel(e)}</span>
-                    <span class="bento-title">
-                      {e.data.icon && <span class="article-icon">{e.data.icon}</span>}
-                      {e.data.title}
-                    </span>
-                    <time datetime={e.data.createdAt.toISOString()}>{formatDate(e.data.createdAt)}</time>
-                  </div>
-                </a>
-              );
-            })
+            featured.map((item, i) => (
+              <a
+                href={item.href}
+                class:list={["bento-item", { "bento-large": i === 0, "bento-wide": item.wide, "has-image": item.thumb }]}
+                {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                {item.thumb && <ResponsiveImg src={item.thumb} sizes={i === 0 || item.wide ? "(min-width: 900px) 540px, 100vw" : "(min-width: 900px) 270px, 50vw"} loading={i < 3 ? "eager" : "lazy"} />}
+                <div class="bento-body">
+                  <span class="bento-kind">{item.kind}</span>
+                  <span class="bento-title">
+                    {item.icon && <span class="article-icon">{item.icon}</span>}
+                    {item.title}
+                    {item.external && <span aria-label="YouTube で開く"> ↗</span>}
+                  </span>
+                  <time datetime={item.date.toISOString()}>{formatDate(item.date)}</time>
+                </div>
+              </a>
+            ))
           }
         </div>
       </div>
@@ -236,8 +280,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
     <section class="home-section" id="articles" aria-labelledby="articles-title">
       <div class="container">
         <div class="home-section-head">
-          <h2 id="articles-title">記事と Webアプリと動画</h2>
-          <p>記事 {articles.length} 件、Webアプリ {webApps.length} 件、Zenn の記事 {zennArticles.length} 件、YouTube の動画 {youtubeVideos.length} 本</p>
+          <h2 id="articles-title">活動履歴</h2>
         </div>
         <div class="tag-filter" role="group" aria-label="種類とタグで絞り込む">
           <button type="button" class="tag-filter-btn is-active" data-tag="">すべて</button>
@@ -245,6 +288,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
           <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.article}>記事<span>{articles.length}</span></button>
           <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.zenn}>Zenn<span>{zennArticles.length}</span></button>
           <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.youtube}>YouTube<span>{youtubeVideos.length}</span></button>
+          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.oss}>OSS<span>{siteData.contributions.length}</span></button>
           {
             tags.map(([tag, count]) => (
               <button type="button" class="tag-filter-btn" data-tag={tag}>
@@ -261,7 +305,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                 <h3 class="year-label">{year}</h3>
                 <ul class="article-rows">
                   {list.map((row) => (
-                    <li class="article-row" data-tags={[KIND_TAG[row.kind], ...row.tags].join("\n")}>
+                    <li class:list={["article-row", `is-${row.kind}`]} data-tags={[KIND_TAG[row.kind], ...row.tags].join("\n")}>
                       <a
                         href={row.href}
                         class="article-row-link"
@@ -276,13 +320,16 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                             {row.title}
                             {EXTERNAL[row.kind] && <span class="article-row-external" aria-label={EXTERNAL[row.kind]}> ↗</span>}
                           </span>
-                          <time datetime={row.date.toISOString()}>{formatDate(row.date)}</time>
+                          <span class="article-row-meta">
+                            <time datetime={row.date.toISOString()}>{formatDate(row.date)}</time>
+                            {row.likeId && <LikeCount id={row.likeId} />}
+                          </span>
                         </span>
                       </a>
                       {(row.tags.length > 0 || row.link) && (
                         <span class="article-row-tags">
                           {row.link && (
-                            <a class="article-row-open" href={row.link.href} target="_blank" rel="noopener noreferrer">{row.link.label} ↗</a>
+                            <a class:list={["article-row-open", isDeadLink(row.link.href) && DEAD_LINK_CLASS]} href={row.link.href} target="_blank" rel="noopener noreferrer">{row.link.label} ↗</a>
                           )}
                           {row.tags.map((tag) => (
                             <a class="article-tag" href={tagPath(tag)}>{tag}</a>

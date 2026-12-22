@@ -520,6 +520,21 @@ a:hover {
   font-family: var(--font-mono);
 }
 
+/* リンク切れのリンク (src/data/dead-links.json にあるもの) */
+.dead-link::after {
+  content: "リンク切れ";
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--radius-sm);
+  background: #f59e0b24;
+  color: #fbbf24;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
 /* Footer */
 footer {
   margin-top: auto;

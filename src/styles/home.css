@@ -2,7 +2,6 @@
 
 :root {
   --oni: #fb7185;
-  --oni-strong: #f43f5e;
   --oni-warm: #fb923c;
 }
 
@@ -107,14 +106,33 @@
   position: absolute;
   inset: 0;
   /* 画像の上の文字を読めるようにする暗い重ね */
-  background: linear-gradient(90deg, #0b0a12f2 0%, #0b0a12b3 45%, #0b0a1200 80%);
+  background: linear-gradient(90deg, #0b0a12f2 0%, #0b0a12b3 55%, #0b0a1280 100%);
 }
 
 .oni-banner-body {
   position: relative;
   z-index: 1;
-  padding: 28px 28px 24px;
-  max-width: 620px;
+  width: 100%;
+  padding: 28px;
+  display: grid;
+  gap: 28px;
+}
+
+@media (min-width: 900px) {
+  .oni-banner-body {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .oni-faces {
+    grid-column: 1 / -1;
+  }
+}
+
+.oni-video figcaption {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #e2e8f0;
 }
 
 .oni-banner .eyebrow {
@@ -140,7 +158,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px 28px;
-  margin-bottom: 26px;
 }
 
 .oni-stats dt {
@@ -162,30 +179,6 @@
   font-variant-numeric: tabular-nums;
   margin-right: 2px;
   line-height: 1.1;
-}
-
-.stat-date {
-  font-size: 1.3rem !important;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.7;
-}
-
-.oni-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.btn-oni {
-  background: var(--oni-strong);
-  color: #ffffff;
-  box-shadow: 0 6px 20px -6px #f43f5ecc;
-}
-
-.btn-oni:hover {
-  color: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px -6px #f43f5ee6;
 }
 
 /* 最近の開催 (最新 3 回) */
@@ -331,7 +324,7 @@
   font-size: 0.95rem;
 }
 
-/* ---------- 最近の更新 (bento) ---------- */
+/* ---------- 注目アイテム (bento) ---------- */
 .bento {
   display: grid;
   gap: 14px;
@@ -360,6 +353,10 @@
 .bento-large {
   grid-column: span 2;
   grid-row: span 2;
+}
+
+.bento-wide {
+  grid-column: span 2;
 }
 
 .bento-item img {
@@ -429,7 +426,7 @@
   color: #cbd5e1;
 }
 
-/* ---------- 記事と Webアプリ ---------- */
+/* ---------- 活動履歴 ---------- */
 .tag-filter {
   display: flex;
   flex-wrap: wrap;
@@ -567,6 +564,17 @@
   object-fit: cover;
 }
 
+/* YouTube は横長のサムネイルを切らずに大きく出す */
+.article-row.is-youtube .article-row-thumb,
+.article-row.is-youtube .article-row-thumb img {
+  width: 128px;
+  height: 72px;
+}
+
+.article-row.is-youtube .article-row-tags {
+  padding-left: 140px;
+}
+
 .article-row-text {
   display: flex;
   flex-direction: column;
@@ -578,6 +586,12 @@
   font-weight: 600;
   line-height: 1.4;
   font-size: 0.95rem;
+}
+
+.article-row-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .article-row-text time {
@@ -616,8 +630,8 @@
   gap: 8px;
 }
 
-/* 見出しのない「最近の更新」は上を詰める */
-.home-section-recent {
+/* 見出しのない注目アイテムは上を詰める */
+.home-section-featured {
   padding-top: 8px;
 }
 
@@ -648,6 +662,11 @@
 .article-row-kind.is-youtube {
   background: #ff4e4526;
   color: #ff9a94;
+}
+
+.article-row-kind.is-oss {
+  background: #4ade8026;
+  color: #86efac;
 }
 
 .article-row-external {

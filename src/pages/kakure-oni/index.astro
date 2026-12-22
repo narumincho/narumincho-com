@@ -197,7 +197,7 @@ const PLACE_CHIPS_VISIBLE = 8;
             players.slice(0, 12).map(({ user, count }) => (
               <li>
                 <a href={minecraftUserPath(user.data.uuid)}>
-                  <img src={minecraftAvatar(user.data.uuid, 32)} alt="" width="24" height="24" loading="lazy" />
+                  <img src={minecraftAvatar(user.data.uuid)} alt="" width="24" height="24" loading="lazy" />
                   <span class="ko-rank-name">{user.data.name}</span>
                   <span class="ko-rank-count">{count}回</span>
                 </a>

@@ -20,6 +20,9 @@ npm run preview  # ビルドし、ローカルの D1 にテーブルを作って
 npm run deploy   # ビルドして Cloudflare Workers にデプロイし、本番の D1 にもテーブルの変更を適用
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json に加える
+npm run link-icons  # 記事のリンクカードの先のサイトのアイコンを public/link-icons/ に取得 (カードを足したら実行)
+npm run dead-links  # 記事の外部リンクを調べ、リンク切れを src/data/dead-links.json に保存 (サイトに「リンク切れ」と表示)
+npm run minecraft-skins  # Minecraft のユーザーのスキンを Mojang から取得し、顔と全身の画像を作り直す (ユーザーを足したら実行)
 ```
 
 ## コンテンツ
@@ -31,11 +34,13 @@ npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json �
 - `src/data/giant-maze-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
 - `src/data/zenn-articles.json`: Zenn の記事 (トップの一覧に zenn.dev へのリンクとして並べる)
 - `src/data/youtube-videos.json`: YouTube の動画 (トップの一覧に YouTube へのリンクとして並べる)。隠れ鬼の動画を 3D リプレイと同じ時刻で流すには、`src/lib/replays.ts` の `REPLAY_VIDEOS` に足す
-- `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`) もここで受ける
+- `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`、一覧用に全部の数を返す `/api/likes/`) もここで受ける
 - `migrations/`: Cloudflare D1 (`narumincho-com`) のテーブル。いいね数 (`likes`) とアクセスログ (`access_logs`、IP アドレスは保存しない)。D1 は初めての `wrangler deploy` で自動で作られる
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
 - `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)
 - `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.mjs` が Flashback の録画から作る
+- `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
+- `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)
 - `src/data/siteData.ts`: プロフィール・アカウント・プチコン関連のリンク

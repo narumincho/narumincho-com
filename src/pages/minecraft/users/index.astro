@@ -45,7 +45,7 @@ const users = (await getCollection("minecraftUsers"))
             users.map(({ user, oni, chijoe, maze }) => (
               <li data-name={[user.data.name, ...user.data.note].join(" ").toLowerCase()}>
                 <a href={minecraftUserPath(user.data.uuid)}>
-                  <img src={minecraftAvatar(user.data.uuid, 64)} alt="" width="40" height="40" loading="lazy" />
+                  <img src={minecraftAvatar(user.data.uuid)} alt="" width="40" height="40" loading="lazy" />
                   <span class="mc-users-name">{user.data.name}</span>
                   <span class="mc-users-meta">
                     {oni > 0 && <span>隠れ鬼 {oni}回</span>}

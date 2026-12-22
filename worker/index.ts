@@ -7,13 +7,15 @@
  * - 2018 年のサイト: /desired_route/window.html → /archive/2018/desired_route/window.html
  * - Notion: /<タイトル>-<ページID>, /<ページID>, ?p=<ページID>, /articles/<ページID>/ → 今のページ
  *   (ページ ID と URL の対応は astro build で /redirect-map.json に出力する)
- * - いいね: GET /api/likes/<ページID> で数を返し、POST で {"add": n} 足す (D1 に保存)
+ * - いいね: GET /api/likes/<ページID> で数を返し、POST で {"add": n} 足す (D1 に保存)。
+ *   GET /api/likes/ は一覧用に、いいねのある全部の記事の数を {"<ページID>": 数} で返す
  */
 
 /** この Worker で使う D1 の API だけを書いた型 */
 interface D1Database {
   prepare(query: string): {
     bind(...values: unknown[]): { first<T>(): Promise<T | null>; run(): Promise<unknown> };
+    all<T>(): Promise<{ results: T[] }>;
   };
 }
 
@@ -50,6 +52,12 @@ const json = (body: unknown, status = 200): Response =>
   });
 
 const handleLikes = async (request: Request, url: URL, env: Env): Promise<Response> => {
+  if (url.pathname === "/api/likes/") {
+    if (request.method !== "GET") return new Response(null, { status: 405, headers: { allow: "GET" } });
+    const { results } = await env.DB.prepare("SELECT id, count FROM likes").all<{ id: string; count: number }>();
+    return json(Object.fromEntries(results.map(({ id, count }) => [id, count])));
+  }
+
   const id = url.pathname.match(/^\/api\/likes\/([0-9a-f]{32})$/)?.[1];
   if (!id || !(await loadLikeTargets(env, url.origin)).has(id)) return json({ error: "not found" }, 404);
 

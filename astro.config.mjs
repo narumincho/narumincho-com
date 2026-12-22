@@ -3,6 +3,9 @@ import { satteri } from "@astrojs/markdown-satteri";
 import { defineConfig } from "astro/config";
 import fs from "node:fs";
 import path from "node:path";
+import { DEAD_LINK_CLASS, isDeadLink } from "./src/lib/dead-links.mjs";
+import { linkIcon } from "./src/lib/link-icons.mjs";
+import { minecraftAvatar } from "./src/lib/minecraft-skins.mjs";
 import { responsiveImage } from "./src/lib/thumbs.mjs";
 
 /**
@@ -69,7 +72,7 @@ const responsiveImagesPlugin = {
 
 /**
  * 記事の Markdown の中の Minecraft のユーザーへのリンクに、プレイヤーヘッドを付ける
- * (URL は src/lib/entries.ts の minecraftUserPath と minecraftAvatar に合わせる)
+ * (URL は src/lib/entries.ts の minecraftUserPath に合わせる)
  * @type {import("satteri").HastPluginDefinition}
  */
 const minecraftUserLinksPlugin = {
@@ -79,9 +82,63 @@ const minecraftUserLinksPlugin = {
     const value = node.value.replace(
       /<a href="\/minecraft\/users\/([0-9a-f-]{36})\/">/g,
       (_, uuid) =>
-        `<a class="mc-user-link" href="/minecraft/users/${uuid}/"><img class="mc-user-link-head" src="https://mc-heads.net/avatar/${uuid}/32" alt="" width="18" height="18" loading="lazy" decoding="async">`,
+        `<a class="mc-user-link" href="/minecraft/users/${uuid}/"><img class="mc-user-link-head" src="${minecraftAvatar(uuid)}" alt="" width="18" height="18" loading="lazy" decoding="async">`,
     );
     if (value !== node.value) return { ...node, value };
+  },
+};
+
+/**
+ * 記事の Markdown の中のリンクカードに、リンク先のサイトのアイコンを付ける
+ * (アイコンは npm run link-icons で取得したもの。無いサイトのカードはそのまま)。
+ * また、<a> の中の URL や www. で始まるサイト名は Markdown の自動リンクになり、
+ * リンクの中にリンクは置けず外のリンク (カード) がそこで切れてしまうので、ただの文字に戻す
+ * @type {import("satteri").HastPluginDefinition}
+ */
+const linkCardsPlugin = {
+  name: "link-cards",
+  raw(node) {
+    if (!node.value.includes('class="link-card" href="http')) return;
+    const value = node.value.replace(/<a class="link-card" href="https?:\/\/([^/"?#]+)[^"]*">/g, (tag, host) => {
+      const icon = linkIcon(host);
+      return icon ? `${tag}<img class="link-card-icon" src="${icon}" alt="" width="16" height="16" loading="lazy" decoding="async">` : tag;
+    });
+    if (value !== node.value) return { ...node, value };
+  },
+  element: {
+    filter: ["a"],
+    visit(node, ctx) {
+      // HTML で書いた <a> と </a> は、自動リンクと同じ階層に raw ノードとして並んでいる
+      const before = ctx.parent(node).children.slice(0, ctx.indexOf(node));
+      const tag = before.findLast((sibling) => sibling.type === "raw" && /^<\/?a[\s>]/.test(sibling.value));
+      if (tag?.type === "raw" && tag.value.startsWith("<a")) {
+        return { type: "text", value: ctx.textContent(node) };
+      }
+    },
+  },
+};
+
+/**
+ * 記事の Markdown の中のリンク切れのリンクに、「リンク切れ」と表示するためのクラスを付ける
+ * (リンク切れの一覧は npm run dead-links で調べたもの)
+ * @type {import("satteri").HastPluginDefinition}
+ */
+const deadLinksPlugin = {
+  name: "dead-links",
+  raw(node) {
+    if (!node.value.includes("<a ")) return;
+    const value = node.value.replace(
+      /<a (?:class="([^"]*)" )?href="(https?:[^"]+)"/g,
+      (tag, className = "", href) =>
+        isDeadLink(href.replace(/&amp;/g, "&")) ? `<a class="${`${className} ${DEAD_LINK_CLASS}`.trim()}" href="${href}"` : tag,
+    );
+    if (value !== node.value) return { ...node, value };
+  },
+  element: {
+    filter: ["a"],
+    visit(node, ctx) {
+      if (isDeadLink(String(node.properties.href))) ctx.setProperty(node, "className", [DEAD_LINK_CLASS]);
+    },
   },
 };
 
@@ -92,6 +149,6 @@ export default defineConfig({
     plugins: [publicHtmlResolve()],
   },
   markdown: {
-    processor: satteri({ hastPlugins: [responsiveImagesPlugin, minecraftUserLinksPlugin] }),
+    processor: satteri({ hastPlugins: [responsiveImagesPlugin, minecraftUserLinksPlugin, linkCardsPlugin, deadLinksPlugin] }),
   },
 });

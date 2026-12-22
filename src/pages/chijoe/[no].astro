@@ -79,7 +79,7 @@ const props: [string, string | undefined, string?][] = [
                 <td class="user-chips">
                   {data.creators.map((uuid) => (
                     <a class="user-chip" href={minecraftUserPath(uuid)}>
-                      <img src={minecraftAvatar(uuid, 32)} alt="" width="20" height="20" loading="lazy" />
+                      <img src={minecraftAvatar(uuid)} alt="" width="20" height="20" loading="lazy" />
                       {users.get(uuid) ?? uuid}
                     </a>
                   ))}

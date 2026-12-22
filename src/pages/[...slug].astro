@@ -5,7 +5,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import GiantMazeChallenges from "../components/GiantMazeChallenges.astro";
 import LikeButton from "../components/LikeButton.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
+import XPosts from "../components/XPosts.astro";
 import { CUSTOM_PAGE_IDS, entryPath, GIANT_MAZE_ID, KAKURE_ONI_ID, participantsOf } from "../lib/entries.ts";
+import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
 import { formatDate, tagPath } from "../lib/format.ts";
 import { replayNumber, replayPath } from "../lib/replays.ts";
 import "../styles/article.css";
@@ -29,6 +31,8 @@ const participants =
   article.data.parent === KAKURE_ONI_ID ? participantsOf(article, await getCollection("minecraftUsers")) : [];
 const { data } = article;
 const replay = replayNumber(article);
+/** X の投稿へのリンクカードがあるか (あるページだけで埋め込みのスクリプトを読む) */
+const hasXPost = /class="link-card" href="https:\/\/(x|twitter)\.com\/\w+\/status\/\d+/.test(article.body ?? "");
 const kindLabel = { article: "記事", webapp: "Webアプリ", subpage: "ページ" }[data.kind];
 const description = (article.body ?? "")
   .replace(/<[^>]+>/g, " ")
@@ -61,7 +65,7 @@ const description = (article.body ?? "")
         </div>
         {
           data.url && (
-            <a href={data.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <a href={data.url} target="_blank" rel="noopener noreferrer" class:list={["btn", isDeadLink(data.url) ? ["btn-secondary", DEAD_LINK_CLASS] : "btn-primary"]}>
               アプリを開く
             </a>
           )
@@ -81,6 +85,7 @@ const description = (article.body ?? "")
       <div class="prose">
         <Content />
       </div>
+      {hasXPost && <XPosts />}
 
       {article.id === GIANT_MAZE_ID && <GiantMazeChallenges />}
 

@@ -1,5 +1,7 @@
 import type { CollectionEntry } from "astro:content";
 
+export { minecraftAvatar, minecraftBody } from "./minecraft-skins.mjs";
+
 export type Entry = CollectionEntry<"articles">;
 
 export type MinecraftUser = CollectionEntry<"minecraftUsers">;
@@ -8,6 +10,12 @@ export type Chijoe = CollectionEntry<"chijoe">;
 
 /** 隠れ鬼 開催歴のページ ID */
 export const KAKURE_ONI_ID = "1aa33257b9cf809db362ff9a57c7676e";
+
+export type YoutubeVideo = CollectionEntry<"youtubeVideos">;
+
+/** YouTube の動画のページの URL */
+export const youtubeUrl = (video: YoutubeVideo): string =>
+  video.data.short ? `https://www.youtube.com/shorts/${video.id}` : `https://www.youtube.com/watch?v=${video.id}`;
 
 export type MinecraftPlace = CollectionEntry<"minecraftPlaces">;
 
@@ -43,10 +51,6 @@ export const minecraftUserPath = (uuid: string): string => `/minecraft/users/${u
 
 /** 地上絵のページの URL */
 export const chijoePath = (no: number): string => `/chijoe/${no}/`;
-
-/** Minecraft のユーザーの顔の画像 */
-export const minecraftAvatar = (uuid: string, size = 64): string =>
-  `https://mc-heads.net/avatar/${uuid}/${size}`;
 
 /** 隠れ鬼の回の参加者 (Minecraft ユーザー DB の「隠れ鬼 参加」から) */
 export const participantsOf = (event: Entry, users: readonly MinecraftUser[]): MinecraftUser[] =>

@@ -1,0 +1,42 @@
+---
+// 記事の一覧に出すいいねの数。ページにある分をまとめて Worker の /api/likes/ から取る。
+// まだいいねが無い記事と、数を取れないとき (開発サーバーなど API が無いとき) は何も出さない
+interface Props {
+  /** 記事のページ ID */
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<span class="like-total" role="img" data-like-total={id} hidden></span>
+
+<script>
+  const update = async () => {
+    const response = await fetch("/api/likes/").catch(() => undefined);
+    if (!response?.ok) return;
+    const counts = (await response.json()) as Record<string, number>;
+    for (const el of document.querySelectorAll<HTMLElement>("[data-like-total]")) {
+      const count = (counts[el.dataset.likeTotal!] ?? 0).toLocaleString("ja-JP");
+      el.textContent = `♥ ${count}`;
+      el.ariaLabel = `いいね ${count}`;
+      el.hidden = count === "0";
+    }
+  };
+
+  void update();
+  // 記事でいいねを押したあと「戻る」で一覧が前の状態のまま表示されたら、取り直す
+  addEventListener("pageshow", (event) => {
+    if (event.persisted) void update();
+  });
+</script>
+
+<style>
+  .like-total {
+    color: #fb7185;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+</style>

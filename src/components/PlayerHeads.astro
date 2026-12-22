@@ -1,11 +1,12 @@
 ---
 // Minecraft のユーザーのプレイヤーヘッドを並べる
 // chips: 名前つきでユーザーページへのリンクにする / stack: 顔だけを重ねて並べる (max 人まで)
+// faces: 全員の顔だけを並べて、ユーザーページへのリンクにする
 import { minecraftAvatar, minecraftUserPath, type MinecraftUser } from "../lib/entries.ts";
 
 interface Props {
   users: readonly MinecraftUser[];
-  variant: "chips" | "stack";
+  variant: "chips" | "stack" | "faces";
   max?: number;
 }
 
@@ -15,12 +16,22 @@ const rest = users.length - shown.length;
 ---
 
 {
-  variant === "chips" ? (
+  variant === "faces" ? (
+    <ul class="player-faces">
+      {shown.map((user) => (
+        <li>
+          <a href={minecraftUserPath(user.data.uuid)} title={user.data.name}>
+            <img src={minecraftAvatar(user.data.uuid)} alt={user.data.name} width="32" height="32" loading="lazy" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : variant === "chips" ? (
     <ul class="player-chips">
       {shown.map((user) => (
         <li>
           <a class="player-chip" href={minecraftUserPath(user.data.uuid)}>
-            <img src={minecraftAvatar(user.data.uuid, 32)} alt="" width="24" height="24" loading="lazy" />
+            <img src={minecraftAvatar(user.data.uuid)} alt="" width="24" height="24" loading="lazy" />
             {user.data.name}
           </a>
         </li>
@@ -29,7 +40,7 @@ const rest = users.length - shown.length;
   ) : (
     <span class="player-stack" title={users.map((u) => u.data.name).join(", ")}>
       {shown.map((user) => (
-        <img src={minecraftAvatar(user.data.uuid, 32)} alt={user.data.name} width="22" height="22" loading="lazy" />
+        <img src={minecraftAvatar(user.data.uuid)} alt={user.data.name} width="22" height="22" loading="lazy" />
       ))}
       {rest > 0 && <span class="player-stack-rest">+{rest}</span>}
     </span>
@@ -63,7 +74,24 @@ const rest = users.length - shown.length;
     color: var(--text-primary);
   }
 
+  .player-faces {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .player-faces a,
+  .player-faces img {
+    display: block;
+  }
+
+  .player-faces a:hover {
+    transform: scale(1.2);
+  }
+
   .player-chip img,
+  .player-faces img,
   .player-stack img {
     border-radius: 4px;
     image-rendering: pixelated;

@@ -19,7 +19,7 @@ BEREV2HV
 
 </div></aside>
 
-<a href="http://wiki.hosiken.jp/petc3gou/?Toukou%2FNPetitcomIME">プチコン3号&amp;BIGまとめWikiでも投稿しています</a>
+<a href="http://wiki.hosiken.jp/petc3gou/html/Toukou/NPetitcomIME.html">プチコン3号&amp;BIGまとめWikiでも投稿しています</a>
 
 → サーバーが動作していなかったため 有志が複製したサイト <a href="https://petc-archive.vercel.app/petc3gou/?Toukou%2FNPetitcomIME">https://petc-archive.vercel.app/petc3gou/?Toukou%2FNPetitcomIME</a>
 

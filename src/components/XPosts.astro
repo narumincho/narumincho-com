@@ -1,0 +1,83 @@
+---
+// 記事の中の X の投稿へのリンクカードを、X 公式の埋め込みに置き換える。
+// 近くまでスクロールしてから読み込み、消された投稿などで表示できないときはリンクカードのまま残す
+---
+
+<script>
+  interface XWidgets {
+    readonly widgets: {
+      createTweet(id: string, target: HTMLElement, options: Record<string, unknown>): Promise<HTMLElement | undefined>;
+    };
+  }
+
+  /** 画面のどれだけ手前から読み込むか */
+  const LOAD_MARGIN = "600px";
+
+  let widgets: Promise<XWidgets> | undefined;
+
+  const loadWidgets = (): Promise<XWidgets> => {
+    widgets ??= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://platform.twitter.com/widgets.js";
+      script.async = true;
+      script.addEventListener("load", () => {
+        const { twttr } = window as unknown as { twttr?: { ready(callback: (twttr: XWidgets) => void): void } };
+        if (twttr) twttr.ready(resolve);
+        else reject(new Error("X の埋め込みを読み込めませんでした"));
+      });
+      script.addEventListener("error", () => reject(new Error("X の埋め込みを読み込めませんでした")));
+      document.head.append(script);
+    });
+    return widgets;
+  };
+
+  const embed = async (card: HTMLAnchorElement, id: string) => {
+    const target = document.createElement("span");
+    target.className = "x-post";
+    // 消された投稿では「見つかりません」の枠が出たまま createTweet が終わらないので、終わるまで見せない
+    target.inert = true;
+    card.after(target);
+    try {
+      const { widgets } = await loadWidgets();
+      const post = await widgets.createTweet(id, target, { theme: "dark", lang: "ja", dnt: true, align: "center" });
+      if (post) {
+        target.inert = false;
+        card.remove();
+      } else {
+        target.remove();
+      }
+    } catch {
+      target.remove();
+    }
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        const card = target as HTMLAnchorElement;
+        void embed(card, postId(card)!);
+      }
+    },
+    { rootMargin: LOAD_MARGIN },
+  );
+
+  const postId = (card: HTMLAnchorElement): string | undefined =>
+    card.href.match(/^https:\/\/(?:x|twitter)\.com\/\w+\/status\/(\d+)/)?.[1];
+
+  for (const card of document.querySelectorAll<HTMLAnchorElement>(".prose a.link-card:not(.dead-link)")) {
+    if (postId(card)) observer.observe(card);
+  }
+</script>
+
+<style is:global>
+  .x-post {
+    display: block;
+  }
+
+  .x-post[inert] {
+    height: 0;
+    overflow: hidden;
+  }
+</style>

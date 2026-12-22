@@ -20,6 +20,24 @@ export interface PeticomProject {
 }
 
 
+/** ほかの人の OSS へのコントリビュート。トップの活動履歴に並べる */
+export interface Contribution {
+  title: string;
+  /** プルリクエスト */
+  url: string;
+  icon: string;
+  /** マージされた日時 */
+  mergedAt: string;
+  /** 名前が載っているリリースのブログ */
+  release?: { href: string; label: string };
+}
+
+/** トップの注目アイテム。記事か Webアプリの slug か、YouTube の動画の ID で指す */
+export type Featured = ({ slug: string } | { youtube: string }) & {
+  /** 横 2 マス分の大きさにする */
+  wide?: boolean;
+};
+
 export const siteData = {
   title: "ナルミンチョの創作記録",
   author: "ナルミンチョ",
@@ -71,6 +89,28 @@ export const siteData = {
 
 
   // 2018年サイトの創作記録 (public/archive/2018)
+  // 先頭は縦横 2 マス。横 4 マスの枠がちょうど埋まるように、wide で大きさを調整する
+  featured: [
+    { slug: "moripa-2026-fukubukuro" },
+    { youtube: "F5QaVlqv67I" }, // ドミノ倒し地上絵アート 2024→2025
+    { slug: "chijoe" },
+    { slug: "nonogram" },
+    { slug: "blender-dodecadodecahedron" },
+    { youtube: "C0m7bQSy8eM", wide: true }, // 観光地紹介 前編
+    { youtube: "gKvEyCuBEow", wide: true }, // 観光地紹介 後編
+  ] as Featured[],
+  contributions: [
+    {
+      title: "Deno の LSP の TaskDefinition に description を追加",
+      url: "https://github.com/denoland/deno/pull/29244",
+      icon: "🦕",
+      mergedAt: "2025-05-12T22:33:39Z",
+      release: {
+        href: "https://deno.com/blog/v2.4#other-fun-things:~:text=Walker%2C%20MikaelUrankar%2C%20nana4gonta%2C-,narumincho,-%2C%20Nicholas%20Berlette%2C%20scarf",
+        label: "Deno 2.4 のブログ",
+      },
+    },
+  ] as Contribution[],
   peticomProjects: [
     {
       id: "desired-route",

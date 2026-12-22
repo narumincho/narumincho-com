@@ -11,6 +11,9 @@ const IGNORE = new Set([
   // Watch Dogs の RTA は、speedrun.com に載っている一番速い記録だけにする
   "zO0qJgMwLXU",
   "oszZoGuIsjg",
+  "TJjq93ozbX0", // 寝ながら移動する村人 #shorts
+  "zOPFMg40Kog", // 新世界樹の迷宮 フレドリカ Timelapse #shorts
+  "pF_2s_fQ420", // 星型多角形 Star polygon
 ]);
 const file = new URL("../src/data/youtube-videos.json", import.meta.url);
 

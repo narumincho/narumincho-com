@@ -111,7 +111,7 @@ Kish.は音楽担当。Kish.は子供の頃からゲームの音楽を作って�
 
 <figure><img src="/notion/5e25d2c9-8c26-431e-b406-8eafaa31df5a.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
-ゲームよりもツールを作ることが得意だと気づいたのでプチコン3号でかなり不便な漢字の入力をかんたんにできるアプリ。<a href="http://wiki.hosiken.jp/petc3gou/?Toukou%2FNPetitcomIME">「Nプチコン漢字入力」</a>を作った。
+ゲームよりもツールを作ることが得意だと気づいたのでプチコン3号でかなり不便な漢字の入力をかんたんにできるアプリ。<a href="http://wiki.hosiken.jp/petc3gou/html/Toukou/NPetitcomIME.html">「Nプチコン漢字入力」</a>を作った。
 
 他に漢字入力アプリは、ないわけではないが、既存のものは文字が小さくて、キーボードのキーが小さく、動作が重く、とにかく使いにくかった。そこを改良できたのは良かったと思う
 

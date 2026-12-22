@@ -1,5 +1,5 @@
 // Zenn に書いた記事の一覧を取得して src/data/zenn-articles.json に保存する。
-// 記事の中身は移さず、トップの「記事と Webアプリ」に zenn.dev へのリンクとして並べる
+// 記事の中身は移さず、トップの「活動履歴」に zenn.dev へのリンクとして並べる
 // 使い方: npm run zenn
 import fs from "node:fs";
 

@@ -1,0 +1,69 @@
+---
+// YouTube の動画。プレイヤーは重いので、はじめはサムネイルだけを出し、押したときに読み込んで再生する
+interface Props {
+  /** 動画の ID */
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<a class="youtube-player" href={`https://www.youtube.com/watch?v=${id}`} data-youtube-player={id} data-title={title} aria-label={`動画を再生: ${title}`}>
+  {/* sddefault はどの動画にもある。上下の黒い帯は、16:9 の枠で切って隠す */}
+  <img src={`https://i.ytimg.com/vi/${id}/sddefault.jpg`} alt="" width="640" height="480" decoding="async" />
+  <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true">
+    <rect width="68" height="48" rx="12" fill="#f00"></rect>
+    <path d="M27 14v20l18-10z" fill="#fff"></path>
+  </svg>
+</a>
+
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-youtube-player]")) {
+    link.addEventListener("click", (event) => {
+      // 新しいタブで開く操作はそのまま YouTube へ
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const iframe = document.createElement("iframe");
+      iframe.className = "youtube-player";
+      iframe.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtubePlayer}?autoplay=1`;
+      iframe.title = link.dataset.title!;
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      link.replaceWith(iframe);
+      iframe.focus();
+    });
+  }
+</script>
+
+<style is:global>
+  .youtube-player {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #000000;
+  }
+
+  .youtube-player img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* 黒い帯の端が細く残らないように、少しだけ大きくする */
+    transform: scale(1.05);
+  }
+
+  .youtube-player svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.9;
+  }
+
+  .youtube-player:hover svg {
+    opacity: 1;
+  }
+</style>
