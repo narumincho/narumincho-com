@@ -1,0 +1,133 @@
+---
+import { getCollection, render } from "astro:content";
+import ResponsiveImg from "../components/ResponsiveImg.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import GiantLabyrinthChallenges from "../components/GiantLabyrinthChallenges.astro";
+import LikeButton from "../components/LikeButton.astro";
+import PlayerHeads from "../components/PlayerHeads.astro";
+import XPosts from "../components/XPosts.astro";
+import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, KAKURE_ONI_ID, newestFirst, participantsOf, thumbnailOf } from "../lib/entries.ts";
+import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
+import { formatDate, tagPath } from "../lib/format.ts";
+import { replayNumber, replayPath } from "../lib/replays.ts";
+import "../styles/article.css";
+
+export async function getStaticPaths() {
+  const all = await getCollection("articles");
+  // 隠れ鬼と地上絵の一覧は専用のページ (src/pages/kakure-oni/, src/pages/chijoe/) で出す
+  /** 隠れ鬼の回 (第1回から順に) */
+  const oniEvents = all.filter((a) => a.data.parent === KAKURE_ONI_ID && a.data.eventDate).sort(newestFirst).reverse();
+  return all.filter((article) => !CUSTOM_PAGE_IDS.has(article.id)).map((article) => {
+    const i = oniEvents.indexOf(article);
+    return {
+      params: { slug: article.data.slug },
+      props: {
+        article,
+        parent: all.find((a) => a.id === article.data.parent),
+        oni: i < 0 ? undefined : { no: i + 1, prev: oniEvents[i - 1], next: oniEvents[i + 1] },
+      },
+    };
+  });
+}
+
+const { article, parent, oni } = Astro.props;
+const { Content } = await render(article);
+// 隠れ鬼の回なら参加者 (Minecraft ユーザー DB の「隠れ鬼 参加」から)
+const participants = oni ? participantsOf(article, await getCollection("minecraftUsers")) : [];
+const { data } = article;
+const replay = replayNumber(article);
+/** X の投稿へのリンクカードがあるか (あるページだけで埋め込みのスクリプトを読む) */
+const hasXPost = /class="link-card" href="https:\/\/(x|twitter)\.com\/\w+\/status\/\d+/.test(article.body ?? "");
+const kindLabel = { article: "記事", webapp: "Webアプリ", subpage: "ページ" }[data.kind];
+/** 通し番号。題の「第N回」は、増やし鬼と別に数えていてずれる回があるので、一覧と同じ # で書く */
+const oniLabel = oni && `隠れ鬼 #${oni.no}`;
+const description = (article.body ?? "")
+  .replace(/<[^>]+>/g, " ")
+  .replace(/[#*`>\\_[\]()|-]+/g, " ")
+  .replace(/\s+/g, " ")
+  .trim()
+  .slice(0, 120);
+---
+
+<BaseLayout title={oniLabel ? `${data.title} | ${oniLabel}` : data.title} description={description || data.title} image={thumbnailOf(article)}>
+  {data.cover && <div class="article-cover"><ResponsiveImg src={data.cover} sizes="100vw" fetchpriority="high" /></div>}
+  <main class="container page-main">
+    <article class="article">
+      <header class="article-header">
+        {
+          parent && (
+            <a class="article-parent" href={entryPath(parent)}>
+              ← {parent.data.icon} {parent.data.title}
+            </a>
+          )
+        }
+        {data.icon && <div class="article-header-icon">{data.icon}</div>}
+        {data.iconImage && <img class="article-header-icon-image" src={data.iconImage} alt="" />}
+        <h1 class="article-title">
+          {oniLabel && <span class="article-title-no">{oniLabel}</span>}
+          {data.title}
+        </h1>
+        {/* 隠れ鬼の回は、開催日があれば足りる */}
+        {!oni && (
+          <div class="article-meta">
+            <span class="article-kind">{kindLabel}</span>
+            {data.tags.map((tag) => <a class="article-tag" href={tagPath(tag)}>{tag}</a>)}
+            <time datetime={data.createdAt.toISOString()}>作成 {formatDate(data.createdAt)}</time>
+            <time datetime={data.updatedAt.toISOString()}>更新 {formatDate(data.updatedAt)}</time>
+          </div>
+        )}
+        {
+          data.url && (
+            <a href={data.url} target="_blank" rel="noopener noreferrer" class:list={["btn", isDeadLink(data.url) ? ["btn-secondary", DEAD_LINK_CLASS] : "btn-primary"]}>
+              アプリを開く
+            </a>
+          )
+        }
+        {replay && <a href={replayPath(replay)} class="btn btn-primary">▶ 3Dリプレイを見る</a>}
+      </header>
+
+      {
+        participants.length > 0 && (
+          <section class="participants" aria-labelledby="participants-title">
+            <h2 id="participants-title">参加者 <span>{participants.length}人</span></h2>
+            <PlayerHeads users={participants} variant="chips" />
+          </section>
+        )
+      }
+
+      <div class="prose">
+        <Content />
+      </div>
+      {hasXPost && <XPosts />}
+
+      {article.id === GIANT_LABYRINTH_ID && <GiantLabyrinthChallenges />}
+
+      <LikeButton id={article.id} />
+
+      {oni && (
+        <nav class="pager" aria-label="前後の回">
+          {oni.prev ? <a href={entryPath(oni.prev)} rel="prev"><span>← #{oni.no - 1}</span>{oni.prev.data.title}</a> : <span></span>}
+          {oni.next ? <a href={entryPath(oni.next)} rel="next"><span>#{oni.no + 1} →</span>{oni.next.data.title}</a> : <span></span>}
+        </nav>
+      )}
+    </article>
+  </main>
+
+  <script>
+    // Notion の「目次」ブロックを見出しから組み立てる
+    for (const toc of document.querySelectorAll<HTMLElement>("[data-toc]")) {
+      const headings = document.querySelectorAll<HTMLHeadingElement>(".prose h2[id], .prose h3[id], .prose h4[id]");
+      const list = document.createElement("ul");
+      for (const h of headings) {
+        const li = document.createElement("li");
+        li.className = `toc-${h.tagName.toLowerCase()}`;
+        const a = document.createElement("a");
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent;
+        li.append(a);
+        list.append(li);
+      }
+      toc.append(list);
+    }
+  </script>
+</BaseLayout>

@@ -1,0 +1,465 @@
+---
+import { getCollection } from "astro:content";
+import { siteData } from "../data/siteData.ts";
+import LikeCount from "../components/LikeCount.astro";
+import PlayerHeads from "../components/PlayerHeads.astro";
+import ResponsiveImg from "../components/ResponsiveImg.astro";
+import SiteMenu from "../components/SiteMenu.astro";
+import YoutubePlayer from "../components/YoutubePlayer.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  entryPath,
+  KAKURE_ONI_ID,
+  KAKURE_ONI_PATH,
+  newestFirst,
+  participantsOf,
+  thumbnailOf,
+  yearOf,
+  youtubeUrl,
+} from "../lib/entries.ts";
+import { MORINO_PARTY_URL } from "../lib/server-map.ts";
+import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
+import { formatDate, formatShortDate, tagPath } from "../lib/format.ts";
+import { REPLAY_VIDEOS } from "../lib/replays.ts";
+import "../styles/home.css";
+
+const all = await getCollection("articles");
+const minecraftUsers = await getCollection("minecraftUsers");
+
+// 隠れ鬼
+const kakureOni = all.find((e) => e.id === KAKURE_ONI_ID);
+const oniEvents = all
+  .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
+  .sort(newestFirst);
+const latestOni = oniEvents[0];
+const oniHeroImage = oniEvents.map(thumbnailOf).find(Boolean);
+/** 参加回数の多い順 */
+const oniParticipants = minecraftUsers
+  .filter((user) => user.data.kakureOni.length > 0)
+  .sort((a, b) => b.data.kakureOni.length - a.data.kakureOni.length || a.data.name.localeCompare(b.data.name));
+
+// 記事と Webアプリ (新しい順)
+const articles = all.filter((e) => e.data.kind === "article").sort(newestFirst);
+const webApps = all.filter((e) => e.data.kind === "webapp").sort(newestFirst);
+
+// 活動履歴: 記事と Webアプリと Zenn の記事と YouTube の動画と OSS へのコントリビュートを同じ一覧に、作成日の年ごとに
+const zennArticles = await getCollection("zennArticles");
+const youtubeVideos = await getCollection("youtubeVideos");
+
+// 注目アイテム (src/data/siteData.ts の featured で選んだもの)。見つからないものはビルドを止める
+const featured = siteData.featured.map((item) => {
+  if ("youtube" in item) {
+    const video = youtubeVideos.find((v) => v.id === item.youtube);
+    if (!video) throw new Error(`src/data/youtube-videos.json に ${item.youtube} がありません`);
+    return {
+      wide: item.wide,
+      kind: "YouTube",
+      title: video.data.title,
+      href: youtubeUrl(video),
+      date: video.data.publishedAt,
+      // どの動画にもある大きさから選ぶ。sddefault は上下に黒い帯があるが、横長の枠では切れて見えない
+      thumb: `https://i.ytimg.com/vi/${video.id}/${item.wide ? "sddefault" : "mqdefault"}.jpg`,
+      external: true,
+    };
+  }
+  const entry = all.find((e) => e.data.slug === item.slug);
+  if (!entry) throw new Error(`slug が ${item.slug} の記事がありません`);
+  return {
+    wide: item.wide,
+    kind: entry.data.kind === "webapp" ? "Webアプリ" : "記事",
+    title: entry.data.title,
+    icon: entry.data.icon,
+    href: entryPath(entry),
+    date: entry.data.createdAt,
+    thumb: thumbnailOf(entry),
+    external: false,
+  };
+});
+
+type Kind = "article" | "webapp" | "zenn" | "youtube" | "oss";
+interface Row {
+  kind: Kind;
+  /** いいねの数を出す記事のページ ID (ほかのサイトを開くものには無い) */
+  likeId?: string;
+  title: string;
+  href: string;
+  date: Date;
+  thumb?: string;
+  icon: string;
+  tags: readonly string[];
+  /** 題名とは別に置くリンク (Webアプリを開く、RTA の記録を見る、リリースのブログを読む) */
+  link?: { href: string; label: string };
+}
+const rows: Row[] = [
+  ...[...articles, ...webApps].map((e): Row => ({
+    kind: e.data.kind === "webapp" ? "webapp" : "article",
+    likeId: e.id,
+    title: e.data.title,
+    href: entryPath(e),
+    date: e.data.createdAt,
+    thumb: thumbnailOf(e),
+    icon: e.data.icon ?? "📝",
+    tags: e.data.tags,
+    link: e.data.url ? { href: e.data.url, label: "アプリを開く" } : undefined,
+  })),
+  ...zennArticles.map((z): Row => ({
+    kind: "zenn",
+    title: z.data.title,
+    href: z.data.url,
+    date: z.data.publishedAt,
+    icon: z.data.emoji,
+    tags: [],
+  })),
+  ...youtubeVideos.map((v): Row => ({
+    kind: "youtube",
+    title: v.data.title,
+    href: youtubeUrl(v),
+    date: v.data.publishedAt,
+    thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+    icon: "🎬",
+    tags: [],
+    link: v.data.speedrunUrl ? { href: v.data.speedrunUrl, label: "speedrun.com の記録" } : undefined,
+  })),
+  ...siteData.contributions.map((c): Row => ({
+    kind: "oss",
+    title: c.title,
+    href: c.url,
+    date: new Date(c.mergedAt),
+    icon: c.icon,
+    tags: [],
+    link: c.release,
+  })),
+].sort((a, b) => b.date.getTime() - a.date.getTime());
+const rowsByYear = Map.groupBy(rows, (row) => yearOf(row.date));
+/** 最初から開いておく年の数。ほかの年は折りたたむ */
+const OPEN_YEARS = 3;
+/** 種類で絞り込むときの data-tags の値 (タグと重ならない名前) */
+const KIND_TAG: Record<Kind, string> = { article: "種類:記事", webapp: "種類:Webアプリ", zenn: "種類:Zenn", youtube: "種類:YouTube", oss: "種類:OSS" };
+const KIND_BADGE: Partial<Record<Kind, string>> = { webapp: "Webアプリ", zenn: "Zenn", youtube: "YouTube", oss: "OSS" };
+/** ほかのサイトを開くもの */
+const EXTERNAL: Partial<Record<Kind, string>> = { zenn: "zenn.dev で開く", youtube: "YouTube で開く", oss: "GitHub で開く" };
+const tagCounts = new Map<string, number>();
+for (const tag of rows.flatMap((row) => row.tags))
+  tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout>
+  <header class="home-hero">
+    <div class="container home-hero-inner">
+      <div class="home-hero-text">
+        <div class="home-hero-id">
+          <img src="/icon.png" alt="ナルミンチョのアイコン" class="home-hero-avatar" width="48" height="48" />
+          <h1 class="home-hero-title">{siteData.title}</h1>
+        </div>
+        <div class="home-accounts" aria-label="アカウント・リンク">
+          {
+            siteData.accounts.map((account) => (
+              <a
+                href={account.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="account-chip"
+                aria-label={account.name}
+              >
+                <Fragment set:html={account.iconSvg} />
+                <span>{account.name}</span>
+              </a>
+            ))
+          }
+        </div>
+        <nav class="home-menu" aria-label="メニュー"><SiteMenu /></nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {
+      kakureOni && latestOni && (
+        <section class="oni" id="kakure-oni" aria-labelledby="oni-title">
+          <div class="container">
+            <div class="oni-banner">
+              {oniHeroImage && <ResponsiveImg class="oni-banner-bg" src={oniHeroImage} sizes="(min-width: 1120px) 1080px, 100vw" />}
+              <div class="oni-banner-body">
+                <div>
+                  <h2 class="oni-title" id="oni-title">
+                    マイクラ 隠れ鬼
+                  </h2>
+                  <p class="oni-lead">
+                    マイクラのサーバー <a href={MORINO_PARTY_URL}>もりのパーティ!</a> で、毎回ちがう建物や街を会場にして隠れ鬼を開催しています。
+                    各回の様子と、Flashback で録画したリプレイを公開中。
+                  </p>
+                  <dl class="oni-stats">
+                    <div>
+                      <dt>開催</dt>
+                      <dd>
+                        <span class="stat-num">{oniEvents.length}</span>回
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>参加者</dt>
+                      <dd>
+                        <span class="stat-num">{oniParticipants.length}</span>人
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+                <figure class="oni-video">
+                  <YoutubePlayer id={REPLAY_VIDEOS[1]!.youtube} title="隠れ鬼 第1回の動画" />
+                  <figcaption>第1回の動画</figcaption>
+                </figure>
+                <div class="oni-faces">
+                  <PlayerHeads users={oniParticipants} variant="faces" />
+                </div>
+              </div>
+            </div>
+
+            <div class="oni-latest-head">
+              <h3>最近の開催</h3>
+              <a href={KAKURE_ONI_PATH} class="oni-all-link">
+                全 {oniEvents.length} 回の一覧へ <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <ol class="oni-latest">
+              {
+                oniEvents.slice(0, 3).map((e, i) => {
+                  const src = thumbnailOf(e);
+                  return (
+                    <li class="oni-card">
+                      <a href={entryPath(e)}>
+                        <div class="oni-card-media">
+                          {src ? <ResponsiveImg src={src} sizes="(min-width: 640px) 360px, 70vw" loading="lazy" /> : <div class="oni-card-noimg">🏃</div>}
+                          <span class="oni-card-no">#{oniEvents.length - i}</span>
+                        </div>
+                        <div class="oni-card-body">
+                          <time datetime={e.data.eventDate!.toISOString()}>{formatShortDate(e.data.eventDate!)}</time>
+                          <span class="oni-card-title">{e.data.title}</span>
+                          {e.data.eventPlace && e.data.eventPlace !== e.data.title && (
+                            <span class="oni-card-place">📍 {e.data.eventPlace}</span>
+                          )}
+                          {participantsOf(e, minecraftUsers).length > 0 && (
+                            <span class="oni-card-people">
+                              <PlayerHeads users={participantsOf(e, minecraftUsers)} variant="stack" max={8} />
+                              {participantsOf(e, minecraftUsers).length}人参加
+                            </span>
+                          )}
+                        </div>
+                      </a>
+                    </li>
+                  );
+                })
+              }
+            </ol>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="home-section home-section-featured" id="featured" aria-label="注目">
+      <div class="container">
+        <div class="bento">
+          {
+            featured.map((item, i) => (
+              <a
+                href={item.href}
+                class:list={["bento-item", { "bento-large": i === 0, "bento-wide": item.wide, "has-image": item.thumb }]}
+                {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                {item.thumb && <ResponsiveImg src={item.thumb} sizes={i === 0 || item.wide ? "(min-width: 900px) 540px, 100vw" : "(min-width: 900px) 270px, 50vw"} loading={i < 3 ? "eager" : "lazy"} />}
+                <div class="bento-body">
+                  <span class="bento-kind">{item.kind}</span>
+                  <span class="bento-title">
+                    {item.icon && <span class="article-icon">{item.icon}</span>}
+                    {item.title}
+                    {item.external && <span aria-label="YouTube で開く"> ↗</span>}
+                  </span>
+                  <time datetime={item.date.toISOString()}>{formatDate(item.date)}</time>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="articles" aria-labelledby="articles-title">
+      <div class="container">
+        <div class="home-section-head">
+          <h2 id="articles-title">活動履歴</h2>
+        </div>
+        <div class="tag-filter" role="group" aria-label="種類とタグで絞り込む">
+          <button type="button" class="tag-filter-btn is-active" data-tag="">すべて</button>
+          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.webapp}>Webアプリ<span>{webApps.length}</span></button>
+          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.article}>記事<span>{articles.length}</span></button>
+          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.zenn}>Zenn<span>{zennArticles.length}</span></button>
+          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.youtube}>YouTube<span>{youtubeVideos.length}</span></button>
+          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.oss}>OSS<span>{siteData.contributions.length}</span></button>
+          {
+            tags.map(([tag, count]) => (
+              <button type="button" class="tag-filter-btn" data-tag={tag}>
+                {tag}
+                <span>{count}</span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="year-groups">
+          {
+            [...rowsByYear].map(([year, list], i) => (
+              <details class="year-group" data-year-group open={i < OPEN_YEARS}>
+                <summary>
+                  <h3 class="year-label">{year}</h3>
+                  <span><span data-year-count>{list.length}</span> 件</span>
+                </summary>
+                <ul class="article-rows">
+                  {list.map((row) => (
+                    <li class:list={["article-row", `is-${row.kind}`]} data-tags={[KIND_TAG[row.kind], ...row.tags].join("\n")}>
+                      <a
+                        href={row.href}
+                        class="article-row-link"
+                        {...(EXTERNAL[row.kind] ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      >
+                        <span class="article-row-thumb">
+                          {row.thumb ? <ResponsiveImg src={row.thumb} sizes="64px" loading="lazy" /> : <span>{row.icon}</span>}
+                        </span>
+                        <span class="article-row-text">
+                          <span class="article-row-title">
+                            {KIND_BADGE[row.kind] && <span class:list={["article-row-kind", `is-${row.kind}`]}>{KIND_BADGE[row.kind]}</span>}
+                            {row.title}
+                            {EXTERNAL[row.kind] && <span class="article-row-external" aria-label={EXTERNAL[row.kind]}> ↗</span>}
+                          </span>
+                          <span class="article-row-meta">
+                            <time datetime={row.date.toISOString()}>{formatDate(row.date)}</time>
+                            {row.likeId && <LikeCount id={row.likeId} />}
+                          </span>
+                        </span>
+                      </a>
+                      {(row.tags.length > 0 || row.link) && (
+                        <span class="article-row-tags">
+                          {row.link && (
+                            <a class:list={["article-row-open", isDeadLink(row.link.href) && DEAD_LINK_CLASS]} href={row.link.href} target="_blank" rel="noopener noreferrer">{row.link.label} ↗</a>
+                          )}
+                          {row.tags.map((tag) => (
+                            <a class="article-tag" href={tagPath(tag)}>{tag}</a>
+                          ))}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="archive-2018" aria-labelledby="archive-title">
+      <div class="container">
+        <div class="home-section-head">
+          <span class="eyebrow">2018</span>
+          <h2 id="archive-title">プチコン3号 RPG「DESIRED Route」・NPIME</h2>
+          <p>2018年のホームページで公開していた創作物・技術解説の記録です。</p>
+        </div>
+        <div class="cards-grid">
+          {
+            siteData.peticomProjects.map((p) => (
+              <article class="card wide">
+                <div class="card-header">
+                  <h3 class="card-title">{p.title}</h3>
+                  <span class="card-category-badge badge-peticom">プチコン3号・2018記録</span>
+                </div>
+                <p class="card-desc">{p.description}</p>
+                {p.publicKey && (
+                  <div class="public-key-box">
+                    <span class="public-key-label">N プチコン漢字入力 Beta の公開キー</span>
+                    <div class="public-key-val-wrap">
+                      <code class="public-key-val">{p.publicKey}</code>
+                      <button type="button" class="copy-btn" data-copy={p.publicKey} title="公開キーをコピー">
+                        コピー
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {p.articles.length > 0 && (
+                  <div class="archive-articles">
+                    <div class="archive-articles-title">当時の紹介・技術記事</div>
+                    <div class="archive-article-tags">
+                      {p.articles.map((art) => (
+                        <a href={art.url} class="archive-article-link">{art.title}</a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </article>
+            ))
+          }
+        </div>
+        <div class="history-banner">
+          <div class="history-banner-text">
+            <h3>2018年 当時サイトのアーカイブ</h3>
+            <p>
+              プチコン3号 RPG「DESIRED Route」のウィンドウ挙動や漢字フォント解説、NPIME
+              の当時のページはこちらから閲覧できます。
+            </p>
+          </div>
+          <a href="/archive/2018/" class="btn btn-secondary">当時のサイトを開く</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // 記事のタグ絞り込み
+    const filterButtons = document.querySelectorAll<HTMLButtonElement>(".tag-filter-btn");
+    const yearGroups = [...document.querySelectorAll<HTMLDetailsElement>("[data-year-group]")];
+    /** 絞り込む前に開いていた年。絞り込みをやめたら元に戻す */
+    let openBefore: Set<HTMLDetailsElement> | undefined;
+    for (const button of filterButtons) {
+      button.addEventListener("click", () => {
+        const tag = button.dataset.tag ?? "";
+        for (const b of filterButtons) b.classList.toggle("is-active", b === button);
+        for (const row of document.querySelectorAll<HTMLElement>(".article-row")) {
+          const rowTags = row.dataset.tags?.split("\n") ?? [];
+          row.hidden = tag !== "" && !rowTags.includes(tag);
+        }
+        if (tag) openBefore ??= new Set(yearGroups.filter((group) => group.open));
+        for (const group of yearGroups) {
+          const count = group.querySelectorAll(".article-row:not([hidden])").length;
+          group.hidden = count === 0;
+          // 絞り込んでいる間は、当てはまるものを折りたたまずに見せる
+          if (tag) group.open = true;
+          else if (openBefore) group.open = openBefore.has(group);
+          group.querySelector("[data-year-count]")!.textContent = String(count);
+        }
+        if (!tag) openBefore = undefined;
+      });
+    }
+
+    // 公開キーのコピー
+    const toast = document.querySelector<HTMLElement>(".toast");
+    let toastTimer: ReturnType<typeof setTimeout> | undefined;
+    const showToast = (message: string) => {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+    };
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+      button.addEventListener("click", async () => {
+        const text = button.dataset.copy ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = "済!";
+          showToast(`公開キー「${text}」をコピーしました！`);
+          setTimeout(() => (button.textContent = "コピー"), 2000);
+        } catch {
+          showToast("コピーに失敗しました");
+        }
+      });
+    }
+  </script>
+</BaseLayout>

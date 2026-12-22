@@ -1,0 +1,463 @@
+[
+  {
+    "notionId": "da779397674b47b9937a5d11904a90de",
+    "players": [
+      "02fe8e96-2235-49c2-af9f-0f6e32f5d6f2"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2021-09-04",
+    "createdAt": "2021-09-05T22:28:31.284000Z",
+    "images": [
+      "/notion/2abf902b-5817-4ae1-b6a0-e6f9966c22f4.webp",
+      "/notion/bf1f7b47-51a8-4a72-874b-3e0dc6fe68bd.webp"
+    ]
+  },
+  {
+    "notionId": "94ceed70b87340b1b56d3d72870471d8",
+    "players": [
+      "cd646cda-92ae-45b0-ac89-0389abbebadf"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2021-09-05",
+    "createdAt": "2021-09-05T22:30:00Z",
+    "images": [
+      "/notion/9bf9657e-16de-4723-b002-52f587865000.webp",
+      "/notion/e98c73b2-cfdd-4be8-81e4-4533aea3a399.webp"
+    ]
+  },
+  {
+    "notionId": "27ffeefe0f2f480a83e2c0f4d91e316b",
+    "players": [
+      "8abb88e6-3117-47ec-976a-e364e69220e8",
+      "b1c86324-0de8-408e-8f32-5a299bd02cec"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2021-09-09",
+    "createdAt": "2021-09-09T13:30:00Z",
+    "images": [
+      "/notion/082f16d3-8abb-4f95-a7cb-abfb205acfb8.webp",
+      "/notion/e494f4b2-7145-4230-9fdd-9a4d7d18b63d.webp",
+      "/notion/bb27b909-3d3a-4f5a-b72e-b4c3b3e46882.webp",
+      "/notion/d16ac14a-d750-49f9-9bb6-3c1176da520d.webp"
+    ]
+  },
+  {
+    "notionId": "b4c79eb62b804bb7a3df026e5f98a455",
+    "players": [
+      "9eeec47c-fadd-47c1-823e-7054ba35634f"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2021-10-10",
+    "createdAt": "2021-10-10T07:15:00Z",
+    "images": [
+      "/notion/844142ea-5422-43ef-8959-b9ea76696a86.webp",
+      "/notion/409caaf3-fcc6-4e2d-84cb-979ad4ca4b48.webp",
+      "/notion/28bcea78-0ab4-4b15-a068-17521a9e2351.webp"
+    ]
+  },
+  {
+    "notionId": "800b9c2a352746d8b3a049c76d7ce7cd",
+    "players": [
+      "eaa6991f-d3a5-41e6-a4be-f8281cebb1de"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2021-12-23",
+    "createdAt": "2021-12-24T07:22:00Z",
+    "images": [
+      "/notion/4a5f7410-6fe5-4635-8bc0-ec16b1ca4efd.webp",
+      "/notion/2b9f3d05-07aa-4c06-ae95-e5d5d3ce0bbe.webp"
+    ]
+  },
+  {
+    "notionId": "7b9e73712e01406ab2efc8e70fc46aee",
+    "players": [
+      "36d17b13-5846-4137-8565-e61f63742789"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2022-06-05",
+    "createdAt": "2022-06-04T15:24:00Z",
+    "images": [
+      "/notion/52801ce9-f6be-47fb-960a-7acfebc95ea3.webp",
+      "/notion/456effb0-c404-4b8c-886c-886ef954a88e.webp",
+      "/notion/3770a3f7-35b0-465c-aadf-e5cbe1c6b287.webp",
+      "/notion/5d18d0db-8c3e-488b-8a28-01b2994b72a5.webp",
+      "/notion/f4aeda5b-4f94-4349-9b4c-9f5e8180b57a.webp"
+    ]
+  },
+  {
+    "notionId": "51de5a5eec3e4292bf2f1a9b1fcda0bb",
+    "players": [
+      "8f00e6f8-a022-48f5-8652-6eab78776953",
+      "a37367e8-f94d-4012-8be3-3d6905e47619"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2022-06-28",
+    "createdAt": "2022-06-28T11:27:00Z",
+    "images": [
+      "/notion/a33f174e-ab1a-4cdd-9b4b-af3e5ffdbe9d.webp",
+      "/notion/fb2dbd50-4a36-4288-9847-bf3f0c6d1584.webp",
+      "/notion/775e10f4-db63-4656-bc6b-2e1ba83a510c.webp",
+      "/notion/084c3948-3b57-41fe-a215-814c7b96949e.webp"
+    ]
+  },
+  {
+    "notionId": "d32d3c0441c340b19e71ccf663f0ff83",
+    "players": [
+      "8380a6ff-2576-4086-811a-bf847644b7d2"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2022-07-03",
+    "createdAt": "2022-07-04T07:01:00Z",
+    "images": [
+      "/notion/1d3a0aa1-7fe7-45b2-b0af-c6a42485d697.webp"
+    ]
+  },
+  {
+    "notionId": "198e98c97a8b4bf384886167c75b52c0",
+    "players": [
+      "e9df3144-1b06-4f90-a32f-ce0e14b77663"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2022-08-07",
+    "createdAt": "2022-08-08T03:16:00Z",
+    "images": [
+      "/notion/d1dff035-280a-48c3-b3fe-f12212fed4b0.webp"
+    ]
+  },
+  {
+    "notionId": "40516bf8f52e411d93b93896a6c80a70",
+    "players": [
+      "59054268-f769-4b25-9e99-df3e4b9f1b31",
+      "58b80233-491d-4a0e-8007-a0261addefbd"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2022-09-11",
+    "createdAt": "2022-09-11T22:10:00Z",
+    "images": [
+      "/notion/be0a7b00-60ae-403c-a13d-55aef37cce5c.webp",
+      "/notion/e318eb78-7ae9-4358-9b70-4407f81fac91.webp",
+      "/notion/387ac6d5-7b16-41ec-a817-edd230cb6240.webp"
+    ]
+  },
+  {
+    "notionId": "a7ae584809514ab59207473a8198c097",
+    "players": [
+      "94dbddf3-8de6-47aa-a340-9e3cbda9238f",
+      "c9c96ad1-59c7-4a80-a7bd-60b92e01d876"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2022-09-19",
+    "createdAt": "2022-09-20T22:31:00Z",
+    "images": [
+      "/notion/5b6fdef0-e1a9-48ef-82e4-97342c410939.webp",
+      "/notion/1968594c-d771-460d-a3a6-fcc756baeb36.webp",
+      "/notion/924f5ad8-2e27-420e-90c7-448192953a8f.webp"
+    ]
+  },
+  {
+    "notionId": "e1bdc0f05cd14868ae0e986a138dab66",
+    "players": [
+      "ce1e1a09-f458-4ee2-97ff-d6abf6ab9816"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2022-10-23",
+    "createdAt": "2022-10-23T02:44:00Z",
+    "images": [
+      "/notion/0460f7f9-e81d-46ae-ae5b-8791a69cbfde.webp"
+    ]
+  },
+  {
+    "notionId": "edda9ab628f645b6bab9d53391d6f925",
+    "players": [
+      "c76aa213-60ce-47c1-9f79-2562da2ab658"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2022-11-09",
+    "createdAt": "2022-10-28T10:36:00Z",
+    "images": [
+      "/notion/fe4f7ae4-ca71-4f54-b046-8f729b6ecbb1.webp",
+      "/notion/fa33f5f3-8251-4966-82af-0507c6c7b889.webp"
+    ]
+  },
+  {
+    "notionId": "5bb19784f07f437eb1d8fe83e8f5663c",
+    "players": [
+      "0ad9095f-9df7-491b-bf83-d2a6bd74377d"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2022-11-16",
+    "createdAt": "2022-11-16T12:17:00Z",
+    "images": [
+      "/notion/81fb4fb7-da16-4b2f-b574-12ba5445fc08.webp",
+      "/notion/161ec617-24ad-4859-b0f5-9d6dd08f72d6.webp",
+      "/notion/bb70b882-eebb-4ea1-9326-43788cd71ea9.webp"
+    ]
+  },
+  {
+    "notionId": "5f63e7fabfa44b2bbf60bc1241ce522f",
+    "players": [
+      "9f9a765a-324d-4458-913f-e82363489da4"
+    ],
+    "cleared": true,
+    "diamondBlock": false,
+    "clearedAt": "2023-02-22",
+    "createdAt": "2023-02-22T11:20:24.870000Z",
+    "images": [
+      "/notion/c619d34c-b0c2-4897-af08-10573afa71c8.webp",
+      "/notion/e7c12bf9-8d33-4c6d-ab82-191532c35bbf.webp"
+    ]
+  },
+  {
+    "notionId": "d73740a9c3f34a2a924fc3ccf2f4b842",
+    "players": [
+      "498ce75e-c4d2-475a-aeba-419272ee8bc5"
+    ],
+    "cleared": true,
+    "diamondBlock": false,
+    "clearedAt": "2023-03-06",
+    "createdAt": "2023-11-16T13:32:54.056000Z",
+    "images": [
+      "/notion/ee15990e-7846-41b5-999f-597a2ede01c9.webp"
+    ]
+  },
+  {
+    "notionId": "e982773e63404c579657baa1de8abff1",
+    "players": [
+      "66679cbe-3177-4a32-b90d-f87842c7e910"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2023-08-26",
+    "createdAt": "2023-08-27T12:23:43.660000Z",
+    "images": [
+      "/notion/e92875c0-de70-46c1-9f07-f35e9492c3ef.webp",
+      "/notion/f6e7f36d-59d5-406a-9b50-82d763987f99.webp"
+    ]
+  },
+  {
+    "notionId": "93cae8a88c7046a38b2671bddd0310d5",
+    "players": [
+      "42e55e82-b985-410c-b1cc-b51307181d04"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2023-09-08",
+    "createdAt": "2023-09-21T22:22:30.155000Z",
+    "images": [
+      "/notion/e77440c8-8d8c-4829-b42c-94b735ca10e8.webp"
+    ]
+  },
+  {
+    "notionId": "e2861a61ce644ad2be92ed56d702a478",
+    "players": [
+      "ce5c0953-756e-4d28-bd6a-fe97a7767935"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2023-11-03",
+    "createdAt": "2023-11-03T07:51:29.211000Z",
+    "images": [
+      "/notion/efc3fac8-587f-4414-b774-1e5c60ee01f9.webp"
+    ]
+  },
+  {
+    "notionId": "b83b4abf2b924203ac2e9eb4002c92e4",
+    "players": [
+      "6371dca0-7136-4c43-a8a5-745c95cf8aa2"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2024-05-04",
+    "createdAt": "2024-05-04T13:18:09.602000Z",
+    "images": [
+      "/notion/0760db2d-ca25-4e40-ab92-66136d155dff.webp",
+      "/notion/e5de42d9-7253-449d-a6c3-f9dc73f1e9ce.webp",
+      "/notion/b7723144-ca2f-400f-a95a-bfdebcf52167.webp"
+    ]
+  },
+  {
+    "notionId": "75e19f280c9943b1b0f91a1c8befd7c1",
+    "players": [
+      "1a8d3a10-05af-4f2e-b04e-1b5bb6b7069c"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2024-07-12",
+    "createdAt": "2024-07-24T13:09:51.867000Z",
+    "images": [
+      "/notion/0441dd5d-16f2-4dd2-bd0c-64e136438365.webp",
+      "/notion/038bd8e6-7510-46c1-a602-c3c963f869e0.webp"
+    ]
+  },
+  {
+    "notionId": "fe10b19ad5094e4390c8761fccd84a95",
+    "players": [
+      "ed73b427-af36-4327-8831-83d33d89b33f",
+      "fde84dac-74a4-4a57-82f9-4e8fe8113223",
+      "d3b3783b-f09b-4c34-86d2-c4494feef22a"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2024-09-06",
+    "createdAt": "2024-09-06T11:37:57.406000Z",
+    "images": [
+      "/notion/2f883763-a709-4572-abf5-957252a43fe2.webp",
+      "/notion/0ff33257-b9cf-80d1-b7f5-f7074c73eb37.webp",
+      "/notion/e411e7c6-b452-49a6-9b24-65c4f527bef5.webp",
+      "/notion/10533257-b9cf-8055-ad12-cdbd930cfbeb.webp"
+    ]
+  },
+  {
+    "notionId": "1db33257b9cf8086b6dde8179c9bb5ef",
+    "players": [
+      "40154c2e-59f2-48a6-9a0f-6751491f3fdd"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2025-04-19",
+    "createdAt": "2025-04-20T00:01:59.762000Z",
+    "images": [
+      "/notion/1db33257-b9cf-8029-a8d8-d53e1d6326b8.webp",
+      "/notion/1db33257-b9cf-8059-9d5b-d8114485525c.webp",
+      "/notion/1db33257-b9cf-800e-aa6f-e5049c45a9f1.webp",
+      "/notion/1ed33257-b9cf-809b-b318-e72a2015385c.webp"
+    ]
+  },
+  {
+    "notionId": "24533257b9cf8055ae82d6320f4f8a32",
+    "players": [
+      "efd794ff-ad54-494b-9599-63fafae0077e"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2025-08-04",
+    "createdAt": "2025-08-04T14:11:21.355000Z",
+    "images": [
+      "/notion/24533257-b9cf-8019-afc0-dd789d4fbaa6.webp",
+      "/notion/24533257-b9cf-80df-b796-cc77234d648e.webp"
+    ]
+  },
+  {
+    "notionId": "24a33257b9cf80f58d07cd3b94d125bd",
+    "players": [
+      "f56a3c47-2c03-4be5-8463-ba352d848611"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2025-08-09",
+    "createdAt": "2025-08-09T23:20:47.802000Z",
+    "images": [
+      "/notion/2e433257-b9cf-8040-a790-cbc533b28988.webp",
+      "/notion/2e433257-b9cf-8081-b85e-c53c9c91847b.webp"
+    ]
+  },
+  {
+    "notionId": "2e433257b9cf80189b28c88f79cccf54",
+    "players": [
+      "0f0eff49-33f5-4c58-bc80-2f968c5eefd3"
+    ],
+    "cleared": true,
+    "diamondBlock": false,
+    "clearedAt": "2026-01-10",
+    "createdAt": "2026-01-10T08:12:14.130000Z",
+    "images": []
+  },
+  {
+    "notionId": "2e433257b9cf80fcadb0de8e8b2a3034",
+    "players": [
+      "bbe72930-d877-4fed-bfe4-eaa2644cad40"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2026-01-11",
+    "createdAt": "2026-01-10T23:56:36.594000Z",
+    "images": [
+      "/notion/2ea33257-b9cf-807e-86fe-f8f107e6a6e5.webp"
+    ]
+  },
+  {
+    "notionId": "3a033257b9cf804f9b47e36a079b1e32",
+    "players": [
+      "ce5c0953-756e-4d28-bd6a-fe97a7767935"
+    ],
+    "cleared": true,
+    "diamondBlock": true,
+    "clearedAt": "2026-07-18T08:33:00+09:00",
+    "createdAt": "2026-07-17T23:36:08.026000Z",
+    "images": []
+  },
+  {
+    "notionId": "f61283da243f4392a7b63ebf39544ab7",
+    "players": [
+      "2e3da981-b232-420c-b8fd-fd3fbbd97011"
+    ],
+    "cleared": false,
+    "diamondBlock": false,
+    "createdAt": "2022-08-02T10:53:00Z",
+    "images": [
+      "/notion/143e7749-d5f4-4ad0-9a1a-866636b1775f.webp"
+    ]
+  },
+  {
+    "notionId": "fc4142770f9743e6a00004664912eeeb",
+    "players": [
+      "50720f04-589b-4324-9eeb-3f099cdb616c"
+    ],
+    "cleared": false,
+    "diamondBlock": false,
+    "createdAt": "2022-08-02T11:40:00Z",
+    "images": [
+      "/notion/64c50e22-d0f8-497e-b6d3-e7ee67fccd24.webp",
+      "/notion/7d5b4ca5-1103-40f1-8c80-548053d46469.webp",
+      "/notion/f5ceacd4-367f-41b2-a1f0-71c4cca80452.webp"
+    ]
+  },
+  {
+    "notionId": "6efcb67922fc40089dca568c60d5113e",
+    "players": [
+      "1576f91d-5dad-4a97-9cab-7afa8d2c9930"
+    ],
+    "cleared": false,
+    "diamondBlock": false,
+    "createdAt": "2022-10-22T00:12:00Z",
+    "images": [
+      "/notion/c1a473c7-d4f0-477f-a8e7-a4fa4bb5447e.webp"
+    ]
+  },
+  {
+    "notionId": "c70cbb6861ba4c3a9a6a405a9f7e2ca5",
+    "players": [
+      "26f87a06-0fe3-491a-ba14-5b807f863eb5"
+    ],
+    "cleared": false,
+    "diamondBlock": false,
+    "createdAt": "2024-02-07T09:11:54.049000Z",
+    "images": [
+      "/notion/768a9d9e-8d4a-4239-9ec0-776ba21b927f.webp"
+    ]
+  },
+  {
+    "notionId": "2dd33257b9cf8028b6adfbc3d8d67107",
+    "players": [
+      "dd7d4d90-be23-4f75-9f76-a287019c12b6"
+    ],
+    "cleared": false,
+    "diamondBlock": false,
+    "createdAt": "2026-01-03T11:25:31.607000Z",
+    "images": []
+  }
+]

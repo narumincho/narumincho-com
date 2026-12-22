@@ -1,0 +1,101 @@
+---
+// 地上絵 1 点のページ
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { chijoePath, minecraftAvatar, minecraftPlacePath, minecraftUserPath, placeByName, type Chijoe } from "../../lib/entries.ts";
+import { parseCoordinates, serverMapUrl } from "../../lib/server-map.ts";
+import "../../styles/article.css";
+
+export async function getStaticPaths() {
+  const works = (await getCollection("chijoe")).sort((a, b) => a.data.no - b.data.no);
+  return works.map((work, i) => ({
+    params: { no: String(work.data.no) },
+    props: { work, prev: works[i - 1], next: works[i + 1] },
+  }));
+}
+
+interface Props {
+  work: Chijoe;
+  prev: Chijoe | undefined;
+  next: Chijoe | undefined;
+}
+
+const { work, prev, next } = Astro.props;
+const { data } = work;
+const { Content } = await render(work);
+const users = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
+
+const places = await getCollection("minecraftPlaces");
+// 「非売品」は場所ではないのでリンクにしない
+const placeHref =
+  data.place && data.place !== "非売品" ? minecraftPlacePath(placeByName(places, data.place).data.slug) : undefined;
+
+const locations = data.coordinates ? parseCoordinates(data.coordinates) : [];
+
+/** [項目名, 値, リンク先] */
+const props: [string, string | undefined, string?][] = [
+  ["状態", data.status],
+  ["地上絵博物館", data.floor],
+  ["購入価格", data.price !== undefined ? `${data.price.toLocaleString("ja-JP")} どんぐり` : undefined],
+  ["購入場所", data.place, placeHref],
+  ["座標", data.coordinates],
+  ["使っている地図", data.maps !== undefined ? `${data.maps} 枚` : undefined],
+];
+---
+
+<BaseLayout title={`${data.title} | 地上絵`} description={`もりのパーティ! の地上絵「${data.title}」`} image={data.image}>
+  <main class="container page-main">
+    <article class="article">
+      <header class="article-header">
+        <a class="article-parent" href="/chijoe/">← 🗺️ もりのパーティ! 地上絵</a>
+        <h1 class="article-title">{data.title}</h1>
+        <div class="article-meta">
+          <span class="article-kind">地上絵 #{data.no}</span>
+        </div>
+      </header>
+
+      <div class="prose">
+        <div class="table-wrap">
+          <table class="page-props">
+            <tbody>
+              {props.filter(([, value]) => value).map(([name, value, href]) => (
+                <tr>
+                  <th>{name}</th>
+                  <td>
+                    {href ? <a href={href}>📍 {value}</a> : value}
+                    {name === "座標" && locations.map((l) => (
+                      <a class="map-link" href={serverMapUrl({ ...l, zoom: 5 })} aria-label={`${l.x}, ${l.z} を地図で見る`}>
+                        🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : "地図"}
+                      </a>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+              {data.creators.length > 0 && (
+                <tr>
+                  <th>作者・販売者</th>
+                  <td>
+                    <div class="user-chips">
+                    {data.creators.map((uuid) => (
+                      <a class="user-chip" href={minecraftUserPath(uuid)}>
+                        <img src={minecraftAvatar(uuid)} alt="" width="20" height="20" loading="lazy" />
+                        {users.get(uuid) ?? uuid}
+                      </a>
+                    ))}
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <Content />
+      </div>
+
+      <nav class="pager" aria-label="前後の地上絵">
+        {prev ? <a href={chijoePath(prev.data.no)} rel="prev"><span>← #{prev.data.no}</span>{prev.data.title}</a> : <span></span>}
+        {next ? <a href={chijoePath(next.data.no)} rel="next"><span>#{next.data.no} →</span>{next.data.title}</a> : <span></span>}
+      </nav>
+    </article>
+  </main>
+</BaseLayout>

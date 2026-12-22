@@ -1,0 +1,25 @@
+---
+// 縮小画像があれば srcset を付けて、表示サイズに合った画像をブラウザに選ばせる
+import type { HTMLAttributes } from "astro/types";
+import { responsiveImage } from "../lib/thumbs.mjs";
+
+interface Props extends Omit<HTMLAttributes<"img">, "src" | "srcset"> {
+  src: string;
+  /** 表示される幅 (img の sizes 属性) */
+  sizes: string;
+}
+
+const { src, sizes, alt = "", decoding = "async", ...rest } = Astro.props;
+const img = responsiveImage(src);
+---
+
+<img
+  src={img.src}
+  srcset={img.srcset}
+  sizes={img.srcset ? sizes : undefined}
+  width={img.width}
+  height={img.height}
+  alt={alt}
+  decoding={decoding}
+  {...rest}
+/>

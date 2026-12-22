@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NPetitcomIme | ナルミンチョの創作記録</title>
+<link rel="stylesheet" href="../style.css">
+
+<link rel="shortcut icon" href="../image/icon.png">
+<main>
+  <header>
+    <a href="/index.html"><img alt="ナルミンチョの創作記録のロゴ" src="../image/header.svg"></a>
+  </header>
+  <h1>変換プログラム</h1>
+  <p>
+    プチコンでの表示、管理を考えるとパソコンなどで編集した文字をある程度変換したほうが良いです。下にあるテキストボックスに文章を入れると自動的に変換します。半角カタカナを全角カタカナに、全角英数字を半角英数字に、丸数字①をプチコンの四角1に、
+    全てのパターンを網羅しているわけではないため、表示できない文字が残るかもしれません。プチコンの改行コードはLFです。この変換では、できないのでテキストエディタで等で変更してください。
+  </p>
+  <textarea id="input" cols="30" rows="10"></textarea>
+  <p class="output">*出力結果がここに出ます*</p>
+  <div id="return-home">
+    <a href="../index.html">ホームに戻る</a>
+  </div>
+</main>
+<footer>© 2015-2017 narumincho</footer>
+<script src="../script/converter.js"></script>
+</html>

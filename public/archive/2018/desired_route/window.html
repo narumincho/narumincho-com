@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>ウィンドウの挙動 | ナルミンチョの創作記録</title>
+ <link rel="stylesheet" href="../style.css">
+ <link rel="shortcut icon" href="../image/icon.png">
+ <main>
+  <header><a href="../index.html"><img src="../image/header.svg"></a></header>
+  <h1>ウィンドウの挙動</h1>
+  <div class="date">2015年9月20日</div>
+  <h2>ウィンドウとは</h2>
+  <p>
+   ウィンドウは、キャラクターが喋ったことか、ナレーションの言葉を表示し、
+   プレイヤーに伝えるものです。
+  </p>
+  <h2>市販のゲームの例</h2>
+  <p>
+   新世界樹では、<br>
+   <img class="auto" src="image/ssq.jpg" alt="新世界樹の迷宮のウィンドウ">
+  </p>
+  <ul>
+   <li>青の半透明の背景に、水色の文字、20文字3行
+   <li>文字はすべて同じ幅でなく、句読点「、」などで位置が調整される。
+   <li>LかRボタンを押している間、ウィンドウの表示をOFF
+   <li>Aボタンで進める(長押しで、すべて文字を表示したら進める)
+   <li>Yボタン長押しで、メッセージスキップ
+   <li>名前表示なし
+  </ul>
+  <p>
+   という機能があります。
+   またウィンドウ非表示中でもAボタンを押したら話を進めてしまうというバグもあった。(新世界樹の迷宮2で修正。)
+  </p>
+  <p>
+   ブレイブリーデフォルトでは、<br>
+   <img class="auto" src="image/bdff.jpg" alt="ブレイブリーデフォルトのウィンドウ">
+  </p>
+  <ul>
+   <li>黒の背景に、白の文字、25文字2行
+   <li>すべて文字は同じ幅で、句読点「、」などで位置が調整されない。
+   <li>Aボタンで進める(長押しでは、進めない)
+   <li>Yボタンでボイス合わせて進めるオート
+   <li>Xボタンでスキップ
+   <li>常に名前表示あり
+  </ul>
+  <p>
+   という機能があります。
+   最近のRPGは、ウィンドウに沢山の機能があるみたいです。
+  </p>
+  <h2>DESIRED ROUTEは……</h2>
+  <p>
+   DESIRED ROUTEでは、現代的な快適さとシンプルさを合わせ持つように、<br>
+   <img class="auto" src="image/window.jpg" alt="DESIRED ROUTEのウィンドウ">
+  </p>
+  <ul>
+   <li>青の半透明の背景に、白の文字、20文字3行
+   <li>文字はすべて同じ幅で、句読点「、」などで位置が調整されない。
+   <li>Aボタンで進める
+   <li>Aボタン長押しで、メッセージスキップ
+   <li>名前表示ありと、名前表示なしを変更できる。<br>
+    <img src="image/color_simple.jpg" alt="DESIRED ROUTEの名前なしウィンドウ">
+   </li>
+  </ul>
+  <p>
+   という感じです。
+  </p>
+  <p>
+   このRPGはメニューを常に表示しているので、
+   ウィンドウに使えるボタンはAボタンだけですが、
+   メッセージスキップもできるようにしています。
+   もちろんメッセージスキップの時にAボタンを離せば、スキップが解除されます。
+  </p>
+  <h2>他に重要なこと</h2>
+  <p>
+   他に、スキップ以外に快適さに必要なのは、ページ内スキップです。
+   ページ内スキップとは、
+   文字が表示されている途中に、Aボタンを押すと、文字が一気に表示される機能です。
+   忘れがちの処理ですが、有ると無いとでは、随分と操作感が違います。
+   紹介してきたRPG全てと、このDESIRED ROUTEはページ内スキップ機能はあります。
+  </p>
+  <p>
+   PRGは文字で内容を伝えるゲームだと思うので、ウィンドウはこだわるべきです。
+  </p>
+  <h2>ウィンドウの文字の色分け</h2>
+  <div class="miiverse-post" lang="ja" data-miiverse-cite="https://miiverse.nintendo.net/posts/AYIHAAAEAAAFVHwnLAMCLA" data-miiverse-embedded-version="1">
+  <noscript>
+   サイトに埋め込まれた状態でMiiverseの投稿をみるには、JavaScriptの動く環境が必要です。
+   <a class="miiverse-post-link" href="https://miiverse.nintendo.net/posts/AYIHAAAEAAAFVHwnLAMCLA">
+    Miiverseで投稿をみる。
+   </a>
+  </noscript>
+  </div>
+  <script async src="https://miiverse.nintendo.net/js/embedded.min.js" charset="utf-8"></script>
+  <p>
+   少し前のウィンドウは、色分けが10種類の中から選ぶことができましたが、
+   色を多用していると何が重要かわからなくなってしまうのです。<br>
+   <img class="auto" src="image/color.jpg" alt="色を多用しすぎたウィンドウ">
+  </p>
+  <p>
+   というわけで、文字の色分けは、オレンジと水色の2種類にしました。<br>
+   <img class="auto" src="image/color_simple.jpg" alt="適切なウィンドウの配色">
+  </p>
+  <p>
+   オレンジは重要な単語につけることとします。
+  </p>
+  <div class="window-bg">
+   <span class="window-nomal">「</span>
+   <span class="window-strong">テアー</span>
+   <span class="window-nomal">を持ってきてくれ。」</span>
+  </div>
+  <p>
+   水色はシステムなどの説明に使うことにします。
+  </p>
+  <div class="window-bg">
+    <span class="window-info">このRPGでは、下画面の決定をYボタンとします。</span>
+  </div>
+  <hr>
+  <div id="return-home">
+   <a href="../index.html">ホームに戻る</a>
+  </div>
+ </main>
+ <footer>© 2015-2017 narumincho</footer>
+</html>

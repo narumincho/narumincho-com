@@ -1,0 +1,65 @@
+---
+// 主なページへのメニュー。上のバー (トップページでは題の下) に出す
+import { GIANT_LABYRINTH_PATH, KAKURE_ONI_PATH } from "../lib/entries.ts";
+
+const ITEMS = [
+  { href: KAKURE_ONI_PATH, label: "隠れ鬼" },
+  { href: "/chijoe/", label: "地上絵" },
+  { href: GIANT_LABYRINTH_PATH, label: "巨大迷宮" },
+  { href: "/minecraft/places/", label: "場所" },
+  { href: "/minecraft/users/", label: "ユーザー" },
+];
+const { pathname } = Astro.url;
+/** 今いるページなら page、その中のページなら true */
+const current = (href: string) => (pathname === href ? "page" : pathname.startsWith(href) ? "true" : undefined);
+---
+
+<ul class="site-menu">
+  {ITEMS.map(({ href, label }) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
+</ul>
+
+<style>
+  .site-menu {
+    display: flex;
+    gap: 2px;
+    list-style: none;
+  }
+
+  .site-menu a {
+    display: block;
+    padding: 5px 11px;
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .site-menu a:hover {
+    background: #ffffff0f;
+    color: var(--text-primary);
+  }
+
+  .site-menu a[aria-current] {
+    background: #ffffff14;
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 639px) {
+    .site-menu {
+      gap: 0;
+    }
+
+    .site-menu a {
+      padding-inline: clamp(5px, 2vw, 8px);
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .site-menu a {
+      padding-inline: 4px;
+      font-size: 0.74rem;
+    }
+  }
+</style>

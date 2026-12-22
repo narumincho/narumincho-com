@@ -1,0 +1,452 @@
+---
+// 隠れ鬼のうまさのランキングと、その計算方法・途中式
+import { getCollection } from "astro:content";
+import { entryPath, KAKURE_ONI_ID, minecraftAvatar, minecraftUserPath } from "../lib/entries.ts";
+import {
+  MIN_ROUNDS,
+  ONI_GAMES,
+  oniRanking,
+  PRIOR,
+  runnersAt,
+  scoreGame,
+  secondsPerCatch,
+  SKIPPED_ROUNDS,
+  type OniGame,
+} from "../lib/oni-ranking.ts";
+
+/** 計算の例に使う回。人数と交代が少なく、手で追いやすい */
+const EXAMPLE_NO = 46;
+
+const names = new Map((await getCollection("minecraftUsers")).map((user) => [user.data.uuid, user.data.name]));
+const paths = new Map(
+  (await getCollection("articles", (e) => e.data.parent === KAKURE_ONI_ID)).map((e) => [e.data.slug, entryPath(e)]),
+);
+const roundPath = (no: number) => paths.get(`kakure-oni/${no}`)!;
+
+const ranking = oniRanking();
+/** 棒の長さ。100 点が真ん中で、50 点で空、150 点でいっぱい */
+const bar = (points: number) => `${Math.max(0, Math.min(100, points - 50))}%`;
+const catchCount = ONI_GAMES.reduce((sum, game) => sum + game.catches.length, 0);
+const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+const example = ONI_GAMES.find((game) => game.no === EXAMPLE_NO)!;
+const exampleScores = scoreGame(example);
+const nameIn = (game: OniGame, i: number) => {
+  const { uuid, name } = game.players[i]!;
+  return (uuid && names.get(uuid)) ?? name;
+};
+---
+
+<section class="skill" aria-labelledby="skill-title">
+  <h2 id="skill-title">うまさランキング</h2>
+  <p class="skill-lead">
+    録画から分かる「誰がいつ鬼だったか」をもとに、逃げるうまさと、鬼のうまさをポイントにしました。平均が 100 点です。名前を押すと途中式が見られます。
+  </p>
+
+  <ol class="skill-list">
+    {
+      ranking.map((s, i) => (
+        <li>
+          <details>
+            <summary>
+              <span class="skill-rank">{i + 1}</span>
+              <img src={minecraftAvatar(s.uuid)} alt="" width="28" height="28" loading="lazy" />
+              <span class="skill-name">
+                {names.get(s.uuid)}
+                <small>{s.rounds}回</small>
+              </span>
+              <span class="skill-part">
+                逃げ <b>{s.runner.toFixed(1)}</b>
+                <i style={`--w: ${bar(s.runner)}`} />
+              </span>
+              <span class="skill-part">
+                鬼 <b>{s.oni.toFixed(1)}</b>
+                <i style={`--w: ${bar(s.oni)}`} />
+              </span>
+              <span class="skill-total">
+                {s.total.toFixed(1)}
+                <small>点</small>
+              </span>
+            </summary>
+            <div class="skill-detail">
+              <dl class="skill-formula">
+                <dt>逃げ</dt>
+                <dd>
+                  (予想 {s.expectedCaught.toFixed(2)} + {PRIOR}) ÷ (捕まった {s.caught} + {PRIOR}) × 100 = <b>{s.runner.toFixed(1)}</b>
+                </dd>
+                <dt>鬼</dt>
+                <dd>
+                  (捕まえた {s.catches} + {PRIOR}) ÷ (予想 {s.expectedCatches.toFixed(2)} + {PRIOR}) × 100 = <b>{s.oni.toFixed(1)}</b>
+                </dd>
+                <dt>総合</dt>
+                <dd>
+                  ({s.runner.toFixed(1)} + {s.oni.toFixed(1)}) ÷ 2 = <b>{s.total.toFixed(1)}</b>
+                </dd>
+              </dl>
+              <div class="skill-scroll" tabindex="0" role="region" aria-label={`${names.get(s.uuid)} の回ごとの内訳`}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>回</th>
+                      <th>捕まった</th>
+                      <th>予想</th>
+                      <th>捕まえた</th>
+                      <th>予想 (鬼の時間 ÷ この回の平均)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {s.games.map((g) => (
+                      <tr>
+                        <th>
+                          <a href={roundPath(g.game.no)}>第{g.game.no}回</a> {g.game.label}
+                        </th>
+                        <td>{g.caught}</td>
+                        <td>{g.expectedCaught.toFixed(2)}</td>
+                        <td>{g.catches}</td>
+                        <td>
+                          {g.expectedCatches.toFixed(2)} <small>({g.oniSeconds}秒 ÷ {g.secondsPerCatch.toFixed(1)}秒)</small>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th>合計</th>
+                      <td>{s.caught}</td>
+                      <td>{s.expectedCaught.toFixed(2)}</td>
+                      <td>{s.catches}</td>
+                      <td>{s.expectedCatches.toFixed(2)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              <a class="skill-user" href={minecraftUserPath(s.uuid)}>{names.get(s.uuid)} のページへ →</a>
+            </div>
+          </details>
+        </li>
+      ))
+    }
+  </ol>
+
+  <details class="skill-how">
+    <summary>計算方法</summary>
+    <div>
+      <p>
+        使うのは、鬼の印を頭に付けていた時間と、記事の記録画像です。{ONI_GAMES.length} ゲームで {catchCount} 回あった鬼の交代を数えました。
+        会場の広さや人数は回ごとに違うので、回数をそのまま比べず、<strong>「全員が同じうまさだったら何回になるか」という予想</strong>と比べます。
+      </p>
+
+      <h3>1. 逃げのうまさ</h3>
+      <p>
+        誰かが捕まるたびに、そのとき逃げていた全員の予想に「1 ÷ 逃げていた人数」を足します。5 人が逃げていたら 0.2 ずつです。
+        実際に捕まった回数が、予想より少ないほど高い点になります。最初から鬼だった分は、捕まった回数に入れません。
+      </p>
+      <p class="skill-eq">逃げ = (予想 + {PRIOR}) ÷ (捕まった回数 + {PRIOR}) × 100</p>
+
+      <h3>2. 鬼のうまさ</h3>
+      <p>
+        回ごとに、鬼が 1 人捕まえるまでの平均の時間を出します。鬼だった時間をその平均で割ったものが、捕まえる人数の予想です。
+        同じ時間でたくさん捕まえるほど高い点になります。
+      </p>
+      <p class="skill-eq">鬼 = (捕まえた人数 + {PRIOR}) ÷ (予想 + {PRIOR}) × 100</p>
+
+      <h3>3. 総合</h3>
+      <p class="skill-eq">総合 = (逃げ + 鬼) ÷ 2</p>
+      <p>
+        {PRIOR} を足しているのは、参加が少ない人の点が 1 回の運で大きく動かないようにするためです。平均どおりの結果を {PRIOR} 回分、全員に足したのと同じです。
+      </p>
+
+      <h3>例: 第{EXAMPLE_NO}回</h3>
+      <p>
+        {example.players.length} 人が参加して、鬼は 1 人、交代は {example.catches.length} 回でした。
+        鬼の時間は合わせて {example.oni.reduce((sum, [, a, b]) => sum + b! - a!, 0)} 秒なので、1 人捕まえるまでの平均は
+        {example.oni.reduce((sum, [, a, b]) => sum + b! - a!, 0)} ÷ {example.catches.length} = {secondsPerCatch(example).toFixed(1)} 秒です。
+      </p>
+      <div class="skill-scroll">
+        <table>
+          <thead><tr><th>時刻</th><th>捕まえた → 捕まった</th><th>逃げていた人</th><th>予想に足す数</th></tr></thead>
+          <tbody>
+            {
+              example.catches.map((c) => {
+                const runners = runnersAt(example, c);
+                return (
+                  <tr>
+                    <td>{time(c[0]!)}</td>
+                    <td>{nameIn(example, c[1]!)} → {nameIn(example, c[2]!)}</td>
+                    <td>{runners.map((i) => nameIn(example, i)).join("、")}</td>
+                    <td>1 ÷ {runners.length} = {(1 / runners.length).toFixed(2)}</td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="skill-scroll">
+        <table>
+          <thead><tr><th>参加者</th><th>捕まった</th><th>予想</th><th>捕まえた</th><th>予想</th></tr></thead>
+          <tbody>
+            {
+              exampleScores.map((g, i) => (
+                <tr>
+                  <th>{nameIn(example, i)}</th>
+                  <td>{g.caught}</td>
+                  <td>{g.expectedCaught.toFixed(2)}</td>
+                  <td>{g.catches}</td>
+                  <td>{g.oniSeconds} ÷ {g.secondsPerCatch.toFixed(1)} = {g.expectedCatches.toFixed(2)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>これを全部の回で足し合わせて、上の式に入れます。</p>
+
+      <h3>読むときの注意</h3>
+      <ul>
+        <li>数えられる回に {MIN_ROUNDS} 回以上参加した人だけを載せています。</li>
+        <li>点には運も入っています。使う回を選び直すと、多くの人の点が 5〜10 点ほど動くので、近い順位の差は気にしすぎないでください。</li>
+        <li>一緒に遊んだ相手の強さは入れていません。</li>
+        <li>
+          数えていない回:{" "}
+          {SKIPPED_ROUNDS.map(({ no, reason }, i) => <>{i > 0 && "、"}<a href={roundPath(no)}>第{no}回</a> ({reason})</>)}、第27回の後半 (増やし鬼)
+        </li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<style>
+  .skill h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+
+  .skill-lead {
+    margin: 6px 0 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .skill-list {
+    list-style: none;
+    display: grid;
+    /* 中の表が広くても、枠を広げずに横にスクロールさせる */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 0;
+  }
+
+  .skill-list details,
+  .skill-how {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+  }
+
+  .skill-list summary {
+    display: grid;
+    grid-template-columns: 1.6em 28px minmax(0, 1fr) 130px 130px 5.2em;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+
+  .skill-list summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .skill-list summary:hover {
+    background: #ffffff08;
+  }
+
+  .skill-list img {
+    border-radius: 4px;
+    image-rendering: pixelated;
+  }
+
+  .skill-rank {
+    font-weight: 800;
+    color: var(--text-secondary);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skill-name {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .skill-name small {
+    margin-left: 6px;
+  }
+
+  .skill small {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .skill-part {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skill-part b {
+    color: var(--text-primary);
+  }
+
+  /* 100 点のところに印を付けた棒 */
+  .skill-part i {
+    display: block;
+    height: 5px;
+    margin-top: 3px;
+    border-radius: 3px;
+    background:
+      linear-gradient(#ffffff, #ffffff) 50% 0 / 1px 100% no-repeat,
+      linear-gradient(var(--oni), var(--oni)) 0 0 / var(--w) 100% no-repeat,
+      #ffffff1a;
+  }
+
+  .skill-total {
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skill-detail {
+    padding: 4px 14px 14px;
+  }
+
+  .skill-formula {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    margin-bottom: 12px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skill-formula dt {
+    font-weight: 700;
+    color: var(--oni);
+  }
+
+  .skill-scroll {
+    max-height: 320px;
+    overflow: auto;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+  }
+
+  .skill table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skill th,
+  .skill td {
+    padding: 6px 10px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .skill thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+  }
+
+  .skill tfoot :is(th, td) {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg-secondary);
+    font-weight: 700;
+  }
+
+  .skill :is(table, li) a,
+  .skill-user {
+    color: var(--oni);
+  }
+
+  .skill-user {
+    display: inline-block;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+
+  .skill-how {
+    margin-top: 8px;
+  }
+
+  .skill-how > summary {
+    padding: 12px 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .skill-how > div {
+    padding: 0 14px 16px;
+    line-height: 1.8;
+  }
+
+  .skill-how h3 {
+    margin: 20px 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .skill-how p {
+    margin-bottom: 8px;
+  }
+
+  .skill-how .skill-scroll {
+    margin-bottom: 12px;
+  }
+
+  .skill-how ul {
+    padding-left: 1.4em;
+  }
+
+  .skill-eq {
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: #0000004d;
+    font-weight: 700;
+  }
+
+  @media (max-width: 639px) {
+    .skill-list summary {
+      grid-template-columns: 1.4em 28px 1fr 1fr 4.6em;
+      padding: 8px 10px;
+    }
+
+    .skill-name {
+      grid-column: 3 / 5;
+    }
+
+    .skill-part {
+      grid-row: 2;
+    }
+
+    .skill-part:nth-of-type(3) {
+      grid-column: 3;
+    }
+
+    .skill-part:nth-of-type(4) {
+      grid-column: 4;
+    }
+
+    .skill-total {
+      grid-column: 5;
+      grid-row: 1 / 3;
+    }
+  }
+</style>

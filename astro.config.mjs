@@ -1,0 +1,183 @@
+// @ts-check
+import { satteri } from "@astrojs/markdown-satteri";
+import { defineConfig } from "astro/config";
+import fs from "node:fs";
+import path from "node:path";
+import { DEAD_LINK_CLASS, isDeadLink } from "./src/lib/dead-links.mjs";
+import { linkIcon } from "./src/lib/link-icons.mjs";
+import { minecraftAvatar } from "./src/lib/minecraft-skins.mjs";
+import { responsiveImage } from "./src/lib/thumbs.mjs";
+
+/**
+ * 開発サーバーでも Cloudflare Workers Static Assets と同じように
+ * public/ の静的 HTML を解決する (/foo/ → /foo/index.html, /foo → /foo.html)。
+ * Astro の開発サーバーは public/ の中の HTML にこの解決をしないため、
+ * public/archive/ の過去のサイトが 404 になってしまう
+ * @returns {import("vite").Plugin}
+ */
+const publicHtmlResolve = () => ({
+  name: "public-html-resolve",
+  configureServer(server) {
+    const publicDir = path.resolve("public");
+    server.middlewares.use((req, _res, next) => {
+      const [pathname, query] = (req.url ?? "").split("?");
+      let decoded;
+      try {
+        decoded = decodeURIComponent(pathname);
+      } catch {
+        return next();
+      }
+      if (path.extname(decoded) !== "" && !decoded.endsWith("/")) return next();
+      const candidates = decoded.endsWith("/")
+        ? [`${decoded}index.html`]
+        : [`${decoded}.html`, `${decoded}/index.html`];
+      for (const candidate of candidates) {
+        const file = path.join(publicDir, candidate);
+        if (file.startsWith(publicDir + path.sep) && fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+          req.url = encodeURI(candidate) + (query ? `?${query}` : "");
+          break;
+        }
+      }
+      next();
+    });
+  },
+});
+
+/**
+ * 記事の Markdown の中の画像に、縮小画像の srcset と幅・高さを付ける。
+ * Notion から移植した記事の画像は HTML のまま書かれていて、Sätteri では
+ * raw ノード (HTML の文字列) として渡されるので、文字列の中の <img> を書き換える
+ * @type {import("satteri").HastPluginDefinition}
+ */
+const responsiveImagesPlugin = {
+  name: "responsive-images",
+  raw(node) {
+    if (!node.value.includes("<img")) return;
+    const value = node.value.replace(
+      /(class="gallery-card">)?<img src="([^"]+)"([^>]*)>/g,
+      (whole, galleryCard = "", src, attrs) => {
+        if (attrs.includes("srcset=")) return whole;
+        const img = responsiveImage(src);
+        if (!img.srcset) return whole;
+        const sizes = galleryCard
+          ? "(min-width: 800px) 240px, 45vw"
+          : "(min-width: 800px) 760px, calc(100vw - 40px)";
+        const size = attrs.includes("width=") ? "" : ` width="${img.width}" height="${img.height}"`;
+        return `${galleryCard}<img src="${src}" srcset="${img.srcset}" sizes="${sizes}"${size}${attrs}>`;
+      },
+    );
+    if (value !== node.value) return { ...node, value };
+  },
+};
+
+/**
+ * 記事の Markdown の中の Minecraft のユーザーへのリンクに、プレイヤーヘッドを付ける
+ * (URL は src/lib/entries.ts の minecraftUserPath に合わせる)
+ * @type {import("satteri").HastPluginDefinition}
+ */
+const minecraftUserLinksPlugin = {
+  name: "minecraft-user-links",
+  raw(node) {
+    if (!node.value.includes('href="/minecraft/users/')) return;
+    const value = node.value.replace(
+      /<a href="\/minecraft\/users\/([0-9a-f-]{36})\/">/g,
+      (_, uuid) =>
+        `<a class="mc-user-link" href="/minecraft/users/${uuid}/"><img class="mc-user-link-head" src="${minecraftAvatar(uuid)}" alt="" width="18" height="18" loading="lazy" decoding="async">`,
+    );
+    if (value !== node.value) return { ...node, value };
+  },
+};
+
+/**
+ * 記事の Markdown の中のリンクカードに、リンク先のサイトのアイコンを付ける
+ * (アイコンは npm run link-icons で取得したもの。無いサイトのカードはそのまま)。
+ * また、<a> の中の URL や www. で始まるサイト名は Markdown の自動リンクになり、
+ * リンクの中にリンクは置けず外のリンク (カード) がそこで切れてしまうので、ただの文字に戻す
+ * @type {import("satteri").HastPluginDefinition}
+ */
+const linkCardsPlugin = {
+  name: "link-cards",
+  raw(node) {
+    if (!node.value.includes('class="link-card" href="http')) return;
+    const value = node.value.replace(/<a class="link-card" href="https?:\/\/([^/"?#]+)[^"]*">/g, (tag, host) => {
+      const icon = linkIcon(host);
+      return icon ? `${tag}<img class="link-card-icon" src="${icon}" alt="" width="16" height="16" loading="lazy" decoding="async">` : tag;
+    });
+    if (value !== node.value) return { ...node, value };
+  },
+  element: {
+    filter: ["a"],
+    visit(node, ctx) {
+      // HTML で書いた <a> と </a> は、自動リンクと同じ階層に raw ノードとして並んでいる
+      const before = ctx.parent(node).children.slice(0, ctx.indexOf(node));
+      const tag = before.findLast((sibling) => sibling.type === "raw" && /^<\/?a[\s>]/.test(sibling.value));
+      if (tag?.type === "raw" && tag.value.startsWith("<a")) {
+        return { type: "text", value: ctx.textContent(node) };
+      }
+    },
+  },
+};
+
+/**
+ * 記事の Markdown の中のリンク切れのリンクに、「リンク切れ」と表示するためのクラスを付ける
+ * (リンク切れの一覧は npm run dead-links で調べたもの)
+ * @type {import("satteri").HastPluginDefinition}
+ */
+const deadLinksPlugin = {
+  name: "dead-links",
+  raw(node) {
+    if (!node.value.includes("<a ")) return;
+    const value = node.value.replace(
+      /<a (?:class="([^"]*)" )?href="(https?:[^"]+)"/g,
+      (tag, className = "", href) =>
+        isDeadLink(href.replace(/&amp;/g, "&")) ? `<a class="${`${className} ${DEAD_LINK_CLASS}`.trim()}" href="${href}"` : tag,
+    );
+    if (value !== node.value) return { ...node, value };
+  },
+  element: {
+    filter: ["a"],
+    visit(node, ctx) {
+      if (isDeadLink(String(node.properties.href))) ctx.setProperty(node, "className", [DEAD_LINK_CLASS]);
+    },
+  },
+};
+
+// https://astro.build/config
+/**
+ * ビルドした全ページの URL を dist/sitemap.xml に書き出す (public/robots.txt から指している)。
+ * public/ に置いた過去のサイトは含めない
+ * @returns {import("astro").AstroIntegration}
+ */
+const sitemap = () => {
+  /** @type {string | undefined} */
+  let site;
+  return {
+    name: "sitemap",
+    hooks: {
+      "astro:config:done": ({ config }) => {
+        site = config.site;
+      },
+      "astro:build:done": ({ dir, pages, logger }) => {
+        const urls = pages
+          .map(({ pathname }) => pathname)
+          .filter((pathname) => !/^404\/?$/.test(pathname))
+          .sort()
+          .map((pathname) => new URL(pathname, site).href.replaceAll("&", "&amp;"));
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url}</loc></url>`).join("\n")}\n</urlset>\n`;
+        fs.writeFileSync(new URL("sitemap.xml", dir), xml);
+        logger.info(`${urls.length} ページ`);
+      },
+    },
+  };
+};
+
+export default defineConfig({
+  site: "https://narumincho.com",
+  integrations: [sitemap()],
+  vite: {
+    plugins: [publicHtmlResolve()],
+  },
+  markdown: {
+    processor: satteri({ hastPlugins: [responsiveImagesPlugin, minecraftUserLinksPlugin, linkCardsPlugin, deadLinksPlugin] }),
+  },
+});
