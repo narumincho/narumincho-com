@@ -75,7 +75,7 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
                 <a href={chijoePath(w.data.no)} class="ko-card-link">
                   <div class="ko-card-media ko-card-media-square">
                     {w.data.image ? (
-                      <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, (min-width: 640px) 25vw, 33vw" loading={i < 18 ? "eager" : "lazy"} />
+                      <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, (min-width: 640px) calc((100vw - 76px) / 4), calc((100vw - 56px) / 3)" loading={i < 18 ? "eager" : "lazy"} />
                     ) : (
                       <div class="ko-card-noimg" aria-hidden="true">🗺️</div>
                     )}
