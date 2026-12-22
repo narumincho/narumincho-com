@@ -4,6 +4,7 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { chijoePath, minecraftAvatar, minecraftPlacePath, minecraftUserPath, placeByName, type Chijoe } from "../../lib/entries.ts";
 import { formatDate } from "../../lib/format.ts";
+import { parseCoordinates, serverMapUrl } from "../../lib/server-map.ts";
 import "../../styles/article.css";
 
 export async function getStaticPaths() {
@@ -29,6 +30,8 @@ const places = await getCollection("minecraftPlaces");
 // 「非売品」は場所ではないのでリンクにしない
 const placeHref =
   data.place && data.place !== "非売品" ? minecraftPlacePath(placeByName(places, data.place).data.slug) : undefined;
+
+const locations = data.coordinates ? parseCoordinates(data.coordinates) : [];
 
 /** [項目名, 値, リンク先] */
 const props: [string, string | undefined, string?][] = [
@@ -58,7 +61,17 @@ const props: [string, string | undefined, string?][] = [
         <table class="page-props">
           <tbody>
             {props.filter(([, value]) => value).map(([name, value, href]) => (
-              <tr><th>{name}</th><td>{href ? <a href={href}>📍 {value}</a> : value}</td></tr>
+              <tr>
+                <th>{name}</th>
+                <td>
+                  {href ? <a href={href}>📍 {value}</a> : value}
+                  {name === "座標" && locations.map((l) => (
+                    <a class="map-link" href={serverMapUrl({ ...l, zoom: 5 })} aria-label={`${l.x}, ${l.z} を地図で見る`}>
+                      🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : "地図"}
+                    </a>
+                  ))}
+                </td>
+              </tr>
             ))}
             {data.creators.length > 0 && (
               <tr>

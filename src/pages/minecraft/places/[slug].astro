@@ -15,6 +15,7 @@ import {
   type MinecraftPlace,
 } from "../../../lib/entries.ts";
 import { formatShortDate } from "../../../lib/format.ts";
+import { serverMapUrl } from "../../../lib/server-map.ts";
 import "../../../styles/article.css";
 import "../../../styles/kakure-oni.css";
 
@@ -60,6 +61,18 @@ const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.
           <h1 class="ko-title">{data.name}</h1>
           {parent && <p class="mc-place-parent">📍 <a href={minecraftPlacePath(parent.data.slug)}>{parent.data.name}</a> の中</p>}
           {owners.length > 0 && <div class="mc-place-owners"><PlayerHeads users={owners} variant="chips" /></div>}
+          {data.locations.length > 0 && (
+            <ul class="mc-maps">
+              {data.locations.map((l) => (
+                <li>
+                  <a href={serverMapUrl(l)} aria-label={`${l.label ?? data.name}を地図で見る`}>
+                    🗺️ {l.label ?? "地図で見る"}
+                    <span>{l.dimension === "minecraft_the_nether" && "ネザー "}{l.x}, {l.z}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
           {article && <p class="mc-user-links"><a href={entryPath(article)}>{article.data.icon} {article.data.title} →</a></p>}
         </div>
         {image && <ResponsiveImg class="ko-hero-image ko-hero-image-wide" src={image} sizes="(min-width: 800px) 360px, 40vw" alt="" fetchpriority="high" />}

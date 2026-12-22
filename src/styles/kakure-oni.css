@@ -792,6 +792,201 @@
   color: var(--text-secondary);
 }
 
+/* ---------- 場所の一覧の地図 ---------- */
+.mc-view {
+  /* .ko-body の間隔 (40px) を 16px に詰める */
+  margin-bottom: -24px;
+}
+
+.mc-view .ko-chip {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 0.9rem;
+}
+
+.mc-map-view[hidden],
+[data-list-view][hidden] {
+  display: none;
+}
+
+/* 同じクラスを重ねて、あとから読み込まれる Leaflet の CSS より優先する */
+.mc-map.mc-map {
+  /* ヘッダーなどより上に出ないように、重なりを中に閉じ込める */
+  isolation: isolate;
+  height: min(74dvh, 760px);
+  min-height: 380px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: #2442a0;
+  color: #fff;
+  font: inherit;
+}
+
+.mc-map.is-close .leaflet-tile {
+  image-rendering: pixelated;
+}
+
+.mc-map-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.mc-pin {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  transform: translate(-50%, -18px);
+}
+
+.mc-map .mc-pin-anchor .mc-pin :is(img, i) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #0c1420;
+  box-shadow: 0 1px 5px #000a;
+  font-style: normal;
+  object-fit: cover;
+}
+
+/* 点のときも指で押せる大きさにする */
+.mc-pin.is-dot::before {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  content: "";
+}
+
+.mc-pin span {
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  background: #0a0e18d9;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 19px;
+  white-space: nowrap;
+}
+
+.mc-pin.is-dot {
+  transform: translate(-50%, -7px);
+}
+
+.mc-map .mc-pin-anchor .mc-pin.is-dot :is(img, i) {
+  width: 14px;
+  height: 14px;
+  background: var(--oni-strong);
+  font-size: 0;
+  object-position: -99px;
+}
+
+.mc-pin:is(.is-photo, .is-dot) span {
+  display: none;
+}
+
+/* 込み合っていて隠れた名前も、指したときには出す */
+.mc-pin-anchor:is(:hover, :focus-visible) .mc-pin span {
+  display: block;
+}
+
+.mc-map .mc-pin-anchor:is(:hover, :focus-visible) .mc-pin :is(img, i) {
+  border-color: var(--oni);
+}
+
+.mc-map .leaflet-popup-content-wrapper,
+.mc-map .leaflet-popup-tip {
+  background: #111a2b;
+  color: var(--text-primary);
+}
+
+.mc-map .leaflet-popup-content {
+  margin: 10px;
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.mc-map .leaflet-control-attribution {
+  font-size: 0.68rem;
+}
+
+.mc-map .leaflet-popup .leaflet-popup-close-button {
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #0a0e18d9;
+  color: #fff;
+  line-height: 28px;
+}
+
+.mc-popup {
+  display: grid;
+  gap: 6px;
+}
+
+.mc-map .mc-popup a {
+  color: var(--oni);
+}
+
+.mc-map .mc-popup .mc-popup-main {
+  display: grid;
+  gap: 6px;
+  color: var(--text-primary);
+  font-size: 0.98rem;
+}
+
+.mc-popup img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.mc-maps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  list-style: none;
+}
+
+.mc-maps a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding: 8px 16px;
+  border: 1px solid var(--oni);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.mc-maps a:hover {
+  background: var(--oni-strong);
+  color: #fff;
+}
+
+.mc-maps span {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-maps a:hover span {
+  color: inherit;
+}
+
 .mc-place-owners {
   margin-bottom: 12px;
 }

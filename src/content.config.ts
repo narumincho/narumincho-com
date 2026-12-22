@@ -119,6 +119,20 @@ const minecraftPlaces = defineCollection({
     article: z.string().optional(),
     /** 持ち主・建てた人の Minecraft の UUID */
     owners: z.array(z.uuid()).default([]),
+    /** サーバーの地図で開く地点。隠れ鬼の会場は、録画で参加者がいたあたりの真ん中 */
+    locations: z
+      .array(
+        z.object({
+          /** 地点が 2 つ以上あるときの名前 */
+          label: z.string().optional(),
+          dimension: z.enum(["minecraft_overworld", "minecraft_the_nether", "minecraft_the_end"]).optional(),
+          x: z.int(),
+          y: z.int(),
+          z: z.int(),
+          zoom: z.int().min(0).max(5),
+        }),
+      )
+      .default([]),
   }),
 });
 

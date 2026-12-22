@@ -326,6 +326,11 @@ mark[class^="notion-"] {
   color: var(--text-muted);
 }
 
+.map-link {
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
 .page-link,
 .file-link {
   display: inline-block;
