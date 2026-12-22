@@ -20,6 +20,11 @@
       "database_name": "narumincho-com"
     }
   ],
+  // Workers Logs。Worker のエラー (アクセスログを D1 に保存できなかったときなど) を、ダッシュボードであとから見られる。
+  // ここに書かないと、ダッシュボードで有効にしても次の wrangler deploy で無効に戻る
+  "observability": {
+    "enabled": true
+  },
   // プルリクエストのプレビュー (Workers Builds が wrangler preview で作る) の設定。
   // 上の d1_databases は引き継がれないので、プレビューは D1 なしで動き、本番のいいね数とアクセスログには触らない
   "previews": {}
