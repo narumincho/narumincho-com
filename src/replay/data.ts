@@ -39,14 +39,30 @@ export interface Item {
   ti?: number;
 }
 
+/** 動画の 1 カット */
 export interface Shot {
   a: number;
   b: number;
+  /** 動画と見くらべて合わせたカメラ。画面を分けているカットでは複数 */
+  panes?: Pane[];
+  /** panes ではなく、変更前の位置を使う */
+  use?: "before";
+  // ここから下は変更前の位置
   s: number;
   f?: number;
   /** [tick, x, y, z, yaw, pitch, fov] */
   pose?: number[][];
   cam?: number[][];
+}
+
+/** 動画の枠は 640 x 360 として表す */
+export interface Pane {
+  /** 画面を分けているときの範囲 [左, 右, 上, 下] */
+  r?: [number, number, number, number];
+  /** [縦の画角, 中心の右へのずれ, 中心の下へのずれ]。動画は切り抜きや拡大がされているので、カットごとに違う */
+  lens: [number, number, number];
+  /** [tick, x, y, z, yaw, pitch] */
+  keys: number[][];
 }
 
 export interface ReplayData {

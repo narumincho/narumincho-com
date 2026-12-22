@@ -8,6 +8,9 @@ import { World } from "./world.ts";
 
 const TPS = 20;
 const RAD = Math.PI / 180;
+/** 動画のカメラの位置を表すときの、動画の大きさ */
+const FILM_WIDTH = 640;
+const FILM_HEIGHT = 360;
 
 const root = document.querySelector<HTMLElement>("[data-replay]")!;
 const $ = <T extends HTMLElement = HTMLElement>(name: string): T => {
@@ -84,6 +87,8 @@ async function start(replay: Replay, base: string) {
   let view = -1;
   let mode: "fp" | "tp" = "tp";
   let videoCamera = false;
+  /** 動画のカメラを、合わせ直す前の位置で見る */
+  let beforeFix = false;
   /** 3人称で、ドラッグして変えた向き (その人の向きとは関係なく固定)。undefined なら背中側から見る */
   let around: { yaw: number; pitch: number } | undefined;
   let aroundDistance = 4.2;
@@ -664,6 +669,11 @@ async function start(replay: Replay, base: string) {
     if (videoCamera && (t < video.off || t >= video.off + video.len)) t = video.off;
     refresh();
   });
+  const before = root.querySelector<HTMLButtonElement>("[data-r=before]");
+  before?.addEventListener("click", () => {
+    beforeFix = !beforeFix;
+    refresh();
+  });
   const mix = (list: number[][], at: number) => {
     let k = 0;
     while (k + 1 < list.length && list[k + 1]![0]! <= at) k++;
@@ -672,9 +682,40 @@ async function start(replay: Replay, base: string) {
     const f = b[0]! > a[0]! ? clamp((at - a[0]!) / (b[0]! - a[0]!), 0, 1) : 0;
     return (i: number) => a[i]! + (b[i]! - a[i]!) * f;
   };
-  /** 動画と同じところにカメラを置く。動画の外なら false */
-  const filmShot = (at: number): Shot | undefined => video?.shots.find((s) => at >= s.a && at < s.b);
-  const placeFilm = (shot: Shot) => {
+  const filmShot = (at: number): number => video?.shots.findIndex((s) => at >= s.a && at < s.b) ?? -1;
+  /** 動画と同じところにカメラを置いて描く */
+  const renderFilm = (shot: Shot) => {
+    const panes = beforeFix || shot.use === "before" ? undefined : shot.panes;
+    if (!panes) {
+      placeBefore(shot);
+      renderer.render(scene, camera);
+      return;
+    }
+    const { x: w, y: h } = renderer.getSize(new THREE.Vector2());
+    // 動画の 1 画素の大きさ。動画に映っている範囲がすべて入るようにする
+    const k = Math.min(w / FILM_WIDTH, h / FILM_HEIGHT);
+    // 座標の表示などには、はじめの画面のカメラを使うので、最後に描く
+    for (const { r, lens, keys } of panes.toReversed()) {
+      const [fov, cx, cy] = lens;
+      const v = mix(keys, t);
+      camera.position.set(v(1), v(2), v(3));
+      camera.lookAt(camera.position.clone().add(look(v(4), v(5))));
+      camera.fov = (2 * Math.atan((h / k / FILM_HEIGHT) * Math.tan((fov * RAD) / 2))) / RAD;
+      camera.setViewOffset(w, h, -cx * k, -cy * k, w, h);
+      if (r) {
+        // 動画の枠の端は、画面の端まで広げる
+        const left = r[0] <= 0 ? 0 : w / 2 + (r[0] - FILM_WIDTH / 2) * k;
+        const right = r[1] >= FILM_WIDTH ? w : w / 2 + (r[1] - FILM_WIDTH / 2) * k;
+        const top = r[2] <= 0 ? 0 : h / 2 + (r[2] - FILM_HEIGHT / 2) * k;
+        const bottom = r[3] >= FILM_HEIGHT ? h : h / 2 + (r[3] - FILM_HEIGHT / 2) * k;
+        renderer.setScissor(left, h - bottom, right - left, bottom - top);
+      }
+      renderer.setScissorTest(r !== undefined);
+      renderer.render(scene, camera);
+    }
+    renderer.setScissorTest(false);
+  };
+  const placeBefore = (shot: Shot) => {
     const s = players[shot.s]!.state(t);
     const eye = new THREE.Vector3(s.x, s.y + 1.62, s.z);
     if (shot.pose) {
@@ -699,7 +740,8 @@ async function start(replay: Replay, base: string) {
 
   // ---------- カメラ
   const setFov = (fov: number) => {
-    if (camera.fov === fov) return;
+    if (camera.fov === fov && !camera.view?.enabled) return;
+    camera.clearViewOffset();
     camera.fov = fov;
     camera.updateProjectionMatrix();
   };
@@ -768,7 +810,15 @@ async function start(replay: Replay, base: string) {
     perspective.hidden = view < 0;
     perspective.textContent = mode === "fp" ? "3人称にする" : "1人称にする";
     $("clip-box").hidden = view >= 0 || videoCamera;
-    $("who").textContent = videoCamera ? "動画のカメラ" : fly ? "自由カメラ" : view < 0 ? "全体" : `${players[view]!.info.name}${mode === "fp" ? " の目線" : ""}`;
+    if (before) {
+      before.hidden = !videoCamera;
+      before.setAttribute("aria-pressed", String(beforeFix));
+    }
+    showWho();
+  };
+  let shownCut = -1;
+  const showWho = () => {
+    $("who").textContent = videoCamera ? `動画のカメラ${shownCut < 0 ? "" : ` カット ${shownCut + 1}`}${beforeFix ? " (変更前)" : ""}` : fly ? "自由カメラ" : view < 0 ? "全体" : `${players[view]!.info.name}${mode === "fp" ? " の目線" : ""}`;
   };
   refresh();
 
@@ -794,10 +844,14 @@ async function start(replay: Replay, base: string) {
       p.root.visible = s.on && !(i === view && mode === "fp");
       if (p.root.visible) p.pose(t, s, view < 0 && !fly && !videoCamera, Math.max(1, p.root.position.distanceTo(camera.position) / 16));
     });
-    const shot = videoCamera ? filmShot(t) : undefined;
+    const cut = videoCamera ? filmShot(t) : -1;
+    if (cut !== shownCut) {
+      shownCut = cut;
+      showWho();
+    }
+    const shot = video?.shots[cut];
     world.clip.constant = view >= 0 || videoCamera ? 1e9 : clipY;
-    if (shot) placeFilm(shot);
-    else {
+    if (!shot) {
       setFov(70);
       if (fly) placeFly(dt);
       else if (current) {
@@ -817,7 +871,8 @@ async function start(replay: Replay, base: string) {
       }
     }
     drops.sync(t, camera.position);
-    renderer.render(scene, camera);
+    if (shot) renderFilm(shot);
+    else renderer.render(scene, camera);
 
     const missing = current && !current.on;
     if (ready && missing === message.hidden) say(missing ? "この時間は録画に映っていません" : "");

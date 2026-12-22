@@ -49,4 +49,5 @@ node scripts/replay/convert.mjs 48  # 回を省くと全部
 - ブロックの形とテクスチャは、Modrinth App が保存した Minecraft の jar から読む。スキンは textures.minecraft.net から取る
 - 鬼の時間は、記録の画像がある回 (1〜6, 8〜17) は `scripts/replay/tables.json`、ほかの回は頭にかぶったものから決める
 - ゲームの開始と終了の時刻は `scripts/replay/games.mjs`
+- 第1回の「動画のカメラに合わせる」の位置は `scripts/replay/video-1.json`。1 行が動画の 1 カットで、`panes` が動画と重ねて合わせた位置 (画面を分けているカットは 2 つ)、`f`・`pose`・`cam` はその前の位置の記録。前の位置のほうがよいカットは `"use":"before"` を足すと、前の位置で表示する
 - 録画した人から見えなかったところは、サーバーが偽のブロックを送っていることがあるので、石で埋めている
