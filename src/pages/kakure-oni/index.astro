@@ -18,6 +18,7 @@ import {
   yearOf,
 } from "../../lib/entries.ts";
 import { formatShortDate } from "../../lib/format.ts";
+import { replayNumber, replayPath } from "../../lib/replays.ts";
 import "../../styles/article.css";
 import "../../styles/kakure-oni.css";
 
@@ -61,7 +62,7 @@ const PLACE_CHIPS_VISIBLE = 8;
           <h1 class="ko-title">マイクラ 隠れ鬼</h1>
           <p class="ko-lead">
             マイクラのサーバーで、毎回ちがう建物や街を会場にして開催している隠れ鬼の記録です。
-            各回のページでは、当日の様子と Flashback で録画したリプレイを公開しています。
+            各回のページでは、当日の様子と Flashback で録画したリプレイを公開していて、録画はブラウザの中で 3D で再生できます。
           </p>
         </div>
         {page.data.cover && (
@@ -144,6 +145,7 @@ const PLACE_CHIPS_VISIBLE = 8;
             events.map((e, i) => {
               const src = thumbnailOf(e);
               const no = events.length - i;
+              const replay = replayNumber(e);
               return (
                 <li
                   class="ko-card"
@@ -167,6 +169,7 @@ const PLACE_CHIPS_VISIBLE = 8;
                     </div>
                   </a>
                   <div class="ko-card-foot">
+                    {replay && <a class="ko-card-replay" href={replayPath(replay)}>▶ 3Dリプレイ</a>}
                     {e.data.eventPlace && (
                       <button type="button" class="ko-card-place" data-pick-place={e.data.eventPlace} title="この会場で絞り込む">
                         📍 {e.data.eventPlace}

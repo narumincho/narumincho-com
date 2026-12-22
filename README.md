@@ -32,6 +32,21 @@ npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles
 - `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`) もここで受ける
 - `migrations/`: Cloudflare D1 (`narumincho-com`) のテーブル。いいね数 (`likes`) とアクセスログ (`access_logs`、IP アドレスは保存しない)。D1 は初めての `wrangler deploy` で自動で作られる
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
+- `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)
+- `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.mjs` が Flashback の録画から作る
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)
 - `src/data/siteData.ts`: プロフィール・アカウント・プチコン関連のリンク
+
+## 隠れ鬼の 3D リプレイ
+
+Flashback の録画は `kakure-oni-<回 (2桁)>.zip` という名前で `r2-upload/flashback/` に置き (git には入れない)、R2 (`old-narumincho-com` バケット) の `flashback/` にも上げて、記事にリンクを貼る。そのあと次を実行する
+
+```sh
+node scripts/replay/convert.mjs 48  # 回を省くと全部
+```
+
+- ブロックの形とテクスチャは、Modrinth App が保存した Minecraft の jar から読む。スキンは textures.minecraft.net から取る
+- 鬼の時間は、記録の画像がある回 (1〜6, 8〜17) は `scripts/replay/tables.json`、ほかの回は頭にかぶったものから決める
+- ゲームの開始と終了の時刻は `scripts/replay/games.mjs`
+- 録画した人から見えなかったところは、サーバーが偽のブロックを送っていることがあるので、石で埋めている

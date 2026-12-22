@@ -442,6 +442,20 @@
   text-align: left;
 }
 
+.ko-card-replay {
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--oni-strong);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ko-card-replay:hover {
+  background: var(--oni);
+  color: #fff;
+}
+
 .ko-card-place:hover {
   border-color: var(--oni);
 }

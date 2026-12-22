@@ -7,6 +7,7 @@ import LikeButton from "../components/LikeButton.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
 import { CUSTOM_PAGE_IDS, entryPath, GIANT_MAZE_ID, KAKURE_ONI_ID, participantsOf } from "../lib/entries.ts";
 import { formatDate, tagPath } from "../lib/format.ts";
+import { replayNumber, replayPath } from "../lib/replays.ts";
 import "../styles/article.css";
 
 export async function getStaticPaths() {
@@ -27,6 +28,7 @@ const { Content } = await render(article);
 const participants =
   article.data.parent === KAKURE_ONI_ID ? participantsOf(article, await getCollection("minecraftUsers")) : [];
 const { data } = article;
+const replay = replayNumber(article);
 const kindLabel = { article: "記事", webapp: "Webアプリ", subpage: "ページ" }[data.kind];
 const description = (article.body ?? "")
   .replace(/<[^>]+>/g, " ")
@@ -64,6 +66,7 @@ const description = (article.body ?? "")
             </a>
           )
         }
+        {replay && <a href={replayPath(replay)} class="btn btn-primary">▶ 3Dリプレイを見る</a>}
       </header>
 
       {

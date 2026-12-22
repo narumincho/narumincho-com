@@ -1,0 +1,155 @@
+---
+// 隠れ鬼の録画 (Flashback) を 3D で再生するページ。データは scripts/replay/ で public/replay/<回>/ に作る
+import { getCollection } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { entryPath, KAKURE_ONI_ID, thumbnailOf } from "../../../lib/entries.ts";
+import { formatShortDate } from "../../../lib/format.ts";
+import { flashbackOf, replayNumber, replayPath } from "../../../lib/replays.ts";
+import "../../../styles/replay.css";
+
+export async function getStaticPaths() {
+  const events = (await getCollection("articles"))
+    .filter((e) => e.data.parent === KAKURE_ONI_ID)
+    .flatMap((event) => {
+      const no = replayNumber(event);
+      return no === undefined ? [] : [{ no, event }];
+    })
+    .sort((a, b) => a.no - b.no);
+  return events.map(({ no, event }, i) => ({
+    params: { no: String(no) },
+    props: { no, event, previous: events[i - 1]?.no, next: events[i + 1]?.no },
+  }));
+}
+
+const { no, event, previous, next } = Astro.props;
+const place = event.data.eventPlace;
+const flashback = flashbackOf(event);
+const legends = [
+  ["oni", "鬼"],
+  ["touch", "タッチされていた"],
+  ["green", "鬼 (賞金は加算)"],
+  ["exit", "参加していない"],
+  ["task", "タスク"],
+];
+---
+
+<BaseLayout
+  title={`第${no}回 隠れ鬼 3Dリプレイ`}
+  description={`マイクラ 隠れ鬼 第${no}回${place ? ` (${place})` : ""} の録画を、ブラウザの中で 3D で再生します。参加者それぞれの目線でも見られます。`}
+  image={thumbnailOf(event)}
+>
+  <main class="rp" data-replay={no} data-base="/replay/">
+    <header class="rp-head">
+      <a href={entryPath(event)}>← {event.data.title}</a>
+      <h1>第{no}回 隠れ鬼 3Dリプレイ</h1>
+      <p>
+        {place && <span>📍 {place}</span>}
+        {event.data.eventDate && <time datetime={event.data.eventDate.toISOString()}>{formatShortDate(event.data.eventDate)}</time>}
+      </p>
+      <nav aria-label="ほかの回">
+        {previous && <a href={replayPath(previous)}>‹ 第{previous}回</a>}
+        {next && <a href={replayPath(next)}>第{next}回 ›</a>}
+      </nav>
+    </header>
+
+    <div class="rp-app">
+      <div class="rp-stage" data-r="stage">
+        <canvas data-r="canvas" aria-label="リプレイの 3D 表示"></canvas>
+        <div class="rp-hud">
+          <span class="rp-tag" data-r="who">全体</span>
+          <span class="rp-tag" data-r="hat" hidden></span>
+        </div>
+        <button type="button" class="rp-full" data-r="fullscreen" aria-label="全画面">⛶</button>
+        <div class="rp-pad">
+          <div class="rp-stick" data-r="stick" role="application" aria-label="自由カメラの移動"><i></i></div>
+          <div class="rp-updown">
+            <button type="button" data-r="up" aria-label="上昇">▲</button>
+            <button type="button" data-r="down" aria-label="下降">▼</button>
+          </div>
+        </div>
+        <div class="rp-message" data-r="message" role="status">読み込んでいます…</div>
+      </div>
+
+      <aside class="rp-side">
+        {no === 1 && (
+          <div class="rp-film">
+            <video data-r="film" data-src="/replay/1/video.mp4" muted playsinline hidden></video>
+            <button type="button" data-r="load-film">当日の動画も一緒に流す (16 MB)</button>
+            <button type="button" data-r="follow" aria-pressed="false">動画のカメラに合わせる</button>
+          </div>
+        )}
+        <h2 id="chat-title">チャット</h2>
+        <ol data-r="chat" aria-labelledby="chat-title"></ol>
+      </aside>
+
+      <div class="rp-bar">
+        <button type="button" class="rp-play" data-r="play">▶ 再生</button>
+        <label>
+          <span class="rp-hidden">再生速度</span>
+          <select data-r="speed">
+            {[0.5, 1, 2, 4, 8, 16].map((s) => <option value={s} selected={s === 1}>{s}倍</option>)}
+          </select>
+        </label>
+        <span class="rp-jumps" data-r="jumps"></span>
+        <button type="button" data-r="overview" aria-pressed="true">全体を見る</button>
+        <span class="rp-clock"><b data-r="now">0:00</b> / <span data-r="total">0:00</span> <span data-r="game"></span></span>
+      </div>
+
+      <section class="rp-table" aria-labelledby="table-title">
+        <div class="rp-table-head">
+          <h2 id="table-title">参加者と鬼</h2>
+          <span class="rp-now-oni" data-r="oni"></span>
+          <ul class="rp-legend" aria-label="色の意味">
+            {legends.map(([kind, text]) => <li data-legend={kind} hidden><i class={`rp-${kind}`}></i>{text}</li>)}
+          </ul>
+        </div>
+        <div class="rp-track" data-r="track"><input data-r="seek" type="range" min="0" max="1" step="1" value="0" aria-label="再生位置" /></div>
+        <div class="rp-scroll"><table data-r="table"></table></div>
+        <p class="rp-note" data-r="note"></p>
+      </section>
+
+      <div class="rp-more">
+        <label class="rp-clip" data-r="clip-box">
+          <span>建物を切る高さ <b data-r="clip-value"></b></span>
+          <input data-r="clip" type="range" min="0" max="100" value="100" />
+        </label>
+        <div>
+          {flashback && (
+            <a class="rp-download" href={flashback.href} download>
+              Flashback の録画をダウンロード (zip{flashback.size && `, ${flashback.size}`})
+            </a>
+          )}
+          <p class="rp-coordinate" data-r="coordinate"></p>
+        </div>
+        <details>
+          <summary>操作のしかた</summary>
+          <ul>
+            <li>名前か「1人称」「3人称」を押すと、その人の視点になります。1〜9 のキーでも選べます (0 は全体)</li>
+            <li>ドラッグで回転、ホイールやピンチで拡大、Shift か右ボタンのドラッグで移動</li>
+            <li>自由カメラ: W A S D で移動、スペースか E で上昇、Shift か Q で下降、W を素早く 2 回で速く、ホイールで速さ</li>
+            <li>P かスペースで再生と停止、← → で 5 秒ずつ移動。帯やチャットを押すと、その時刻へ移ります</li>
+          </ul>
+        </details>
+        <details>
+          <summary>地形を 3D ファイル (.glb) で保存</summary>
+          <p>いまのカメラのまわりの地形を保存します。座標はゲームと同じで、いまのカメラも入ります。</p>
+          <div class="rp-export">
+            <button type="button" data-export="32">まわり 32 ブロック</button>
+            <button type="button" data-export="64">まわり 64 ブロック</button>
+            <button type="button" data-export="0">全体</button>
+          </div>
+          <p data-r="export-status" role="status"></p>
+        </details>
+      </div>
+    </div>
+
+    <p class="rp-legal">
+      動きや地形は、開催者が Flashback で録画したものから作っています。録画した人から遠くて見えなかったところは再現していません。<br />
+      NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+    </p>
+  </main>
+
+  <script>
+    import "../../../replay/viewer.ts";
+  </script>
+</BaseLayout>
