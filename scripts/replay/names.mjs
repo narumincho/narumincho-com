@@ -6,7 +6,7 @@ import path from "node:path";
 export const users = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../../src/data/minecraft-users.json"), "utf8"));
 
 /** minecraft-users.json に書いていない、録画の中の名前 → 今の名前 */
-const RENAMED = { Umisango0408: "AozoraSizuku", HaginoDragon: "SakuraCat000", Senpai412Hello: "land2__" };
+const RENAMED = { Umisango0408: "AozoraSizuku", HaginoDragon: "SakuraCat000", Senpai412Hello: "land2__", Subman_42: "Igyman_42" };
 
 /** 名前 → 今のアカウントの UUID。前のアカウントの名前や、note に書いた旧名・サブアカウントも含む */
 export const uuidOf = new Map(

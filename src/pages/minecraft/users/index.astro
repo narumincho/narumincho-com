@@ -21,23 +21,16 @@ const users = (await getCollection("minecraftUsers"))
   <main class="page-main ko theme-minecraft">
     <header class="ko-hero">
       <div class="container">
-        <span class="ko-eyebrow">Minecraft</span>
         <h1 class="ko-title">Minecraft ユーザー</h1>
         <p class="ko-lead">隠れ鬼の参加者や地上絵の作者など、この記録に登場する Minecraft のユーザーです。</p>
-        <p class="mc-user-links"><a href="/minecraft/places/">Minecraft の場所の一覧へ →</a></p>
       </div>
     </header>
 
     <div class="container ko-body">
       <section aria-label="ユーザー一覧">
-        <div class="ko-filters">
-          <div class="ko-filter-row">
-            <label class="ko-filter-label" for="mc-search">名前</label>
-            <div class="ko-player">
-              <input id="mc-search" type="search" placeholder="ユーザー名で探す" autocomplete="off" data-search />
-            </div>
-            <p class="ko-result" aria-live="polite"><span data-result-count>{users.length}</span> 人</p>
-          </div>
+        <div class="ko-toolbar">
+          <input type="search" placeholder="ユーザー名で探す" aria-label="ユーザー名で探す" autocomplete="off" data-search />
+          <p class="ko-result" aria-live="polite"><span data-result-count>{users.length}</span> 人</p>
         </div>
 
         <ul class="mc-users">

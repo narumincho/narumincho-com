@@ -21,7 +21,7 @@ const clearedCount = challenges.filter((c) => c.data.cleared).length;
 
 {
   challenges.length > 0 && (
-    <section class="labyrinth-challenges" aria-labelledby="labyrinth-challenges-title">
+    <section class:list={["labyrinth-challenges", { "is-player": playerUuid }]} aria-labelledby="labyrinth-challenges-title">
       <div class="labyrinth-challenges-head">
         <h2 id="labyrinth-challenges-title">
           {playerUuid ? "巨大迷宮への挑戦" : "挑戦者"}
@@ -60,6 +60,15 @@ const clearedCount = challenges.filter((c) => c.data.cleared).length;
 <style>
   .labyrinth-challenges {
     margin-top: 48px;
+  }
+
+  /* プレイヤーのページでは、ほかの見出しと間隔と大きさをそろえる */
+  .labyrinth-challenges.is-player {
+    margin-top: 0;
+  }
+
+  .labyrinth-challenges.is-player h2 {
+    font-size: 1.2rem;
   }
 
   .labyrinth-challenges-head {

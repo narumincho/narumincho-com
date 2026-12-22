@@ -44,15 +44,7 @@ export interface Shot {
   a: number;
   b: number;
   /** 動画と見くらべて合わせたカメラ。画面を分けているカットでは複数 */
-  panes?: Pane[];
-  /** panes ではなく、変更前の位置を使う */
-  use?: "before";
-  // ここから下は変更前の位置
-  s: number;
-  f?: number;
-  /** [tick, x, y, z, yaw, pitch, fov] */
-  pose?: number[][];
-  cam?: number[][];
+  panes: Pane[];
 }
 
 /** 動画の枠は 640 x 360 として表す */

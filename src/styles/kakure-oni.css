@@ -20,122 +20,58 @@
   white-space: nowrap;
 }
 
-/* ---------- ヘッダー ---------- */
+/* ---------- ヘッダー (小さくして、開いてすぐ中身が見えるようにする) ---------- */
 .ko-hero {
-  padding: 48px 0 32px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--border-color);
   background: #120d16;
+}
+
+.ko-hero:has(.ko-tabs-row) {
+  padding-bottom: 0;
 }
 
 .ko-hero-inner {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 16px 32px;
-  align-items: start;
-}
-
-.ko-hero-inner .ko-lead {
-  margin-bottom: 8px;
-}
-
-/* スマホでは画像はタイトルと説明の右だけ、数字は下に全幅で並べる */
-.ko-hero-inner > .ko-stats {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 800px) {
-  .ko-hero-inner > .ko-stats {
-    grid-column: 1;
-  }
-
-  .ko-hero-image {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
+  gap: 16px 24px;
+  align-items: center;
 }
 
 .ko-hero-image {
-  width: clamp(96px, 26vw, 240px);
+  width: clamp(110px, 24vw, 220px);
   height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
   border-radius: var(--radius-md);
-  border: 1px solid #fb718540;
+  border: 1px solid var(--border-color);
 }
 
 .ko-eyebrow {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--oni);
 }
 
 .ko-title {
-  font-size: clamp(2rem, 5vw, 3rem);
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
   font-weight: 900;
-  line-height: 1.15;
-  margin: 4px 0 12px;
+  line-height: 1.25;
 }
 
 .ko-lead {
-  max-width: 640px;
+  margin: 2px 0 0;
   color: var(--text-secondary);
-  line-height: 1.8;
-  margin-bottom: 24px;
-}
-
-.ko-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.ko-stats > div {
-  min-width: 110px;
-  padding: 10px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-}
-
-.ko-stats dt {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.ko-stats dd {
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-}
-
-.ko-stats b {
-  font-size: 1.7rem;
-  font-weight: 900;
-  color: #ffffff;
-  margin-right: 2px;
-  font-variant-numeric: tabular-nums;
-}
-
-.ko-stats .ko-stat-date {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 2.1;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  line-height: 1.6;
 }
 
 .ko-body {
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  padding-top: 32px;
-}
-
-/* ---------- 隠れ鬼の一覧 (上の部分を小さくして、開いてすぐカードが見えるようにする) ---------- */
-.ko-compact .ko-hero {
-  padding: 14px 0 0;
+  gap: 28px;
+  padding-top: 16px;
 }
 
 .ko-hero-line {
@@ -152,54 +88,12 @@
   object-fit: cover;
 }
 
-.ko-compact .ko-title {
-  margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.7rem);
-}
-
-.ko-compact .ko-lead {
-  max-width: none;
-  margin: 2px 0 0;
-  font-size: 0.88rem;
-  line-height: 1.6;
-}
-
 .ko-tabs-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-top: 4px;
-}
-
-.ko-compact .ko-tabs {
-  border-bottom: 0;
-}
-
-.ko-compact .ko-tab {
-  margin-bottom: 0;
-  padding: 6px 16px;
-}
-
-@media (max-width: 639px) {
-  .ko-compact .ko-tab {
-    padding-inline: 10px;
-  }
-}
-
-@media (max-width: 359px) {
-  .ko-compact .ko-tab {
-    padding-inline: 5px;
-  }
-
-  .ko-rules-open {
-    padding-inline: 8px;
-  }
-}
-
-.ko-compact .ko-body {
-  gap: 24px;
-  padding-top: 16px;
 }
 
 /* ---------- ルール ---------- */
@@ -325,14 +219,12 @@ html:has(.ko-rules[open]) {
 .ko-tabs {
   display: flex;
   gap: 4px;
-  border-bottom: 1px solid var(--border-color);
 }
 
 .ko-tab {
-  padding: 10px 18px;
+  padding: 6px 16px;
   border: 0;
   border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
   background: none;
   color: var(--text-secondary);
   font: inherit;
@@ -355,6 +247,22 @@ html:has(.ko-rules[open]) {
   font-variant-numeric: tabular-nums;
 }
 
+@media (max-width: 639px) {
+  .ko-tab {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 359px) {
+  .ko-tab {
+    padding-inline: 5px;
+  }
+
+  .ko-rules-open {
+    padding-inline: 8px;
+  }
+}
+
 .ko-panel:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -366,55 +274,32 @@ html:has(.ko-rules[open]) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .ko-list-head h2,
 .ko-players h2 {
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   font-weight: 800;
+}
+
+.ko-list-head h2 span {
+  margin-left: 4px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 .ko-result {
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .ko-result span {
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
-}
-
-.ko-filters {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  margin-bottom: 20px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: #0e131ff2;
-  backdrop-filter: blur(10px);
-  scroll-margin-top: 12px;
-}
-
-.ko-filter-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.ko-filter-label {
-  flex-shrink: 0;
-  width: 3.5em;
-  padding-top: 5px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-muted);
 }
 
 .ko-chips {
@@ -461,52 +346,25 @@ html:has(.ko-rules[open]) {
   color: #ffffffcc;
 }
 
-.ko-player {
-  flex: 1;
-  max-width: 320px;
-}
-
-.ko-player input,
-.ko-player select,
-.ko-sort select {
-  width: 100%;
-  padding: 6px 12px;
+.ko-toolbar :is(input, select) {
+  padding: 4px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   background: #ffffff0a;
   color: var(--text-primary);
+  color-scheme: dark;
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
 }
 
-.ko-player input:focus,
-.ko-player select:focus,
-.ko-sort select:focus {
-  outline: 2px solid #fb718599;
+.ko-toolbar :is(input, select):focus {
+  outline: 2px solid var(--oni);
   outline-offset: 1px;
-}
-
-.ko-sort {
-  margin-left: auto;
 }
 
 .ko-grid {
   list-style: none;
   display: grid;
-  gap: 18px;
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 640px) {
-  .ko-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1000px) {
-  .ko-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 .ko-card {
@@ -700,25 +558,6 @@ html:has(.ko-rules[open]) {
   display: none !important;
 }
 
-@media (max-width: 639px) {
-  .ko-filter-row {
-    flex-wrap: wrap;
-  }
-
-  .ko-filter-label {
-    width: 100%;
-    padding-top: 0;
-  }
-
-  .ko-filters {
-    position: static;
-  }
-
-  .ko-sort {
-    margin-left: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ko-card,
   .ko-card-media img {
@@ -759,11 +598,134 @@ html:has(.ko-rules[open]) {
   background: #0c1420;
 }
 
-.ko-intro {
-  max-width: 760px;
+/* ---------- 地上絵の一覧 ---------- */
+.ko.theme-chijoe .ko-hero-icon {
+  width: 96px;
 }
 
-/* ---------- 地上絵のカード ---------- */
+.ko.theme-chijoe .ko-body {
+  padding-top: 0;
+}
+
+/* 絞り込みと並び順を 1 行に並べる */
+.ko-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  background: var(--bg-primary);
+}
+
+.ko-toolbar .ko-chips {
+  flex: 1;
+  gap: 4px;
+}
+
+.ko-toolbar .ko-chip {
+  flex-shrink: 0;
+  gap: 5px;
+  padding-inline: 8px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.ko-toolbar select {
+  min-width: 0;
+  max-width: 118px;
+  padding-inline: 6px;
+}
+
+@media (max-width: 899px) {
+  .ko-toolbar {
+    flex-wrap: wrap;
+  }
+
+  /* フロアは 1 行のまま、横に動かして選ぶ */
+  .ko-toolbar .ko-chips {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ko-toolbar select {
+    flex: 1;
+    max-width: 200px;
+  }
+}
+
+.ko-grid-arts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .ko-grid-arts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (min-width: 900px) {
+  .ko-grid-arts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.ko-grid-arts .ko-card-body {
+  padding: 6px 8px 4px;
+}
+
+.ko-grid-arts .ko-card-body h3 {
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.ko-grid-arts .ko-card-foot {
+  gap: 4px 6px;
+  padding: 0 8px 8px;
+}
+
+.ko-grid-arts :is(.ko-card-price, .ko-card-user) {
+  font-size: 0.72rem;
+}
+
+.ko-grid-arts .ko-card-price {
+  padding-inline: 7px;
+  white-space: nowrap;
+}
+
+.ko-grid-arts .ko-card-no {
+  top: 6px;
+  left: 6px;
+  padding-inline: 7px;
+  font-size: 0.68rem;
+}
+
+.ko-grid-arts .ko-card-user {
+  min-width: 0;
+}
+
+.ko-grid-arts .ko-card-user span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .ko.theme-chijoe .ko-hero-icon {
+    width: 60px;
+  }
+
+  .ko-grid-arts .ko-card-price {
+    padding: 0;
+    background: none;
+  }
+}
+
 .ko-card-media-square {
   aspect-ratio: 1;
   background: #121a14;
@@ -774,12 +736,6 @@ html:has(.ko-rules[open]) {
   image-rendering: pixelated;
 }
 
-.ko-card-kicker {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--oni);
-}
-
 .ko-card-price {
   padding: 2px 9px;
   border-radius: var(--radius-full);
@@ -787,16 +743,6 @@ html:has(.ko-rules[open]) {
   color: var(--oni);
   font-size: 0.78rem;
   font-weight: 700;
-}
-
-.ko-grid-compact {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-}
-
-@media (min-width: 1000px) {
-  .ko-grid-compact {
-    grid-template-columns: repeat(4, 1fr);
-  }
 }
 
 /* スマホでも 2 列に並べる */
@@ -870,12 +816,12 @@ html:has(.ko-rules[open]) {
 .mc-user-head {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 20px;
 }
 
 .mc-user-skin {
   flex-shrink: 0;
-  width: 120px;
+  width: 64px;
   height: auto;
   image-rendering: pixelated;
 }
@@ -886,48 +832,43 @@ html:has(.ko-rules[open]) {
 
 .mc-user-ids {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 0 10px;
   align-items: baseline;
-  margin-bottom: 8px;
+  margin-top: 4px;
   font-size: 0.82rem;
   color: var(--text-muted);
 }
 
 .mc-user-ids code {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
 
-.mc-user-links {
-  margin-bottom: 20px;
-}
-
+.mc-user-ids a,
 .mc-user-links a {
   font-weight: 600;
   color: var(--oni);
 }
 
 .mc-user-former {
-  margin-bottom: 20px;
+  margin-top: 8px;
   padding-left: 12px;
   border-left: 2px solid var(--border-color);
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
-}
-
-.mc-user-former .mc-user-links {
-  margin-bottom: 0;
 }
 
 .mc-users {
   list-style: none;
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 48%), 1fr));
 }
 
 .mc-users a {
+  height: 100%;
   display: grid;
   grid-template-columns: 40px 1fr;
   grid-template-rows: auto auto;
@@ -960,7 +901,8 @@ html:has(.ko-rules[open]) {
 
 .mc-users-meta {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 0 8px;
   font-size: 0.76rem;
   color: var(--text-muted);
 }
@@ -978,14 +920,20 @@ html:has(.ko-rules[open]) {
 }
 
 @media (max-width: 639px) {
-  .mc-user-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
+  .mc-users {
+    gap: 8px;
   }
 
-  .mc-user-skin {
-    width: 80px;
+  .mc-users a {
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 7px 8px;
+    font-size: 0.8rem;
+  }
+
+  .mc-users img {
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -1014,26 +962,24 @@ html:has(.ko-rules[open]) {
 }
 
 /* ---------- 場所 ---------- */
-.ko-hero-image.ko-hero-image-wide {
-  width: clamp(120px, 34vw, 360px);
-  aspect-ratio: 16 / 10;
-}
-
 .mc-place-parent {
-  margin-bottom: 12px;
+  font-size: 0.88rem;
   color: var(--text-secondary);
 }
 
 /* ---------- 場所の一覧の地図 ---------- */
-.mc-view {
-  /* .ko-body の間隔 (40px) を 16px に詰める */
-  margin-bottom: -24px;
+.mc-places-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 
 .mc-view .ko-chip {
-  min-height: 38px;
-  padding: 0 18px;
-  font-size: 0.9rem;
+  min-height: 32px;
+  padding: 0 16px;
+  font-size: 0.85rem;
 }
 
 .mc-map-view[hidden],
@@ -1186,8 +1132,8 @@ html:has(.ko-rules[open]) {
 .mc-maps {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 6px;
+  margin-top: 8px;
   list-style: none;
 }
 
@@ -1196,7 +1142,7 @@ html:has(.ko-rules[open]) {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 10px;
-  padding: 8px 16px;
+  padding: 4px 14px;
   border: 1px solid var(--oni);
   border-radius: var(--radius-full);
   color: var(--text-primary);
@@ -1220,7 +1166,7 @@ html:has(.ko-rules[open]) {
 }
 
 .mc-place-owners {
-  margin-bottom: 12px;
+  margin-top: 8px;
 }
 
 .ko-card-body .mc-users-meta {

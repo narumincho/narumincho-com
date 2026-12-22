@@ -1,10 +1,13 @@
 ---
+import SiteMenu from "../components/SiteMenu.astro";
 import { siteData } from "../data/siteData.ts";
+import { responsiveImage } from "../lib/thumbs.mjs";
 import "../styles/style.css";
 
 interface Props {
   title?: string;
   description?: string;
+  /** シェアしたときに出す画像。なければサイトのアイコン */
   image?: string;
 }
 
@@ -14,6 +17,9 @@ const fullTitle = title ? `${title} | ${siteData.title}` : siteData.title;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 const isTop = Astro.url.pathname === "/";
+const { width, height } = responsiveImage(image);
+/** 横長で十分に大きい画像だけ、X で大きく出す。小さい画像や縦長の画像は、大きく出すと粗くなったり切れたりする */
+const isLargeCard = width !== undefined && height !== undefined && width >= 600 && width >= height * 1.2;
 ---
 
 <!doctype html>
@@ -32,18 +38,21 @@ const isTop = Astro.url.pathname === "/";
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={imageUrl} />
-    <meta name="twitter:card" content="summary" />
+    {width && <meta property="og:image:width" content={String(width)} />}
+    {height && <meta property="og:image:height" content={String(height)} />}
+    <meta name="twitter:card" content={isLargeCard ? "summary_large_image" : "summary"} />
     <meta name="twitter:site" content="@naru_mincho" />
   </head>
   <body>
     {
       !isTop && (
-        <nav class="site-nav">
+        <nav class="site-nav" aria-label="メニュー">
           <div class="container site-nav-inner">
             <a href="/" class="site-nav-home">
               <img src="/icon.png" alt="" width="28" height="28" />
-              {siteData.title}
+              <span>{siteData.title}</span>
             </a>
+            <SiteMenu />
           </div>
         </nav>
       )

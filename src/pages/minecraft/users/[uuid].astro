@@ -58,32 +58,18 @@ const mentioned = articles
           <dl class="mc-user-ids">
             <dt>UUID</dt>
             <dd><code>{data.uuid}</code></dd>
+            <dd><a href={`https://namemc.com/profile/${data.uuid}`} target="_blank" rel="noopener noreferrer">NameMC で見る ↗</a></dd>
           </dl>
-          <p class="mc-user-links">
-            <a href={`https://namemc.com/profile/${data.uuid}`} target="_blank" rel="noopener noreferrer">NameMC で見る ↗</a>
-          </p>
           {data.formerAccounts.map((former) => (
             <div class="mc-user-former">
               <p>旧アカウント <b>{former.name}</b></p>
               <dl class="mc-user-ids">
                 <dt>UUID</dt>
                 <dd><code>{former.uuid}</code></dd>
+                <dd><a href={`https://namemc.com/profile/${former.uuid}`} target="_blank" rel="noopener noreferrer">{former.name} を NameMC で見る ↗</a></dd>
               </dl>
-              <p class="mc-user-links">
-                <a href={`https://namemc.com/profile/${former.uuid}`} target="_blank" rel="noopener noreferrer">{former.name} を NameMC で見る ↗</a>
-              </p>
             </div>
           ))}
-          <dl class="ko-stats">
-            {joined.length > 0 && <div><dt>隠れ鬼</dt><dd><b>{joined.length}</b>回参加</dd></div>}
-            {works.length > 0 && <div><dt>地上絵</dt><dd><b>{works.length}</b>点</dd></div>}
-            {labyrinthChallenges.length > 0 && (
-              <div>
-                <dt>巨大迷宮</dt>
-                <dd>{labyrinthChallenges.some((c) => c.data.cleared) ? <b>クリア</b> : <b>挑戦</b>}</dd>
-              </div>
-            )}
-          </dl>
         </div>
       </div>
     </header>
@@ -93,16 +79,16 @@ const mentioned = articles
         joined.length > 0 && (
           <section aria-labelledby="joined-title">
             <div class="ko-list-head">
-              <h2 id="joined-title">参加した隠れ鬼</h2>
+              <h2 id="joined-title">参加した隠れ鬼 <span>{joined.length}回</span></h2>
             </div>
-            <ol class="ko-grid ko-grid-compact">
+            <ol class="ko-grid ko-grid-dense">
               {joined.map((e) => {
                 const src = thumbnailOf(e);
                 return (
                   <li class="ko-card">
                     <a href={entryPath(e)} class="ko-card-link">
                       <div class="ko-card-media">
-                        {src ? <ResponsiveImg src={src} sizes="(min-width: 1000px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">🏃</div>}
+                        {src ? <ResponsiveImg src={src} sizes="(min-width: 900px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">🏃</div>}
                         <span class="ko-card-no">#{eventNo.get(e.id)}</span>
                       </div>
                       <div class="ko-card-body">
@@ -122,17 +108,16 @@ const mentioned = articles
         works.length > 0 && (
           <section aria-labelledby="works-title">
             <div class="ko-list-head">
-              <h2 id="works-title">作った・売っていた地上絵</h2>
+              <h2 id="works-title">作った・売っていた地上絵 <span>{works.length}点</span></h2>
             </div>
-            <ol class="ko-grid ko-grid-compact">
+            <ol class="ko-grid ko-grid-arts">
               {works.map((w) => (
                 <li class="ko-card">
                   <a href={chijoePath(w.data.no)} class="ko-card-link">
                     <div class="ko-card-media ko-card-media-square">
-                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 1000px) 260px, 50vw" loading="lazy" />}
+                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, 33vw" loading="lazy" />}
                     </div>
                     <div class="ko-card-body">
-                      {w.data.floor && <span class="ko-card-kicker">{w.data.floor}</span>}
                       <h3>{w.data.title}</h3>
                     </div>
                   </a>

@@ -42,7 +42,7 @@ const articles = defineCollection({
 });
 
 /**
- * もりのパーティー (マイクラのサーバー) の地上絵
+ * もりのパーティ! (マイクラのサーバー) の地上絵
  * ファイル名の番号が URL /chijoe/<番号>/ になる
  */
 const chijoe = defineCollection({

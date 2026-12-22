@@ -762,7 +762,7 @@ async function convert(no) {
     ...(maps ? { maps: { w: Math.ceil(Math.sqrt(mapIds.length)) * 128, h: Math.ceil(mapIds.length / Math.ceil(Math.sqrt(mapIds.length))) * 128, q: maps } } : {}),
     ...(frameQuads.length ? { frames: flat(frameQuads, (tile, s, t, [a, b]) => atlas.uv({ tile }, (a + s * (b - a)) * 16, (a + t * (b - a)) * 16)) } : {}),
     ...(video
-      ? { video: { off: video.off, len: video.len, shots: video.shots.map(({ player, ...s }) => ({ ...s, s: list.findIndex((p) => p.name === player) })) } }
+      ? { video: { off: video.off, len: video.len, shots: video.shots.map(({ a, b, panes }) => ({ a, b, panes })) } }
       : {}),
   };
   fs.writeFileSync(path.join(out, "data.bin"), gz(JSON.stringify(data)));

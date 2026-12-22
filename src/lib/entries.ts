@@ -37,7 +37,7 @@ export const GIANT_LABYRINTH_PATH = "/giant-labyrinth/";
 /** 巨大迷宮への挑戦 1 件の、巨大迷宮のページの中での位置 */
 export const giantLabyrinthChallengePath = (id: string): string => `${GIANT_LABYRINTH_PATH}#challenge-${id}`;
 
-/** もりのパーティー! 地上絵 のページ ID */
+/** もりのパーティ! 地上絵 のページ ID */
 export const CHIJOE_ID = "13433257b9cf80449116fd2f70664468";
 
 /** 隠れ鬼の一覧ページ */

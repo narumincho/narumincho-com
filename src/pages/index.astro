@@ -4,6 +4,7 @@ import { siteData } from "../data/siteData.ts";
 import LikeCount from "../components/LikeCount.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
 import ResponsiveImg from "../components/ResponsiveImg.astro";
+import SiteMenu from "../components/SiteMenu.astro";
 import YoutubePlayer from "../components/YoutubePlayer.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
@@ -130,6 +131,8 @@ const rows: Row[] = [
   })),
 ].sort((a, b) => b.date.getTime() - a.date.getTime());
 const rowsByYear = Map.groupBy(rows, (row) => yearOf(row.date));
+/** 最初から開いておく年の数。ほかの年は折りたたむ */
+const OPEN_YEARS = 3;
 /** 種類で絞り込むときの data-tags の値 (タグと重ならない名前) */
 const KIND_TAG: Record<Kind, string> = { article: "種類:記事", webapp: "種類:Webアプリ", zenn: "種類:Zenn", youtube: "種類:YouTube", oss: "種類:OSS" };
 const KIND_BADGE: Partial<Record<Kind, string>> = { webapp: "Webアプリ", zenn: "Zenn", youtube: "YouTube", oss: "OSS" };
@@ -165,6 +168,7 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
             ))
           }
         </div>
+        <nav class="home-menu" aria-label="メニュー"><SiteMenu /></nav>
       </div>
     </div>
   </header>
@@ -224,7 +228,7 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
                     <li class="oni-card">
                       <a href={entryPath(e)}>
                         <div class="oni-card-media">
-                          {src ? <ResponsiveImg src={src} sizes="(min-width: 900px) 360px, 100vw" loading="lazy" /> : <div class="oni-card-noimg">🏃</div>}
+                          {src ? <ResponsiveImg src={src} sizes="(min-width: 640px) 360px, 70vw" loading="lazy" /> : <div class="oni-card-noimg">🏃</div>}
                           <span class="oni-card-no">#{oniEvents.length - i}</span>
                         </div>
                         <div class="oni-card-body">
@@ -301,9 +305,12 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
         </div>
         <div class="year-groups">
           {
-            [...rowsByYear].map(([year, list]) => (
-              <section class="year-group" data-year-group>
-                <h3 class="year-label">{year}</h3>
+            [...rowsByYear].map(([year, list], i) => (
+              <details class="year-group" data-year-group open={i < OPEN_YEARS}>
+                <summary>
+                  <h3 class="year-label">{year}</h3>
+                  <span><span data-year-count>{list.length}</span> 件</span>
+                </summary>
                 <ul class="article-rows">
                   {list.map((row) => (
                     <li class:list={["article-row", `is-${row.kind}`]} data-tags={[KIND_TAG[row.kind], ...row.tags].join("\n")}>
@@ -340,7 +347,7 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
                     </li>
                   ))}
                 </ul>
-              </section>
+              </details>
             ))
           }
         </div>
@@ -407,6 +414,9 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
   <script>
     // 記事のタグ絞り込み
     const filterButtons = document.querySelectorAll<HTMLButtonElement>(".tag-filter-btn");
+    const yearGroups = [...document.querySelectorAll<HTMLDetailsElement>("[data-year-group]")];
+    /** 絞り込む前に開いていた年。絞り込みをやめたら元に戻す */
+    let openBefore: Set<HTMLDetailsElement> | undefined;
     for (const button of filterButtons) {
       button.addEventListener("click", () => {
         const tag = button.dataset.tag ?? "";
@@ -415,9 +425,16 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
           const rowTags = row.dataset.tags?.split("\n") ?? [];
           row.hidden = tag !== "" && !rowTags.includes(tag);
         }
-        for (const group of document.querySelectorAll<HTMLElement>("[data-year-group]")) {
-          group.hidden = group.querySelectorAll(".article-row:not([hidden])").length === 0;
+        if (tag) openBefore ??= new Set(yearGroups.filter((group) => group.open));
+        for (const group of yearGroups) {
+          const count = group.querySelectorAll(".article-row:not([hidden])").length;
+          group.hidden = count === 0;
+          // 絞り込んでいる間は、当てはまるものを折りたたまずに見せる
+          if (tag) group.open = true;
+          else if (openBefore) group.open = openBefore.has(group);
+          group.querySelector("[data-year-count]")!.textContent = String(count);
         }
+        if (!tag) openBefore = undefined;
       });
     }
 

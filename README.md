@@ -29,7 +29,7 @@ npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取�
 ## コンテンツ
 
 - `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名は Notion のページ ID、URL は frontmatter の `slug`)
-- `src/content/chijoe/*.md`: もりのパーティーの地上絵 (`/chijoe/<番号>/`)
+- `src/content/chijoe/*.md`: もりのパーティ! の地上絵 (`/chijoe/<番号>/`)
 - `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`。アカウントを変えた人は今のアカウントにまとめ、前のものを `formerAccounts` に書く (前の URL は今のページへ転送する)
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.mjs` の `SKIPPED`
@@ -60,5 +60,5 @@ node scripts/replay/convert.mjs 48  # 回を省くと全部
 - 鬼の時間は、記録の画像がある回 (1〜6, 8〜17) は `scripts/replay/tables.json`、ほかの回は頭にかぶったものから決める
 - ゲームの開始と終了の時刻は `scripts/replay/games.mjs`
 - 録画の中の名前が今と違う人 (改名、サブアカウント) は、`src/data/minecraft-users.json` の `formerAccounts` か `note`、または `scripts/replay/names.mjs` の `RENAMED` で今のユーザーと結びつける
-- 第1回の「動画のカメラに合わせる」の位置は `scripts/replay/video-1.json`。1 行が動画の 1 カットで、`panes` が動画と重ねて合わせた位置 (画面を分けているカットは 2 つ)、`f`・`pose`・`cam` はその前の位置の記録。前の位置のほうがよいカットは `"use":"before"` を足すと、前の位置で表示する
+- 第1回の「動画のカメラに合わせる」の位置は `scripts/replay/video-1.json`。1 行が動画の 1 カットで、`panes` が動画と重ねて合わせた位置 (画面を分けているカットは 2 つ)
 - 録画した人から見えなかったところは、サーバーが偽のブロックを送っていることがあるので、石で埋めている

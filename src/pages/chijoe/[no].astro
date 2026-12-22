@@ -3,7 +3,6 @@
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { chijoePath, minecraftAvatar, minecraftPlacePath, minecraftUserPath, placeByName, type Chijoe } from "../../lib/entries.ts";
-import { formatDate } from "../../lib/format.ts";
 import { parseCoordinates, serverMapUrl } from "../../lib/server-map.ts";
 import "../../styles/article.css";
 
@@ -44,59 +43,58 @@ const props: [string, string | undefined, string?][] = [
 ];
 ---
 
-<BaseLayout title={`${data.title} | 地上絵`} description={`もりのパーティーの地上絵「${data.title}」`} image={data.image}>
+<BaseLayout title={`${data.title} | 地上絵`} description={`もりのパーティ! の地上絵「${data.title}」`} image={data.image}>
   <main class="container page-main">
     <article class="article">
       <header class="article-header">
-        <a class="article-parent" href="/chijoe/">← 🗺️ もりのパーティー! 地上絵</a>
+        <a class="article-parent" href="/chijoe/">← 🗺️ もりのパーティ! 地上絵</a>
         <h1 class="article-title">{data.title}</h1>
         <div class="article-meta">
           <span class="article-kind">地上絵 #{data.no}</span>
-          <time datetime={data.createdAt.toISOString()}>作成 {formatDate(data.createdAt)}</time>
-          <time datetime={data.updatedAt.toISOString()}>更新 {formatDate(data.updatedAt)}</time>
         </div>
       </header>
 
-      <div class="table-wrap">
-        <table class="page-props">
-          <tbody>
-            {props.filter(([, value]) => value).map(([name, value, href]) => (
-              <tr>
-                <th>{name}</th>
-                <td>
-                  {href ? <a href={href}>📍 {value}</a> : value}
-                  {name === "座標" && locations.map((l) => (
-                    <a class="map-link" href={serverMapUrl({ ...l, zoom: 5 })} aria-label={`${l.x}, ${l.z} を地図で見る`}>
-                      🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : "地図"}
-                    </a>
-                  ))}
-                </td>
-              </tr>
-            ))}
-            {data.creators.length > 0 && (
-              <tr>
-                <th>作者・販売者</th>
-                <td class="user-chips">
-                  {data.creators.map((uuid) => (
-                    <a class="user-chip" href={minecraftUserPath(uuid)}>
-                      <img src={minecraftAvatar(uuid)} alt="" width="20" height="20" loading="lazy" />
-                      {users.get(uuid) ?? uuid}
-                    </a>
-                  ))}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
       <div class="prose">
+        <div class="table-wrap">
+          <table class="page-props">
+            <tbody>
+              {props.filter(([, value]) => value).map(([name, value, href]) => (
+                <tr>
+                  <th>{name}</th>
+                  <td>
+                    {href ? <a href={href}>📍 {value}</a> : value}
+                    {name === "座標" && locations.map((l) => (
+                      <a class="map-link" href={serverMapUrl({ ...l, zoom: 5 })} aria-label={`${l.x}, ${l.z} を地図で見る`}>
+                        🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : "地図"}
+                      </a>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+              {data.creators.length > 0 && (
+                <tr>
+                  <th>作者・販売者</th>
+                  <td>
+                    <div class="user-chips">
+                    {data.creators.map((uuid) => (
+                      <a class="user-chip" href={minecraftUserPath(uuid)}>
+                        <img src={minecraftAvatar(uuid)} alt="" width="20" height="20" loading="lazy" />
+                        {users.get(uuid) ?? uuid}
+                      </a>
+                    ))}
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
         <Content />
       </div>
 
       <nav class="pager" aria-label="前後の地上絵">
-        {prev ? <a href={chijoePath(prev.data.no)} rel="prev">← {prev.data.title}</a> : <span></span>}
-        {next ? <a href={chijoePath(next.data.no)} rel="next">{next.data.title} →</a> : <span></span>}
+        {prev ? <a href={chijoePath(prev.data.no)} rel="prev"><span>← #{prev.data.no}</span>{prev.data.title}</a> : <span></span>}
+        {next ? <a href={chijoePath(next.data.no)} rel="next"><span>#{next.data.no} →</span>{next.data.title}</a> : <span></span>}
       </nav>
     </article>
   </main>

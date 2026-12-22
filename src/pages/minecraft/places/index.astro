@@ -48,18 +48,19 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
 <BaseLayout title="Minecraft の場所" description={`隠れ鬼の会場や地上絵を買った場所など、記録に登場する Minecraft の場所 ${places.length} か所`}>
   <main class="page-main ko theme-minecraft">
     <header class="ko-hero">
-      <div class="container">
-        <span class="ko-eyebrow">Minecraft</span>
-        <h1 class="ko-title">場所</h1>
-        <p class="ko-lead">隠れ鬼の会場や、地上絵を買った場所など、記録に登場する場所 {places.length} か所です。</p>
+      <div class="container mc-places-head">
+        <div>
+          <h1 class="ko-title">Minecraft の場所</h1>
+          <p class="ko-lead">隠れ鬼の会場や、地上絵を買った場所など、記録に登場する場所 {places.length} か所です。</p>
+        </div>
+        <div class="ko-chips mc-view" role="group" aria-label="表示のしかた">
+          <button type="button" class="ko-chip is-active" data-view="list" aria-pressed="true">一覧</button>
+          <button type="button" class="ko-chip" data-view="map" aria-pressed="false">🗺️ 地図</button>
+        </div>
       </div>
     </header>
 
     <div class="container ko-body">
-      <div class="ko-chips mc-view" role="group" aria-label="表示のしかた">
-        <button type="button" class="ko-chip is-active" data-view="list" aria-pressed="true">一覧</button>
-        <button type="button" class="ko-chip" data-view="map" aria-pressed="false">🗺️ 地図</button>
-      </div>
       <section class="mc-map-view" data-map-view data-points={JSON.stringify(points)} aria-label="場所の地図" hidden>
         <div class="mc-map" data-map></div>
         <p class="mc-map-note">
@@ -72,13 +73,13 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
           )}
         </p>
       </section>
-      <ol class="ko-grid ko-grid-compact" data-list-view>
+      <ol class="ko-grid ko-grid-dense" data-list-view>
         {
           places.map(({ place, oni, chijoe, image }) => (
             <li class="ko-card">
               <a href={minecraftPlacePath(place.data.slug)} class="ko-card-link">
                 <div class="ko-card-media">
-                  {image ? <ResponsiveImg src={image} sizes="(min-width: 1000px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">📍</div>}
+                  {image ? <ResponsiveImg src={image} sizes="(min-width: 900px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">📍</div>}
                 </div>
                 <div class="ko-card-body">
                   <h3>{place.data.name}</h3>

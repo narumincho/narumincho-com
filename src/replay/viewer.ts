@@ -91,8 +91,6 @@ async function start(replay: Replay, base: string) {
   /** fp: 1人称, tp: 3人称 (背中側から), front: 3人称 (正面から) */
   let mode: "fp" | "tp" | "front" = "tp";
   let videoCamera = false;
-  /** 動画のカメラを、合わせ直す前の位置で見る */
-  let beforeFix = false;
   /** 3人称で、ドラッグして変えた向き (その人の向きとは関係なく固定)。undefined なら背中側から見る */
   let around: { yaw: number; pitch: number } | undefined;
   let aroundDistance = 4.2;
@@ -699,11 +697,6 @@ async function start(replay: Replay, base: string) {
     if (videoCamera && (t < video.off || t >= video.off + video.len)) t = video.off;
     refresh();
   });
-  const before = root.querySelector<HTMLButtonElement>("[data-r=before]");
-  before?.addEventListener("click", () => {
-    beforeFix = !beforeFix;
-    refresh();
-  });
   const mix = (list: number[][], at: number) => {
     let k = 0;
     while (k + 1 < list.length && list[k + 1]![0]! <= at) k++;
@@ -720,13 +713,7 @@ async function start(replay: Replay, base: string) {
     glow.render(renderer, scene, camera, players.filter((p) => p.root.visible).map((p) => ({ model: p.model, oni: p.isOni(t) })));
   };
   /** 動画と同じところにカメラを置いて描く */
-  const renderFilm = (shot: Shot) => {
-    const panes = beforeFix || shot.use === "before" ? undefined : shot.panes;
-    if (!panes) {
-      placeBefore(shot);
-      draw();
-      return;
-    }
+  const renderFilm = ({ panes }: Shot) => {
     const { x: w, y: h } = renderer.getSize(new THREE.Vector2());
     // 動画の 1 画素の大きさ。動画に映っている範囲がすべて入るようにする
     const k = Math.min(w / FILM_WIDTH, h / FILM_HEIGHT);
@@ -750,28 +737,6 @@ async function start(replay: Replay, base: string) {
       draw();
     }
     renderer.setScissorTest(false);
-  };
-  const placeBefore = (shot: Shot) => {
-    const s = players[shot.s]!.state(t);
-    const eye = new THREE.Vector3(s.x, s.y + 1.62, s.z);
-    if (shot.pose) {
-      const v = mix(shot.pose, t);
-      let yaw = v(4);
-      const [p0] = shot.pose;
-      // 横の向きは近いほうへ回す
-      for (const p of shot.pose) if (Math.abs(p[4]! - p0![4]!) > 180) yaw = p0![4]!;
-      setFov(p0!.length > 6 ? v(6) : (shot.f ?? 70));
-      camera.position.set(v(1), v(2), v(3));
-      camera.lookAt(camera.position.clone().add(look(yaw, v(5))));
-    } else if (shot.cam) {
-      const v = mix(shot.cam, t);
-      setFov(shot.f ?? 70);
-      camera.position.set(v(1), v(2), v(3));
-      camera.lookAt(camera.position.distanceTo(eye) > 2.5 ? eye : camera.position.clone().add(look(s.yaw, s.pitch)));
-    } else {
-      setFov(60);
-      behind(s, eye, 6);
-    }
   };
 
   // ---------- カメラ
@@ -847,15 +812,11 @@ async function start(replay: Replay, base: string) {
     perspective.hidden = view < 0;
     perspective.textContent = mode === "fp" ? "3人称にする" : "1人称にする";
     $("clip-box").hidden = view >= 0 || videoCamera;
-    if (before) {
-      before.hidden = !videoCamera;
-      before.setAttribute("aria-pressed", String(beforeFix));
-    }
     showWho();
   };
   let shownCut = -1;
   const showWho = () => {
-    $("who").textContent = videoCamera ? `動画のカメラ${shownCut < 0 ? "" : ` カット ${shownCut + 1}`}${beforeFix ? " (変更前)" : ""}` : fly ? "自由カメラ" : view < 0 ? "全体" : `${players[view]!.info.name}${mode === "fp" ? " の目線" : ""}`;
+    $("who").textContent = videoCamera ? `動画のカメラ${shownCut < 0 ? "" : ` カット ${shownCut + 1}`}` : fly ? "自由カメラ" : view < 0 ? "全体" : `${players[view]!.info.name}${mode === "fp" ? " の目線" : ""}`;
   };
   refresh();
 

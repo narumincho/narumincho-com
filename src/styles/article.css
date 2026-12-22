@@ -49,6 +49,15 @@
   font-weight: 800;
 }
 
+/* 題の上に小さく出す「隠れ鬼 #31」 */
+.article-title-no {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
 .article-meta {
   display: flex;
   flex-wrap: wrap;
@@ -493,8 +502,20 @@ mark[class^="notion-"] {
   font-weight: 600;
 }
 
+.pager a {
+  max-width: 50%;
+  overflow-wrap: anywhere;
+}
+
 .pager a:last-child {
   text-align: right;
+}
+
+.pager a span {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 /* 隠れ鬼の回の参加者 */

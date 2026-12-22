@@ -55,7 +55,7 @@ export const createPlacesMap = (container: HTMLElement, points: PlacePoint[]) =>
     maxNativeZoom: 3,
     minZoom: -3,
     maxZoom: 5,
-    attribution: `<a href="${MAP_ORIGIN}">もりのパーティー! の地図</a>`,
+    attribution: `<a href="${MAP_ORIGIN}">もりのパーティ! の地図</a>`,
   }).addTo(map);
   const bounds = L.latLngBounds(points.map((p) => toLatLng(p.x, p.z)));
   // 小さい画面で全体を入れると印がほとんど点になるので、最初は -2 までにして、引けば全体が見えるようにする

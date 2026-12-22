@@ -75,15 +75,7 @@ const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.
           )}
           {article && <p class="mc-user-links"><a href={entryPath(article)}>{article.data.icon} {article.data.title} →</a></p>}
         </div>
-        {image && <ResponsiveImg class="ko-hero-image ko-hero-image-wide" src={image} sizes="(min-width: 800px) 360px, 40vw" alt="" fetchpriority="high" />}
-        {(events.length > 0 || works.length > 0) && (
-          <dl class="ko-stats">
-            {events.length > 0 && <div><dt>隠れ鬼</dt><dd><b>{events.length}</b>回開催</dd></div>}
-            {events.length > 0 && <div><dt>参加者</dt><dd><b>{participants.length}</b>人</dd></div>}
-            {events.length > 0 && <div><dt>初回</dt><dd class="ko-stat-date">{formatShortDate(events.at(-1)!.data.eventDate!)}</dd></div>}
-            {works.length > 0 && <div><dt>地上絵</dt><dd><b>{works.length}</b>点</dd></div>}
-          </dl>
-        )}
+        {image && <ResponsiveImg class="ko-hero-image" src={image} sizes="(min-width: 900px) 220px, 30vw" alt="" fetchpriority="high" />}
       </div>
     </header>
 
@@ -105,9 +97,9 @@ const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.
         events.length > 0 && (
           <section aria-labelledby="events-title">
             <div class="ko-list-head">
-              <h2 id="events-title">ここで開催した隠れ鬼</h2>
+              <h2 id="events-title">ここで開催した隠れ鬼 <span>{events.length}回</span></h2>
             </div>
-            <ol class="ko-grid ko-grid-compact">
+            <ol class="ko-grid ko-grid-dense">
               {events.map((e) => {
                 const src = thumbnailOf(e);
                 const people = participantsOf(e, users);
@@ -115,7 +107,7 @@ const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.
                   <li class="ko-card">
                     <a href={entryPath(e)} class="ko-card-link">
                       <div class="ko-card-media">
-                        {src ? <ResponsiveImg src={src} sizes="(min-width: 1000px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">🏃</div>}
+                        {src ? <ResponsiveImg src={src} sizes="(min-width: 900px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">🏃</div>}
                         <span class="ko-card-no">#{eventNo.get(e.id)}</span>
                       </div>
                       <div class="ko-card-body">
@@ -123,8 +115,8 @@ const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.
                         <h3>{e.data.title}</h3>
                         {people.length > 0 && (
                           <span class="ko-card-people">
-                            <PlayerHeads users={people} variant="stack" max={6} />
-                            {people.length}人参加
+                            <PlayerHeads users={people} variant="stack" max={5} />
+                            {people.length}人
                           </span>
                         )}
                       </div>
@@ -141,7 +133,7 @@ const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.
         participants.length > 0 && (
           <section aria-labelledby="participants-title">
             <div class="ko-list-head">
-              <h2 id="participants-title">ここでの隠れ鬼に参加した人</h2>
+              <h2 id="participants-title">ここでの隠れ鬼に参加した人 <span>{participants.length}人</span></h2>
             </div>
             <PlayerHeads users={participants} variant="chips" />
           </section>
@@ -152,17 +144,16 @@ const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.
         works.length > 0 && (
           <section aria-labelledby="works-title">
             <div class="ko-list-head">
-              <h2 id="works-title">ここで買った地上絵</h2>
+              <h2 id="works-title">ここで買った地上絵 <span>{works.length}点</span></h2>
             </div>
-            <ol class="ko-grid ko-grid-compact">
+            <ol class="ko-grid ko-grid-arts">
               {works.map((w) => (
                 <li class="ko-card">
                   <a href={chijoePath(w.data.no)} class="ko-card-link">
                     <div class="ko-card-media ko-card-media-square">
-                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 1000px) 260px, 50vw" loading="lazy" />}
+                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, 33vw" loading="lazy" />}
                     </div>
                     <div class="ko-card-body">
-                      {w.data.floor && <span class="ko-card-kicker">{w.data.floor}</span>}
                       <h3>{w.data.title}</h3>
                     </div>
                   </a>
