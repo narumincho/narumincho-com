@@ -19,6 +19,7 @@ npm run dev      # Astro の開発サーバー
 npm run preview  # ビルドし、ローカルの D1 にテーブルを作って wrangler dev で Workers 上と同じ配信を確認
 npm run deploy   # ビルドして Cloudflare Workers にデプロイし、本番の D1 にもテーブルの変更を適用
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
+npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json に加える
 ```
 
 ## コンテンツ
@@ -29,6 +30,7 @@ npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
 - `src/data/giant-maze-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
 - `src/data/zenn-articles.json`: Zenn の記事 (トップの一覧に zenn.dev へのリンクとして並べる)
+- `src/data/youtube-videos.json`: YouTube の動画 (トップの一覧に YouTube へのリンクとして並べる)。隠れ鬼の動画を 3D リプレイと同じ時刻で流すには、`src/lib/replays.ts` の `REPLAY_VIDEOS` に足す
 - `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`) もここで受ける
 - `migrations/`: Cloudflare D1 (`narumincho-com`) のテーブル。いいね数 (`likes`) とアクセスログ (`access_logs`、IP アドレスは保存しない)。D1 は初めての `wrangler deploy` で自動で作られる
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)

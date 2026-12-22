@@ -11,7 +11,8 @@
     "preview": "npm run build && wrangler d1 migrations apply narumincho-com --local && wrangler dev",
     "deploy": "npm run build && wrangler deploy && wrangler d1 migrations apply narumincho-com --remote",
     "check": "astro check",
-    "zenn": "node scripts/zenn.mjs"
+    "zenn": "node scripts/zenn.mjs",
+    "youtube": "node scripts/youtube.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",

@@ -39,9 +39,10 @@ const recent = [...articles, ...webApps]
   .sort(newestFirst)
   .slice(0, 9);
 
-// 記事と Webアプリと Zenn の記事を同じ一覧に、作成日の年ごとに
+// 記事と Webアプリと Zenn の記事と YouTube の動画を同じ一覧に、作成日の年ごとに
 const zennArticles = await getCollection("zennArticles");
-type Kind = "article" | "webapp" | "zenn";
+const youtubeVideos = await getCollection("youtubeVideos");
+type Kind = "article" | "webapp" | "zenn" | "youtube";
 interface Row {
   kind: Kind;
   title: string;
@@ -50,8 +51,8 @@ interface Row {
   thumb?: string;
   icon: string;
   tags: readonly string[];
-  /** Webアプリを開く URL */
-  openUrl?: string;
+  /** 題名とは別に置くリンク (Webアプリを開く、RTA の記録を見る) */
+  link?: { href: string; label: string };
 }
 const rows: Row[] = [
   ...[...articles, ...webApps].map((e): Row => ({
@@ -62,7 +63,7 @@ const rows: Row[] = [
     thumb: thumbnailOf(e),
     icon: e.data.icon ?? "📝",
     tags: e.data.tags,
-    openUrl: e.data.url,
+    link: e.data.url ? { href: e.data.url, label: "アプリを開く" } : undefined,
   })),
   ...zennArticles.map((z): Row => ({
     kind: "zenn",
@@ -72,11 +73,23 @@ const rows: Row[] = [
     icon: z.data.emoji,
     tags: [],
   })),
+  ...youtubeVideos.map((v): Row => ({
+    kind: "youtube",
+    title: v.data.title,
+    href: v.data.short ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`,
+    date: v.data.publishedAt,
+    thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+    icon: "🎬",
+    tags: [],
+    link: v.data.speedrunUrl ? { href: v.data.speedrunUrl, label: "speedrun.com の記録" } : undefined,
+  })),
 ].sort((a, b) => b.date.getTime() - a.date.getTime());
 const rowsByYear = Map.groupBy(rows, (row) => yearOf(row.date));
 /** 種類で絞り込むときの data-tags の値 (タグと重ならない名前) */
-const KIND_TAG: Record<Kind, string> = { article: "種類:記事", webapp: "種類:Webアプリ", zenn: "種類:Zenn" };
-const KIND_BADGE: Partial<Record<Kind, string>> = { webapp: "Webアプリ", zenn: "Zenn" };
+const KIND_TAG: Record<Kind, string> = { article: "種類:記事", webapp: "種類:Webアプリ", zenn: "種類:Zenn", youtube: "種類:YouTube" };
+const KIND_BADGE: Partial<Record<Kind, string>> = { webapp: "Webアプリ", zenn: "Zenn", youtube: "YouTube" };
+/** ほかのサイトを開くもの */
+const EXTERNAL: Partial<Record<Kind, string>> = { zenn: "zenn.dev で開く", youtube: "YouTube で開く" };
 const tagCounts = new Map<string, number>();
 for (const tag of rows.flatMap((row) => row.tags))
   tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
@@ -223,14 +236,15 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
     <section class="home-section" id="articles" aria-labelledby="articles-title">
       <div class="container">
         <div class="home-section-head">
-          <h2 id="articles-title">記事と Webアプリ</h2>
-          <p>記事 {articles.length} 件、Webアプリ {webApps.length} 件、Zenn の記事 {zennArticles.length} 件</p>
+          <h2 id="articles-title">記事と Webアプリと動画</h2>
+          <p>記事 {articles.length} 件、Webアプリ {webApps.length} 件、Zenn の記事 {zennArticles.length} 件、YouTube の動画 {youtubeVideos.length} 本</p>
         </div>
         <div class="tag-filter" role="group" aria-label="種類とタグで絞り込む">
           <button type="button" class="tag-filter-btn is-active" data-tag="">すべて</button>
           <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.webapp}>Webアプリ<span>{webApps.length}</span></button>
           <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.article}>記事<span>{articles.length}</span></button>
           <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.zenn}>Zenn<span>{zennArticles.length}</span></button>
+          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.youtube}>YouTube<span>{youtubeVideos.length}</span></button>
           {
             tags.map(([tag, count]) => (
               <button type="button" class="tag-filter-btn" data-tag={tag}>
@@ -251,7 +265,7 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                       <a
                         href={row.href}
                         class="article-row-link"
-                        {...(row.kind === "zenn" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        {...(EXTERNAL[row.kind] ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       >
                         <span class="article-row-thumb">
                           {row.thumb ? <ResponsiveImg src={row.thumb} sizes="64px" loading="lazy" /> : <span>{row.icon}</span>}
@@ -260,15 +274,15 @@ const kindLabel = (e: Entry) => (e.data.kind === "webapp" ? "Webアプリ" : "�
                           <span class="article-row-title">
                             {KIND_BADGE[row.kind] && <span class:list={["article-row-kind", `is-${row.kind}`]}>{KIND_BADGE[row.kind]}</span>}
                             {row.title}
-                            {row.kind === "zenn" && <span class="article-row-external" aria-label="zenn.dev で開く"> ↗</span>}
+                            {EXTERNAL[row.kind] && <span class="article-row-external" aria-label={EXTERNAL[row.kind]}> ↗</span>}
                           </span>
                           <time datetime={row.date.toISOString()}>{formatDate(row.date)}</time>
                         </span>
                       </a>
-                      {(row.tags.length > 0 || row.openUrl) && (
+                      {(row.tags.length > 0 || row.link) && (
                         <span class="article-row-tags">
-                          {row.openUrl && (
-                            <a class="article-row-open" href={row.openUrl} target="_blank" rel="noopener noreferrer">アプリを開く ↗</a>
+                          {row.link && (
+                            <a class="article-row-open" href={row.link.href} target="_blank" rel="noopener noreferrer">{row.link.label} ↗</a>
                           )}
                           {row.tags.map((tag) => (
                             <a class="article-tag" href={tagPath(tag)}>{tag}</a>

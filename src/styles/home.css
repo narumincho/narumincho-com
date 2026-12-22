@@ -645,6 +645,11 @@
   color: #7cc4ff;
 }
 
+.article-row-kind.is-youtube {
+  background: #ff4e4526;
+  color: #ff9a94;
+}
+
 .article-row-external {
   color: var(--text-muted);
 }

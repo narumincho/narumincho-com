@@ -101,6 +101,19 @@ const zennArticles = defineCollection({
   }),
 });
 
+/** YouTube の動画 (npm run youtube で更新)。YouTube へのリンクとして並べる */
+const youtubeVideos = defineCollection({
+  loader: file("src/data/youtube-videos.json"),
+  schema: z.object({
+    title: z.string(),
+    /** ショート動画 */
+    short: z.boolean().default(false),
+    /** RTA の動画なら、speedrun.com の記録のページ */
+    speedrunUrl: z.url().optional(),
+    publishedAt: z.coerce.date(),
+  }),
+});
+
 /**
  * マイクラの場所 (隠れ鬼の会場、地上絵の購入場所など)。
  * 記事の eventPlace や地上絵の place は、この name で指す
@@ -158,4 +171,4 @@ const giantMazeChallenges = defineCollection({
   }),
 });
 
-export const collections = { articles, chijoe, minecraftUsers, minecraftPlaces, giantMazeChallenges, zennArticles };
+export const collections = { articles, chijoe, minecraftUsers, minecraftPlaces, giantMazeChallenges, zennArticles, youtubeVideos };
