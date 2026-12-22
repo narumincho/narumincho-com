@@ -2,6 +2,19 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 
+/** NBT の文字列 (Java の Modified UTF-8)。絵文字は、サロゲートの前後を 3 バイトずつに分けて書かれている */
+const modifiedUtf8 = (bytes) => {
+  if (!bytes.includes(0xed) && !bytes.includes(0xc0)) return bytes.toString("utf8");
+  let s = "";
+  for (let i = 0; i < bytes.length; ) {
+    const a = bytes[i++];
+    if (a < 0x80) s += String.fromCharCode(a);
+    else if (a < 0xe0) s += String.fromCharCode(((a & 0x1f) << 6) | (bytes[i++] & 0x3f));
+    else s += String.fromCharCode(((a & 0x0f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f));
+  }
+  return s;
+};
+
 export class Reader {
   /** @param {Buffer} buffer */
   constructor(buffer, offset = 0) {
@@ -98,7 +111,7 @@ export class Reader {
   #name() {
     const n = this.b.readUInt16BE(this.o);
     this.o += 2;
-    return this.bytes(n).toString("utf8");
+    return modifiedUtf8(this.bytes(n));
   }
   #tag(type) {
     switch (type) {
