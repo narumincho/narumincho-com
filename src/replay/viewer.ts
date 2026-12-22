@@ -264,7 +264,12 @@ async function start(replay: Replay, base: string) {
   };
   play.addEventListener("click", () => setPlaying(!playing));
   seek.addEventListener("input", () => { t = Number(seek.value); });
-  $<HTMLSelectElement>("speed").addEventListener("change", (e) => { speed = Number((e.target as HTMLSelectElement).value); });
+  $<HTMLSelectElement>("speed").addEventListener("change", (e) => {
+    const select = e.target as HTMLSelectElement;
+    speed = Number(select.value);
+    // 選んだあともキーで操作できるようにする
+    select.blur();
+  });
   const jumps = $("jumps");
   if (data.games.length > 1) for (const g of data.games) jumps.append(button(`${g.label ?? "ゲーム"}へ`, () => { t = clamp(g.start - 40, 0, T); }));
   else jumps.append(button(game && game.start > 0 ? "開始の合図へ" : "最初へ", () => { t = clamp((game?.start ?? 0) - 40, 0, T); }));
@@ -321,9 +326,10 @@ async function start(replay: Replay, base: string) {
       held.add(e.code);
       startFly();
       e.preventDefault();
-    } else if (e.code === "KeyP" || (e.code === "Space" && !target.closest("button, a, summary"))) {
+    } else if (e.code === "KeyK" || e.code === "KeyP" || (e.code === "Space" && !target.closest("button, a, summary"))) {
       e.preventDefault();
-      setPlaying(!playing);
+      // 押しっぱなしで切り替わり続けないようにする
+      if (!e.repeat) setPlaying(!playing);
     } else if (target.closest("input")) return;
     else if (e.key === "ArrowRight") t = Math.min(T, t + 100);
     else if (e.key === "ArrowLeft") t = Math.max(0, t - 100);
