@@ -136,10 +136,11 @@ export class World {
     if (x < 0 || y < 0 || z < 0 || x >= this.NX || y >= this.NY || z >= this.NZ) return 0;
     return this.#cells[this.#index(x, y, z)]!;
   }
-  isSolid(x: number, y: number, z: number) {
+  /** leaves: 葉もふさがっていることにする (3人称のカメラは、ゲームと同じく葉で止まる) */
+  isSolid(x: number, y: number, z: number, leaves = false) {
     const [bx, by, bz] = [Math.floor(x), Math.floor(y), Math.floor(z)];
     const kind = this.#kindAt(bx, by, bz);
-    if (kind !== SHAPE) return kind === SOLID;
+    if (kind !== SHAPE) return kind === SOLID || (leaves && kind === LEAVES);
     const box = this.#boxes[this.#at(bx, by, bz)];
     if (!box) return false;
     const [u, v, w] = [x - bx, y - by, z - bz];

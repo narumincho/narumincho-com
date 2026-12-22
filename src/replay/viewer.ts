@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { loadReplay, type Replay, type Shot } from "./data.ts";
 import { Drops, itemName, Items, loadImage, Player, type State } from "./player.ts";
+import { serverMapUrl } from "../lib/server-map.ts";
 import { World } from "./world.ts";
 
 const TPS = 20;
@@ -82,6 +83,11 @@ async function start(replay: Replay, base: string) {
   let view = -1;
   let mode: "fp" | "tp" = "tp";
   let videoCamera = false;
+  /** 3人称で、ドラッグして変えた向き (その人の向きとは関係なく固定)。undefined なら背中側から見る */
+  let around: { yaw: number; pitch: number } | undefined;
+  let aroundDistance = 4.2;
+  /** 鬼を自動で追う */
+  let chasing = false;
   let fly: { x: number; y: number; z: number; yaw: number; pitch: number } | undefined;
   let flySpeed = 12;
   let clipY = 1e9;
@@ -139,6 +145,8 @@ async function start(replay: Replay, base: string) {
   const select = (i: number, m?: "fp" | "tp") => {
     if (m) mode = m;
     view = i;
+    chasing = false;
+    around = undefined;
     fly = undefined;
     videoCamera = false;
     refresh();
@@ -261,6 +269,7 @@ async function start(replay: Replay, base: string) {
     playing = v;
     play.textContent = v ? "❚❚ 停止" : "▶ 再生";
     if (v && t >= T) t = 0;
+    wake();
   };
   play.addEventListener("click", () => setPlaying(!playing));
   seek.addEventListener("input", () => { t = Number(seek.value); });
@@ -273,6 +282,89 @@ async function start(replay: Replay, base: string) {
   const jumps = $("jumps");
   if (data.games.length > 1) for (const g of data.games) jumps.append(button(`${g.label ?? "ゲーム"}へ`, () => { t = clamp(g.start - 40, 0, T); }));
   else jumps.append(button(game && game.start > 0 ? "開始の合図へ" : "最初へ", () => { t = clamp((game?.start ?? 0) - 40, 0, T); }));
+
+  // ---------- 鬼の交代。次の交代へ飛ぶ・いまの鬼を追う
+  const LEAD = 3 * TPS;
+  /** at: 鬼になった (タッチされた) 時刻, by: そのときに鬼をやめた人 */
+  const changes: { at: number; by: number }[] = [];
+  {
+    const touched = !detached && data.rows.some((r) => r.spans.some((s) => s[2] === "touch"));
+    const spans = data.players.map((p) =>
+      (touched
+        ? (data.rows.find((r) => r.name === p.name)?.spans ?? []).filter((s) => s[2] === "touch").map(([a, b]): [number, number] => [a, b])
+        : p.oni.map(([a, b]): [number, number] => [a, b])
+      ).sort((x, y) => x[0] - y[0]),
+    );
+    spans.forEach((list, i) => {
+      let last = Number.NEGATIVE_INFINITY;
+      for (const [a, b] of list) {
+        // 始めから鬼だった人と、頭の印を付け直しただけのときは数えない
+        if (a > TPS && data.games.some((g) => a > g.start + TPS && a < g.end) && a - last > 5 * TPS) {
+          let by = -1;
+          let at = a;
+          let nearest = 20 * TPS;
+          spans.forEach((other, j) => {
+            if (j === i) return;
+            for (const [, end] of other) {
+              if (Math.abs(end - a) >= nearest) continue;
+              nearest = Math.abs(end - a);
+              by = j;
+              // 頭の印は、前の鬼が外してから次の人がかぶるまでに間がある。外した時刻のほうが、タッチした瞬間に近い
+              at = Math.min(a, end);
+            }
+          });
+          changes.push({ at, by });
+        }
+        last = b;
+      }
+    });
+    changes.sort((a, b) => a.at - b.at);
+  }
+  /** 交代の少し前へ飛ぶので、その分もずらして探す */
+  const nextChange = () => changes.find((c) => c.at - LEAD > t + 5);
+  const previousChange = () => changes.findLast((c) => c.at - LEAD < t - 2 * TPS);
+  const toChange = (c: (typeof changes)[number] | undefined) => {
+    if (!c) return;
+    t = Math.max(0, c.at - LEAD);
+    // 追っているときは、これからタッチする人から見せる
+    if (chasing && c.by >= 0 && players[c.by]!.isOni(t) && players[c.by]!.state(t).on) {
+      view = c.by;
+      around = undefined;
+      refresh();
+    }
+  };
+  const previousButton = $<HTMLButtonElement>("previous-change");
+  const nextButton = $<HTMLButtonElement>("next-change");
+  const chase = $<HTMLButtonElement>("chase");
+  previousButton.addEventListener("click", () => toChange(previousChange()));
+  nextButton.addEventListener("click", () => toChange(nextChange()));
+  previousButton.hidden = nextButton.hidden = changes.length === 0;
+  chase.hidden = !data.players.some((p) => p.oni.length > 0);
+  chase.addEventListener("click", () => {
+    const on = !chasing;
+    if (on) {
+      fly = undefined;
+      videoCamera = false;
+      around = undefined;
+    }
+    chasing = on;
+    refresh();
+  });
+  /** 見ている人が鬼でなくなったら、いちばん新しく鬼になった人へ移る */
+  const followOni = () => {
+    if (view >= 0 && players[view]!.isOni(t) && players[view]!.state(t).on) return;
+    let best = -1;
+    let since = Number.NEGATIVE_INFINITY;
+    players.forEach((p, i) => {
+      const span = p.info.oni.find(([a, b]) => t >= a && t < b);
+      if (span && span[0] > since && p.state(t).on) [since, best] = [span[0], i];
+    });
+    if (best < 0 || best === view) return;
+    view = best;
+    around = undefined;
+    refresh();
+  };
+
   const overview = $<HTMLButtonElement>("overview");
   overview.addEventListener("click", () => select(-1));
 
@@ -298,6 +390,7 @@ async function start(replay: Replay, base: string) {
     fly = { ...camera.position, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: Math.atan2(-d.x, d.z) / RAD, pitch: -Math.asin(clamp(d.y, -1, 1)) / RAD };
     view = -1;
     videoCamera = false;
+    chasing = false;
     refresh();
   };
   const FLY = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyE", "KeyQ"];
@@ -311,6 +404,7 @@ async function start(replay: Replay, base: string) {
   });
   addEventListener("keydown", (e) => {
     const target = e.target as HTMLElement;
+    wake();
     if (e.metaKey || e.altKey || target.closest("input:not([type=range]), textarea, select")) return;
     if (e.code.startsWith("Control")) return void held.add(e.code);
     if (e.ctrlKey && !fly) return;
@@ -330,7 +424,12 @@ async function start(replay: Replay, base: string) {
       e.preventDefault();
       // 押しっぱなしで切り替わり続けないようにする
       if (!e.repeat) setPlaying(!playing);
-    } else if (target.closest("input")) return;
+    } else if (e.code === "KeyJ") t = Math.max(0, t - 10 * TPS);
+    else if (e.code === "KeyL") t = Math.min(T, t + 10 * TPS);
+    else if (e.code === "KeyF") {
+      if (!e.repeat) toggleFull();
+    } else if (e.key === "Escape" && screen.classList.contains("is-full")) setFull(false);
+    else if (target.closest("input")) return;
     else if (e.key === "ArrowRight") t = Math.min(T, t + 100);
     else if (e.key === "ArrowLeft") t = Math.max(0, t - 100);
     else if (e.key === "0") select(-1);
@@ -341,6 +440,8 @@ async function start(replay: Replay, base: string) {
   });
 
   const stage = $("stage");
+  const screen = $("screen");
+  const bar = $("bar");
   if (matchMedia("(pointer: coarse)").matches) stage.classList.add("is-touch");
   {
     const pad = $("stick");
@@ -383,7 +484,7 @@ async function start(replay: Replay, base: string) {
       b.addEventListener("contextmenu", (e) => e.preventDefault());
     }
   }
-  const pointers = new Map<number, { x: number; y: number; pan: boolean }>();
+  const pointers = new Map<number, { x: number; y: number; pan: boolean; moved: number }>();
   let pinch = 0;
   const pan = (dx: number, dy: number) => {
     const s = orbit.distance * 0.0018;
@@ -393,7 +494,7 @@ async function start(replay: Replay, base: string) {
   canvas.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "touch") stage.classList.add("is-touch");
     canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey });
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey, moved: 0 });
   });
   for (const type of ["pointerup", "pointercancel"] as const) {
     canvas.addEventListener(type, (e) => {
@@ -408,8 +509,31 @@ async function start(replay: Replay, base: string) {
     const [dx, dy] = [e.clientX - p.x, e.clientY - p.y];
     if (dx === 0 && dy === 0) return;
     [p.x, p.y] = [e.clientX, e.clientY];
-    // 誰かの視点のときにドラッグしたら、そこから自由に動けるようにする
-    if (!fly && (view >= 0 || videoCamera)) startFly();
+    p.moved += Math.hypot(dx, dy);
+    if (!fly && (view >= 0 || videoCamera)) {
+      // 押しただけのときの小さなずれでは、視点を変えない
+      if (p.moved < 5) return;
+      if (videoCamera) startFly();
+      else {
+        const [a, b] = [...pointers.values()];
+        if (a && b) {
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (pinch) aroundDistance = clamp((aroundDistance * pinch) / d, 1.5, 40);
+          pinch = d;
+        } else {
+          // その人を追ったまま、まわりを回る。1人称からなら 3人称に変わる
+          const d = camera.getWorldDirection(new THREE.Vector3());
+          around ??= { yaw: Math.atan2(-d.x, d.z) / RAD, pitch: -Math.asin(clamp(d.y, -1, 1)) / RAD };
+          around.yaw += dx * 0.34;
+          around.pitch = clamp(around.pitch + dy * 0.34, -85, 85);
+          if (mode === "fp") {
+            mode = "tp";
+            refresh();
+          }
+        }
+        return;
+      }
+    }
     if (fly) {
       fly.yaw += dx * 0.25;
       fly.pitch = clamp(fly.pitch + dy * 0.25, -89.9, 89.9);
@@ -427,14 +551,71 @@ async function start(replay: Replay, base: string) {
     }
   });
   canvas.addEventListener("wheel", (e) => {
-    // 誰かの視点のときは、ページをスクロールできるようにしておく
-    if (view >= 0 || videoCamera) return;
+    // 誰かの視点のときは、ページをスクロールできるようにしておく (全画面ならカメラの遠さを変える)
+    const full = screen.classList.contains("is-full");
+    if (!full && (view >= 0 || videoCamera)) return;
     e.preventDefault();
+    if (view >= 0) {
+      aroundDistance = clamp(aroundDistance * Math.exp(e.deltaY * 0.001), 1.5, 40);
+      return;
+    }
     if (fly) flySpeed = clamp(flySpeed * Math.exp(-e.deltaY * 0.001), 0.5, 80);
     else orbit.distance = clamp(orbit.distance * Math.exp(e.deltaY * 0.001), 4, 300);
   }, { passive: false });
-  $("fullscreen").addEventListener("click", () => {
-    void (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.());
+
+  // ---------- 全画面。3D 表示の上に操作のバーを重ね、再生中に触らずにいたら隠す
+  const fullButton = $<HTMLButtonElement>("fullscreen");
+  const track = $("track");
+  const trackHome = { parent: track.parentElement!, next: track.nextSibling };
+  let overBar = false;
+  let idle = 0;
+  const wake = () => {
+    screen.classList.remove("is-idle");
+    clearTimeout(idle);
+    if (!screen.classList.contains("is-full")) return;
+    idle = window.setTimeout(() => {
+      if (!playing || overBar || document.activeElement?.closest(".rp-bar select")) wake();
+      else screen.classList.add("is-idle");
+    }, 3000);
+  };
+  const setFull = (on: boolean) => {
+    if (screen.classList.contains("is-full") === on) return;
+    screen.classList.toggle("is-full", on);
+    document.documentElement.classList.toggle("rp-lock", on);
+    // シークバーは表の中にあるので、全画面のあいだだけバーに移す
+    if (on) bar.prepend(track);
+    else trackHome.parent.insertBefore(track, trackHome.next);
+    fullButton.setAttribute("aria-label", on ? "全画面をやめる" : "全画面");
+    if (!on && document.fullscreenElement) void document.exitFullscreen();
+    wake();
+  };
+  const toggleFull = () => {
+    const on = !screen.classList.contains("is-full");
+    setFull(on);
+    // 使えない端末 (iPhone など) では、画面いっぱいに広げるだけにする
+    if (on) screen.requestFullscreen?.().catch(() => {});
+  };
+  fullButton.addEventListener("click", toggleFull);
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) setFull(false);
+  });
+  for (const type of ["pointermove", "pointerdown"]) screen.addEventListener(type, wake);
+  bar.addEventListener("pointerenter", (e) => { overBar = e.pointerType === "mouse"; });
+  bar.addEventListener("pointerleave", () => { overBar = false; });
+  new ResizeObserver(() => screen.style.setProperty("--bar", `${bar.offsetHeight}px`)).observe(bar);
+  // 全画面では表が見えないので、だれを見るかをバーで選ぶ
+  const watch = $<HTMLSelectElement>("watch");
+  const perspective = $<HTMLButtonElement>("perspective");
+  watch.append(new Option("自由カメラ", "fly"), new Option("全体", "-1"), ...rows.filter((r) => r.player >= 0).map((r) => new Option(data.players[r.player]!.name, String(r.player))));
+  watch.options[0]!.disabled = true;
+  watch.addEventListener("change", () => {
+    select(Number(watch.value));
+    watch.blur();
+  });
+  perspective.addEventListener("click", () => {
+    mode = mode === "fp" ? "tp" : "fp";
+    around = undefined;
+    refresh();
   });
 
   // ---------- 第1回の動画。リプレイと同じ時刻で流し、カメラも動画に合わせられる
@@ -444,6 +625,7 @@ async function start(replay: Replay, base: string) {
   follow?.addEventListener("click", () => {
     if (!video) return;
     videoCamera = !videoCamera;
+    chasing = false;
     fly = undefined;
     view = -1;
     if (videoCamera && (t < video.off || t >= video.off + video.len)) t = video.off;
@@ -524,7 +706,7 @@ async function start(replay: Replay, base: string) {
     const p = eye.clone();
     for (let d = 0; d < distance; d += 0.1) {
       p.add(step);
-      if (world.isSolid(p.x, p.y, p.z)) {
+      if (world.isSolid(p.x, p.y, p.z, true)) {
         p.addScaledVector(step, -2);
         break;
       }
@@ -579,6 +761,10 @@ async function start(replay: Replay, base: string) {
     }
     overview.setAttribute("aria-pressed", String(view < 0 && !fly && !videoCamera));
     follow?.setAttribute("aria-pressed", String(videoCamera));
+    chase.setAttribute("aria-pressed", String(chasing));
+    watch.value = fly || videoCamera ? "fly" : String(view);
+    perspective.hidden = view < 0;
+    perspective.textContent = mode === "fp" ? "3人称にする" : "1人称にする";
     $("clip-box").hidden = view >= 0 || videoCamera;
     $("who").textContent = videoCamera ? "動画のカメラ" : fly ? "自由カメラ" : view < 0 ? "全体" : `${players[view]!.info.name}${mode === "fp" ? " の目線" : ""}`;
   };
@@ -596,6 +782,7 @@ async function start(replay: Replay, base: string) {
         setPlaying(false);
       }
     }
+    if (chasing) followOni();
     world.sync(t);
     let current: State | undefined;
     players.forEach((p, i) => {
@@ -616,7 +803,7 @@ async function start(replay: Replay, base: string) {
           camera.position.copy(eye);
           camera.lookAt(eye.clone().add(look(current.yaw, current.pitch)));
         } else {
-          behind(current, eye, 4.2);
+          behind(around ? { ...current, ...around } : current, eye, aroundDistance);
           // 狭いところでカメラが近すぎるときは、頭で画面がふさがるので体を消す
           if (camera.position.distanceTo(eye) < 0.9) players[view]!.root.visible = false;
         }
@@ -633,8 +820,14 @@ async function start(replay: Replay, base: string) {
     const missing = current && !current.on;
     if (ready && missing === message.hidden) say(missing ? "この時間は録画に映っていません" : "");
     const p = camera.position;
-    const coordinate = `X ${Math.floor(p.x + data.origin[0])}  Y ${Math.floor(p.y + data.origin[1])}  Z ${Math.floor(p.z + data.origin[2])}`;
-    if ($("coordinate").textContent !== coordinate) $("coordinate").textContent = coordinate;
+    const [x, y, z] = [Math.floor(p.x + data.origin[0]), Math.floor(p.y + data.origin[1]), Math.floor(p.z + data.origin[2])];
+    const coordinate = `X ${x}  Y ${y}  Z ${z}`;
+    if ($("coordinate").textContent !== coordinate) {
+      $("coordinate").textContent = coordinate;
+      // 全体のときは、カメラではなく見ている先を開く
+      const target = view < 0 && !fly && !videoCamera ? { x: Math.floor(orbit.x + data.origin[0]), z: Math.floor(orbit.z + data.origin[2]), zoom: 4 } : { x, y, z, zoom: 5 };
+      $<HTMLAnchorElement>("map").href = serverMapUrl(target);
+    }
 
     const tick = Math.floor(t);
     if (tick !== shownTick) {
@@ -648,6 +841,8 @@ async function start(replay: Replay, base: string) {
       const oni = players.filter((e) => e.isOni(t)).map((e) => e.info.name);
       for (const r of rows) r.tr.classList.toggle("is-oni", r.player >= 0 && players[r.player]!.isOni(t));
       $("oni").textContent = detached || !players.some((e) => e.info.oni.length) ? "" : `いまの鬼: ${oni.join("、") || "なし"}`;
+      previousButton.disabled = !previousChange();
+      nextButton.disabled = !nextChange();
       showChat();
     }
     const hat = $("hat");

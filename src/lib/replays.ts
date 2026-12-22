@@ -12,7 +12,7 @@ export const flashbackOf = (entry: CollectionEntry<"articles">): { href: string;
   const m = entry.body?.match(/<a class="file-link" href="([^"]+\.zip)"[^>]*>[^<]*(?:<span>\(([^)]*)\)<\/span>)?/);
   if (!m) return undefined;
   // 大きさは 21916.9KB と 83.5 MiB の 2 通りの書き方がある
-  const [, value, unit] = m[2]?.match(/^([\d.]+) ?(KB|MiB)$/) ?? [];
+  const [, value, unit] = m[2]?.match(/^([\d.]+) ?(KB|MiB|MB)$/) ?? [];
   const mb = Number(value) / (unit === "KB" ? 1024 : 1);
   return { href: m[1]!, size: mb ? `${mb.toFixed(1)} MB` : undefined };
 };

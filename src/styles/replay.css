@@ -75,6 +75,11 @@
   background: #1e2942;
 }
 
+.rp button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .rp button[aria-pressed="true"] {
   border-color: var(--accent-cyan);
   background: #38bdf826;
@@ -87,6 +92,12 @@
 }
 
 /* ---------- 3D 表示 ---------- */
+.rp-screen {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
 .rp-stage {
   position: relative;
   overflow: hidden;
@@ -98,9 +109,57 @@
   background: #9cc4de;
 }
 
-.rp-stage:fullscreen {
+/* 全画面。requestFullscreen が使えない端末でも、画面いっぱいに広げる */
+.rp-lock {
+  overflow: hidden;
+}
+
+.rp-screen.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: block;
+  background: #000;
+}
+
+.is-full .rp-stage {
+  height: 100%;
   max-height: none;
+  aspect-ratio: auto;
   border-radius: 0;
+}
+
+.rp-screen.is-full .rp-bar {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 16px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #0a0e18d9 40%);
+  transition: opacity 0.2s;
+}
+
+.is-full .rp-track {
+  flex-basis: 100%;
+}
+
+.is-full .rp-pad {
+  bottom: calc(var(--bar, 0px) - 16px);
+}
+
+.rp-screen.is-idle {
+  cursor: none;
+}
+
+.is-idle .rp-stage canvas {
+  cursor: none;
+}
+
+.is-idle :is(.rp-bar, .rp-full) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rp-screen:not(.is-full) .rp-full-only {
+  display: none;
 }
 
 .rp-stage canvas {
@@ -211,7 +270,6 @@
 
 /* ---------- 再生 ---------- */
 .rp-bar {
-  grid-column: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -248,7 +306,6 @@
 /* ---------- チャット ---------- */
 .rp-side {
   grid-column: 2;
-  grid-row: 1 / span 2;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -636,6 +693,11 @@
 }
 
 @media (max-width: 900px) {
+  /* 小さい画面の全画面では、「だれを見るか」で選べるものなどを省く */
+  .is-full :is(.rp-jumps, [data-r="overview"]) {
+    display: none;
+  }
+
   .rp-app {
     grid-template-columns: minmax(0, 1fr);
   }
