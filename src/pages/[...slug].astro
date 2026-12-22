@@ -7,6 +7,7 @@ import LikeButton from "../components/LikeButton.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
 import XPosts from "../components/XPosts.astro";
 import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, KAKURE_ONI_ID, newestFirst, participantsOf, thumbnailOf } from "../lib/entries.ts";
+import { articleDescription, kakureOniDescription } from "../lib/description.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
 import { formatDate, tagPath } from "../lib/format.ts";
 import { replayNumber, replayPath } from "../lib/replays.ts";
@@ -41,15 +42,12 @@ const hasXPost = /class="link-card" href="https:\/\/(x|twitter)\.com\/\w+\/statu
 const kindLabel = { article: "記事", webapp: "Webアプリ", subpage: "ページ" }[data.kind];
 /** 通し番号。題の「第N回」は、増やし鬼と別に数えていてずれる回があるので、一覧と同じ # で書く */
 const oniLabel = oni && `隠れ鬼 #${oni.no}`;
-const description = (article.body ?? "")
-  .replace(/<[^>]+>/g, " ")
-  .replace(/[#*`>\\_[\]()|-]+/g, " ")
-  .replace(/\s+/g, " ")
-  .trim()
-  .slice(0, 120);
+const description = oni
+  ? kakureOniDescription(article, { no: oni.no, participants: participants.length, hasReplay: replay !== undefined })
+  : articleDescription(article);
 ---
 
-<BaseLayout title={oniLabel ? `${data.title} | ${oniLabel}` : data.title} description={description || data.title} image={thumbnailOf(article)}>
+<BaseLayout title={oniLabel ? `${data.title} | ${oniLabel}` : data.title} description={description} image={thumbnailOf(article)}>
   {data.cover && <div class="article-cover"><ResponsiveImg src={data.cover} sizes="100vw" fetchpriority="high" /></div>}
   <main class="container page-main">
     <article class="article">

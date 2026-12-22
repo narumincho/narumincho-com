@@ -28,7 +28,7 @@ npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取�
 
 ## コンテンツ
 
-- `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名は Notion のページ ID、URL は frontmatter の `slug`)
+- `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名は Notion のページ ID、URL は frontmatter の `slug`)。検索結果やシェアで出す説明文は frontmatter の `description` に書き、なければ本文の始まりから作る (隠れ鬼の回は、日付・場所・参加人数から作る)
 - `src/content/chijoe/*.md`: もりのパーティ! の地上絵 (`/chijoe/<番号>/`)
 - `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`。アカウントを変えた人は今のアカウントにまとめ、前のものを `formerAccounts` に書く (前の URL は今のページへ転送する)
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
@@ -45,7 +45,7 @@ npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取�
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.mjs` の `sitemap` が、ビルドのたびに全ページから作る
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
-- `public/assets/`: 旧 narumincho.com の画像 (記事から参照)
+- `public/assets/`: 旧 narumincho.com の画像 (記事から参照)。`og-top.jpg` はトップページをシェアしたときの画像 (1200×630)
 - `src/data/siteData.ts`: プロフィール・アカウント・プチコン関連のリンク
 
 ## 隠れ鬼の 3D リプレイ

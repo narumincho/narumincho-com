@@ -15,6 +15,8 @@ const articles = defineCollection({
   }),
   schema: z.object({
     title: z.string(),
+    /** 検索結果やシェアで出す説明文。書かなければ本文の始まりから作る (src/lib/description.ts) */
+    description: z.string().optional(),
     /** URL のパス (前後の / なし)。例: "will", "kakure-oni/12" */
     slug: z.string().regex(/^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/),
     /** article: 記事, webapp: Webアプリ紹介, subpage: 記事の子ページ */
