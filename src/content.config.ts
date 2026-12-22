@@ -80,7 +80,8 @@ const minecraftUsers = defineCollection({
   schema: z.object({
     uuid: z.uuid(),
     name: z.string(),
-    notionId: z.string(),
+    /** Notion にページがあった人のみ */
+    notionId: z.string().optional(),
     /** 旧名などのメモ */
     note: z.array(z.string()).default([]),
     /** 参加した隠れ鬼の回 (記事の ID) */

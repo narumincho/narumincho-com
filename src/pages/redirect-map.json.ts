@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
   const map: Record<string, string> = { [NOTION_TOP_ID]: "/" };
   for (const article of await getCollection("articles")) map[article.data.notionId] = entryPath(article);
   for (const work of await getCollection("chijoe")) map[work.data.notionId] = chijoePath(work.data.no);
-  for (const user of await getCollection("minecraftUsers")) map[user.data.notionId] = minecraftUserPath(user.data.uuid);
+  for (const { data } of await getCollection("minecraftUsers")) if (data.notionId) map[data.notionId] = minecraftUserPath(data.uuid);
   for (const challenge of await getCollection("giantMazeChallenges")) map[challenge.data.notionId] = giantMazeChallengePath(challenge.id);
   return new Response(JSON.stringify(map), { headers: { "content-type": "application/json" } });
 };

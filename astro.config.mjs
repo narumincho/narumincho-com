@@ -143,8 +143,37 @@ const deadLinksPlugin = {
 };
 
 // https://astro.build/config
+/**
+ * ビルドした全ページの URL を dist/sitemap.xml に書き出す (public/robots.txt から指している)。
+ * public/ に置いた過去のサイトは含めない
+ * @returns {import("astro").AstroIntegration}
+ */
+const sitemap = () => {
+  /** @type {string | undefined} */
+  let site;
+  return {
+    name: "sitemap",
+    hooks: {
+      "astro:config:done": ({ config }) => {
+        site = config.site;
+      },
+      "astro:build:done": ({ dir, pages, logger }) => {
+        const urls = pages
+          .map(({ pathname }) => pathname)
+          .filter((pathname) => !/^404\/?$/.test(pathname))
+          .sort()
+          .map((pathname) => new URL(pathname, site).href.replaceAll("&", "&amp;"));
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url}</loc></url>`).join("\n")}\n</urlset>\n`;
+        fs.writeFileSync(new URL("sitemap.xml", dir), xml);
+        logger.info(`${urls.length} ページ`);
+      },
+    },
+  };
+};
+
 export default defineConfig({
   site: "https://narumincho.com",
+  integrations: [sitemap()],
   vite: {
     plugins: [publicHtmlResolve()],
   },

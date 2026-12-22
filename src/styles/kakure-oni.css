@@ -189,6 +189,46 @@
   color: #4ade80;
 }
 
+/* ---------- タブ ---------- */
+.ko-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ko-tab {
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ko-tab:hover {
+  color: var(--text-primary);
+}
+
+.ko-tab[aria-selected="true"] {
+  border-bottom-color: var(--oni);
+  color: var(--text-primary);
+}
+
+.ko-tab span {
+  font-size: 0.8rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.ko-panel:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
 /* ---------- 一覧 ---------- */
 .ko-list-head {
   display: flex;

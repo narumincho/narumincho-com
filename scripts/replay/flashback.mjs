@@ -81,10 +81,17 @@ export function readFlashback(file, loadIds) {
   const push = (list, value) => {
     if (list.length === 0 || list.at(-1)[1] !== value) list.push([tick, value]);
   };
+  const stand = (e) => {
+    e.vehicle = undefined;
+    push(e.player.sit, 0);
+  };
   const remove = (id) => {
     const e = entities.get(id);
     if (!e) return;
     entities.delete(id);
+    // 乗っていたもの (階段などに座るときの見えない椅子や、ほかの人) が消えたら、ゲームと同じように降りる。
+    // このときサーバーは、降りたことを別には知らせてこない
+    for (const rider of entities.values()) if (rider.vehicle === id) stand(rider);
     if (e.player) {
       const p = e.player;
       if (p.open !== null && p.entity === id) {
@@ -208,15 +215,14 @@ export function readFlashback(file, loadIds) {
     set_passengers(r) {
       const vehicle = r.varint();
       const riders = new Set(r.list(() => r.varint()));
+      // 知らないものに乗ったという知らせは、ゲームと同じように無視する
+      if (!entities.has(vehicle)) return warn("知らないものに乗った");
       for (const [id, e] of entities) {
         if (!e.player) continue;
         if (riders.has(id)) {
           e.vehicle = vehicle;
           push(e.player.sit, 1);
-        } else if (e.vehicle === vehicle) {
-          e.vehicle = undefined;
-          push(e.player.sit, 0);
-        }
+        } else if (e.vehicle === vehicle) stand(e);
       }
     },
     player_info_update(r) {

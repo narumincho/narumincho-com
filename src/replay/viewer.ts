@@ -85,7 +85,10 @@ async function start(replay: Replay, base: string) {
   let speed = 1;
   /** 見ている人。-1 は全体 */
   let view = -1;
-  let mode: "fp" | "tp" = "tp";
+  /** 最後に見ていた人。はじめは録画した人 */
+  let lastView = Math.max(0, data.players.findIndex((p) => p.local));
+  /** fp: 1人称, tp: 3人称 (背中側から), front: 3人称 (正面から) */
+  let mode: "fp" | "tp" | "front" = "tp";
   let videoCamera = false;
   /** 動画のカメラを、合わせ直す前の位置で見る */
   let beforeFix = false;
@@ -189,7 +192,8 @@ async function start(replay: Replay, base: string) {
       const row = el("div", "rp-name-row");
       const main = button("", () => select(player), "rp-player");
       main.append(face(data.players[player]?.skin), el("span", "rp-player-name", r.name));
-      if (data.players[player]?.local) main.append(el("small", "", "録画"));
+      // 録画した人が参加していない回 (第8回) もある
+      if (data.players[player]?.local) main.append(el("small", "", data.rows.some((e) => e.name === r.name) ? "録画" : "録画のみ"));
       row.append(main);
       const entry: (typeof rows)[number] = { tr, player };
       if (player < 0) {
@@ -411,6 +415,12 @@ async function start(replay: Replay, base: string) {
   addEventListener("keydown", (e) => {
     const target = e.target as HTMLElement;
     wake();
+    // 速さなどを選んだあとでも効くように、入力欄にいるかどうかは見ない。Ctrl や Shift と一緒なら、ブラウザの再読み込みに任せる
+    if (e.code === "F5" && !e.ctrlKey && !e.shiftKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      if (!e.repeat) cyclePerspective();
+      return;
+    }
     if (e.metaKey || e.altKey || target.closest("input:not([type=range]), textarea, select")) return;
     if (e.code.startsWith("Control")) return void held.add(e.code);
     if (e.ctrlKey && !fly) return;
@@ -532,7 +542,7 @@ async function start(replay: Replay, base: string) {
           around ??= { yaw: Math.atan2(-d.x, d.z) / RAD, pitch: -Math.asin(clamp(d.y, -1, 1)) / RAD };
           around.yaw += dx * 0.34;
           around.pitch = clamp(around.pitch + dy * 0.34, -85, 85);
-          if (mode === "fp") {
+          if (mode !== "tp") {
             mode = "tp";
             refresh();
           }
@@ -618,6 +628,13 @@ async function start(replay: Replay, base: string) {
     select(Number(watch.value));
     watch.blur();
   });
+  /** ゲームの F5 と同じ順に、1人称 → 背中側 → 正面 と切り替える */
+  const cyclePerspective = () => {
+    if (view < 0) return select(lastView, "fp");
+    mode = mode === "fp" ? "tp" : mode === "tp" ? "front" : "fp";
+    around = undefined;
+    refresh();
+  };
   perspective.addEventListener("click", () => {
     mode = mode === "fp" ? "tp" : "fp";
     around = undefined;
@@ -797,11 +814,12 @@ async function start(replay: Replay, base: string) {
 
   // ---------- 表示の更新
   const refresh = () => {
+    if (view >= 0) lastView = view;
     for (const r of rows) {
       const on = view >= 0 && r.player === view;
       r.tr.classList.toggle("is-selected", on);
       r.fp?.setAttribute("aria-pressed", String(on && mode === "fp"));
-      r.tp?.setAttribute("aria-pressed", String(on && mode === "tp"));
+      r.tp?.setAttribute("aria-pressed", String(on && mode !== "fp"));
     }
     overview.setAttribute("aria-pressed", String(view < 0 && !fly && !videoCamera));
     follow?.setAttribute("aria-pressed", String(videoCamera));
@@ -860,7 +878,8 @@ async function start(replay: Replay, base: string) {
           camera.position.copy(eye);
           camera.lookAt(eye.clone().add(look(current.yaw, current.pitch)));
         } else {
-          behind(around ? { ...current, ...around } : current, eye, aroundDistance);
+          const from = around ?? (mode === "front" ? { yaw: current.yaw + 180, pitch: -current.pitch } : undefined);
+          behind(from ? { ...current, ...from } : current, eye, aroundDistance);
           // 狭いところでカメラが近すぎるときは、頭で画面がふさがるので体を消す
           if (camera.position.distanceTo(eye) < 0.9) players[view]!.root.visible = false;
         }

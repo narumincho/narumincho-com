@@ -94,8 +94,17 @@ const loadRedirectMap = (env: Env, origin: string): Promise<Record<string, strin
   return redirectMap;
 };
 
+/** %E0%A4%A のように途中で切れた文字があって読めない URL は、元の文字のまま扱う */
+const decodePath = (pathname: string): string => {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+};
+
 const resolve = async (url: URL, env: Env): Promise<string | undefined> => {
-  const path = decodeURIComponent(url.pathname);
+  const path = decodePath(url.pathname);
   if (ARCHIVE_2018.test(path)) return `/archive/2018${path}`;
 
   const ids = [

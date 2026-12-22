@@ -89,7 +89,7 @@ const legends = [
           <span class="rp-hidden">だれを見るか</span>
           <select data-r="watch"></select>
         </label>
-        <span class="rp-full-only"><button type="button" data-r="perspective" hidden>1人称にする</button></span>
+        <span class="rp-full-only"><button type="button" data-r="perspective" title="視点を切り替え (F5)" hidden>1人称にする</button></span>
         <span class="rp-clock"><b data-r="now">0:00</b> / <span data-r="total">0:00</span> <span data-r="game"></span></span>
       </div>
       </div>
@@ -140,6 +140,7 @@ const legends = [
           <ul>
             <li>名前か「1人称」「3人称」を押すと、その人の視点になります。1〜9 のキーでも選べます (0 は全体)</li>
             <li>その人を見ているときにドラッグすると、追ったまま、まわりを回せます。「3人称」をもう一度押すと背中側に戻ります</li>
+            <li>F5 で、ゲームと同じように 1人称 → 3人称 (背中側) → 3人称 (正面) と切り替わります。ページの再読み込みは Ctrl + R (Mac は ⌘ + R) を使ってください</li>
             <li>「鬼を追う」で、いまの鬼を自動で追います。「次の交代」は、鬼が替わる 3 秒前へ移ります</li>
             <li>全体のときは、ドラッグで回転、ホイールやピンチで拡大、Shift か右ボタンのドラッグで移動</li>
             {video && <li>「当日の動画も流す」で、YouTube の動画を同じ時刻で流します。動画の中で止めたり飛ばしたりしても、リプレイがついていきます (4 倍以上のときは止め絵)</li>}

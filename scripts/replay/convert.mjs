@@ -13,12 +13,12 @@ import { readChunk } from "./chunks.mjs";
 import { plain, readFlashback } from "./flashback.mjs";
 import { gameInfo } from "./games.mjs";
 import { loadMinecraft, loadSkin, skinHash } from "./minecraft.mjs";
+import { users, uuidOf } from "./names.mjs";
 
 const ROOT = path.join(import.meta.dirname, "../..");
 const CACHE = path.join(ROOT, "node_modules/.cache/replay");
 const OUT = path.join(ROOT, "public/replay");
 const ARTICLES = path.join(ROOT, "src/content/articles");
-const users = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/minecraft-users.json"), "utf8"));
 
 /** 回 → 録画のファイル と 参加者 */
 const sessions = new Map();
@@ -27,7 +27,7 @@ for (const file of fs.readdirSync(ARTICLES)) {
   const no = Number(text.match(/^slug: "kakure-oni\/(\d+)"/m)?.[1]);
   const zip = text.match(/r2\.dev\/((?:notion|flashback)\/[^"]+\.zip)/)?.[1];
   const id = path.basename(file, ".md");
-  if (no && zip) sessions.set(no, { file: path.join(ROOT, "r2-upload", decodeURI(zip)), names: users.filter((u) => u.kakureOni.includes(id)).map((u) => u.name) });
+  if (no && zip) sessions.set(no, { file: path.join(ROOT, "r2-upload", decodeURI(zip)), uuids: new Set(users.filter((u) => u.kakureOni.includes(id)).map((u) => u.uuid)) });
 }
 
 const MAX_SIDE = 256;
@@ -157,7 +157,7 @@ async function convert(no) {
     if (a) people.push({ name, profiles, a, local: profiles.some((p) => p.local) });
   }
   const tableNames = info.table?.rows.map((r) => r.name) ?? [];
-  const known = new Set([...tableNames, ...session.names, local?.name]);
+  const known = new Set([...tableNames, ...people.filter((p) => session.uuids.has(uuidOf.get(p.name))).map((p) => p.name), local?.name]);
 
   // ---- 頭の印から分かる、鬼だった時間
   const isMark = (v) => v !== "" && (/"id":"redstone_block"/.test(v) || /"label":"パトランプ/.test(v));
