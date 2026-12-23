@@ -6,20 +6,6 @@ export interface AccountLink {
   iconSvg: string;
 }
 
-export interface ArchiveArticle {
-  title: string;
-  url: string;
-}
-
-export interface PeticomProject {
-  id: string;
-  title: string;
-  description: string;
-  publicKey?: string;
-  articles: ArchiveArticle[];
-}
-
-
 /** ほかの人の OSS へのコントリビュート。トップの活動履歴に並べる */
 export interface Contribution {
   title: string;
@@ -87,8 +73,6 @@ export const siteData = {
     },
   ] as AccountLink[],
 
-
-  // 2018年サイトの創作記録 (public/archive/2018)
   // 先頭は縦横 2 マス。横 4 マスの枠がちょうど埋まるように、wide で大きさを調整する
   featured: [
     { slug: "moripa-2026-fukubukuro" },
@@ -111,62 +95,4 @@ export const siteData = {
       },
     },
   ] as Contribution[],
-  peticomProjects: [
-    {
-      id: "desired-route",
-      title: "DESIRED Route",
-      description:
-        "現在、プチコン3号で作っているRPG「DESIRED Route」。ウィンドウの挙動、漢字の表示、GUIの配色などの技術解説を公開しています。",
-      articles: [
-        {
-          title: "ウィンドウの挙動",
-          url: "/archive/2018/desired_route/window",
-        },
-        {
-          title: "漢字の表示",
-          url: "/archive/2018/desired_route/font",
-        },
-        {
-          title: "リストの選択の挙動",
-          url: "/archive/2018/desired_route/list",
-        },
-        {
-          title: "GUIの配色",
-          url: "/archive/2018/desired_route/guicolor",
-        },
-        {
-          title: "エンカウント",
-          url: "/archive/2018/desired_route/encount",
-        },
-        {
-          title: "入力の挙動",
-          url: "/archive/2018/desired_route/input",
-        },
-        {
-          title: "Excelでのデータ作成",
-          url: "/archive/2018/desired_route/excel",
-        },
-        {
-          title: "星の図形",
-          url: "/archive/2018/desired_route/star",
-        },
-      ],
-    },
-    {
-      id: "npime",
-      title: "N Petitcom IME",
-      description: "プチコン3号で動く漢字入力IMEです。",
-      publicKey: "BEREV2HV",
-      articles: [
-        {
-          title: "対応している文字",
-          url: "/archive/2018/npime/char",
-        },
-        {
-          title: "変換プログラム",
-          url: "/archive/2018/npime/convert_prg",
-        },
-      ],
-    },
-  ] as PeticomProject[],
 };

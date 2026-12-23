@@ -46,7 +46,7 @@ npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取�
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)。`og-top.jpg` はトップページをシェアしたときの画像 (1200×630)
-- `src/data/siteData.ts`: プロフィール・アカウント・プチコン関連のリンク
+- `src/data/siteData.ts`: サイト名・アカウントのリンク・トップの注目アイテム・OSS へのコントリビュート
 
 ## 隠れ鬼の 3D リプレイ
 
