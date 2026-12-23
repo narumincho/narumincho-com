@@ -1,6 +1,7 @@
 // 参加者の体 (Minecraft のモデルにスキンを貼ったもの) と、アイテム
 import * as THREE from "three";
 import type { Item, ReplayData, Track } from "./data.ts";
+import { TEAMS, teamAt } from "./scoreboard.ts";
 import { label, NameTag } from "./tags.ts";
 import type { World } from "./world.ts";
 
@@ -289,6 +290,8 @@ export class Player {
   readonly #data: ReplayData;
   readonly #tag: NameTag;
   readonly #oniTag: NameTag;
+  /** チームの色の名札。チームの無い回では空 */
+  readonly #teamTags: NameTag[];
   #model = new THREE.Group();
   #parts!: Record<Part, THREE.Group>;
   /** いま着けているもの */
@@ -311,7 +314,8 @@ export class Player {
     this.#items = items;
     this.#tag = new NameTag(this.info.name);
     this.#oniTag = new NameTag(`鬼  ${this.info.name}`, "#d3202f");
-    this.root.add(this.#tag.group, this.#oniTag.group, this.#model);
+    this.#teamTags = this.info.team ? TEAMS.map(({ color }) => new NameTag(this.info.name, color)) : [];
+    this.root.add(...[this.#tag, this.#oniTag, ...this.#teamTags].map((tag) => tag.group), this.#model);
     let hue = 0;
     for (const ch of this.info.name) hue = (hue * 31 + ch.charCodeAt(0)) >>> 0;
     this.#build(plainSkin(`hsl(${hue % 360}, 75%, 55%)`));
@@ -473,6 +477,10 @@ export class Player {
   isOni(t: number) {
     return this.info.oni.some(([a, b]) => t >= a && t < b);
   }
+  /** 着ている上着のチーム */
+  team(t: number) {
+    return teamAt(this.info, t);
+  }
   /** その場所に着けているものや、手に持っているもの (アイテムの番号)。なければ -1 */
   wornAt(slot: Slot, t: number) {
     let k = -1;
@@ -579,10 +587,10 @@ export class Player {
       left.rotation.set(lift, -turn, open);
       right.rotation.set(lift, turn, -open);
     }
-    const oni = this.isOni(t);
-    this.#tag.group.visible = !oni;
-    this.#oniTag.group.visible = oni;
-    for (const tag of [this.#tag, this.#oniTag]) {
+    const team = this.team(t);
+    const shown = this.isOni(t) ? this.#oniTag : team === undefined ? this.#tag : this.#teamTags[team];
+    for (const tag of [this.#tag, this.#oniTag, ...this.#teamTags]) {
+      tag.group.visible = tag === shown;
       tag.place(s.lying ? 0.8 : 2.1, s.lying ? 0.35 : crouch ? 1.21 : 1.575, labelSize);
       tag.always = labelsBehindWalls;
     }

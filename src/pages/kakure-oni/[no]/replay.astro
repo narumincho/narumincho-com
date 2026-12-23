@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { entryPath, KAKURE_ONI_ID, minecraftPlacePath, placeByName, thumbnailOf } from "../../../lib/entries.ts";
 import { formatShortDate } from "../../../lib/format.ts";
-import { hasAutoCamera, oniLabelOf, REPLAY_VIDEOS, replayNumber, replayPath } from "../../../lib/replays.ts";
+import { hasAutoCamera, isVersus, MUSIC_PATH, oniLabelOf, REPLAY_VIDEOS, replayNumber, replayPath } from "../../../lib/replays.ts";
 import "../../../styles/replay.css";
 
 export async function getStaticPaths() {
@@ -29,12 +29,15 @@ const placeHref = place && minecraftPlacePath(placeByName(await getCollection("m
 const { flashback } = event.data;
 const video = REPLAY_VIDEOS[no];
 const auto = hasAutoCamera(no);
+const versus = isVersus(no);
 const legends = [
   ["oni", "鬼"],
   ["touch", "タッチされていた"],
   ["green", "鬼 (賞金は加算)"],
   ["exit", "参加していない"],
   ["task", "タスク"],
+  ["red", "赤チーム"],
+  ["blue", "青チーム"],
 ];
 ---
 
@@ -72,6 +75,8 @@ const legends = [
             <div class="rp-main"></div>
           </div>
         </div>
+        <div class="rp-versus" data-r="versus" aria-hidden="true" hidden></div>
+        <div class="rp-news" data-r="news" role="status" hidden></div>
         <button type="button" class="rp-full" data-r="fullscreen" aria-label="全画面">⛶</button>
         <div class="rp-pad">
           <div class="rp-stick" data-r="stick" role="application" aria-label="自由カメラの移動"><i></i></div>
@@ -146,15 +151,17 @@ const legends = [
 
       <section class="rp-table" aria-labelledby="table-title">
         <div class="rp-table-head">
-          <h2 id="table-title">参加者と鬼</h2>
+          <h2 id="table-title">{versus ? "試合の結果と参加者" : "参加者と鬼"}</h2>
           <span class="rp-now-oni" data-r="oni"></span>
           <ul class="rp-legend" aria-label="色の意味">
             {legends.map(([kind, text]) => <li data-legend={kind} hidden><i class={`rp-${kind}`}></i>{text}</li>)}
             <li data-legend="mark-touch" hidden><i class="rp-mark-touch"></i>タッチ</li>
             <li data-legend="mark-find" hidden><i class="rp-mark-find"></i>発見</li>
+            {versus && <li><i class="rp-goal"></i>得点</li>}
             {auto && <li class="rp-watch-legend"><i class="rp-watch"></i>自動カメラが注目</li>}
           </ul>
         </div>
+        <ol class="rp-results" data-r="results" aria-label="試合の結果" hidden></ol>
         <div class="rp-scroll"><table data-r="table"></table></div>
         <p class="rp-note" data-r="note"></p>
       </section>
@@ -180,12 +187,16 @@ const legends = [
             <li>名前か「1人称」「3人称」を押すと、その人の視点になります。1〜9 のキーでも選べます (0 は全体)</li>
             <li>その人を見ているときにドラッグすると、追ったまま、まわりを回せます。「3人称」をもう一度押すと背中側に戻ります</li>
             <li>F5 で、ゲームと同じように 1人称 → 3人称 (背中側) → 3人称 (正面) と切り替わります。ページの再読み込みは Ctrl + R (Mac は ⌘ + R) を使ってください</li>
-            <li>「鬼を追う」で、いまの鬼を自動で追います。「見せ場 ›」は、次に鬼がタッチするところ{auto && "や、だれかを見つけるところ"}の 3 秒前へ移ります。再生位置の上の印が、その時刻です</li>
-            {auto && <li>はじめは「自動カメラ」です。タッチや追いかけっこなどの見せ場に合わせて、カメラが自動で切り替わります。ドラッグすると、そこから自由カメラになります。3D 表示の下の帯がカットの移り変わりで、押すとそのカットへ移ります。参加者の行の水色の線は、カメラが注目している時間です</li>}
+            {versus
+              ? <li>3D 表示の上は、会場のライトと同じ得点と、試合の時間です。顔の横の数字は、その人の得点です。「見せ場 ›」は、次に得点するところの 3 秒前へ移ります。再生位置の上の赤と青の印が、その時刻です</li>
+              : <li>「鬼を追う」で、いまの鬼を自動で追います。「見せ場 ›」は、次に鬼がタッチするところ{auto && "や、だれかを見つけるところ"}の 3 秒前へ移ります。再生位置の上の印が、その時刻です</li>}
+            {auto && <li>はじめは「自動カメラ」です。{versus ? "得点や競り合い" : "タッチや追いかけっこ"}などの見せ場に合わせて、カメラが自動で切り替わります。ドラッグすると、そこから自由カメラになります。3D 表示の下の帯がカットの移り変わりで、押すとそのカットへ移ります。参加者の行の水色の線は、カメラが注目している時間です</li>}
             {no === 1 && <li>はじめは「動画のカメラ」です。当日の動画と同じところから見られます。ドラッグすると、そこから自由カメラになります</li>}
-            {auto && <li>再生すると、角笛と、場面に合わせた曲と、鬼が見つけたときの音が鳴ります。🔊 か M で消せます。見つけた瞬間は、視線と動きから割り出した目安です</li>}
-            <li>右下は、ゲームの経過時間と、写している人の顔と、その時点の賞金 (賞金がない回は、逃げていた秒数) です。鬼のあいだは増えません。何人か写っているときは、時間の下の人が主役です。顔の赤い枠は、いま鬼の人です</li>
-            <li>「発光表示」か G で、ゲームの発光エフェクトのように、壁の向こうにいる人も枠と名前で見えます。鬼は赤い枠です</li>
+            {auto && (versus
+              ? <li>再生すると、角笛と、場面に合わせた曲と、得点したときの音が鳴ります。🔊 か M で消せます。<a href={MUSIC_PATH}>曲だけを聴く</a></li>
+              : <li>再生すると、角笛と、場面に合わせた曲と、鬼が見つけたときの音が鳴ります。🔊 か M で消せます。見つけた瞬間は、視線と動きから割り出した目安です。<a href={MUSIC_PATH}>曲だけを聴く</a></li>)}
+            {!versus && <li>右下は、ゲームの経過時間と、写している人の顔と、その時点の賞金 (賞金がない回は、逃げていた秒数) です。鬼のあいだは増えません。何人か写っているときは、時間の下の人が主役です。顔の赤い枠は、いま鬼の人です</li>}
+            <li>「発光表示」か G で、ゲームの発光エフェクトのように、壁の向こうにいる人も枠と名前で見えます。{versus ? "枠と名前は、チームの色です" : "鬼は赤い枠です"}</li>
             <li>全体のときは、ドラッグで回転、ホイールやピンチで拡大、Shift か右ボタンのドラッグで移動</li>
             {video && <li>当日の動画 (YouTube) も、同じ時刻で流れます。動画の中で止めたり飛ばしたりしても、リプレイがついていきます (4 倍以上のときは止め絵)</li>}
             <li>自由カメラ: W A S D で移動、スペースか E で上昇、Shift か Q で下降、W を素早く 2 回で速く、ホイールで速さ</li>

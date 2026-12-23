@@ -7,6 +7,9 @@ export const replayNumber = (entry: CollectionEntry<"articles">): number | undef
   return no && fs.existsSync(`public/replay/${no}/data.bin`) ? no : undefined;
 };
 
+/** 隠れ鬼ではなく、2 チームで得点を争う試合をした回 (闘技場) か */
+export const isVersus = (no: number): boolean => no === 38;
+
 /** 自動カメラのカット割り (scripts/auto-camera.mjs で作る) がある回か */
 export const hasAutoCamera = (no: number): boolean => fs.existsSync(`public/replay/${no}/camera.bin`);
 
@@ -22,3 +25,6 @@ export const REPLAY_VIDEOS: Readonly<Record<number, { youtube: string; start: nu
 export const oniLabelOf = (no: number): string => `隠れ鬼 #${no}`;
 
 export const replayPath = (no: number): string => `/kakure-oni/${no}/replay/`;
+
+/** リプレイの曲と効果音を聴くページ */
+export const MUSIC_PATH = "/kakure-oni/music/";

@@ -41,7 +41,7 @@ npm run auto-camera  # 3D リプレイのデータから、自動カメラのカ
 - `migrations/`: Cloudflare D1 (`narumincho-com`) のテーブル。いいね数 (`likes`) とアクセスログ (`access_logs`、IP アドレスは保存しない)。D1 は初めての `wrangler deploy` で自動で作られる
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
 - `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)
-- `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.mjs` が Flashback の録画から作る。`camera.bin` は自動カメラのカット割りと音を鳴らす時刻で、`scripts/auto-camera.mjs` が作る。`skins/` と `gear/` は、参加者のスキンと、防具・マントの絵。`sound/` は曲と効果音
+- `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.mjs` が Flashback の録画から作る。`camera.bin` は自動カメラのカット割りと音を鳴らす時刻で、`scripts/auto-camera.mjs` が作る。`skins/` と `gear/` は、参加者のスキンと、防具・マントの絵
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.mjs` の `sitemap` が、ビルドのたびに全ページから作る
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
@@ -66,13 +66,18 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
 - 位置と向き (`tracks.bin`) は 0.2 秒ごとに書き、あいだは読むとき (`src/replay/data.ts` の `trace`) に補完する。補完が 0.05 ブロックか 0.5 度以上ずれるところには、そのずれも書いてある。録画した本人の動きは、毎 tick 書く
 - 人に乗っている人は、録画の位置だと 0.1 秒ほど遅れて付いてくるので、`convert.mjs` の `seat` で、乗られている人の位置から決め直している
 - 鬼の時間は、記録の画像がある回 (1〜6, 8〜17) は `scripts/replay/tables.json`、ほかの回は頭にかぶったものから決める
-- ゲームの開始と終了の時刻は `scripts/replay/games.mjs`
+- ゲームの開始と終了の時刻は `scripts/replay/games.mjs` (第38回だけは `scripts/replay/arena.mjs` が録画から決める)
 - 録画の中の名前が今と違う人 (改名、サブアカウント) は、`src/data/minecraft-users.json` の `formerAccounts` か `note`、または `scripts/replay/names.mjs` の `RENAMED` で今のユーザーと結びつける
 - 画面を開いたときのカメラは、第1回が「動画のカメラ」、ほかの回が「自動カメラ」
 - 「自動カメラ」のカットの割り方とカメラの置き方は `scripts/replay/director.ts`。タッチの前後と、鬼が見つけた瞬間は必ず写し、そのあいだは追いかけ・ニアミス・しばらく写っていない人を点数で選ぶ。カメラは、カットごとに数百か所を試して、人がよく見えるところに置く
-- 曲と効果音 (第1回には無い) は、録音やゲームの音を使わず、`src/replay/music/tunes.ts` の楽譜から `src/replay/music/synth.ts` で合成している。音声ファイルは配らず、再生を始めたときにブラウザが裏 (Web Worker) で作るので、楽譜を変えたら画面で再生すれば聴ける。曲は、始まる前 `wait`、隠れる `hide`、探す `seek`、追いかけ `chase`、残り 1 分 `last`、終わったあと `after`
+- 曲と効果音 (第1回には無い) は、録音やゲームの音を使わず、`src/replay/music/` で合成している。音声ファイルは配らず、ブラウザが裏 (Web Worker) で作る。すぐ要る音はページを開いたときに、残りは再生を始めたときに作るので、楽譜を変えたら画面で再生すれば聴ける。曲は、始まる前 `wait`、隠れる `hide`、探す `seek`、追いかけ `chase`、残り 1 分 `last`、終わったあと `after`。どの曲にも同じ主題が形を変えて出てくる
+  - `tunes.ts` が楽譜、`harmony.ts` が和音の進み方から伴奏の音を決めるところ、`song.ts` が楽譜の文字を読んで楽器を鳴らすところ、`synth.ts` が楽器、`mixer.ts` が残響と仕上げ
+  - `hide` と `seek` は、`score.ts` が 2 曲を入れ替える間隔 (110 秒) と同じ長さで、1 回でちょうど終わる。`last` は 60 秒ちょうど。`chase` は 3 か所の入り口 (`action.ts` の `CHASE`) から、追いかけのたびに違うところで始まる
+  - 角笛は、Minecraft の「沈思」(Ponder) と「歌声」(Sing) を手元で測って、高さ・長さ・音色を合わせたもの。本物の音のファイルは、[Minecraft の利用ガイドライン](https://www.minecraft.net/en-us/usage-guidelines)がゲームのファイルを配り直すことを認めていないので使わない。録画に吹いた角笛が残っていれば、その種類を鳴らす
 - どの時刻にどの曲を流すかは `scripts/replay/score.ts`。角笛は、録画に残っていればその時刻、無ければゲームの開始と終了に鳴らす。発見の音は、5 秒以上見えていなかった人を鬼が画面のまんなかで見て、そのまま近づくかタッチしたときに鳴らす (視線と動きからの推測)。再生は `src/replay/sound.ts`
+- 曲と効果音だけを聴くページは `/kakure-oni/music/` (`src/pages/kakure-oni/music.astro`、動きは `src/replay/music/jukebox.ts`)。曲の題・長さ・小節の数・区切りの名前は `src/replay/music/list.ts` にあり、楽譜もここの長さで作る
 - 「見せ場」のボタンと再生位置の上の印は、鬼がタッチした時刻 (`src/replay/changes.ts`) と、`camera.bin` に入っている発見の時刻。続いているものは 1 つにまとめる
+- 第38回 (闘技場) は隠れ鬼ではなく、3 人対 3 人で、相手の陣地の穴に飛び込んで得点を争う試合。会場のライトが点いた時刻から試合の時間と得点を、革の上着の色からチームを、ライトが点く直前に穴へ落ちた人から得点した人を、`scripts/replay/arena.mjs` が読み取って `data.bin` の `versus` に入れる。画面の上の得点と結果の一覧は `src/replay/scoreboard.ts`。勝ちが決まったあとに点いたライトは、薄く出して得点には数えない
 - 右下の時間と賞金の表示は `src/replay/board.ts`、額の数え方は `src/replay/prize.ts`。1 秒逃げるごとに 1 増え、違う決まりの回 (第2・16・17回など) は `RULES` に書く。終わりの額は、必ず記録の賞金と同じになる。賞金がない回は、逃げていた秒数を出す
 - 第1回の動画のカットは、`scripts/replay/video-1.json` の `player` が主役、`with` が一緒にはっきり映っている人
 - 共有リンクは `?t=<録画の始まりからの秒数>` に、カメラを足した形 (`src/replay/link.ts`)。`cam=x,y,z,yaw,pitch` が自由カメラ、`all=…` が全体、`player=<名前>&mode=fp` が人の視点、`chase=1` が鬼を追う、何も無ければ自動カメラ。座標はゲームの中と同じ。前からある `#t=<秒数>` も読める

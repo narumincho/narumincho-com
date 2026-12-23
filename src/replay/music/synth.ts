@@ -7,29 +7,22 @@ const STEP = 32;
 
 export type Wave = Float32Array<ArrayBuffer>;
 export type Sides = [Wave, Wave];
-/** 音の高さのある楽器。高さ [Hz], 長さ [秒], 強さ 0〜1 から波形を作る */
-type Instrument = (f: number, length: number, power: number) => Wave;
-type Drum = (power: number) => Wave;
+/** 音の高さのある楽器。高さ [Hz], 長さ [秒], 強さ 0〜1 から波形を作る。from があれば、その高さから息や弓を切らずになめらかに移る */
+export type Instrument = (f: number, length: number, power: number, from?: number) => Wave;
+export type Drum = (power: number) => Wave;
 
 /** 毎回同じ曲になるように、決まった並びの乱数を使う */
 let seed = 1;
 export const reseed = (n: number) => { seed = n; };
-const random = () => {
+export const random = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 };
 const noise = () => random() * 2 - 1;
 
-const NAMES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-/** 音名 (D4, Eb4, F#4) → MIDI の番号 */
-export const midi = (name: string) => {
-  const m = name.match(/^([A-G])([#b]?)(\d)$/);
-  if (!m) throw new Error(`音名ではありません: ${name}`);
-  return NAMES[m[1]!]! + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + (Number(m[3]) + 1) * 12;
-};
 export const hertz = (note: number) => 440 * 2 ** ((note - 69) / 12);
 
-const samples = (seconds: number) => Math.max(1, Math.round(seconds * RATE));
+export const samples = (seconds: number) => Math.max(1, Math.round(seconds * RATE));
 const exp = (t: number, half: number) => 2 ** (-t / half);
 /** half 秒ごとに半分になる値。呼ぶたびに 1 標本進む */
 const decay = (half: number) => {
@@ -43,6 +36,12 @@ const gate = (t: number, length: number, attack: number, release: number) => {
   if (t < length) return up;
   const rest = 1 - (t - length) / release;
   return rest > 0 ? up * rest * rest : 0;
+};
+
+/** 前の音 from から f へ移るときの、高さの割合。だんだん 1 になる */
+const slide = (f: number, from: number | undefined) => {
+  const bend = from ? Math.log2(from / f) : 0;
+  return (t: number) => (bend ? 2 ** (bend * exp(t, 0.022)) : 1);
 };
 
 const SIZE = 4096;
@@ -60,7 +59,7 @@ const SINE = cycle([1]);
 const sine = (x: number) => look(SINE, x);
 
 /** 2 次のフィルター (RBJ)。cutoff は時刻によって変えられる */
-const biquad = (type: "low" | "high" | "band", cutoff: number, q = 0.707) => {
+export const biquad = (type: "low" | "high" | "band", cutoff: number, q = 0.707) => {
   // 数の配列に入れておくと、変数に入れるより速い
   const s = new Float64Array(9);
   let last = -1;
@@ -122,13 +121,25 @@ const marimba: Instrument = (f, _length, power) => {
   return render(size * 5, (t) => power * Math.min(1, t / 0.002) * (sine(f * t) * a() + 0.28 * sine(f * 3.94 * t) * b() + 0.1 * sine(f * 9.2 * t) * c()) * 0.75);
 };
 
+/** list は [高さの割合, 大きさ, 響く長さの割合]。size は 440 Hz で音が半分になるまでの長さ [秒] */
+const struck = (list: [number, number, number][], size: number): Instrument => (f, length, power) => {
+  const half = size * (440 / f) ** 0.5;
+  const parts = list.filter(([r]) => f * r < 16000).map(([r, a, h], i) => ({ f: f * r, a: a * (i ? 0.5 + power * 0.7 : 1), fall: decay(half * h) }));
+  return render(Math.min(half * 8, length + 1.6), (t) => {
+    let v = 0;
+    for (const e of parts) v += e.a * sine(e.f * t) * e.fall();
+    return v * power * Math.min(1, t / 0.0012) * gate(t, length, 0, 1.6);
+  });
+};
+
 /** 倍音の強さを決めて鳴らす、息の楽器 */
-const reed = ({ harmonics, breath, attack = 0.04 }: { harmonics: number[]; breath: number; attack?: number }): Instrument => (f, length, power) => {
+const reed = ({ harmonics, breath, attack = 0.04 }: { harmonics: number[]; breath: number; attack?: number }): Instrument => (f, length, power, from) => {
   const air = biquad("band", Math.min(9000, f * 3), 0.8);
   const wave = cycle(harmonics.filter((_, k) => f * (k + 1) < 12000));
+  const [bend, scoop] = [slide(f, from), from ? 0 : 0.02];
   let [phase, speed] = [0, 0];
   return render(length + 0.12, (t, i) => {
-    if (i % STEP === 0) speed = (f * (1 + 0.003 * Math.min(1, Math.max(0, t - 0.25) * 3) * sine(5.2 * t) - 0.02 * exp(t, 0.018))) / RATE;
+    if (i % STEP === 0) speed = (f * (1 + 0.003 * Math.min(1, Math.max(0, t - 0.25) * 3) * sine(5.2 * t) - scoop * exp(t, 0.018)) * bend(t)) / RATE;
     phase += speed;
     return power * gate(t, length, attack, 0.12) * (look(wave, phase) + air(noise()) * breath);
   });
@@ -136,48 +147,44 @@ const reed = ({ harmonics, breath, attack = 0.04 }: { harmonics: number[]; breat
 
 const SHAKUHACHI = cycle([0.62, 0.2, 0.09]);
 /** 尺八。下からしゃくり上げて、息の音が混ざる */
-const shakuhachi: Instrument = (f, length, power) => {
+const shakuhachi: Instrument = (f, length, power, from) => {
   const [air, hiss, puff] = [biquad("band", f * 2, 1.5), biquad("band", 4200, 0.7), decay(0.03)];
+  const [bend, scoop, attack] = from ? [slide(f, from), 0, 0.05] : [slide(f, from), 0.055, 0.09];
   let [phase, speed, shake] = [0, 0, 1];
   return render(length + 0.25, (t, i) => {
     if (i % STEP === 0) {
       const deep = Math.min(1, Math.max(0, t - 0.35) * 1.4);
       const wave = sine(4.6 * t);
-      speed = (f * (1 + 0.009 * deep * wave - 0.055 * exp(t, 0.035))) / RATE;
+      speed = (f * (1 + 0.009 * deep * wave - scoop * exp(t, 0.035)) * bend(t)) / RATE;
       shake = 1 - 0.12 * deep * (0.5 + 0.5 * wave);
     }
     phase += speed;
     const wind = noise();
-    return power * gate(t, length, 0.09, 0.25) * shake * (look(SHAKUHACHI, phase) + air(wind) * 0.32 + hiss(wind) * (0.05 + 0.3 * puff()));
+    return power * gate(t, length, attack, 0.25) * shake * (look(SHAKUHACHI, phase) + air(wind) * 0.32 + hiss(wind) * (0.05 + (from ? 0.06 : 0.3) * puff()));
   });
 };
 const FLUTE = cycle([0.6, 0.24, 0.08]);
-const flute: Instrument = (f, length, power) => {
+const flute: Instrument = (f, length, power, from) => {
   const air = biquad("band", f * 2, 1);
+  const [bend, scoop] = [slide(f, from), from ? 0 : 0.02];
   let [phase, speed] = [0, 0];
   return render(length + 0.1, (t, i) => {
-    if (i % STEP === 0) speed = (f * (1 + 0.005 * Math.min(1, Math.max(0, t - 0.2) * 3) * sine(5.4 * t) - 0.02 * exp(t, 0.012))) / RATE;
+    if (i % STEP === 0) speed = (f * (1 + 0.005 * Math.min(1, Math.max(0, t - 0.2) * 3) * sine(5.4 * t) - scoop * exp(t, 0.012)) * bend(t)) / RATE;
     phase += speed;
     return power * gate(t, length, 0.03, 0.1) * (look(FLUTE, phase) + air(noise()) * 0.14);
   });
 };
 
-/** 弦楽器や金管の合奏。少しずつ高さのずれたのこぎり波を重ねる */
-const ensemble = ({ voices, spread, attack, release, low, high, swell, fall = 0 }: Record<"voices" | "spread" | "attack" | "release" | "low" | "high" | "swell", number> & { fall?: number }): Instrument => (f, length, power) => {
+/** 少しずつ高さのずれたのこぎり波を重ねて、大勢で弾いているように聞かせる */
+const crowd = (f: number, voices: number, spread: number, from?: number) => {
   const list = Array.from({ length: voices }, (_, i) => ({ f: f * 2 ** ((((i / (voices - 1)) * 2 - 1) * spread) / 1200), rate: 4.6 + random(), at: random() }));
   const phases = Float64Array.from(list, random);
   const speeds = new Float64Array(voices);
-  const filter = biquad("low", low, 0.8);
-  const thin = biquad("high", f * 0.7, 0.7);
-  const size = (power * 0.5) / voices ** 0.7;
-  const top = high * (0.4 + 0.6 * power) - low;
-  const falling = fall ? decay(fall) : undefined;
-  let cutoff = low;
-  return render(length + release, (t, i) => {
+  const bend = slide(f, from);
+  return (t: number, i: number) => {
     if (i % STEP === 0) {
-      const deep = 0.0022 * Math.min(1, t * 2);
-      for (const [k, e] of list.entries()) speeds[k] = (e.f * (1 + deep * sine(e.rate * t + e.at))) / RATE;
-      cutoff = low + top * Math.min(1, t / swell) * (fall && t > swell ? exp(t - swell, fall) : 1);
+      const [deep, b] = [0.0022 * Math.min(1, t * 2), bend(t)];
+      for (const [k, e] of list.entries()) speeds[k] = (e.f * b * (1 + deep * sine(e.rate * t + e.at))) / RATE;
     }
     let v = 0;
     for (let k = 0; k < voices; k++) {
@@ -190,8 +197,39 @@ const ensemble = ({ voices, spread, attack, release, low, high, swell, fall = 0 
       if (p < d) v += (1 - p / d) ** 2;
       else if (p > 1 - d) v -= ((p - 1) / d + 1) ** 2;
     }
-    const shape = gate(t, length, attack, release) * (falling ? 0.25 + 0.75 * falling() : 1);
-    return thin(filter(v * shape * size, cutoff));
+    return v;
+  };
+};
+/** 弦楽器や金管の合奏。body は胴の響きの強さ、tremolo は弓を細かく返す速さ */
+const ensemble = ({ voices, spread, attack, release, low, high, swell, fall = 0, body = 0, tremolo = 0 }: Record<"voices" | "spread" | "attack" | "release" | "low" | "high" | "swell", number> & { fall?: number; body?: number; tremolo?: number }): Instrument => (f, length, power, from) => {
+  const saws = crowd(f, voices, spread, from);
+  const filter = biquad("low", low, 0.8);
+  const thin = biquad("high", f * 0.7, 0.7);
+  const [box, bridge] = [biquad("band", 480, 1.1), biquad("band", 2700, 1)];
+  const size = (power * 0.5) / voices ** 0.7;
+  const top = high * (0.4 + 0.6 * power) - low;
+  const falling = fall ? decay(fall) : undefined;
+  const rate = tremolo * (0.9 + random() * 0.2);
+  const start = from ? Math.min(attack, 0.06) : attack;
+  let [cutoff, shake] = [low, 1];
+  return render(length + release, (t, i) => {
+    if (i % STEP === 0) {
+      const open = from ? 0.6 + 0.4 * Math.min(1, t / swell) : Math.min(1, t / swell);
+      cutoff = low + top * open * (fall && t > swell ? exp(t - swell, fall) : 1);
+      if (tremolo) shake = 0.55 + 0.45 * sine(rate * t);
+    }
+    const shape = gate(t, length, start, release) * shake * (falling ? 0.25 + 0.75 * falling() : 1);
+    const v = thin(filter(saws(t, i) * shape * size, cutoff));
+    return body ? v + (box(v) * 0.7 + bridge(v)) * body : v;
+  });
+};
+/** 口を閉じぎみにした合唱。声の響きやすい高さだけを通す */
+const choir: Instrument = (f, length, power, from) => {
+  const saws = crowd(f, 5, 20, from);
+  const [a, b, c] = [biquad("band", 430, 3.5), biquad("band", 820, 5), biquad("band", 2600, 6)];
+  return render(length + 0.7, (t, i) => {
+    const v = saws(t, i) * gate(t, length, from ? 0.12 : 0.35, 0.7) * power * 0.4;
+    return a(v) + b(v) * 0.6 + c(v) * 0.12;
   });
 };
 
@@ -205,11 +243,17 @@ export const instruments = {
   bassoon: reed({ harmonics: [0.3, 0.42, 0.4, 0.22, 0.12, 0.1, 0.06, 0.04, 0.03], breath: 0.04, attack: 0.025 }),
   shakuhachi,
   flute,
-  strings: ensemble({ voices: 6, spread: 14, attack: 0.14, release: 0.35, low: 700, high: 3200, swell: 0.3 }),
-  pad: ensemble({ voices: 6, spread: 18, attack: 0.5, release: 0.9, low: 400, high: 1300, swell: 0.9 }),
-  spiccato: ensemble({ voices: 4, spread: 12, attack: 0.006, release: 0.07, low: 900, high: 4200, swell: 0.012, fall: 0.09 }),
+  strings: ensemble({ voices: 5, spread: 14, attack: 0.12, release: 0.35, low: 700, high: 3400, swell: 0.3, body: 0.35 }),
+  cello: ensemble({ voices: 4, spread: 10, attack: 0.09, release: 0.25, low: 420, high: 2200, swell: 0.2, body: 0.5 }),
+  tremolo: ensemble({ voices: 5, spread: 18, attack: 0.4, release: 0.5, low: 900, high: 3600, swell: 0.8, tremolo: 8.5, body: 0.3 }),
+  pad: ensemble({ voices: 5, spread: 18, attack: 0.5, release: 0.9, low: 400, high: 1300, swell: 0.9 }),
+  spiccato: ensemble({ voices: 4, spread: 12, attack: 0.006, release: 0.07, low: 900, high: 4200, swell: 0.012, fall: 0.09, body: 0.4 }),
   brass: ensemble({ voices: 4, spread: 8, attack: 0.03, release: 0.12, low: 380, high: 3000, swell: 0.07 }),
   stab: ensemble({ voices: 6, spread: 16, attack: 0.004, release: 0.18, low: 700, high: 6000, swell: 0.015, fall: 0.14 }),
+  choir,
+  /** 鉄琴 */
+  bell: struck([[1, 0.6, 1], [2.76, 0.22, 0.35], [5.4, 0.12, 0.14], [8.93, 0.05, 0.06]], 0.42),
+  timpani: struck([[1, 0.8, 1], [1.5, 0.4, 0.8], [1.98, 0.25, 0.6], [2.44, 0.15, 0.4], [0.62, 0.3, 0.12]], 0.13),
 } satisfies Record<string, Instrument>;
 
 // ---------- 打楽器
@@ -243,6 +287,8 @@ const both = (...list: Drum[]): Drum => (power) => {
 };
 export const drums = {
   taiko: drum(62, 1.1, 0.16, 520, 1.6),
+  /** 大太鼓 */
+  odaiko: drum(46, 0.9, 0.3, 380, 1.3),
   tom: drum(118, 0.8, 0.09, 900, 1.2),
   shime: both(drum(330, 0.25, 0.028, 3500, 0.9), tones([[660, 0.2], [990, 0.1]], 0.02)),
   kick: drum(50, 2.6, 0.07, 1500, 0.7),
@@ -267,191 +313,56 @@ export const drums = {
   },
 } satisfies Record<string, Drum>;
 
+/** 息をのむ一撃の、金属がきしむような高い音。下からはね上がって、すぐに消える */
+export const sting = (f: number, power: number): Wave => {
+  const [bright, fall] = [decay(0.07), decay(0.1)];
+  let [phase, speed] = [0, 0];
+  return render(1, (t, i) => {
+    if (i % 8 === 0) speed = (f * 2 ** (-0.5 * exp(t, 0.009)) * (1 + 0.006 * sine(27 * t))) / RATE;
+    phase += speed;
+    const edge = sine(phase * 1.504) * (0.12 + 0.55 * bright());
+    return power * Math.min(1, t / 0.0015) * (t < 0.13 ? 1 : fall()) * (sine(phase + edge) + 0.4 * sine(phase * 2.003 + edge * 1.3)) * 0.6;
+  });
+};
+
+interface Blow {
+  at: number;
+  length: number;
+  f: number;
+  /** 吹き始めの高さ */
+  from: number;
+  /** 倍音の強さ [dB]。低いほうから。書いていない高いところは、なだらかに弱くなる */
+  tone: readonly number[];
+  /** 吹き始めと、そのあと下がったところの大きさ [dB] */
+  level: readonly [number, number];
+  /** 混ざる息の量 */
+  air?: number;
+}
 /**
- * 角笛。calls は [始まり, 長さ, 音の高さ (Hz), 次に上がり下がりする高さ?] の一覧。
- * 吹き始めは低くこもり、息が入るにつれて倍音が増える
+ * ヤギの角笛。高さは揺れずにまっすぐ伸び、ぷつっと止まる。
+ * 高さ・長さ・音色は、Minecraft の角笛を手元で測った値に合わせている (音のファイルは配れないので、計算で作る)
  */
-export const horn = (seconds: number, calls: [number, number, number, number?][]): Wave => {
+export const horn = (seconds: number, list: readonly Blow[]): Wave => {
   const out = new Float32Array(samples(seconds));
-  for (const [start, length, f0, f1 = f0] of calls) {
-    for (const detune of [0.9988, 1.0012]) {
-      const breath = biquad("band", 900, 0.6);
-      const puff = decay(0.04);
-      const weights = new Float64Array(23);
-      let [phase, speed, count] = [random(), 0, 0];
-      const wave = render(length + 0.5, (t, i) => {
-        const level = Math.min(1, t / 0.09) * (0.72 + 0.28 * sine(Math.min(1, t / length) / 2)) * gate(t, length, 0, 0.5);
-        if (i % STEP === 0) {
-          const up = 1 / (1 + Math.exp(-(t - length * 0.22) / 0.035));
-          const f = (f0 + (f1 - f0) * up) * detune * (1 - 0.06 * exp(t, 0.05) + 0.004 * sine(4.8 * t) * Math.min(1, t));
-          speed = f / RATE;
-          const bright = 1.75 - 0.75 * level * Math.min(1, t / 0.35);
-          count = Math.min(22, Math.floor(7000 / f));
-          for (let k = 1; k <= count; k++) {
-            // 筒の響きやすいところ (450 Hz と 1300 Hz のあたり) を強める
-            const body = 0.45 + Math.exp(-(((k * f - 450) / 320) ** 2)) + 0.55 * Math.exp(-(((k * f - 1300) / 420) ** 2));
-            weights[k] = body / k ** bright;
-          }
-        }
-        phase += speed;
-        let v = 0;
-        for (let k = 1; k <= count; k++) v += weights[k]! * sine(k * phase + (k * k * 0.3) / TAU);
-        return level * (v * 0.3 + breath(noise()) * (0.05 + 0.25 * puff()));
-      });
-      const at = samples(start);
-      for (let i = 0; i < wave.length && at + i < out.length; i++) out[at + i]! += wave[i]!;
-    }
-  }
-  return out;
-};
-
-// ---------- 混ぜる
-/** 残響 (Freeverb の形) の、左右どちらか。spread だけ長さを変えると、左右に広がって聞こえる */
-const reverb = (input: Wave, room: number, damp: number, spread: number): Wave => {
-  const out = new Float32Array(input.length);
-  for (const n of [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617]) {
-    const line = new Float32Array(n + spread);
-    let [k, low] = [0, 0];
-    for (let i = 0; i < out.length; i++) {
-      const y = line[k]!;
-      low = y * (1 - damp) + low * damp;
-      line[k] = input[i]! * 0.03 + low * room;
-      if (++k === line.length) k = 0;
-      out[i]! += y;
-    }
-  }
-  for (const n of [556, 441, 341, 225]) {
-    const line = new Float32Array(n + spread);
-    let k = 0;
-    for (let i = 0; i < out.length; i++) {
-      const [x, y] = [out[i]!, line[k]!];
-      line[k] = x + y * 0.5;
-      if (++k === line.length) k = 0;
-      out[i] = y - x;
-    }
-  }
-  return out;
-};
-/** 繰り返す曲で、始まりに残しておく前の周の響き [秒] */
-const TAIL = 4;
-
-/** 録音の卓。loop なら、終わりからはみ出した響きを始まりへ回して、切れ目なく繰り返せるようにする */
-export class Mixer {
-  readonly #length: number;
-  readonly #loop: boolean;
-  readonly #dry: Sides;
-  readonly #send: Wave;
-  constructor(seconds: number, loop: boolean) {
-    this.#length = samples(seconds);
-    this.#loop = loop;
-    this.#dry = [new Float32Array(this.#length), new Float32Array(this.#length)];
-    this.#send = new Float32Array(this.#length);
-  }
-  /** at は始まり [秒]、pan は -1 (左) 〜 1 (右)、wet は残響へ送る量 */
-  add(wave: Wave, at: number, gain: number, pan = 0, wet = 0.2) {
-    const n = this.#length;
-    const [left, right] = this.#dry;
-    const send = this.#send;
-    const [l, r, w] = [Math.cos(((pan + 1) * Math.PI) / 4) * gain, Math.sin(((pan + 1) * Math.PI) / 4) * gain, gain * wet];
-    let k = Math.round(at * RATE);
-    if (this.#loop) k = ((k % n) + n) % n;
-    for (let i = Math.max(0, -k); i < wave.length; ) {
-      const end = Math.min(wave.length, n - k);
-      for (; i < end; i++) {
-        const v = wave[i]!;
-        left[k + i]! += v * l;
-        right[k + i]! += v * r;
-        send[k + i]! += v * w;
+  for (const { at, length, f, from, tone, level, air = 0.012 } of list) {
+    const last = tone.at(-1)!;
+    const gains = Array.from({ length: Math.min(48, Math.floor(11000 / f)) }, (_, k) => 10 ** ((tone[k] ?? last - (k - tone.length) * 0.8) / 20));
+    const size = Math.hypot(...gains);
+    const table = Float64Array.from({ length: SIZE + 1 }, (_, i) => gains.reduce((v, a, k) => v + (a / size) * Math.sin((TAU * (k + 1) * i) / SIZE + k * k * 0.7), 0));
+    const [breath, puff] = [biquad("band", 1500, 0.4), decay(0.05)];
+    const [first, rest] = level.map((v) => 10 ** (v / 20)) as [number, number];
+    const bend = Math.log2(from / f);
+    let [phase, speed, loud] = [0, 0, 0];
+    const wave = render(length + 0.012, (t, i) => {
+      if (i % STEP === 0) {
+        speed = (f * 2 ** (bend * exp(t, 0.03)) * (1 + 0.0004 * sine(3.1 * t))) / RATE;
+        loud = rest + (first - rest) * exp(t, 0.07);
       }
-      if (!this.#loop) return;
-      k -= n;
-    }
-  }
-  /** 残響をかけて、左右の波形にする */
-  finish({ room = 0.84, damp = 0.35, drive = 1 } = {}): Sides {
-    const before = this.#loop ? samples(TAIL) : 0;
-    const input = new Float32Array(before + this.#length);
-    input.set(this.#send.subarray(this.#length - before));
-    input.set(this.#send, before);
-    const side = (dry: Wave, spread: number) => {
-      const wet = reverb(input, room, damp, spread);
-      const cut = biquad("high", 32);
-      for (let i = 0; i < before; i++) cut(dry[this.#length - before + i]! + wet[i]!);
-      return dry.map((v, i) => Math.tanh(cut(v + wet[before + i]!) * drive));
-    };
-    return [side(this.#dry[0], 0), side(this.#dry[1], 23)];
-  }
-}
-
-/** 強さの段階の数。同じ高さ・長さ・強さの音は、1 度だけ作って使い回す */
-const LEVELS = 8;
-interface Part {
-  /** 始まる小節 */
-  from?: number;
-  gain?: number;
-  pan?: number;
-  wet?: number;
-}
-
-/** 曲を書くための台。長さの単位は拍 */
-export class Song {
-  readonly #beat: number;
-  readonly #swing: number;
-  readonly #made = new Map<string, Wave>();
-  readonly mixer: Mixer;
-  constructor({ tempo, bars, swing = 0 }: { tempo: number; bars: number; swing?: number }) {
-    this.#beat = 60 / tempo;
-    this.#swing = swing;
-    this.mixer = new Mixer(bars * 4 * this.#beat, true);
-  }
-  /** 拍 → 秒。swing は、8 分音符の裏をどれだけ遅らせるか */
-  time(beat: number) {
-    const f = beat - Math.floor(beat);
-    const s = this.#swing;
-    return (Math.floor(beat) + (f < 0.5 ? f * (1 + s) : 0.5 * (1 + s) + (f - 0.5) * (1 - s))) * this.#beat;
-  }
-  /** 強さを段階に分けて音を作り、残りは音量で合わせる */
-  #add(key: string, power: number, make: Drum, at: number, gain: number, pan: number, wet: number) {
-    const level = Math.max(1, Math.round(power * LEVELS)) / LEVELS;
-    const name = `${key} ${level}`;
-    const wave = this.#made.get(name) ?? make(level);
-    this.#made.set(name, wave);
-    this.mixer.add(wave, at, (gain * power) / level, pan, wet);
-  }
-  /**
-   * 音を並べる。1 つの区切りが unit 拍で、_ は前の音を伸ばし、- は休み、+ は重ね、! は強く、, は弱く。
-   * bars は小節ごとの文字、shift は高さのずれ [半音]、wide は重ねた音の左右の広がり
-   */
-  play(instrument: keyof typeof instruments, bars: string[], { from = 0, unit = 0.5, gain = 0.3, pan = 0, wet = 0.2, power = 0.7, legato = 0.95, shift = 0, wide = 0 }: Part & { unit?: number; power?: number; legato?: number; shift?: number; wide?: number }) {
-    const make = instruments[instrument];
-    bars.forEach((text, n) => {
-      const tokens = text.split(/\s+/).filter(Boolean);
-      if (tokens.length * unit !== 4) throw new Error(`${instrument} の ${from + n + 1} 小節目の長さが違います: ${text}`);
-      tokens.forEach((token, i) => {
-        if (token === "-" || token === "_") return;
-        let last = i + 1;
-        while (tokens[last] === "_") last++;
-        const start = this.time((from + n) * 4 + i * unit) + (random() - 0.5) * 0.008;
-        const length = (last - i) * unit * this.#beat * legato;
-        const strong = Math.min(1, power * (token.endsWith("!") ? 1.3 : token.endsWith(",") ? 0.6 : 1) * (0.94 + random() * 0.12));
-        const notes = token.replace(/[!,]$/, "").split("+");
-        notes.forEach((name, k) => {
-          const note = midi(name) + shift;
-          const place = pan + (notes.length > 1 ? (k / (notes.length - 1) - 0.5) * wide : 0);
-          this.#add(`${instrument} ${note} ${length}`, strong, (level) => make(hertz(note), length, level), start, gain, place, wet);
-        });
-      });
+      phase += speed;
+      return loud * gate(t, length, 0.02, 0.012) * (look(table, phase) + breath(noise()) * (air + 0.6 * puff()));
     });
+    const start = samples(at);
+    for (let i = 0; i < wave.length && start + i < out.length; i++) out[start + i]! += wave[i]!;
   }
-  /** 打楽器。x 強, o 中, . 弱, - 休み */
-  beatOn(name: keyof typeof drums, bars: string[], { from = 0, gain = 0.3, pan = 0, wet = 0.15 }: Part) {
-    bars.forEach((text, n) => {
-      const hits = text.replace(/\s+/g, "");
-      [...hits].forEach((c, i) => {
-        const power = { x: 1, o: 0.65, ".": 0.35 }[c];
-        if (power === undefined) return;
-        this.#add(name, power * (0.93 + random() * 0.14), drums[name], this.time((from + n + i / hits.length) * 4) + (random() - 0.5) * 0.005, gain, pan, wet);
-      });
-    });
-  }
-}
+  return out;
+};

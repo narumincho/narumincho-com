@@ -193,6 +193,10 @@
   background: #d3202f;
 }
 
+.rp-tag:is(.is-red, .is-blue) {
+  background: color-mix(in srgb, var(--team) 80%, #0a0e18);
+}
+
 .rp .rp-full {
   position: absolute;
   top: 10px;
@@ -332,6 +336,272 @@
   font-size: 0.82em;
 }
 
+/* 2 チームの試合の得点。会場のレッドストーンランプと同じように、1 点ずつ点く */
+.rp {
+  --red: #e5484d;
+  --blue: #4a7dff;
+}
+
+.rp-stage {
+  --versus: clamp(10px, 1.7cqw, 18px);
+}
+
+.is-red {
+  --team: var(--red);
+}
+
+.is-blue {
+  --team: var(--blue);
+}
+
+.rp-versus {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 0.7em;
+  background: #0a0e18d1;
+  color: #fff;
+  font-size: var(--versus);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.rp-versus-team {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.5em 0.9em;
+  box-shadow: inset 0.35em 0 var(--team);
+}
+
+.rp-versus-team.is-blue {
+  flex-direction: row-reverse;
+  box-shadow: inset -0.35em 0 var(--team);
+}
+
+.rp-versus-team > div {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0.35em 0.8em;
+}
+
+.rp-versus-name {
+  font-weight: 700;
+}
+
+.rp-versus-team.is-blue .rp-versus-name {
+  order: 1;
+  text-align: right;
+}
+
+.rp-versus-score {
+  min-width: 0.75em;
+  font-size: 3em;
+  line-height: 1;
+  text-align: center;
+}
+
+.rp-versus-team.is-winner {
+  background: color-mix(in srgb, var(--team) 45%, transparent);
+}
+
+.rp-lamps {
+  display: flex;
+  gap: 0.25em;
+}
+
+.is-blue > .rp-lamps,
+.is-blue > div > .rp-lamps {
+  flex-direction: row-reverse;
+}
+
+.rp-lamps i {
+  width: 1.35em;
+  height: 1.35em;
+  border: 0.14em solid #2a160c;
+  border-radius: 0.2em;
+  background: #5b3822;
+}
+
+.rp-lamps .is-on {
+  border-color: #a85a1c;
+  background: radial-gradient(#fff6cf 10%, #ffcf6b 60%, #e8953a);
+  box-shadow: 0 0 0.6em #ffb84d;
+}
+
+.rp-lamps .is-late {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.rp-versus-members {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 0.7em;
+}
+
+.is-blue .rp-versus-members {
+  order: 2;
+  flex-direction: row-reverse;
+}
+
+.rp-versus-members > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.88em;
+}
+
+/* 長い名前は途中まで */
+.rp-versus-members > span > span {
+  overflow: hidden;
+  max-width: 7.6em;
+  text-overflow: ellipsis;
+}
+
+.rp-versus-members .rp-face {
+  flex: none;
+  font-size: 1.35em;
+}
+
+.rp-versus-members b {
+  color: #ffcf6b;
+}
+
+.rp-versus-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.6em;
+  padding: 0 0.6em;
+  background: #00000059;
+}
+
+.rp-versus-clock small {
+  color: #cbd5e1;
+  font-size: 0.88em;
+}
+
+.rp-versus-clock b {
+  font-size: 1.9em;
+}
+
+/* カメラの名前と知らせは、得点の下に置く */
+.has-versus :is(.rp-hud, .rp-news) {
+  top: calc(var(--versus) * 5 + 18px);
+}
+
+.rp-news {
+  position: absolute;
+  right: 10px;
+  left: 10px;
+  display: flex;
+  justify-content: center;
+  font-size: calc(var(--versus) * 1.15);
+  pointer-events: none;
+}
+
+.rp-news-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.55em 1.1em 0.55em 0.8em;
+  border-radius: 0.6em;
+  background: color-mix(in srgb, var(--team) 72%, #0a0e18);
+  color: #fff;
+  line-height: 1.3;
+  box-shadow: 0 0.3em 1.2em #0009;
+  animation: rp-news 0.35s cubic-bezier(0.2, 1.5, 0.5, 1);
+}
+
+.rp-news-card .rp-face {
+  flex: none;
+  font-size: 2.1em;
+}
+
+.rp-news-card > span {
+  display: grid;
+}
+
+.rp-news-card b {
+  font-size: 1.25em;
+}
+
+.rp-news-card.is-win {
+  padding: 0.8em 1.5em 0.8em 1.2em;
+  outline: 0.18em solid #ffcf6b;
+}
+
+.rp-news-card.is-win b {
+  font-size: 1.8em;
+}
+
+@keyframes rp-news {
+  from {
+    opacity: 0;
+    transform: translateY(-0.8em) scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-news-card {
+    animation: none;
+  }
+}
+
+/* 狭いところでは、名前を省いて顔だけにする */
+@container (max-width: 1200px) {
+  .rp-versus-members > span > span {
+    display: none;
+  }
+}
+
+@container (max-width: 560px) {
+  /* 右上の全画面のボタンに重ならない幅に収める */
+  :is(.rp-versus, .rp-hud, .rp-news) {
+    --versus: min(11px, calc((100cqw - 66px) / 28));
+  }
+
+  .rp-versus {
+    left: 8px;
+    transform: none;
+  }
+
+  .rp-versus-team {
+    gap: 0.5em;
+    padding: 0.5em 0.6em;
+  }
+
+  .rp-versus-team > div {
+    grid-template-columns: auto;
+  }
+
+  .rp-versus-name {
+    display: none;
+  }
+
+  .rp-versus-score {
+    font-size: 2.4em;
+  }
+
+  .rp-versus-clock {
+    min-width: 5em;
+    padding: 0 0.4em;
+  }
+
+  .has-versus .rp-news {
+    margin-top: 34px;
+  }
+}
+
 .rp-acorn {
   width: 1.2em;
   height: 1.3em;
@@ -439,16 +709,22 @@
 }
 
 .rp-mark-touch,
-.rp-mark-find {
+.rp-mark-find,
+.rp-mark-red,
+.rp-mark-blue {
   border-radius: 1px;
   background: #ff5a68;
+}
+
+.rp-mark-blue {
+  background: #6d97ff;
 }
 
 .rp-mark-find {
   background: #facc15;
 }
 
-.rp-marks :is(.rp-mark-touch, .rp-mark-find) {
+.rp-marks :is(.rp-mark-touch, .rp-mark-find, .rp-mark-red, .rp-mark-blue) {
   width: 3px;
   margin-left: -1.5px;
 }
@@ -500,6 +776,21 @@
 
 .rp-jumps {
   display: contents;
+}
+
+.rp-match-jumps > span {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.rp .rp-match-jumps button {
+  min-width: 38px;
+  box-shadow: inset 0 -3px var(--team);
+}
+
+.rp .rp-match-jumps .is-now {
+  border-color: var(--accent-cyan);
+  background: #38bdf826;
 }
 
 .rp-clock,
@@ -695,6 +986,69 @@
   vertical-align: -1px;
 }
 
+/* 試合ごとの結果 */
+.rp-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+  list-style: none;
+}
+
+.rp .rp-results button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.rp .rp-results .is-now button {
+  border-color: var(--accent-cyan);
+}
+
+.rp-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+
+.rp-result-head small {
+  color: var(--text-secondary);
+}
+
+.rp-result-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  box-shadow: inset 3px 0 var(--team);
+}
+
+.rp-result-team.is-winner {
+  background: color-mix(in srgb, var(--team) 28%, transparent);
+}
+
+.rp-result-team .rp-lamps {
+  flex-direction: row;
+  margin-left: auto;
+  font-size: 9px;
+}
+
+.rp-result-team > b {
+  min-width: 0.7em;
+  font-size: 1.05rem;
+  text-align: right;
+}
+
+.rp-result-members {
+  display: flex;
+  gap: 4px;
+}
+
 .rp-scroll {
   overflow-x: auto;
   border: 1px solid var(--border-color);
@@ -854,6 +1208,29 @@
 
 .rp-exit {
   background: #64748b;
+}
+
+.rp-red {
+  background: var(--red);
+}
+
+.rp-blue {
+  background: var(--blue);
+}
+
+/* 得点したとき。会場のライトの色 */
+.rp-goal {
+  background: #ffcf6b;
+}
+
+.rp-lane .rp-goal {
+  position: absolute;
+  top: 7px;
+  width: 5px;
+  height: 12px;
+  margin-left: -2.5px;
+  border: 1px solid #0a0e18;
+  border-radius: 2px;
 }
 
 .rp-task {

@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import sharp from "sharp";
+import { inArena, matchTeams, readMatches, uniformOf } from "./arena.mjs";
 import { Atlas, CELL, decode, PAD, PER } from "./atlas.mjs";
 import { Blocks } from "./blocks.mjs";
 import { Reader } from "./buffer.mjs";
@@ -167,7 +168,8 @@ async function convert(no) {
   let mc;
   const rec = readFlashback(session.file, (version) => (mc = loadMinecraft(version, CACHE)).ids);
   const { states, lang, asset } = mc;
-  const games = info.games.map((g) => ({ ...g, end: Math.min(g.end ?? rec.ticks, rec.ticks) }));
+  const matches = info.arena ? readMatches(rec, states) : [];
+  const games = [...info.games, ...matches.map(({ start, end }, i) => ({ start, end, label: `${i + 1} 試合目` }))].map((g) => ({ ...g, end: Math.min(g.end ?? rec.ticks, rec.ticks) }));
   const last = games.at(-1)?.end ?? rec.ticks;
   const ticks = Math.min(rec.ticks, last + TAIL);
   const playing = (t) => games.length === 0 || games.some((g) => t >= g.start && t <= g.end);
@@ -218,6 +220,11 @@ async function convert(no) {
     p.oni = info.marks ? p.oni.filter(([a, b]) => b > a) : [];
     p.seen = 0;
     for (let t = 0; t <= ticks; t++) if (p.a.f[t] && playing(t)) p.seen++;
+    if (!info.arena) continue;
+    // 闘技場の回は参加者の記録が無いので、試合に出た人と、サイトのユーザーのうち会場で見ていた人にする
+    p.team = uniformOf(rec.players.get(p.profiles[0].uuid).chest, ticks);
+    const watched = uuidOf.has(p.name) && p.a.f.some((f, t) => f & 1 && playing(t) && inArena(p.a.x[t], p.a.z[t]));
+    if (p.team.length || watched) known.add(p.name);
   }
 
   // ---- 残す範囲
@@ -720,6 +727,16 @@ async function convert(no) {
       rows.push(row);
     }
     if (start === null) for (const r of info.table.rows) rows.find((e) => e.name === r.name).spans = [...merge(r.on, "oni"), ...merge(r.exit, "exit")];
+  } else if (info.arena) {
+    // 試合に出ていた時間。得点の多い順で、見ていただけの人は最後
+    const played = matches.map((m) => matchTeams(m, visible, [x0, y0, z0]));
+    visible.forEach((p, i) => {
+      p.goals = played.reduce((sum, m) => sum + m.goals.filter((g) => g.at <= m.end && g.by.includes(i)).length, 0);
+      const spans = played.flatMap(({ start, end, members }) => members.flatMap((m, team) => (m.includes(i) ? [[start, end, ["red", "blue"][team]]] : [])));
+      rows.push({ name: p.name, spans });
+    });
+    const goals = new Map(visible.map((p) => [p.name, p.goals]));
+    rows.sort((a, b) => Number(b.spans.length > 0) - Number(a.spans.length > 0) || goals.get(b.name) - goals.get(a.name) || a.name.localeCompare(b.name));
   } else {
     for (const p of visible.filter((p) => p.seen > 0 || p.oni.length)) rows.push({ name: p.name, spans: p.oni.map(([a, b]) => [a, b, "oni"]) });
     // 早く鬼になった順。鬼にならなかった人は最後
@@ -741,6 +758,8 @@ async function convert(no) {
 
   const order = new Map(rows.map((r, i) => [r.name, i]));
   visible.sort((a, b) => (order.get(a.name) ?? 999) - (order.get(b.name) ?? 999));
+
+  const versus = matches.map((m) => matchTeams(m, visible, [x0, y0, z0]));
 
   // ---- 動き
   const parts = [];
@@ -780,6 +799,7 @@ async function convert(no) {
       head: await worn(p.head),
       ...wear,
       oni: p.tags,
+      ...(p.team?.length ? { team: p.team } : {}),
     });
     const place = (values, offset) => pack(values.map((v) => v - offset), p.a.f, FINE.place, p.local ? 0 : 0.05);
     const angle = (values) => pack(values, p.a.f, FINE.angle, p.local ? 0 : 0.5);
@@ -860,6 +880,7 @@ async function convert(no) {
     size: [NX, NY, NZ],
     games,
     note: info.note,
+    ...(versus.length ? { versus } : {}),
     ...(info.underground ? { underground: true } : {}),
     ...(info.table?.slot && info.table.start === null ? { slot: info.table.slot, slots: 30 } : {}),
     rows,

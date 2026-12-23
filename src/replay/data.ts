@@ -1,6 +1,6 @@
 // リプレイのデータ (scripts/replay/convert.mjs が public/replay/<回>/ に書き出したもの) を読む
 
-export type SpanKind = "oni" | "touch" | "green" | "exit" | "task";
+export type SpanKind = "oni" | "touch" | "green" | "exit" | "task" | "red" | "blue";
 
 export interface PaletteEntry {
   /** f: 立方体, t: 透ける立方体, l: 葉, w: 水と溶岩, b: それ以外の形 */
@@ -79,6 +79,9 @@ export interface Score {
   chases: [number, number, number, number][];
   /** 鬼が見つけた瞬間 [時刻, 鬼, 見つかった人] */
   finds: [number, number, number][];
+  /** チームの得点が入った時刻 */
+  goals?: number[];
+  /** 角笛を鳴らす時刻。どの角笛かは ReplayData.horns を見る */
   horns: [number, "start" | "end"][];
 }
 
@@ -117,6 +120,28 @@ export interface ReplayPlayer {
   /** 左利き */
   lefty?: true;
   oni: [number, number][];
+  /** チームの上着を着ていた時間 [始まり, 終わり, チーム] */
+  team?: [number, number, Team][];
+}
+
+/** 0: 赤チーム, 1: 青チーム */
+export type Team = 0 | 1;
+
+type Place = [x: number, y: number, z: number];
+
+/** 2 チームで得点を争う試合 (第38回の闘技場)。人は players の番号 */
+export interface Match {
+  start: number;
+  /** どちらかが先に決められた得点になった時刻 */
+  end: number;
+  winner: Team;
+  /** 会場の得点のライトが消えた時刻 */
+  reset?: number;
+  members: [number[], number[]];
+  /** チームごとの、会場の得点のライトの並びのまんなか */
+  lamps: [Place, Place];
+  /** at: ライトが点いた時刻, jump: 穴に飛び込んだ時刻。勝ちが決まったあとの分も入っている */
+  goals: { at: number; team: Team; by: number[]; jump: number }[];
 }
 
 export interface ReplayData {
@@ -128,6 +153,7 @@ export interface ReplayData {
   size: [number, number, number];
   games: { start: number; end: number; label?: string }[];
   note: string;
+  versus?: Match[];
   /** 会場が地下 */
   underground?: true;
   /** 録画と時間を合わせられない表のとき、1 枠の長さと数 */

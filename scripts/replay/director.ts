@@ -2,7 +2,7 @@
 // カットごとにたくさんのカメラの位置を試して、いちばんよく見えるところを選ぶ。
 // 数値は、第1回の動画 (video-1.json) のカットの長さや、人までの距離を目安にしている
 import type { Change } from "../../src/replay/changes.ts";
-import type { Replay, Shot } from "../../src/replay/data.ts";
+import type { Match, Replay, Shot, Team } from "../../src/replay/data.ts";
 import type { World } from "../../src/replay/world.ts";
 import type { huntsOf } from "./score.ts";
 import type { Sight } from "./sight.ts";
@@ -91,7 +91,7 @@ const pathOf = ({ x, y, z, yaw, flags }: Replay["tracks"][number]): Path => {
 };
 
 type Point = [x: number, y: number, z: number];
-type Kind = "fix" | "zoom" | "follow" | "chase" | "top" | "eye" | "wide";
+type Kind = "fix" | "zoom" | "follow" | "chase" | "top" | "eye" | "wide" | "lamp";
 /** カメラの置き方 */
 interface Rig {
   kind: Kind;
@@ -123,6 +123,8 @@ interface Subject {
   peak?: number;
   /** 鬼が見つけた瞬間 */
   find?: boolean;
+  /** 穴に飛び込んで得点する瞬間なら、そのチーム */
+  goal?: Team;
 }
 
 export interface AutoShot extends Shot {
@@ -135,9 +137,11 @@ export interface AutoShot extends Shot {
   touch: boolean;
 }
 
-export function direct(replay: Replay, world: World, sight: Sight, changes: readonly Change[], { finds }: Pick<ReturnType<typeof huntsOf>, "finds">): AutoShot[] {
+export function direct(replay: Replay, world: World, sight: Sight, changes: readonly Change[], hunts: Pick<ReturnType<typeof huntsOf>, "finds">): AutoShot[] {
   const { data, tracks } = replay;
   const T = data.ticks;
+  /** 試合では、だれかを見つけたところではなく、得点を見せる */
+  const finds = data.versus ? [] : hunts.finds;
   const paths = tracks.map(pathOf);
   const everyone = data.players.map((_, i) => i);
   const name = (p: number) => data.players[p]!.name;
@@ -145,6 +149,9 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   const inGame = (t: number) => data.games.some((g) => t >= g.start && t < g.end);
   const on = (p: number, t: number) => paths[p]!.run[clamp(Math.round(t), 0, T)] !== 0;
   /** a から b まで、途切れずに映っているか */
+  /** その時刻の試合と、その人のチーム (第38回の闘技場) */
+  const matchAt = (t: number): Match | undefined => data.versus?.find((m) => t >= m.start && t < m.end);
+  const teamOf = (match: Match | undefined, p: number): Team | undefined => (match?.members[0].includes(p) ? 0 : match?.members[1].includes(p) ? 1 : undefined);
   const steady = (p: number, a: number, b: number) => {
     const { run } = paths[p]!;
     const id = run[clamp(a, 0, T)]!;
@@ -169,9 +176,19 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     return (sum[j]! - sum[i]!) / Math.max(1, j - i);
   };
   const oniNow = everyone.map((p) => Uint8Array.from({ length: steps }, (_, k) => Number(on(p, k * STEP) && isOni(p, k * STEP))));
+  /** 試合のあいだは、相手のチームの人とだけ競り合う */
+  const opposed = (p: number, q: number, t: number) => {
+    const [a, b] = [p, q].map((e) => teamOf(matchAt(t), e));
+    return a !== undefined && b !== undefined && a !== b && on(p, t) && on(q, t);
+  };
+  /** 飛び込んだところは、相手の陣地の穴。近づくほど見せ場になる */
+  const holes = ([0, 1] as const).map((team) => {
+    const places = (data.versus ?? []).flatMap((m) => m.goals.filter((g) => g.team === team && g.by.length > 0).map(({ by, jump }) => [paths[by[0]!]!.x[jump]!, paths[by[0]!]!.z[jump]!] as const));
+    return [0, 1].map((k) => places.reduce((sum, e) => sum + e[k]!, 0) / Math.max(1, places.length)) as [number, number];
+  });
   /** 鬼の印のない回 (第5回と第38回) では、だれとだれが近づいても見せ場とみなす */
   const free = !data.players.some((p) => p.oni.length > 0);
-  const facing = (p: number, q: number, k: number) => (free ? on(p, k * STEP) : oniNow[p]![k]! > 0 && !oniNow[q]![k]) && on(q, k * STEP);
+  const facing = (p: number, q: number, k: number) => (free && matchAt(k * STEP) ? opposed(p, q, k * STEP) : free ? on(p, k * STEP) : oniNow[p]![k]! > 0 && !oniNow[q]![k]) && on(q, k * STEP);
   const pairs: { oni: number; other: number; heat: Float32Array; seen: Float32Array }[] = [];
   for (const oni of everyone) {
     if (!free && !oniNow[oni]!.includes(1)) continue;
@@ -203,14 +220,23 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     totals((t) => {
       if (!on(p, t)) return 0;
       const moving = Math.min(1, paths[p]!.speed[t]! / 5);
+      const match = matchAt(t);
+      if (match) {
+        const team = teamOf(match, p);
+        // 見ているだけの人は、試合のあいだは写さない
+        if (team === undefined) return 0;
+        const [x, z] = holes[team]!;
+        return 0.2 + moving * 0.2 + 0.4 * clamp(1 - Math.hypot(paths[p]!.x[t]! - x, paths[p]!.z[t]! - z) / 16, 0, 1);
+      }
       return oniNow[p]![t / STEP] ? 0.3 + moving * 0.15 : 0.14 + moving * 0.16;
     }),
   );
 
   // ---------- カメラを試して点数をつける
   /** 写すものの中心。2 人が離れすぎているときは、はじめの人に寄せる */
-  const center = ({ who }: Subject, t: number, focus?: number): Point => {
-    const i = clamp(Math.round(t), 0, T);
+  const center = ({ who, goal, peak }: Subject, t: number, focus?: number): Point => {
+    // 穴に飛び込んだあとは、落ちていく先を追わずに、飛び込んだところを見続ける
+    const i = clamp(Math.round(goal === undefined ? t : Math.min(t, peak! + 9)), 0, T);
     if (focus !== undefined) return [paths[focus]!.x[i]!, paths[focus]!.y[i]! + CHEST, paths[focus]!.z[i]!];
     let [x, y, z, w] = [0, 0, 0, 0];
     who.forEach((p, n) => {
@@ -451,7 +477,10 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
         judged(rig, keys, still);
       };
       // 置いたままのカメラ。人のそばの、空いているところ
-      for (const c of still ? [centers[n >> 1]!] : [centers[Math.floor(n * 0.3)]!, centers[Math.floor(n * 0.75)]!]) {
+      const spots = still ? [centers[n >> 1]!] : [centers[Math.floor(n * 0.3)]!, centers[Math.floor(n * 0.75)]!];
+      // 得点するところは、穴のそばにも置いてみる
+      if (subject.goal !== undefined) spots.push(center(subject, peak! + 9));
+      for (const c of spots) {
         for (const pitch of [3, 16, 30, 48]) {
           for (let yaw = pitch * 1.3; yaw < 360; yaw += 24) {
             const d = offset(yaw, pitch);
@@ -492,8 +521,12 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   // ---------- カットを割る
-  const caption = ({ who, peak, find }: Subject, a: number, b: number) => {
+  const caption = ({ who, peak, find, goal }: Subject, a: number, b: number) => {
     const [p, q] = who as [number, number?];
+    const match = matchAt((a + b) / 2);
+    const side = (e: number) => ["赤 ", "青 "][teamOf(match, e) ?? 2] ?? "";
+    if (goal !== undefined) return `${["赤", "青"][goal]} ${who.map(name).join("、")} が得点`;
+    if (match && who.length < 3) return who.map((e) => `${side(e)}${name(e)}`).join(" と ");
     if (who.length > 2) return `${who.slice(0, 3).map(name).join("、")}${who.length > 3 ? " ほか" : ""}`;
     if (q === undefined) return `${isOni(p, (a + b) / 2) ? "鬼 " : ""}${name(p)}`;
     if (free) return `${name(p)} と ${name(q)}`;
@@ -515,7 +548,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** 必ず写すところ: タッチや発見の前後 */
-  const touches: { a: number; b: number; who: number[]; peak: number; find?: boolean }[] = [];
+  const touches: { a: number; b: number; who: number[]; peak: number; find?: boolean; goal?: Team; /** 会場の得点のライトが点くところ */ lamp?: Match["lamps"][number]; count?: number }[] = [];
   for (const { at, by, to } of changes) {
     // 増やし鬼では、鬼をやめる人がいない。そのとき近くにいた鬼がタッチしたことにする
     const from = by >= 0 ? by : everyone.filter((p) => p !== to && isOni(p, at - 20) && on(p, at)).sort((p, q) => distance(p, to, at) - distance(q, to, at)).find((p) => distance(p, to, at) < 8);
@@ -543,13 +576,28 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     if (!steady(oni, a, b) || !steady(other, a, b) || touches.some((e) => a < e.b && b > e.a)) continue;
     touches.push({ a, b, who: [oni, other], peak: at, find: true });
   }
+  // 試合では、穴に飛び込むところと、続けて得点のライトが点くところを写す
+  const goals = (data.versus ?? []).flatMap((m) => m.goals.filter((g) => g.at <= m.end && g.by.length > 0).map((g) => ({ ...g, lamp: m.lamps[g.team], count: m.goals.filter((e) => e.team === g.team && e.at <= g.at).length })));
+  let done = 0;
+  for (const [i, { at, team, by, jump, lamp, count }] of goals.entries()) {
+    const a = Math.max(done, jump - 60);
+    // 落ちたあとは穴の縁に隠れるので、その前を見せる
+    const b = Math.max(jump + 5, a + 34);
+    touches.push({ a, b, who: by, peak: jump - 16, goal: team });
+    // すぐ次の得点があるときは、そちらを先に写す
+    const until = Math.min(at + 30, (goals[i + 1]?.jump ?? T) - 35);
+    if (until - b >= 30) touches.push({ a: b, b: until, who: by, peak: at, goal: team, lamp, count });
+    done = Math.max(b, until - b >= 30 ? until : b);
+  }
   touches.sort((p, q) => p.a - q.a);
 
   /** ゲームの始まりは、会場の全体から。屋根のある会場なら、外から建物を写す */
   const opening = (a: number, b: number): boolean => {
-    const crowd = everyone.filter((p) => on(p, a));
+    const match = matchAt(b);
+    const crowd = everyone.filter((p) => on(p, a) && (!match || teamOf(match, p) !== undefined));
     if (crowd.length === 0) return false;
-    const mid = (f: (p: Path) => Float32Array) => crowd.map((p) => f(paths[p]!)[a]!).sort((p, q) => p - q)[crowd.length >> 1]!;
+    // 試合では、向かい合った 2 つのチームのまんなかを見る
+    const mid = (f: (p: Path) => Float32Array) => match ? crowd.reduce((sum, p) => sum + f(paths[p]!)[a]!, 0) / crowd.length : crowd.map((p) => f(paths[p]!)[a]!).sort((p, q) => p - q)[crowd.length >> 1]!;
     const c: Point = [mid((p) => p.x), mid((p) => p.y) + CHEST, mid((p) => p.z)];
     let best: { score: number; yaw: number; pitch: number; r: number; seen: number } | undefined;
     for (const pitch of [22, 32, 44]) {
@@ -579,6 +627,35 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     return true;
   };
 
+  /** 会場の得点のライトが点くところ。5 つとも入るように、正面の近くに置いたカメラで写す */
+  const lampShot = ({ who, goal, lamp, count }: (typeof touches)[number], a: number, b: number): boolean => {
+    const [x, y, z] = lamp!;
+    // ライトは会場のまんなかを向いている
+    const front = Math.sign(data.size[2] / 2 - z);
+    let best: { score: number; at: Point } | undefined;
+    for (const r of [9, 11, 13, 15]) {
+      for (const yaw of [-30, -15, 0, 15, 30]) {
+        for (const pitch of [-25, -12, 0, 12, 25]) {
+          const d = offset(yaw, pitch);
+          const at: Point = [x + d[0] * r, y + d[1] * r, z + d[2] * r * front];
+          if (!sight.roomy(...at)) continue;
+          const seen = [-6, -3, 0, 3, 6].filter((k) => sight.clear(...at, x + k, y, z + front * 0.7)).length / 5;
+          const score = seen * 2 - Math.abs(r - 11) / 20 - Math.abs(yaw) / 200 - Math.abs(pitch + 12) / 200;
+          if (!best || score > best.score) best = { score, at };
+        }
+      }
+    }
+    if (!best || best.score < 1.2) return false;
+    const c: Point = [x, y, z];
+    const { at } = best;
+    // 点くのに合わせて、少しずつ寄る
+    const keys = [0, 1].map((k) => keyOf(k ? b : a, at.map((v, i) => v + (c[i]! - v) * 0.14 * k) as Point, c));
+    shots.push({ a, b, panes: [{ lens: [58, 0, 0], keys }], who: `${["赤", "青"][goal!]}チーム ${count} 点目`, cast: who, kind: "lamp", seen: 1, touch: false });
+    recent.push("lamp");
+    previous = undefined;
+    return true;
+  };
+
   let t = 0;
   /** ビューアーの「開始の合図へ」で移るところ */
   const openings = data.games.map((g) => Math.max(0, g.start - 40)).filter((s, i) => data.games[i]!.start >= 0 && s < T);
@@ -594,8 +671,13 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       if (opening(t, b)) t = b;
       continue;
     }
-    if (touch && limit === touch.a && limit - t < SHORTEST) {
-      const subject: Subject = { who: touch.who, peak: touch.peak, find: touch.find };
+    if (touch?.lamp && t >= touch.a) {
+      if (lampShot(touch, t, touch.b)) t = touch.b;
+      else touches.splice(touches.indexOf(touch), 1);
+      continue;
+    }
+    if (touch && !touch.lamp && limit === touch.a && limit - t < SHORTEST) {
+      const subject: Subject = { who: touch.who, peak: touch.peak, find: touch.find, goal: touch.goal };
       const take = shoot(subject, t, touch.b);
       // 前半がよく見えないなら、タッチの直前からにして、その前に別のカットを入れる
       const late = touch.peak - (touch.find ? 25 : 45);

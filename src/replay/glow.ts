@@ -8,9 +8,10 @@ const LAYER = 1;
 /** 枠の太さ (CSS の px) */
 const WIDTH = 2;
 
-/** 赤の成分にふつうの人の形、緑の成分に鬼の形を描く。重なっても、それぞれの形が残る */
-const NORMAL = new THREE.Color(1, 0, 0);
-const ONI = new THREE.Color(0, 1, 0);
+/** 枠の色。鬼と赤チームは赤、青チームは青 */
+export type GlowColor = "white" | "red" | "blue";
+/** 赤の成分に白い枠の人の形、緑の成分に赤い枠の人の形、青の成分に青い枠の人の形を描く。重なっても、それぞれの形が残る */
+const CHANNELS = { white: new THREE.Color(1, 0, 0), red: new THREE.Color(0, 1, 0), blue: new THREE.Color(0, 0, 1) };
 
 /** 元の見た目の、透けているところだけを残して、1 色で塗る */
 const silhouette = (source: THREE.MeshBasicMaterial, color: THREE.Color) => {
@@ -29,7 +30,7 @@ const silhouette = (source: THREE.MeshBasicMaterial, color: THREE.Color) => {
 
 export class Glow {
   readonly #target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, samples: 4 });
-  readonly #materials = new WeakMap<THREE.Material, { normal: THREE.Material; oni: THREE.Material }>();
+  readonly #materials = new WeakMap<THREE.Material, Record<GlowColor, THREE.Material>>();
   readonly #size = new THREE.Vector2();
   readonly #outline = new THREE.ShaderMaterial({
     uniforms: { mask: { value: this.#target.texture }, radius: { value: new THREE.Vector2() } },
@@ -39,15 +40,16 @@ export class Glow {
       uniform vec2 radius;
       varying vec2 at;
       void main() {
-        vec2 near = vec2(0.0);
+        vec3 near = vec3(0.0);
         for (int i = 0; i < 8; i++) {
           float a = float(i) * 0.7853982;
-          near = max(near, texture2D(mask, at + vec2(cos(a), sin(a)) * radius).rg);
-          near = max(near, texture2D(mask, at + vec2(cos(a + 0.3926991), sin(a + 0.3926991)) * radius * 0.5).rg);
+          near = max(near, texture2D(mask, at + vec2(cos(a), sin(a)) * radius).rgb);
+          near = max(near, texture2D(mask, at + vec2(cos(a + 0.3926991), sin(a + 0.3926991)) * radius * 0.5).rgb);
         }
-        vec2 edge = clamp(near - texture2D(mask, at).rg, 0.0, 1.0);
-        float normal = edge.r * (1.0 - edge.g);
-        gl_FragColor = vec4(vec3(1.0) * normal + vec3(1.0, 0.13, 0.16) * edge.g, normal + edge.g);
+        vec3 edge = clamp(near - texture2D(mask, at).rgb, 0.0, 1.0);
+        float blue = edge.b * (1.0 - edge.g);
+        float white = edge.r * (1.0 - edge.g) * (1.0 - edge.b);
+        gl_FragColor = vec4(vec3(white) + vec3(1.0, 0.13, 0.16) * edge.g + vec3(0.25, 0.5, 1.0) * blue, white + edge.g + blue);
       }`,
     transparent: true,
     premultipliedAlpha: true,
@@ -62,21 +64,21 @@ export class Glow {
   }
 
   /** 描き終わった画面の上に、枠を重ねる */
-  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, people: readonly { model: THREE.Object3D; oni: boolean }[]) {
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, people: readonly { model: THREE.Object3D; color: GlowColor }[]) {
     const size = renderer.getDrawingBufferSize(this.#size);
     if (this.#target.width !== size.x || this.#target.height !== size.y) this.#target.setSize(size.x, size.y);
     const r = WIDTH * renderer.getPixelRatio();
     this.#outline.uniforms.radius!.value.set(r / size.x, r / size.y);
 
     const swapped: [THREE.Mesh, THREE.Material][] = [];
-    for (const { model, oni } of people) {
+    for (const { model, color } of people) {
       model.traverse((o) => {
         if (!(o instanceof THREE.Mesh) || !(o.material instanceof THREE.MeshBasicMaterial)) return;
         const source = o.material;
-        let pair = this.#materials.get(source);
-        if (!pair) this.#materials.set(source, (pair = { normal: silhouette(source, NORMAL), oni: silhouette(source, ONI) }));
+        let shapes = this.#materials.get(source);
+        if (!shapes) this.#materials.set(source, (shapes = { white: silhouette(source, CHANNELS.white), red: silhouette(source, CHANNELS.red), blue: silhouette(source, CHANNELS.blue) }));
         swapped.push([o, source]);
-        o.material = oni ? pair.oni : pair.normal;
+        o.material = shapes[color];
         o.layers.enable(LAYER);
       });
     }

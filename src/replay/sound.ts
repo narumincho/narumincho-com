@@ -1,20 +1,15 @@
-// 角笛・場面ごとの曲・発見の音。どれも music/ の楽譜からブラウザの中で合成し、いつ鳴らすかは camera.bin に入っている
-import { actionOf } from "./action.ts";
-import type { Score, Tune } from "./data.ts";
-import { RATE, type Sides } from "./music/synth.ts";
+// 角笛・場面ごとの曲・発見や得点の音。どれも music/ の楽譜からブラウザの中で合成し、いつ鳴らすかは camera.bin に入っている
+import { actionOf, CHASE } from "./action.ts";
+import type { ReplayData, Score, Tune } from "./data.ts";
+import { Deck } from "./music/deck.ts";
+import { Maker } from "./music/maker.ts";
+import { readSetting, saveSetting } from "./music/setting.ts";
 import type { Effect } from "./music/tunes.ts";
 
 const TPS = 20;
-/** 曲を入れ替えるときに重ねる長さ [秒] */
-const FADE = 1.6;
-/** 曲の大きさ。効果音より小さくする */
-const MUSIC = 0.8;
-const STORE = "replay-sound";
+/** 再生していないとき、時刻がこれだけ動かなければ、そこから再生するための音を先に作る [ミリ秒] */
+const REST = 400;
 
-interface Making {
-  name: Tune | Effect;
-  done: (buffer: AudioBuffer | undefined) => void;
-}
 interface Now {
   t: number;
   /** 前に描いたときから、再生で進んだ時間 [tick]。止まっているときは 0 */
@@ -27,60 +22,53 @@ interface Now {
 
 export class Sound {
   readonly #score: Score;
-  #on = true;
-  #volume = 0.8;
+  /** 鳴らす角笛。0 番が「沈思」(Ponder), 1 番が「歌声」(Sing) */
+  readonly #horns: [at: number, name: Effect][];
+  readonly #setting = readSetting();
+  readonly #maker = new Maker();
   #playing = false;
-  #context: AudioContext | undefined;
-  /** 全体の音量 */
-  #master!: GainNode;
-  /** 曲だけの音量。効果音が鳴るあいだは下げる */
-  #music!: GainNode;
-  #sleep = 0;
-  /** 音を合成する人 */
-  #worker: Worker | undefined;
-  #making: Making | undefined;
-  /** これから合成する音。先に要るものから順 */
-  readonly #queue: Making[] = [];
-  readonly #buffers = new Map<Tune | Effect, Promise<AudioBuffer | undefined>>();
+  /** 音を鳴らす台。再生を始めるまでは無い */
+  #deck: Deck | undefined;
   /** いま流している曲 */
   #tune: Tune | "" = "";
-  #source: { node: AudioBufferSourceNode; gain: GainNode } | undefined;
+  /** 曲を入れ替えた回数 */
+  #turn = 0;
   /** 音を鳴らし終えた時刻と、そこから再生で進んだ時間 */
   #before = 0;
   #moved = 0;
   /** 時刻が飛んだ */
   #jumped = true;
+  /** 再生していないとき、最後に時刻が動いたときと、先に音を頼んだ場面 */
+  #rested = 0;
+  #prepared: number | undefined;
   readonly #heard = new Map<Effect, number>();
   readonly #actions = new Map<number, [number, number][]>();
 
-  constructor(score: Score) {
+  /** blown は、録画に残っている角笛 */
+  constructor(score: Score, blown: ReplayData["horns"] = []) {
     this.#score = score;
-    try {
-      const { on, volume } = JSON.parse(localStorage.getItem(STORE) ?? "{}") as { on?: boolean; volume?: number };
-      this.#on = on ?? this.#on;
-      this.#volume = volume ?? this.#volume;
-    } catch {
-      // 保存を使えないときは、はじめの設定のまま
-    }
+    this.#horns = score.horns.map(([at, when]) => {
+      // 録画に残っていないときは、いつもの組み合わせにする
+      const kind = blown.find(([t]) => Math.abs(t - at) < 2)?.[1] ?? (when === "start" ? 0 : 1);
+      return [at, kind === 0 ? "ponder" : "sing"];
+    });
     document.addEventListener("visibilitychange", () => this.#awake());
   }
 
-  get on(): boolean { return this.#on; }
+  get on(): boolean { return this.#setting.on; }
   set on(v: boolean) {
-    this.#on = v;
+    this.#setting.on = v;
     this.#save();
   }
-  get volume(): number { return this.#volume; }
+  get volume(): number { return this.#setting.volume; }
   set volume(v: number) {
-    this.#volume = v;
+    this.#setting.volume = v;
     this.#save();
   }
+  /** 音を出す設定になっているか */
+  get #audible(): boolean { return this.on && this.volume > 0; }
   #save() {
-    try {
-      localStorage.setItem(STORE, JSON.stringify({ on: this.#on, volume: this.#volume }));
-    } catch {
-      // 保存できなくても、このページでは効く
-    }
+    saveSetting(this.#setting);
     this.#awake();
   }
 
@@ -90,77 +78,44 @@ export class Sound {
     this.#awake();
   }
   #awake() {
-    const wanted = this.#playing && this.#on && !document.hidden;
-    if (wanted && !this.#context) {
-      this.#context = new AudioContext({ sampleRate: RATE });
-      this.#master = new GainNode(this.#context, { gain: 0 });
-      this.#music = new GainNode(this.#context, { gain: MUSIC });
-      this.#music.connect(this.#master).connect(this.#context.destination);
-      // いま流す曲は、あとから頼んでも先に作る
-      const tunes = this.#score.tunes.flatMap(([, tune]) => tune || []);
-      for (const name of new Set<Tune | Effect>(["horn-start", "find", ...tunes.slice(0, 1), "chase", ...tunes, "horn-end"])) void this.#load(name);
+    const wanted = this.#playing && this.#audible && !document.hidden;
+    if (wanted && !this.#deck) {
+      this.#deck = new Deck();
+      this.#prepare(this.#before);
+      // 先に頼んでいない残りの音も作る。いま流す曲は、あとから頼んでも先に作る
+      for (const [, name] of [...this.#score.tunes, ...this.#horns]) if (name) void this.#maker.load(name);
     }
-    const context = this.#context;
-    if (!context) return;
-    clearTimeout(this.#sleep);
-    if (wanted) void context.resume();
-    // ぷつっと切れないように、小さくしてから止める
-    else this.#sleep = window.setTimeout(() => void context.suspend(), 250);
-    // 耳には、2 乗したほうがつまみの動きに合って聞こえる
-    this.#master.gain.setTargetAtTime(wanted ? this.#volume ** 2 : 0, context.currentTime, 0.05);
+    if (this.#deck) this.#deck.volume = wanted ? this.volume : 0;
   }
 
-  /** 音を用意する。まだ作っていなければ順番待ちに入れ、first なら、いちばん先に作る */
-  #load(name: Tune | Effect, first = false): Promise<AudioBuffer | undefined> {
-    let buffer = this.#buffers.get(name);
-    if (!buffer) {
-      buffer = new Promise((done) => this.#queue.push({ name, done }));
-      this.#buffers.set(name, buffer);
-    }
-    if (first) this.#queue.sort((a, b) => Number(b.name === name) - Number(a.name === name));
-    this.#make();
-    return buffer;
-  }
-  /** 順番の来た音を 1 つ合成する */
-  #make() {
-    if (this.#making) return;
-    this.#making = this.#queue.shift();
-    if (!this.#making) {
-      this.#worker?.terminate();
-      this.#worker = undefined;
-      return;
-    }
-    if (!this.#worker) {
-      this.#worker = new Worker(new URL("./music/worker.ts", import.meta.url), { type: "module" });
-      const finish = (buffer?: AudioBuffer) => {
-        this.#making?.done(buffer);
-        this.#making = undefined;
-        this.#make();
-      };
-      this.#worker.addEventListener("message", ({ data }: MessageEvent<Sides>) => {
-        const buffer = new AudioBuffer({ numberOfChannels: 2, length: data[0].length, sampleRate: RATE });
-        for (const [side, wave] of data.entries()) buffer.copyToChannel(wave, side);
-        finish(buffer);
-      });
-      this.#worker.addEventListener("error", (event) => {
-        console.error(`音を合成できません: ${this.#making?.name}`, event.message);
-        finish();
-      });
-    }
-    this.#worker.postMessage(this.#making.name);
+  /** この時刻から再生したときに、すぐ要る音を頼む */
+  #prepare(t: number) {
+    const now = Math.max(0, this.#score.tunes.findLastIndex(([at]) => t >= at));
+    if (this.#prepared === now) return;
+    this.#prepared = now;
+    const tune = this.#score.tunes.slice(now).find(([, name]) => name)?.[1];
+    if (tune) void this.#maker.load(tune, true);
+    const horn = this.#horns.find(([at]) => at >= t)?.[1];
+    if (horn) void this.#maker.load(horn);
+    void this.#maker.load(this.#score.goals ? "goal" : "find");
+    if (tune === "wait" || tune === "hide" || tune === "seek") void this.#maker.load("chase");
   }
 
-  /** この時刻の曲と、その場面の始まり */
+  /** この時刻の曲と、曲の頭にあたる時刻 */
   #scene(t: number, person: number | undefined): [Tune | "", number] {
-    const [since, tune] = this.#score.tunes.findLast(([at]) => t >= at) ?? [0, ""];
+    const now = this.#score.tunes.findLastIndex(([at]) => t >= at);
+    const [since, tune] = this.#score.tunes[now] ?? [0, ""];
+    // 追いかけのたびに、曲の違うところから始める
+    const enter = (at: number, n: number): [Tune, number] => ["chase", at - CHASE.starts[n % CHASE.starts.length]! * CHASE.bar * TPS];
+    if (tune === "chase") return enter(since, this.#score.tunes.slice(0, now).filter(([, name]) => name === "chase").length);
     if (tune !== "hide" && tune !== "seek") return [tune, since];
     let action = this.#score.action;
     if (person !== undefined) {
       action = this.#actions.get(person) ?? actionOf(this.#score.chases.filter(([, , oni, other]) => oni === person || other === person).map(([a, b]) => [a, b]));
       this.#actions.set(person, action);
     }
-    const chase = action.find(([a, b]) => t >= a && t < b);
-    return chase ? ["chase", Math.max(chase[0], since)] : [tune, since];
+    const chase = action.findIndex(([a, b]) => t >= a && t < b);
+    return chase < 0 ? [tune, since] : enter(action[chase]![0], chase);
   }
 
   /** 毎回の描画で呼ぶ */
@@ -169,19 +124,25 @@ export class Sound {
     this.#moved += moved;
     // シークバーなどで飛んだときは、そのあいだの効果音は鳴らさない
     if (Math.abs(t - before - this.#moved) > 1) this.#jumped = true;
-    const active = this.#playing && this.#on;
+    const active = this.#playing && this.#audible;
     // 再生を始めたすぐあとは、音の用意ができるまで待つ。そのあいだの角笛は、用意ができたら鳴らす
-    if (active && !this.#jumped && this.#context?.state !== "running") return;
+    if (active && !this.#jumped && !this.#deck?.running) return;
     [this.#before, this.#moved] = [t, 0];
-    if (!active || this.#context?.state !== "running") return;
+    if (!this.#playing && this.#audible) {
+      // 鳴らすのはボタンを押すまで待つしかないが、合成は先に始められる
+      if (t !== before || !this.#rested) this.#rested = performance.now();
+      else if (performance.now() - this.#rested > REST) this.#prepare(t);
+    }
+    if (!active || !this.#deck?.running) return;
     const jumped = this.#jumped;
     this.#jumped = false;
     if (!jumped) {
       const crossed = ([at]: readonly [number, ...unknown[]]) => at >= before && at < t;
-      const horn = this.#score.horns.find(crossed);
-      if (horn) void this.#hit(`horn-${horn[1]}`);
+      const horn = this.#horns.find(crossed);
+      if (horn) void this.#hit(horn[1]);
       const found = this.#score.finds.some((f) => crossed(f) && (!cast || cast.includes(f[1]) || cast.includes(f[2])));
       if (found) void this.#hit("find");
+      if (this.#score.goals?.some((at) => at >= before && at < t)) void this.#hit("goal");
     }
     const [tune, since] = this.#scene(t, person);
     // 同じ曲の中で飛んだときは、そのまま流し続ける。残り 1 分の曲だけは、終わりに合わせて流し直す
@@ -191,43 +152,22 @@ export class Sound {
   }
 
   async #change(tune: Tune | "", at: number) {
-    const context = this.#context!;
-    const old = this.#source;
-    this.#source = undefined;
-    const asked = context.currentTime;
-    const buffer = tune ? await this.#load(tune, true) : undefined;
-    const now = context.currentTime;
-    if (old) {
-      old.gain.gain.cancelScheduledValues(now);
-      old.gain.gain.setTargetAtTime(0, now, FADE / 4);
-      old.node.stop(now + FADE * 2);
-    }
-    // 合成しているあいだに、次の場面へ移っていた
-    if (!buffer || this.#tune !== tune || this.#source) return;
-    const gain = new GainNode(context, { gain: 0 });
-    const node = new AudioBufferSourceNode(context, { buffer, loop: true });
-    node.connect(gain).connect(this.#music);
-    // 場面の途中から見始めたときは、曲も途中から
-    node.start(now, (at + now - asked) % buffer.duration);
-    gain.gain.setTargetAtTime(1, now, FADE / (old ? 4 : 8));
-    this.#source = { node, gain };
+    const deck = this.#deck!;
+    const asked = deck.now;
+    const turn = ++this.#turn;
+    const buffer = tune ? await this.#maker.load(tune, true) : undefined;
+    // 合成しているあいだに、次の場面へ移っていたら、そちらに任せる。場面の途中から見始めたときは、曲も途中から
+    if (turn === this.#turn) deck.play(buffer, at + deck.now - asked, tune === "chase" ? "chase" : deck.position === undefined ? "alone" : "scene");
   }
 
   async #hit(name: Effect) {
-    const context = this.#context!;
+    const deck = this.#deck!;
+    const asked = deck.now;
     // 続けて見つけたときや早送りのときに、鳴りすぎないようにする
-    if (context.currentTime - (this.#heard.get(name) ?? Number.NEGATIVE_INFINITY) < 3) return;
-    this.#heard.set(name, context.currentTime);
-    const asked = context.currentTime;
-    const buffer = await this.#load(name, true);
-    const now = context.currentTime;
+    if (asked - (this.#heard.get(name) ?? Number.NEGATIVE_INFINITY) < (name === "goal" ? 0.5 : 3)) return;
+    this.#heard.set(name, asked);
+    const buffer = await this.#maker.load(name, true);
     // 合成に時間がかかりすぎたら、場面とずれるので鳴らさない
-    if (!buffer || now - asked > 1.5) return;
-    const node = new AudioBufferSourceNode(context, { buffer });
-    node.connect(this.#master);
-    node.start(now);
-    this.#music.gain.cancelScheduledValues(now);
-    this.#music.gain.setTargetAtTime(MUSIC * 0.35, now, 0.04);
-    this.#music.gain.setTargetAtTime(MUSIC, now + Math.min(0.9, buffer.duration), 0.5);
+    if (buffer && deck.now - asked <= 1.5) deck.hit(name, buffer);
   }
 }

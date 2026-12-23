@@ -8,6 +8,7 @@ import { Glow } from "./glow.ts";
 import { purseOf } from "./prize.ts";
 import { type Look, makeLink, type Mode, readLink } from "./link.ts";
 import { Drops, itemName, Items, loadImage, Player, type State } from "./player.ts";
+import { makeResults, Scoreboard, scoreAt, TEAMS } from "./scoreboard.ts";
 import { Sound } from "./sound.ts";
 import { scene as tagScene } from "./tags.ts";
 import { serverMapUrl } from "../lib/server-map.ts";
@@ -71,6 +72,8 @@ const fitTicks = (ticks: HTMLElement) => {
 async function start(replay: Replay, base: string) {
   const { data } = replay;
   const T = data.ticks;
+  /** 2 チームで得点を争う試合 (第38回)。ほかの回では空 */
+  const versus = data.versus ?? [];
   // テクスチャの色をそのまま出す (明るさは頂点の色に入っている)
   THREE.ColorManagement.enabled = false;
   const canvas = $<HTMLCanvasElement>("canvas");
@@ -139,7 +142,9 @@ async function start(replay: Replay, base: string) {
     const v = (shown.length ? shown : states).map(f).sort((a, b) => a - b);
     return v[v.length >> 1] ?? 0;
   };
-  const orbit = { x: mean((s) => s.x), y: mean((s) => s.y), z: mean((s) => s.z), distance: 75, yaw: 0.6, pitch: 0.9 };
+  // 試合では、2 つのチームのまんなかを見る
+  const between = versus.length ? { x: data.size[0] / 2, y: mean((s) => s.y), z: data.size[2] / 2 } : undefined;
+  const orbit = { x: mean((s) => s.x), y: mean((s) => s.y), z: mean((s) => s.z), distance: 75, yaw: 0.6, pitch: 0.9, ...between };
 
   // 穴の底や木の陰など、手前がふさがっていて見えないときは、見やすい向きを探す
   if (!data.underground) {
@@ -213,6 +218,7 @@ async function start(replay: Replay, base: string) {
     th.append(ticks);
     head.append(el("th", "rp-name", "ゲーム開始から"), th);
     if (hasPrize) head.append(el("th", "rp-prize", "賞金"));
+    if (versus.length) head.append(el("th", "rp-prize", "得点"));
     const thead = el("thead");
     thead.append(head);
     const body = el("tbody");
@@ -251,14 +257,21 @@ async function start(replay: Replay, base: string) {
         lane.append(s);
       };
       for (const g of data.games) span(g.start, g.end, "rp-game");
-      const kinds = { touch: "タッチされていた", exit: "参加していない", oni: "鬼", green: "鬼 (賞金は加算)", task: "タスク" };
+      const kinds = { touch: "タッチされていた", exit: "参加していない", oni: "鬼", green: "鬼 (賞金は加算)", task: "タスク", red: "赤チーム", blue: "青チーム" };
       const from = (tick: number) => (detached ? tick : tick - (data.games.findLast((g) => g.start <= tick)?.start ?? 0));
-      for (const kind of ["exit", "touch", "oni", "green", "task"] as const) {
+      for (const kind of ["exit", "touch", "oni", "green", "task", "red", "blue"] as const) {
         for (const [a, b, k] of r.spans) if (k === kind) span(a, b, `rp-span rp-${k}`, `${r.name} ${kinds[k]} ${time(from(a))}〜${time(from(b))}`);
       }
       for (const [at, text] of r.marks ?? []) {
         const s = el("span", "rp-mark", text);
         s.style.left = pct(at);
+        lane.append(s);
+      }
+      const goals = versus.flatMap((m) => m.goals.filter((g) => g.at <= m.end && g.by.includes(player)));
+      for (const { at, team } of goals) {
+        const s = el("i", `rp-goal is-${TEAMS[team].kind}`);
+        s.style.left = pct(at);
+        s.title = `${r.name} が${TEAMS[team].name}に得点 ${time(from(at))}`;
         lane.append(s);
       }
       if (!detached) {
@@ -270,6 +283,7 @@ async function start(replay: Replay, base: string) {
       td.append(lane);
       tr.append(name, td);
       if (hasPrize) tr.append(el("td", "rp-prize", r.prize === undefined ? "" : r.prize.toLocaleString()));
+      if (versus.length) tr.append(el("td", "rp-prize", versus.some((m) => m.members.flat().includes(player)) ? String(goals.length) : ""));
       body.append(tr);
       rows.push(entry);
     }
@@ -348,16 +362,27 @@ async function start(replay: Replay, base: string) {
   $("back").addEventListener("click", () => skip(-10));
   $("forward").addEventListener("click", () => skip(10));
   const jumps = $("jumps");
-  if (data.games.length > 1) for (const g of data.games) jumps.append(button(`${g.label ?? "ゲーム"}へ`, () => { t = clamp(g.start - 40, 0, T); }));
-  else jumps.append(button(game && game.start > 0 ? "開始へ" : "最初へ", () => { t = clamp((game?.start ?? 0) - 40, 0, T); }));
+  const toGame = (start: number) => { t = clamp(start - 40, 0, T); };
+  if (versus.length) {
+    // 試合が多いので、番号だけを並べる。下の線は勝ったチームの色
+    const group = el("span", "rp-group rp-match-jumps");
+    group.append(el("span", "", "試合"), ...versus.map((m, i) => {
+      const b = button(String(i + 1), () => toGame(m.start), `is-${TEAMS[m.winner].kind}`);
+      b.title = `${i + 1} 試合目の始まりへ (赤 ${scoreAt(m, T).join(" − ")} 青)`;
+      b.setAttribute("aria-label", `${i + 1} 試合目へ`);
+      return b;
+    }));
+    jumps.append(group);
+  } else if (data.games.length > 1) for (const g of data.games) jumps.append(button(`${g.label ?? "ゲーム"}へ`, () => toGame(g.start)));
+  else jumps.append(button(game && game.start > 0 ? "開始へ" : "最初へ", () => toGame(game?.start ?? 0)));
 
-  // ---------- 見せ場 (鬼がタッチしたときと、見つけたとき)。再生位置に印を付け、少し前へ飛べるようにする
+  // ---------- 見せ場 (鬼がタッチしたときと、見つけたとき。試合では、得点したとき)。再生位置に印を付け、少し前へ飛べるようにする
   const LEAD = 3 * TPS;
   const changes = changesOf(data);
   interface Scene {
     at: number;
-    kind: "touch" | "find";
-    /** 鬼。だれがタッチしたか分からなければ -1 */
+    kind: "touch" | "find" | "red" | "blue";
+    /** 鬼。だれがタッチしたか分からなければ -1。得点では、得点した人 */
     oni: number;
     other: number;
   }
@@ -369,6 +394,7 @@ async function start(replay: Replay, base: string) {
     const all: Scene[] = [
       ...changes.map(({ at, by, to }): Scene => ({ at, kind: "touch", oni: by, other: to })),
       ...finds.map(([at, oni, other]): Scene => ({ at, kind: "find", oni, other })),
+      ...versus.flatMap((m) => m.goals.filter((g) => g.at <= m.end).map(({ jump, team, by }): Scene => ({ at: jump, kind: TEAMS[team].kind, oni: by[0] ?? -1, other: -1 }))),
     ].sort((a, b) => a.at - b.at);
     const place = (className: string, a: number, b?: number) => {
       const e = el("i", className);
@@ -397,6 +423,10 @@ async function start(replay: Replay, base: string) {
       refresh();
     }
   };
+  if (versus.length) {
+    previousButton.title = "前の得点の、少し前へ戻る";
+    nextButton.title = "次の得点の、少し前へ進む";
+  }
   previousButton.addEventListener("click", () => toScene(previousScene()));
   nextButton.addEventListener("click", () => toScene(nextScene()));
 
@@ -744,7 +774,7 @@ async function start(replay: Replay, base: string) {
     const { shots: list, score }: Cuts = await loadCuts(`${base}${data.no}/`);
     shots = list;
     makeScenes(score.finds);
-    sound = new Sound(score);
+    sound = new Sound(score, data.horns);
     showSound();
     // 読み込みのあいだに再生を始めていた
     sound.playing = playing;
@@ -790,6 +820,12 @@ async function start(replay: Replay, base: string) {
     return f;
   };
   const board = new Board($("board"), data, purseOf(data, replay.tracks), smallFace);
+  const scoreboard = versus.length ? new Scoreboard($("versus"), $("news"), data, versus, smallFace) : undefined;
+  if (versus.length) {
+    $("versus").hidden = $("results").hidden = false;
+    stage.classList.add("has-versus");
+    $("results").replaceChildren(...makeResults(data, versus, smallFace, (m) => toGame(m.start)));
+  }
   const makeReel = (list: readonly Shot[]) => {
     reelStrip.style.width = `${T * REEL_TICK}px`;
     cutMarks = list.map(({ a, b, who = "", cast = [] }, i) => {
@@ -846,11 +882,15 @@ async function start(replay: Replay, base: string) {
     const f = b[0]! > a[0]! ? clamp((at - a[0]!) / (b[0]! - a[0]!), 0, 1) : 0;
     return (i: number) => a[i]! + (b[i]! - a[i]!) * f;
   };
+  const glowOf = (p: Player) => {
+    const team = p.team(t);
+    return p.isOni(t) ? "red" : team === undefined ? "white" : TEAMS[team].kind;
+  };
   const draw = () => {
     renderer.render(scene, camera);
     if (!glowing) return;
     glow ??= new Glow();
-    glow.render(renderer, scene, camera, players.filter((p) => p.root.visible).map((p) => ({ model: p.model, oni: p.isOni(t) })));
+    glow.render(renderer, scene, camera, players.filter((p) => p.root.visible).map((p) => ({ model: p.model, color: glowOf(p) })));
   };
   /** カット割りのとおりにカメラを置いて描く */
   const renderShot = ({ panes }: Shot) => {
@@ -1050,20 +1090,27 @@ async function start(replay: Replay, base: string) {
       const oni = players.filter((e) => e.isOni(t)).map((e) => e.info.name);
       for (const r of rows) r.tr.classList.toggle("is-oni", r.player >= 0 && players[r.player]!.isOni(t));
       $("oni").textContent = detached || !players.some((e) => e.info.oni.length) ? "" : `いまの鬼: ${oni.join("、") || "なし"}`;
+      if (versus.length) {
+        const now = data.games.findLastIndex((e) => t >= e.start - 40);
+        for (const list of [$("results").children, $("jumps").querySelectorAll("button")]) [...list].forEach((e, i) => e.classList.toggle("is-now", i === now));
+      }
       previousButton.disabled = !previousScene();
       nextButton.disabled = !nextScene();
       showChat();
     }
     // 止めたままカメラを替えたときも、写している人に合わせる
-    board.update(t, shot ? (shot.cast ?? []) : view >= 0 ? [view] : [], (p) => players[p]!.isOni(t));
+    if (scoreboard) scoreboard.update(t);
+    else board.update(t, shot ? (shot.cast ?? []) : view >= 0 ? [view] : [], (p) => players[p]!.isOni(t));
     const hat = $("hat");
     const wearing = view >= 0 && current?.on ? players[view]!.wornAt("head", t) : -1;
     const isOni = view >= 0 && players[view]!.isOni(t);
-    const hatText = isOni ? "鬼" : wearing >= 0 ? `頭: ${itemName(data.items[wearing]!)}` : "";
+    const team = view >= 0 && current?.on ? players[view]!.team(t) : undefined;
+    const hatText = isOni ? "鬼" : team !== undefined ? TEAMS[team].name : wearing >= 0 ? `頭: ${itemName(data.items[wearing]!)}` : "";
     if (hat.textContent !== hatText) {
       hat.textContent = hatText;
       hat.hidden = hatText === "";
       hat.classList.toggle("is-oni", isOni);
+      for (const [i, { kind }] of TEAMS.entries()) hat.classList.toggle(`is-${kind}`, i === team);
     }
     requestAnimationFrame(frame);
   };

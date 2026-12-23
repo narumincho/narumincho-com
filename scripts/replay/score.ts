@@ -141,17 +141,6 @@ const hornsOf = ({ data }: Replay): Score["horns"] => {
     .sort((a, b) => a[0] - b[0]);
 };
 
-/** 鬼のいない回 (第38回の闘技場) の試合 [始まり, 終わり]。角笛が、始まりは 0 番、終わりは 1 番の音で鳴っている */
-const matchesOf = ({ data }: Replay): [number, number][] => {
-  const horns = data.horns ?? [];
-  const out = horns.flatMap(([t, k], i): [number, number][] => (k === 0 && horns[i + 1]?.[1] === 1 ? [[t, horns[i + 1]![0]]] : []));
-  // はじめの試合は角笛が無いので、勝ちを知らせるチャットまで
-  const first = data.games[0]!.start;
-  const win = data.chat.find(([t, , text]) => t > first && text.includes("勝利"))?.[0];
-  if (win !== undefined && win < (out[0]?.[0] ?? data.ticks)) out.unshift([first, win]);
-  return out;
-};
-
 /** 角笛のあとの、曲を止めておく長さ */
 const HUSH = { start: 3.5 * TPS, end: 4 * TPS };
 const LAST = 60 * TPS;
@@ -160,15 +149,17 @@ const TURN = 110 * TPS;
 
 export const scoreOf = (replay: Replay, hunts: { finds: Find[]; chases: Chase[] }, shots: readonly Shot[]): Score => {
   const { data } = replay;
-  if (data.games.length > 0 && data.players.every((p) => p.oni.length === 0)) {
-    const matches = matchesOf(replay);
-    return {
-      tunes: [[0, "wait"], ...matches.flatMap(([a, b], i): Score["tunes"] => [[a, ""], [a + HUSH.start, "chase"], [b, ""], [b + HUSH.end, i === matches.length - 1 ? "after" : "wait"]])],
-      action: [],
-      chases: [],
-      finds: [],
-      horns: matches.flatMap(([a, b]): Score["horns"] => [[a, "start"], [b, "end"]]),
-    };
+  if (data.versus) {
+    // 録画に角笛が残っていない終わりは、最後の得点の音と重ならないように少し遅らせる
+    const ends = data.versus.map((m) => m.end);
+    const horns = hornsOf(replay).map(([t, k]): Score["horns"][number] => [k === "end" && ends.includes(t) ? t + 2 * TPS : t, k]);
+    const tunes: Score["tunes"] = [[0, "wait"]];
+    for (const [i, [t, kind]] of horns.entries()) {
+      tunes.push([t, ""], [t + HUSH[kind], kind === "start" ? "chase" : "after"]);
+      const next = horns[i + 1]?.[0];
+      if (kind === "end" && next !== undefined && next - t > 100 * TPS) tunes.push([t + 70 * TPS, "wait"]);
+    }
+    return { tunes: tunes.filter(([t]) => t < data.ticks), action: [], chases: [], finds: [], goals: data.versus.flatMap((m) => m.goals.filter((g) => g.at <= m.end).map((g) => g.at)), horns };
   }
   const horns = hornsOf(replay);
   const horn = (at: number, kind: "start" | "end") => horns.find(([t, k]) => k === kind && Math.abs(t - at) < 30 * TPS)?.[0];
