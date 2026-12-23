@@ -7,6 +7,9 @@ export const replayNumber = (entry: CollectionEntry<"articles">): number | undef
   return no && fs.existsSync(`public/replay/${no}/data.bin`) ? no : undefined;
 };
 
+/** 自動カメラのカット割り (scripts/auto-camera.mjs で作る) がある回か */
+export const hasAutoCamera = (no: number): boolean => fs.existsSync(`public/replay/${no}/camera.bin`);
+
 /**
  * リプレイと同じ時刻で流す、当日の動画 (YouTube)。キーは回。
  * start は、動画の先頭が録画の何秒目に当たるか
@@ -14,5 +17,8 @@ export const replayNumber = (entry: CollectionEntry<"articles">): number | undef
 export const REPLAY_VIDEOS: Readonly<Record<number, { youtube: string; start: number }>> = {
   1: { youtube: "Bk1cb-0M1ao", start: 269.95 },
 };
+
+/** 隠れ鬼の回の通し番号。題の「第N回」は、増やし鬼と別に数えていてずれる回があるので、どのページでも # で書く */
+export const oniLabelOf = (no: number): string => `隠れ鬼 #${no}`;
 
 export const replayPath = (no: number): string => `/kakure-oni/${no}/replay/`;

@@ -81,6 +81,8 @@ export function loadMinecraft(version, cache) {
       components: registry("data_component_type"),
       items: registry("item"),
       blockEntities: registry("block_entity_type"),
+      potions: registry("potion"),
+      sounds: registry("sound_event"),
     },
     states,
     lang,
@@ -92,16 +94,14 @@ export function loadMinecraft(version, cache) {
   };
 }
 
-/** スキンの画像の番号 (texture の URL の最後) */
-export const skinHash = (textures) =>
-  Buffer.from(textures, "base64").toString("utf8").match(/SKIN"?\s*:\s*\{[^}]*?https?:\/\/textures\.minecraft\.net\/texture\/([0-9a-f]{20,64})/)?.[1];
+/** スキンやマントの画像の番号 (texture の URL の最後)。手で作られた頭には、JSON として正しくないものもある */
+const textureHash = (textures, kind) =>
+  Buffer.from(textures, "base64").toString("utf8")
+    .match(new RegExp(`${kind}"?\\s*:\\s*\\{[^}]*?https?://textures\\.minecraft\\.net/texture/([0-9a-f]{20,64})`))?.[1];
+export const skinHash = (textures) => textureHash(textures, "SKIN");
 
-/** スキンの画像。Minecraft のキャッシュにあればそれを、なければ Mojang の配布元から取る */
-export async function loadSkin(textures, cache) {
-  // 手で作られた頭には、JSON として正しくないものもある
-  const text = Buffer.from(textures, "base64").toString("utf8");
-  const hash = skinHash(textures);
-  if (!hash) return undefined;
+/** 一度取ったものは cache に残して使い、なければ Mojang の配布元から取る */
+async function loadTexture(hash, cache) {
   const file = path.join(cache, "skins", `${hash}.png`);
   if (!fs.existsSync(file)) {
     const res = await fetch(`https://textures.minecraft.net/texture/${hash}`);
@@ -111,5 +111,20 @@ export async function loadSkin(textures, cache) {
     fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer()));
     fs.renameSync(tmp, file);
   }
-  return { png: fs.readFileSync(file), slim: /"model"\s*:\s*"slim"/.test(text), hash };
+  return fs.readFileSync(file);
+}
+
+/** スキンの画像 */
+export async function loadSkin(textures, cache) {
+  const hash = skinHash(textures);
+  const png = hash && (await loadTexture(hash, cache));
+  if (!png) return undefined;
+  return { png, slim: /"model"\s*:\s*"slim"/.test(Buffer.from(textures, "base64").toString("utf8")), hash };
+}
+
+/** マントの画像。マントを持っていない人は undefined */
+export async function loadCape(textures, cache) {
+  const hash = textureHash(textures, "CAPE");
+  const png = hash && (await loadTexture(hash, cache));
+  return png ? { png, hash } : undefined;
 }

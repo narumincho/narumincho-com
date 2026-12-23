@@ -24,6 +24,7 @@ npm run link-icons  # 記事のリンクカードの先のサイトのアイコ�
 npm run dead-links  # 記事の外部リンクを調べ、リンク切れを src/data/dead-links.json に保存 (サイトに「リンク切れ」と表示)
 npm run minecraft-skins  # Minecraft のユーザーのスキンを Mojang から取得し、顔と全身の画像を作り直す (ユーザーを足したら実行)
 npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取り出し、うまさランキングの元の src/data/kakure-oni-games.json を作り直す (回を足したら、リプレイを作ったあとに実行)
+npm run auto-camera  # 3D リプレイのデータから、自動カメラのカット割りと、曲や効果音を鳴らす時刻を作り直す (回を足したら、リプレイを作ったあとに npm run auto-camera -- <回> を実行。省くと全部で 2 分ほど)
 ```
 
 ## コンテンツ
@@ -40,7 +41,7 @@ npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取�
 - `migrations/`: Cloudflare D1 (`narumincho-com`) のテーブル。いいね数 (`likes`) とアクセスログ (`access_logs`、IP アドレスは保存しない)。D1 は初めての `wrangler deploy` で自動で作られる
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
 - `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)
-- `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.mjs` が Flashback の録画から作る
+- `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.mjs` が Flashback の録画から作る。`camera.bin` は自動カメラのカット割りと音を鳴らす時刻で、`scripts/auto-camera.mjs` が作る。`skins/` と `gear/` は、参加者のスキンと、防具・マントの絵。`sound/` は曲と効果音
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.mjs` の `sitemap` が、ビルドのたびに全ページから作る
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
@@ -54,11 +55,26 @@ Flashback の録画は `kakure-oni-<回 (2桁)>.zip` という名前で `r2-uplo
 
 ```sh
 node scripts/replay/convert.mjs 48  # 回を省くと全部
+npm run auto-camera -- 48           # 動きが変わったらカット割りも作り直す
 ```
 
-- ブロックの形とテクスチャは、Modrinth App が保存した Minecraft の jar から読む。スキンは textures.minecraft.net から取る
+- ブロックの形とテクスチャは、Modrinth App が保存した Minecraft の jar から読む。スキンとマントは textures.minecraft.net から取る
+- 防具・エリトラ・マントの絵は `public/replay/gear/` (どの回でも同じものは 1 つ)。染色と装飾は `scripts/replay/gear.mjs` で 1 枚に重ねておく。エンチャントの光沢は描いていない
+- 絵画と額縁は、ブロックではなくエンティティとして録画に入っているので、`convert.mjs` が場所と種類を取り出す。絵画の絵はほかのテクスチャと同じ `blocks.webp` に入れ、`src/replay/world.ts` の `addPaintings` で壁に掛ける。だれからも見えない部屋のものは除く
+- 手に持っているものの形・絵・持ち方は `scripts/replay/look.mjs` がゲームのモデルから取り出す。弓を引く、望遠鏡をのぞくなどの腕の動きは `src/replay/player.ts` の `#hold`
+- 録画した本人のほかは、位置が 0.1 秒に 1 回ほどしか届かず、通信が遅れると止まってからまとめて進む。そのまま再生するとカクつくので、`scripts/replay/motion.mjs` が、先に届いた位置も使って間を埋める (瞬間移動はつながない)
+- 位置と向き (`tracks.bin`) は 0.2 秒ごとに書き、あいだは読むとき (`src/replay/data.ts` の `trace`) に補完する。補完が 0.05 ブロックか 0.5 度以上ずれるところには、そのずれも書いてある。録画した本人の動きは、毎 tick 書く
+- 人に乗っている人は、録画の位置だと 0.1 秒ほど遅れて付いてくるので、`convert.mjs` の `seat` で、乗られている人の位置から決め直している
 - 鬼の時間は、記録の画像がある回 (1〜6, 8〜17) は `scripts/replay/tables.json`、ほかの回は頭にかぶったものから決める
 - ゲームの開始と終了の時刻は `scripts/replay/games.mjs`
 - 録画の中の名前が今と違う人 (改名、サブアカウント) は、`src/data/minecraft-users.json` の `formerAccounts` か `note`、または `scripts/replay/names.mjs` の `RENAMED` で今のユーザーと結びつける
-- 第1回の「動画のカメラに合わせる」の位置は `scripts/replay/video-1.json`。1 行が動画の 1 カットで、`panes` が動画と重ねて合わせた位置 (画面を分けているカットは 2 つ)
+- 画面を開いたときのカメラは、第1回が「動画のカメラ」、ほかの回が「自動カメラ」
+- 「自動カメラ」のカットの割り方とカメラの置き方は `scripts/replay/director.ts`。タッチの前後と、鬼が見つけた瞬間は必ず写し、そのあいだは追いかけ・ニアミス・しばらく写っていない人を点数で選ぶ。カメラは、カットごとに数百か所を試して、人がよく見えるところに置く
+- 曲と効果音 (第1回には無い) は、録音やゲームの音を使わず、`src/replay/music/tunes.ts` の楽譜から `src/replay/music/synth.ts` で合成している。音声ファイルは配らず、再生を始めたときにブラウザが裏 (Web Worker) で作るので、楽譜を変えたら画面で再生すれば聴ける。曲は、始まる前 `wait`、隠れる `hide`、探す `seek`、追いかけ `chase`、残り 1 分 `last`、終わったあと `after`
+- どの時刻にどの曲を流すかは `scripts/replay/score.ts`。角笛は、録画に残っていればその時刻、無ければゲームの開始と終了に鳴らす。発見の音は、5 秒以上見えていなかった人を鬼が画面のまんなかで見て、そのまま近づくかタッチしたときに鳴らす (視線と動きからの推測)。再生は `src/replay/sound.ts`
+- 「見せ場」のボタンと再生位置の上の印は、鬼がタッチした時刻 (`src/replay/changes.ts`) と、`camera.bin` に入っている発見の時刻。続いているものは 1 つにまとめる
+- 右下の時間と賞金の表示は `src/replay/board.ts`、額の数え方は `src/replay/prize.ts`。1 秒逃げるごとに 1 増え、違う決まりの回 (第2・16・17回など) は `RULES` に書く。終わりの額は、必ず記録の賞金と同じになる。賞金がない回は、逃げていた秒数を出す
+- 第1回の動画のカットは、`scripts/replay/video-1.json` の `player` が主役、`with` が一緒にはっきり映っている人
+- 共有リンクは `?t=<録画の始まりからの秒数>` に、カメラを足した形 (`src/replay/link.ts`)。`cam=x,y,z,yaw,pitch` が自由カメラ、`all=…` が全体、`player=<名前>&mode=fp` が人の視点、`chase=1` が鬼を追う、何も無ければ自動カメラ。座標はゲームの中と同じ。前からある `#t=<秒数>` も読める
+- 「動画のカメラ」の位置は `scripts/replay/video-1.json`。1 行が動画の 1 カットで、`panes` が動画と重ねて合わせた位置 (画面を分けているカットは 2 つ)
 - 録画した人から見えなかったところは、サーバーが偽のブロックを送っていることがあるので、石で埋めている

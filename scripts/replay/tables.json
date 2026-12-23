@@ -1,17 +1,17 @@
 {
   "1": {"start": 5264, "end": 17295, "slot": 400, "oniLog": [[5382,0,"takoyaki_ooo"],[5382,1,"narumincho"],[6054,0,"Umisango0408"],[6742,0,"MG42_"],[6742,1,"MonnTotto"],[8242,0,"osyaberisyounen"],[11061,0,"_hunisuke_monkey"],[13041,0,"Umisango0408"],[14129,1,"sabineko_427"],[14511,0,"_hunisuke_monkey"],[15273,0,"MonnTotto"],[16523,1,"_hunisuke_monkey"],[17331,0,"tyoumetu"]], "rows": [
     {"name":"takoyaki_ooo","prize":560,"on":[0,1]},
-    {"name":"Umisango0408","prize":440,"on":[1,2,3,19,20,21,22]},
-    {"name":"MG42_","prize":520,"on":[3,4,5,6,7]},
-    {"name":"osyaberisyounen","prize":440,"on":[7,8,9,10,11,12,13,14]},
-    {"name":"_hunisuke_monkey","prize":340,"on":[14,15,16,17,18,19,22,23,24,27,28,29]},
+    {"name":"Umisango0408","prize":440,"on":[1,2,3,18,19,20,21,22]},
+    {"name":"MG42_","prize":520,"on":[3,4,5,6]},
+    {"name":"osyaberisyounen","prize":440,"on":[6,7,8,9,10,11,12,13]},
+    {"name":"_hunisuke_monkey","prize":340,"on":[13,14,15,16,17,18,22,23,24,25,27,28,29]},
     {"name":"sabineko_427","prize":460,"on":[21,22,23,24,25,26,27]},
     {"name":"Falp06","prize":600,"on":[]},
     {"name":"rokuharatandai3","prize":600,"on":[]},
     {"name":"tyoumetu","prize":580,"on":[29]},
     {"name":"icestone_9025","prize":600,"on":[]},
     {"name":"narumincho","prize":520,"on":[0,1,2,3]},
-    {"name":"MonnTotto","prize":120,"on":[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,24,25,26,27,28,29]}
+    {"name":"MonnTotto","prize":120,"on":[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,25,26,27,28,29]}
   ]},
   "2": {"start": -2206, "end": 15794, "slot": 600, "rows": [
     {"name":"tyoumetu","prize":800,"on":[4,5,6,7,8,9,10],"green":[6,8]},

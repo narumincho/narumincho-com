@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { entryPath, KAKURE_ONI_ID, minecraftPlacePath, placeByName, thumbnailOf } from "../../../lib/entries.ts";
 import { formatShortDate } from "../../../lib/format.ts";
-import { REPLAY_VIDEOS, replayNumber, replayPath } from "../../../lib/replays.ts";
+import { hasAutoCamera, oniLabelOf, REPLAY_VIDEOS, replayNumber, replayPath } from "../../../lib/replays.ts";
 import "../../../styles/replay.css";
 
 export async function getStaticPaths() {
@@ -22,10 +22,13 @@ export async function getStaticPaths() {
 }
 
 const { no, event, previous, next } = Astro.props;
+/** 題は開催詳細のページと同じ */
+const oniLabel = oniLabelOf(no);
 const place = event.data.eventPlace;
 const placeHref = place && minecraftPlacePath(placeByName(await getCollection("minecraftPlaces"), place).data.slug);
 const { flashback } = event.data;
 const video = REPLAY_VIDEOS[no];
+const auto = hasAutoCamera(no);
 const legends = [
   ["oni", "鬼"],
   ["touch", "タッチされていた"],
@@ -36,21 +39,21 @@ const legends = [
 ---
 
 <BaseLayout
-  title={`第${no}回 隠れ鬼 3Dリプレイ`}
+  title={`${event.data.title} | ${oniLabel}`}
   description={`マイクラ 隠れ鬼 第${no}回${place ? ` (${place})` : ""} の録画を、ブラウザの中で 3D で再生します。参加者それぞれの目線でも見られます。`}
   image={thumbnailOf(event)}
 >
   <main class="rp" data-replay={no} data-base="/replay/">
     <header class="rp-head">
-      <a href={entryPath(event)}>← {event.data.title}</a>
-      <h1>第{no}回 隠れ鬼 3Dリプレイ</h1>
+      <a href={entryPath(event)}>← 開催の詳細</a>
+      <h1><span>{oniLabel}</span> {event.data.title}</h1>
       <p>
         {place && <a href={placeHref}>📍 {place}</a>}
         {event.data.eventDate && <time datetime={event.data.eventDate.toISOString()}>{formatShortDate(event.data.eventDate)}</time>}
       </p>
       <nav aria-label="ほかの回">
-        {previous && <a href={replayPath(previous)}>‹ 第{previous}回</a>}
-        {next && <a href={replayPath(next)}>第{next}回 ›</a>}
+        {previous && <a href={replayPath(previous)}>‹ #{previous}</a>}
+        {next && <a href={replayPath(next)}>#{next} ›</a>}
       </nav>
     </header>
 
@@ -62,6 +65,13 @@ const legends = [
           <span class="rp-tag" data-r="who">全体</span>
           <span class="rp-tag" data-r="hat" hidden></span>
         </div>
+        <div class="rp-board" data-r="board" aria-hidden="true" hidden>
+          <div class="rp-others"></div>
+          <div class="rp-oval">
+            <svg viewBox="-2 -1 61 20"><path /><path /></svg>
+            <div class="rp-main"></div>
+          </div>
+        </div>
         <button type="button" class="rp-full" data-r="fullscreen" aria-label="全画面">⛶</button>
         <div class="rp-pad">
           <div class="rp-stick" data-r="stick" role="application" aria-label="自由カメラの移動"><i></i></div>
@@ -72,36 +82,62 @@ const legends = [
         </div>
         <div class="rp-message" data-r="message" role="status">読み込んでいます…</div>
       </div>
-      <div class="rp-bar" data-r="bar">
-        <button type="button" class="rp-play" data-r="play" title="再生と停止 (K)" aria-keyshortcuts="K">▶ 再生</button>
-        <label>
-          <span class="rp-hidden">再生速度</span>
-          <select data-r="speed">
-            {[0.5, 1, 2, 4, 8, 16].map((s) => <option value={s} selected={s === 1}>{s}倍</option>)}
-          </select>
-        </label>
-        <span class="rp-jumps" data-r="jumps"></span>
-        <button type="button" data-r="previous-change" title="鬼が替わる少し前へ戻る">‹ 前の交代</button>
-        <button type="button" data-r="next-change" title="鬼が替わる少し前へ進む">次の交代 ›</button>
-        <button type="button" data-r="chase" aria-pressed="false">鬼を追う</button>
-        <button type="button" data-r="overview" aria-pressed="true">全体を見る</button>
-        <button type="button" data-r="glow" title="壁の向こうの人も枠で見えるようにする (G)" aria-keyshortcuts="G" aria-pressed="false">発光表示</button>
-        <label class="rp-full-only">
-          <span class="rp-hidden">だれを見るか</span>
-          <select data-r="watch"></select>
-        </label>
-        <span class="rp-full-only"><button type="button" data-r="perspective" title="視点を切り替え (F5)" hidden>1人称にする</button></span>
-        <span class="rp-clock"><b data-r="now">0:00</b> / <span data-r="total">0:00</span> <span data-r="game"></span></span>
+      <div class="rp-controls" data-r="controls">
+        <div class="rp-reel" data-r="reel" title="カットを押すと、その始まりへ移ります" aria-hidden="true" hidden><div data-r="reel-view"><div></div></div></div>
+        <div class="rp-track">
+          <div class="rp-marks" data-r="marks" aria-hidden="true"></div>
+          <input data-r="seek" type="range" min="0" max="1" step="1" value="0" aria-label="再生位置" />
+        </div>
+        <div class="rp-bar">
+          <button type="button" class="rp-play" data-r="play" title="再生と停止 (K)" aria-keyshortcuts="K">▶ 再生</button>
+          <span class="rp-clock"><b data-r="now">0:00</b> / <span data-r="total">0:00</span></span>
+          <span class="rp-group">
+            <button type="button" data-r="back" title="10 秒戻る (J)" aria-keyshortcuts="J">−10秒</button>
+            <button type="button" data-r="forward" title="10 秒進む (L)" aria-keyshortcuts="L">+10秒</button>
+          </span>
+          <span class="rp-group">
+            <button type="button" data-r="previous-scene" title="前のタッチや発見の、少し前へ戻る">‹ 見せ場</button>
+            <button type="button" data-r="next-scene" title="次のタッチや発見の、少し前へ進む">見せ場 ›</button>
+          </span>
+          <span class="rp-jumps" data-r="jumps"></span>
+          <span class="rp-group rp-end">
+            <label>
+              <span class="rp-hidden">再生速度</span>
+              <select data-r="speed">
+                {[0.5, 1, 2, 4, 8, 16].map((s) => <option value={s} selected={s === 1}>{s}倍</option>)}
+              </select>
+            </label>
+            {auto && <button type="button" data-r="sound" title="曲と効果音を鳴らす・消す (M)" aria-keyshortcuts="M" aria-label="音" aria-pressed="true">🔊</button>}
+            {auto && <input type="range" class="rp-volume" data-r="volume" min="0" max="100" value="80" aria-label="音量" />}
+          </span>
+        </div>
+        <div class="rp-bar">
+          <span class="rp-cameras" role="group" aria-label="カメラ">
+            {auto && <button type="button" data-r="follow" title="見せ場に合わせて、カメラを自動で切り替える" aria-pressed="false">自動カメラ</button>}
+            {no === 1 && <button type="button" data-r="follow" title="当日の動画と同じところから見る" aria-pressed="false">動画のカメラ</button>}
+            <button type="button" data-r="chase" title="いまの鬼を自動で追う" aria-pressed="false">鬼を追う</button>
+            <button type="button" data-r="overview" title="会場の全体を上から見る (0)" aria-pressed="true">全体</button>
+            <button type="button" data-r="free" title="好きなところへ動かす (W A S D)" aria-pressed="false">自由カメラ</button>
+          </span>
+          <label>
+            <span class="rp-hidden">だれの視点で見るか</span>
+            <select data-r="watch"></select>
+          </label>
+          <button type="button" data-r="perspective" title="視点を切り替え (F5)" hidden>1人称にする</button>
+          <span class="rp-group rp-end">
+            <span class="rp-game-clock" data-r="game"></span>
+            <button type="button" data-r="glow" title="壁の向こうの人も枠で見えるようにする (G)" aria-keyshortcuts="G" aria-pressed="false">発光表示</button>
+            <button type="button" data-r="share" title="いまの時刻とカメラで開くリンクをコピーする">🔗 リンク</button>
+          </span>
+        </div>
       </div>
       </div>
 
       <aside class="rp-side">
         {video && (
           <div class="rp-film">
-            <div class="rp-film-video" data-r="film" data-youtube={video.youtube} data-start={video.start} hidden></div>
-            <button type="button" data-r="load-film">▶ 当日の動画も流す (YouTube・音あり)</button>
-            {/* 動画のカメラの位置は、第1回の分だけ調べてある */}
-            {no === 1 && <button type="button" data-r="follow" aria-pressed="false">動画のカメラに合わせる</button>}
+            <div class="rp-film-video" data-r="film" data-youtube={video.youtube} data-start={video.start}></div>
+            <button type="button" data-r="load-film" hidden>動画を再生できませんでした。もう一度</button>
           </div>
         )}
         <h2 id="chat-title">チャット</h2>
@@ -114,9 +150,11 @@ const legends = [
           <span class="rp-now-oni" data-r="oni"></span>
           <ul class="rp-legend" aria-label="色の意味">
             {legends.map(([kind, text]) => <li data-legend={kind} hidden><i class={`rp-${kind}`}></i>{text}</li>)}
+            <li data-legend="mark-touch" hidden><i class="rp-mark-touch"></i>タッチ</li>
+            <li data-legend="mark-find" hidden><i class="rp-mark-find"></i>発見</li>
+            {auto && <li class="rp-watch-legend"><i class="rp-watch"></i>自動カメラが注目</li>}
           </ul>
         </div>
-        <div class="rp-track" data-r="track"><input data-r="seek" type="range" min="0" max="1" step="1" value="0" aria-label="再生位置" /></div>
         <div class="rp-scroll"><table data-r="table"></table></div>
         <p class="rp-note" data-r="note"></p>
       </section>
@@ -142,11 +180,16 @@ const legends = [
             <li>名前か「1人称」「3人称」を押すと、その人の視点になります。1〜9 のキーでも選べます (0 は全体)</li>
             <li>その人を見ているときにドラッグすると、追ったまま、まわりを回せます。「3人称」をもう一度押すと背中側に戻ります</li>
             <li>F5 で、ゲームと同じように 1人称 → 3人称 (背中側) → 3人称 (正面) と切り替わります。ページの再読み込みは Ctrl + R (Mac は ⌘ + R) を使ってください</li>
-            <li>「鬼を追う」で、いまの鬼を自動で追います。「次の交代」は、鬼が替わる 3 秒前へ移ります</li>
+            <li>「鬼を追う」で、いまの鬼を自動で追います。「見せ場 ›」は、次に鬼がタッチするところ{auto && "や、だれかを見つけるところ"}の 3 秒前へ移ります。再生位置の上の印が、その時刻です</li>
+            {auto && <li>はじめは「自動カメラ」です。タッチや追いかけっこなどの見せ場に合わせて、カメラが自動で切り替わります。ドラッグすると、そこから自由カメラになります。3D 表示の下の帯がカットの移り変わりで、押すとそのカットへ移ります。参加者の行の水色の線は、カメラが注目している時間です</li>}
+            {no === 1 && <li>はじめは「動画のカメラ」です。当日の動画と同じところから見られます。ドラッグすると、そこから自由カメラになります</li>}
+            {auto && <li>再生すると、角笛と、場面に合わせた曲と、鬼が見つけたときの音が鳴ります。🔊 か M で消せます。見つけた瞬間は、視線と動きから割り出した目安です</li>}
+            <li>右下は、ゲームの経過時間と、写している人の顔と、その時点の賞金 (賞金がない回は、逃げていた秒数) です。鬼のあいだは増えません。何人か写っているときは、時間の下の人が主役です。顔の赤い枠は、いま鬼の人です</li>
             <li>「発光表示」か G で、ゲームの発光エフェクトのように、壁の向こうにいる人も枠と名前で見えます。鬼は赤い枠です</li>
             <li>全体のときは、ドラッグで回転、ホイールやピンチで拡大、Shift か右ボタンのドラッグで移動</li>
-            {video && <li>「当日の動画も流す」で、YouTube の動画を同じ時刻で流します。動画の中で止めたり飛ばしたりしても、リプレイがついていきます (4 倍以上のときは止め絵)</li>}
+            {video && <li>当日の動画 (YouTube) も、同じ時刻で流れます。動画の中で止めたり飛ばしたりしても、リプレイがついていきます (4 倍以上のときは止め絵)</li>}
             <li>自由カメラ: W A S D で移動、スペースか E で上昇、Shift か Q で下降、W を素早く 2 回で速く、ホイールで速さ</li>
+            <li>「🔗 リンク」で、いまの時刻とカメラの位置から始まるリンクをコピーできます</li>
             <li>K かスペースで再生と停止、← → で 5 秒、J と L で 10 秒ずつ移動、F で全画面。帯やチャットを押すと、その時刻へ移ります</li>
           </ul>
         </details>

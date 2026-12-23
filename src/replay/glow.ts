@@ -1,6 +1,7 @@
 // プレイヤーの発光表示。ゲームの発光エフェクトと同じように、形だけを別に描いてから、
 // そのまわりの枠を画面のいちばん上に重ねるので、壁の向こうにいても見える
 import * as THREE from "three";
+import { centroid } from "./player.ts";
 
 /** 形だけを描くときの層。ほかのものはこの層にいないので描かれない */
 const LAYER = 1;
@@ -19,6 +20,7 @@ const silhouette = (source: THREE.MeshBasicMaterial, color: THREE.Color) => {
   m.depthTest = m.depthWrite = false;
   m.blending = THREE.AdditiveBlending;
   m.onBeforeCompile = (shader) => {
+    centroid(shader);
     shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", "gl_FragColor = vec4( diffuse, 1.0 );");
   };
   m.customProgramCacheKey = () => "glow";
