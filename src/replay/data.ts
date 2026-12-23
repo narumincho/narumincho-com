@@ -1,6 +1,6 @@
 // リプレイのデータ (scripts/replay/convert.mjs が public/replay/<回>/ に書き出したもの) を読む
 
-export type SpanKind = "oni" | "touch" | "green" | "exit" | "task";
+export type SpanKind = "oni" | "touch" | "green" | "exit" | "task" | "red" | "blue";
 
 export interface PaletteEntry {
   /** f: 立方体, t: 透ける立方体, l: 葉, w: 水と溶岩, b: それ以外の形 */
@@ -31,20 +31,68 @@ export interface Item {
   id: string;
   n: string;
   l?: string;
-  k: "block" | "helmet" | "glasses" | "head" | "lamp";
-  c?: string;
+  k: "block" | "helmet" | "armor" | "elytra" | "glasses" | "head" | "lamp";
+  /** 防具とエリトラの、身に着けたときのテクスチャ (public/replay/gear/) */
+  gear?: string;
   skin?: string;
+  /** 立方体の、面ごとのタイルと色 */
   tb?: number[];
   tm?: (number | number[])[];
+  /** 絵のタイル。16 x 16 でないものは、まとめた画像の中の左上の位置 */
   ti?: number;
+  ts?: [number, number];
+  /** 絵の、行ごとの透けていないところ (左の画素が下の桁) */
+  m?: number[];
+  /** それ以外の形。PaletteEntry の q と同じ */
+  q?: number[];
+  qt?: (number | number[])[];
+  /** 手に持ったときの置き方 [右手, 左手 (無ければ右手と左右対称)]。それぞれ [回転 x, y, z, ずれ x, y, z, 大きさ x, y, z] */
+  hold?: number[][];
+  /** 使っているあいだの見た目 (アイテムの番号) */
+  use?: number;
 }
 
-/** 動画の 1 カット */
+/** 動画や自動カメラの 1 カット */
 export interface Shot {
   a: number;
   b: number;
-  /** 動画と見くらべて合わせたカメラ。画面を分けているカットでは複数 */
+  /** 動画では、見くらべて合わせたカメラ。画面を分けているカットでは複数 */
   panes: Pane[];
+  /** 自動カメラが写しているもの */
+  who?: string;
+  /** 写している人 (players の番号)。いちばん見せたい人が先。全体を写すカットでは空 */
+  cast?: number[];
+  /** その人の目線のカットなら、その人 (体を消す) */
+  eye?: number;
+  /** 壁の向こうの人も、枠と名札で見せる */
+  glow?: true;
+  /** 屋根を外して中を見せる。この高さより上を描かない */
+  clip?: number;
+}
+
+/** 場面ごとの曲 (music/tunes.ts)。始まる前, 隠れる, 探す, 追いかけ, 残り 1 分, 終わったあと */
+export type Tune = "wait" | "hide" | "seek" | "chase" | "last" | "after";
+
+/** 音の割り振り。時刻はすべて tick */
+export interface Score {
+  /** この時刻から流す曲。空文字は、角笛を聞かせるために止める */
+  tunes: [number, Tune | ""][];
+  /** 自動カメラが追いかけを写しているあいだ (追いかけの曲にする) */
+  action: [number, number][];
+  /** 追いかけ [始まり, 終わり, 鬼, 追われている人] */
+  chases: [number, number, number, number][];
+  /** 鬼が見つけた瞬間 [時刻, 鬼, 見つかった人] */
+  finds: [number, number, number][];
+  /** チームの得点が入った時刻 */
+  goals?: number[];
+  /** 角笛を鳴らす時刻。どの角笛かは ReplayData.horns を見る */
+  horns: [number, "start" | "end"][];
+}
+
+/** 自動カメラのカット割りと音 (scripts/auto-camera.mjs が camera.bin に書き出したもの) */
+export interface Cuts {
+  shots: Shot[];
+  score: Score;
 }
 
 /** 動画の枠は 640 x 360 として表す */
@@ -55,6 +103,53 @@ export interface Pane {
   lens: [number, number, number];
   /** [tick, x, y, z, yaw, pitch] */
   keys: number[][];
+  /** 途中で一気に寄る [始まり, 終わり, 寄ったあとの縦の画角] */
+  zoom?: [from: number, to: number, fov: number];
+}
+
+export interface ReplayPlayer {
+  /** 録画した日の名前とアカウント。いまのアカウントと違うことがある */
+  name: string;
+  uuid: string;
+  local?: true;
+  skin?: string;
+  slim?: boolean;
+  /** マントの絵 (public/replay/gear/) */
+  cape?: string;
+  /** スキンの表示設定で隠しているところ。2 上着, 4 左そで, 8 右そで, 16 左すそ, 32 右すそ, 64 帽子 */
+  hidden?: number;
+  /** 着けているものが変わった時刻と、アイテムの番号 (-1 は無し) */
+  head: [number, number][];
+  chest?: [number, number][];
+  legs?: [number, number][];
+  feet?: [number, number][];
+  hand?: [number, number][];
+  offhand?: [number, number][];
+  /** 左利き */
+  lefty?: true;
+  oni: [number, number][];
+  /** チームの上着を着ていた時間 [始まり, 終わり, チーム] */
+  team?: [number, number, Team][];
+}
+
+/** 0: 赤チーム, 1: 青チーム */
+export type Team = 0 | 1;
+
+type Place = [x: number, y: number, z: number];
+
+/** 2 チームで得点を争う試合 (第38回の闘技場)。人は players の番号 */
+export interface Match {
+  start: number;
+  /** どちらかが先に決められた得点になった時刻 */
+  end: number;
+  winner: Team;
+  /** 会場の得点のライトが消えた時刻 */
+  reset?: number;
+  members: [number[], number[]];
+  /** チームごとの、会場の得点のライトの並びのまんなか */
+  lamps: [Place, Place];
+  /** at: ライトが点いた時刻, jump: 穴に飛び込んだ時刻。勝ちが決まったあとの分も入っている */
+  goals: { at: number; team: Team; by: number[]; jump: number }[];
 }
 
 export interface ReplayData {
@@ -66,16 +161,20 @@ export interface ReplayData {
   size: [number, number, number];
   games: { start: number; end: number; label?: string }[];
   note: string;
+  versus?: Match[];
   /** 会場が地下 */
   underground?: true;
   /** 録画と時間を合わせられない表のとき、1 枠の長さと数 */
   slot?: number;
   slots?: number;
-  rows: { name: string; prize?: number; spans: [number, number, SpanKind][]; marks?: [number, string][] }[];
-  players: { name: string; local?: true; skin?: string; slim?: boolean; head: [number, number][]; oni: [number, number][] }[];
+  /** uuid は、録画に映っていない人のいまのアカウント */
+  rows: { name: string; uuid?: string; prize?: number; spans: [number, number, SpanKind][]; marks?: [number, string][] }[];
+  players: ReplayPlayer[];
   items: Item[];
   drops: { i: number; n: number; t0: number; t1: number; p: [number, number, number, number][] }[];
   chat: [number, string, string][];
+  /** 録画に残っていた角笛の、時刻と音の番号 */
+  horns?: [number, number][];
   palette: (PaletteEntry | null)[];
   /** [tick, 場所, 種類] */
   events: [number, number, number][];
@@ -83,8 +182,37 @@ export interface ReplayData {
   atlas: { w: number; h: number; cell: number; pad: number; per: number; white: number; gside: number[] };
   maps?: { w: number; h: number; q: number[] };
   frames?: number[];
+  /** 絵画。list は [x, y, z, 向き, 幅, 高さ, テクスチャの中の x, y, 幅, 高さ]。向きは 2 北, 3 南, 4 西, 5 東。back は裏の絵の場所 */
+  paintings?: { back: [number, number]; list: number[][] };
   video?: { off: number; len: number; shots: Shot[] };
 }
+
+/** tracks.bin の細かさ。1 ブロックと 1 度を、いくつに分けて書くか */
+export const FINE = { place: 64, angle: 10 };
+/** tracks.bin で、位置と向きを必ず書く間隔 [tick]。あいだは補完して、そこからのずれを書く (小さなずれは書かずに 0 にする) */
+export const COARSE = 4;
+
+/**
+ * 位置や向きの 1 列を、tracks.bin に並んでいる順にたどって元に戻す。COARSE ごとの値 (1 つ前との差) が先で、あいだの値は、間隔の広いものから順に並ぶ。
+ * read は、その tick に書いてある数を返す。書くとき (scripts/replay/motion.mjs) も同じものを使い、補完した値 guess から、書く数を決める
+ */
+export const trace = (n: number, scale: number, read: (tick: number, guess: number) => number): Float32Array => {
+  const v = new Float32Array(n);
+  let old = 0;
+  for (let i = 0; i < n; i += COARSE) {
+    old += read(i, old / scale);
+    v[i] = old / scale;
+  }
+  for (let s = COARSE / 2; s >= 1; s /= 2) {
+    for (let i = s; i < n; i += 2 * s) {
+      const [a, b] = [v[i - s]!, v[i + s] ?? v[i - s]!];
+      // 前後 2 つずつを通る 3 次の曲線
+      const guess = i >= 3 * s && i + 3 * s < n ? (9 * (a + b) - v[i - 3 * s]! - v[i + 3 * s]!) / 16 : (a + b) / 2;
+      v[i] = guess + read(i, guess) / scale;
+    }
+  }
+  return v;
+};
 
 export interface Track {
   x: Float32Array;
@@ -92,7 +220,7 @@ export interface Track {
   z: Float32Array;
   yaw: Float32Array;
   pitch: Float32Array;
-  /** 1 見えている, 2 しゃがみ, 4 はう・寝る, 8 座る */
+  /** 1 見えている, 2 しゃがみ, 4 はう・寝る, 8 座る, 16 エリトラで飛ぶ, 32 手のものを使う, 64 使っているのは逆の手 */
   flags: Uint8Array;
 }
 
@@ -109,6 +237,12 @@ const unpack = async (bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayB
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 };
+
+export async function loadCuts(base: string): Promise<Cuts> {
+  const res = await fetch(`${base}camera.bin`);
+  if (!res.ok) throw new Error(`camera.bin (${res.status})`);
+  return JSON.parse(new TextDecoder().decode(await unpack(new Uint8Array(await res.arrayBuffer())))) as Cuts;
+}
 
 export async function loadReplay(base: string, progress: (bytes: number) => void): Promise<Replay> {
   let total = 0;
@@ -140,21 +274,20 @@ export async function loadReplay(base: string, progress: (bytes: number) => void
   const world = new Uint16Array(cells);
   for (let i = 0; i < cells; i++) world[i] = worldBytes[i]! | (worldBytes[cells + i]! << 8);
 
-  // 位置と向きは、1 つ前との差が下位・上位のバイトに分けて並んでいる
+  // 位置と向きの数は、符号をいちばん下の桁に移して、下位・中位・上位のバイトに分けて並べてある
   const n = data.ticks + 1;
   let o = 0;
   const column = (scale: number) => {
-    const out = new Float32Array(n);
-    let v = 0;
-    for (let i = 0; i < n; i++) {
-      v += ((trackBytes[o + i]! | (trackBytes[o + n + i]! << 8)) << 16) >> 16;
-      out[i] = v / scale;
-    }
-    o += n * 2;
-    return out;
+    let k = o;
+    o += n * 3;
+    return trace(n, scale, () => {
+      const v = trackBytes[k]! | (trackBytes[k + n]! << 8) | (trackBytes[k + n * 2]! << 16);
+      k++;
+      return (v >>> 1) ^ -(v & 1);
+    });
   };
   const tracks = data.players.map(() => {
-    const t: Track = { x: column(32), y: column(32), z: column(32), yaw: column(10), pitch: column(10), flags: trackBytes.subarray(o, o + n) };
+    const t: Track = { x: column(FINE.place), y: column(FINE.place), z: column(FINE.place), yaw: column(FINE.angle), pitch: column(FINE.angle), flags: trackBytes.subarray(o, o + n) };
     o += n;
     return t;
   });

@@ -44,6 +44,8 @@ const FLUID = 3;
 const SHAPE = 4;
 const LEAVES = 6;
 
+type Painting = [x: number, y: number, z: number, side: number, w: number, h: number, u: number, v: number, tw: number, th: number];
+
 interface Part {
   p: number[];
   c: number[];
@@ -53,7 +55,7 @@ const part = (): Part => ({ p: [], c: [], u: [] });
 const WHITE = [1, 1, 1];
 
 /** 上か下に広い面がある形なら、その形を囲む箱。草や柵のように細いものは undefined */
-const boxOf = (q: number[]): number[] | undefined => {
+export const boxOf = (q: number[]): number[] | undefined => {
   const box = [9, 9, 9, -9, -9, -9];
   let wide = false;
   for (let i = 0; i < q.length; i += 21) {
@@ -132,7 +134,8 @@ export class World {
     if (x < 0 || z < 0 || x >= this.NX || y >= this.NY || z >= this.NZ) return 0;
     return this.#kind[this.#cells[this.#index(x, y, z)]!]!;
   }
-  #at(x: number, y: number, z: number) {
+  /** その場所のブロックの種類 (palette の番号) */
+  at(x: number, y: number, z: number) {
     if (x < 0 || y < 0 || z < 0 || x >= this.NX || y >= this.NY || z >= this.NZ) return 0;
     return this.#cells[this.#index(x, y, z)]!;
   }
@@ -141,7 +144,7 @@ export class World {
     const [bx, by, bz] = [Math.floor(x), Math.floor(y), Math.floor(z)];
     const kind = this.#kindAt(bx, by, bz);
     if (kind !== SHAPE) return kind === SOLID || (leaves && kind === LEAVES);
-    const box = this.#boxes[this.#at(bx, by, bz)];
+    const box = this.#boxes[this.at(bx, by, bz)];
     if (!box) return false;
     const [u, v, w] = [x - bx, y - by, z - bz];
     return u > box[0]! && v > box[1]! && w > box[2]! && u < box[3]! && v < box[4]! && w < box[5]!;
@@ -278,8 +281,13 @@ export class World {
     return [c[0]! / 255, c[1]! / 255, c[2]! / 255];
   }
   tileUV(tile: number, u: number, v: number): [number, number] {
-    const { cell, pad, per, w, h } = this.#replay.data.atlas;
-    return [((tile % per) * cell + pad + u * 16) / w, 1 - (Math.floor(tile / per) * cell + pad + v * 16) / h];
+    const { cell, pad, per } = this.#replay.data.atlas;
+    return this.pixelUV((tile % per) * cell + pad + u * 16, Math.floor(tile / per) * cell + pad + v * 16);
+  }
+  /** まとめた画像の中のピクセルの位置 → UV */
+  pixelUV(x: number, y: number): [number, number] {
+    const { w, h } = this.#replay.data.atlas;
+    return [x / w, 1 - y / h];
   }
 
   // ---------- メッシュ
@@ -305,11 +313,11 @@ export class World {
     };
     const fluid = (x: number, y: number, z: number, height: number, tile: number, color: readonly number[], hot: boolean) => {
       const same = (v: number) => (hot ? this.#kind[v] === FLUID && !this.#wet[v] : this.#wet[v] === 1);
-      const top = same(this.#at(x, y + 1, z)) ? 1 : height;
+      const top = same(this.at(x, y + 1, z)) ? 1 : height;
       for (let f = 0; f < 6; f++) {
         const [dx, dy, dz] = FACES[f]!.d;
         const kind = this.#kindAt(x + dx, y + dy, z + dz);
-        if (same(this.#at(x + dx, y + dy, z + dz)) || (kind === SOLID && !(f === 2 && top < 1))) continue;
+        if (same(this.at(x + dx, y + dy, z + dz)) || (kind === SOLID && !(f === 2 && top < 1))) continue;
         face(hot ? out.solid : out.water, x, y, z, f, top, tile, color, hot);
       }
     };
@@ -330,7 +338,7 @@ export class World {
               const cull = p.qc?.[n] ?? -1;
               if (cull >= 0) {
                 const [dx, dy, dz] = FACES[cull]!.d;
-                if (this.#kindAt(x + dx, y + dy, z + dz) === SOLID || (p.a && this.#at(x + dx, y + dy, z + dz) === v)) continue;
+                if (this.#kindAt(x + dx, y + dy, z + dz) === SOLID || (p.a && this.at(x + dx, y + dy, z + dz) === v)) continue;
               }
               const color = this.#tint(p.qt?.[n] ?? 0, x, y, z);
               const m = p.e ? 1 : FACES[q[i]!]!.s * light;
@@ -346,7 +354,7 @@ export class World {
             for (let f = 0; f < 6; f++) {
               const [dx, dy, dz] = FACES[f]!.d;
               if (this.#kindAt(x + dx, y + dy, z + dz) === SOLID) continue;
-              if (kind === GLASS && this.#at(x + dx, y + dy, z + dz) === v) continue;
+              if (kind === GLASS && this.at(x + dx, y + dy, z + dz) === v) continue;
               const tile = p.tx![f]!;
               const tint = p.tm?.[f] ?? 0;
               face(to, x, y, z, f, 1, tile < 0 ? atlas.gside[this.#biome(x, y, z)]! : tile, this.#tint(tint === 4 ? p.tf! : tint, x, y, z), !!p.e);
@@ -451,6 +459,46 @@ export class World {
     const common = { vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, clippingPlanes: [this.clip] };
     if (m && maps) add(m.q, m.w, m.h, (this.mapMaterial = new THREE.MeshBasicMaterial({ ...common, map: maps })));
     if (frames) add(frames, atlas.w, atlas.h, new THREE.MeshBasicMaterial({ ...common, map: this.atlas }));
+  }
+
+  /** 絵画。ゲームと同じで、厚さは 1/16、明るさはブロックごと */
+  addPaintings() {
+    const { paintings, atlas } = this.#replay.data;
+    if (!paintings) return;
+    const [p, c, u]: [number[], number[], number[]] = [[], [], []];
+    const [bu, bv] = paintings.back;
+    for (const [x, y, z, side, w, h, tu, tv, tw, th] of paintings.list as Painting[]) {
+      const n = [[0, -1], [0, 1], [-1, 0], [1, 0]][side - 2]!;
+      const [rx, rz] = [n[1]!, -n[0]!];
+      // 幅や高さが偶数のときは、右と上に半ブロックずれる
+      const [left, bottom] = [-Math.floor((w - 1) / 2) - 0.5, -Math.floor((h - 1) / 2) - 0.5];
+      /** 絵の右へ r、上へ q、壁から d の位置 */
+      const at = (r: number, q: number, d: number) => [x + 0.5 + rx * r + n[0]! * (d - 0.5), y + 0.5 + q, z + 0.5 + rz * r + n[1]! * (d - 0.5)];
+      /** 角は左上・左下・右下・右上の順。uv は左上と右下 */
+      const quad = (corners: number[][], [u0, v0, u1, v1]: number[], light: number) => {
+        const uv = [[u0!, v0!], [u0!, v1!], [u1!, v1!], [u1!, v0!]];
+        for (const k of CORNER_ORDER) {
+          p.push(...corners[k]!);
+          c.push(light, light, light);
+          u.push(uv[k]![0]! / atlas.w, 1 - uv[k]![1]! / atlas.h);
+        }
+      };
+      for (let i = 0; i < w; i++) {
+        for (let j = 0; j < h; j++) {
+          const [r0, r1, q0, q1] = [left + i, left + i + 1, bottom + j, bottom + j + 1];
+          const light = BRIGHT[this.#lightAt(x + rx * Math.round(r0 + 0.5), y + Math.round(q0 + 0.5), z + rz * Math.round(r0 + 0.5))]!;
+          const front = light * (n[1] ? 0.8 : 0.6);
+          const D = 1 / 16;
+          quad([at(r0, q1, D), at(r0, q0, D), at(r1, q0, D), at(r1, q1, D)], [tu + (tw * i) / w, tv + (th * (h - 1 - j)) / h, tu + (tw * (i + 1)) / w, tv + (th * (h - j)) / h], front);
+          quad([at(r1, q1, 0.002), at(r1, q0, 0.002), at(r0, q0, 0.002), at(r0, q1, 0.002)], [bu, bv, bu + 16, bv + 16], front);
+          if (i === 0) quad([at(r0, q1, 0), at(r0, q0, 0), at(r0, q0, D), at(r0, q1, D)], [bu, bv, bu + 1, bv + 16], light * (n[1] ? 0.6 : 0.8));
+          if (i === w - 1) quad([at(r1, q1, D), at(r1, q0, D), at(r1, q0, 0), at(r1, q1, 0)], [bu + 15, bv, bu + 16, bv + 16], light * (n[1] ? 0.6 : 0.8));
+          if (j === 0) quad([at(r0, q0, D), at(r0, q0, 0), at(r1, q0, 0), at(r1, q0, D)], [bu, bv + 15, bu + 16, bv + 16], light * 0.5);
+          if (j === h - 1) quad([at(r0, q1, 0), at(r0, q1, D), at(r1, q1, D), at(r1, q1, 0)], [bu, bv, bu + 16, bv + 1], light);
+        }
+      }
+    }
+    this.group.add(new THREE.Mesh(geometry(p, c, u), this.solid));
   }
 }
 

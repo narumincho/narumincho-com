@@ -121,15 +121,16 @@ export class Blocks {
     const key = strip(name);
     let m = this.models.get(key);
     if (m) return m;
-    m = { textures: {}, elements: undefined };
+    m = { textures: {}, elements: undefined, display: {}, flat: false };
     const file = `models/${key}.json`;
     if (this.mc.asset.has(file)) {
       const j = this.mc.asset.json(file);
-      const parent = j.parent && !j.parent.startsWith("builtin/") ? this.model(j.parent) : { textures: {} };
+      const builtin = j.parent?.match(/^(?:minecraft:)?builtin\/(.+)$/)?.[1];
+      const parent = j.parent && !builtin ? this.model(j.parent) : { textures: {}, display: {}, flat: builtin === "generated" };
       const textures = Object.fromEntries(
         Object.entries(j.textures ?? {}).map(([k, v]) => [k, typeof v === "string" ? v : (v.sprite ?? "missing")]),
       );
-      m = { textures: { ...parent.textures, ...textures }, elements: j.elements ?? parent.elements };
+      m = { textures: { ...parent.textures, ...textures }, elements: j.elements ?? parent.elements, display: { ...parent.display, ...j.display }, flat: parent.flat };
     }
     this.models.set(key, m);
     return m;
@@ -157,10 +158,15 @@ export class Blocks {
     return j.multipart.filter((m) => !m.when || match(m.when)).map((m) => first(m.apply));
   }
 
+  /** ブロックの面の一覧 */
+  faces(state) {
+    return this.facesOf(this.parts(state));
+  }
+
   /** モデルの面の一覧。uv は画像のピクセル (16 で 1 枚分) */
-  async faces(state) {
+  async facesOf(parts) {
     const out = [];
-    for (const part of this.parts(state)) {
+    for (const part of parts) {
       const model = this.model(part.model);
       const resolve = (t) => {
         let v = t;
@@ -321,18 +327,24 @@ export class Blocks {
     }
 
     let translucent = false;
-    const quads = [];
     for (const f of faces) {
       if (f.alpha === undefined) {
         f.alpha = false;
         for (let i = 3; i < f.img.data.length; i += 4) if (f.img.data[i] > 9 && f.img.data[i] < 250) f.alpha = true;
       }
       translucent ||= f.alpha && !f.sheet;
-      const at = f.sheet ? { sheet: f.sheet } : { tile: this.atlas.tile(this.square(f.img)) };
-      const t = f.color ?? (f.tint ? tint : undefined);
-      quads.push({ f, at, tint: t });
     }
+    const quads = this.quads(faces, tint);
     return { k: "b", c: avg, ...base, ...wet, ...(translucent ? { a: 1 } : {}), ...(lv >= 14 ? { e: 1 } : {}), quads };
+  }
+
+  /** 面の一覧に、テクスチャの置き場所と色を付ける */
+  quads(faces, tint) {
+    return faces.map((f) => ({
+      f,
+      at: f.sheet ? { sheet: f.sheet } : { tile: this.atlas.tile(this.square(f.img)) },
+      tint: f.color ?? (f.tint ? tint : undefined),
+    }));
   }
 
   average(face) {
@@ -496,6 +508,24 @@ export class Blocks {
         const s = 8.5 / 8;
         return place([(q[0] + 4.25) * s - 4.25, (q[1] + 8.25) * s - 8.25, (q[2] + 4.25) * s - 4.25]);
       });
+      return out;
+    }
+    // 手に持ったときだけの形
+    if (name === "shield") {
+      const place = (q) => px([q[0], -q[1], -q[2]]);
+      const texture = ["entity/shield/shield_base_nopattern", "entity/shield_base_nopattern"].find((t) => this.mc.asset.has(`textures/${t}.png`));
+      await box(texture, [0, 0], [-6, -11, -2], [12, 22, 1], place);
+      await box(texture, [26, 0], [-1, -3, -1], [2, 6, 6], place);
+      return out;
+    }
+    if (name === "trident") {
+      const place = (q) => px([q[0], -q[1], -q[2]]);
+      const texture = ["entity/trident/trident", "entity/trident"].find((t) => this.mc.asset.has(`textures/${t}.png`));
+      await box(texture, [0, 6], [-0.5, 2, -0.5], [1, 25, 1], place);
+      await box(texture, [4, 0], [-1.5, 0, -0.5], [3, 2, 1], place);
+      await box(texture, [4, 3], [-2.5, -3, -0.5], [1, 4, 1], place);
+      await box(texture, [0, 0], [-0.5, -4, -0.5], [1, 4, 1], place);
+      await box(texture, [4, 3], [1.5, -3, -0.5], [1, 4, 1], place);
       return out;
     }
     if (name === "decorated_pot") {

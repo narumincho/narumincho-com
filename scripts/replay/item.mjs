@@ -129,10 +129,11 @@ const COMPONENTS = {
   bundle_contents: (r, pv, types) => r.list(() => readStack(r, pv, types)),
   container: (r, pv, types) => r.list(() => readStack(r, pv, types)),
   potion_contents: (r, pv) => {
-    r.opt(() => r.varint());
-    r.opt(() => r.i32());
+    const potion = r.opt(() => r.varint());
+    const color = r.opt(() => r.i32());
     r.list(() => effect(r));
     if (pv >= 769) r.opt(() => r.str());
+    return { potion, color };
   },
   potion_duration_scale: (r) => r.f32(),
   suspicious_stew_effects: (r) => r.list(() => (r.varint(), r.varint())),
@@ -146,9 +147,9 @@ const COMPONENTS = {
     r.bool();
   },
   trim: (r, pv) => {
-    noInline(r);
-    noInline(r);
+    const [material, pattern] = [noInline(r) - 1, noInline(r) - 1];
     if (pv < 770) r.bool();
+    return { material, pattern };
   },
   debug_stick_state: nbt,
   entity_data: typedNbt,

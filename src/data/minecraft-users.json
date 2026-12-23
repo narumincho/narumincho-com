@@ -306,6 +306,13 @@
     "note": [
       "旧名 MG42_"
     ],
+    "formerAccounts": [
+      {
+        "uuid": "77063b3e-09fb-497c-99fc-817293f0f98f",
+        "name": "Subman_42",
+        "alt": true
+      }
+    ],
     "kakureOni": [
       "2e433257b9cf80a1b8ece3c7e2a9a24e",
       "2c833257b9cf807b8dd2d682d48bdf19",

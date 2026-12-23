@@ -24,6 +24,9 @@ const skipLpVec3 = (r) => {
   if (a & 4) r.varint();
 };
 
+/** 装備の場所の番号 → 記録するもの */
+const WORN = { 0: "hand", 1: "offhand", 2: "feet", 3: "legs", 4: "chest", 5: "head" };
+
 /**
  * @param {string} file 録画の zip
  * @param {(version: string) => { packets: Record<string, number>, configuration: Record<string, number>, entities: string[], components: string[], items: string[] }} loadIds
@@ -46,7 +49,11 @@ export function readFlashback(file, loadIds) {
     ticks: 0,
     /** @type {Map<string, {uuid: string, name: string, textures?: string, local: boolean}>} */
     profiles: new Map(),
-    /** プレイヤーごとの記録。pos は [tick, x, y, z, yaw, pitch]、on は見えていた区間 */
+    /**
+     * プレイヤーごとの記録。pos は [tick, x, y, z, yaw, pitch]、on は見えていた区間。
+     * ride は乗っている人の UUID とあいだに挟まっているものの数、parts はスキンの表示設定 (1 マント, 2 上着, … 64 帽子)、
+     * arm は利き手 (0 左, 1 右)、use は手のものを使っているか (1 使っている, 2 逆の手)
+     */
     players: new Map(),
     /** [tick, 本文の NBT, 話した人] */
     chat: [],
@@ -54,14 +61,22 @@ export function readFlashback(file, loadIds) {
     chunks: [],
     /** [tick, x, y, z, 状態, 次元] */
     blocks: [],
+    /** 角笛が鳴った時刻と、音の番号 */
+    horns: [],
     /** 額縁の絵: entity id → {x,y,z,facing,item,rotation,dimension} */
     frames: new Map(),
+    /** 絵画: 場所 → {x,y,z,facing,variant,dimension}。variant は variants の番号か、その場で決められた {width, height, asset_id} */
+    paintings: new Map(),
+    /** @type {{name: string, data: any}[]} 絵画の種類 (番号順) */
+    variants: [],
     /** 落ちているアイテム */
     drops: [],
     /** 地図の番号 → 128x128 の色番号 */
     maps: new Map(),
     /** @type {{name: string, data: any}[]} バイオームの一覧 (番号順) */
     biomes: [],
+    /** 防具の装飾の、素材と模様の名前 (番号順) */
+    trims: { material: [], pattern: [] },
     dimensions: [],
     warnings: new Map(),
   };
@@ -75,15 +90,29 @@ export function readFlashback(file, loadIds) {
 
   const player = (uuid) => {
     let p = out.players.get(uuid);
-    if (!p) out.players.set(uuid, (p = { uuid, pos: [], on: [], head: [], pose: [], sit: [], open: null }));
+    if (!p) out.players.set(uuid, (p = { uuid, pos: [], on: [], head: [], chest: [], legs: [], feet: [], hand: [], offhand: [], parts: [], arm: [], use: [], pose: [], sit: [], ride: [], open: null }));
     return p;
   };
   const push = (list, value) => {
     if (list.length === 0 || list.at(-1)[1] !== value) list.push([tick, value]);
   };
+  /** 乗り降りがあったので、だれがだれに乗っているかを、この tick の終わりに調べ直す */
+  let mounted = false;
   const stand = (e) => {
     e.vehicle = undefined;
-    push(e.player.sit, 0);
+    mounted = true;
+    if (e.player) push(e.player.sit, 0);
+  };
+  /**
+   * 乗っている相手が人なら、その人と、あいだに挟まっているものの数。
+   * 人の上に座るときは、サーバーが見えないもの (area_effect_cloud) をあいだに挟んで高さを合わせている
+   */
+  const carrier = (e) => {
+    let between = 0;
+    for (let v = entities.get(e.vehicle); v && between < 8; v = entities.get(v.vehicle), between++) {
+      if (v.player) return `${v.player.uuid} ${between}`;
+    }
+    return "";
   };
   const remove = (id) => {
     const e = entities.get(id);
@@ -124,16 +153,39 @@ export function readFlashback(file, loadIds) {
     } else if (type === "item_frame" || type === "glow_item_frame") {
       e.frame = { x, y, z, facing: data, item: undefined, rotation: 0, glow: type !== "item_frame", dimension };
       out.frames.set(`${dimension},${x},${y},${z},${data}`, e.frame);
+    } else if (type === "painting") {
+      e.painting = { x, y, z, facing: data, variant: undefined, dimension };
+      out.paintings.set(`${dimension},${x},${y},${z},${data}`, e.painting);
     }
   };
 
   const stack = (r) => readStack(r, pv, ids.components);
-  /** エンティティの状態。必要なのは姿勢・アイテム・額縁の向きだけなので、そこまで読む */
+  /** プレイヤーの状態。値の型の番号は版で変わるので、何番目の値かで読み分ける。必要なのは姿勢・手の使い方・利き手・スキンの表示設定だけ */
+  const playerData = (p, r) => {
+    const [parts, arm] = pv >= 773 ? [16, 15] : [17, 18];
+    for (;;) {
+      const index = r.u8();
+      if (index > Math.max(parts, arm)) return;
+      r.varint();
+      if (index === parts) push(p.parts, r.u8());
+      else if (index === arm) push(p.arm, r.u8());
+      else if (index === 6) push(p.pose, r.varint());
+      else if (index === 8) push(p.use, r.u8() & 3);
+      else if (index === 0) r.i8();
+      else if (index === 2) r.opt(() => r.nbt());
+      else if (index === 3 || index === 4 || index === 5 || index === 11) r.bool();
+      else if (index === 9 || (index === 15 && pv < 773)) r.f32();
+      // ポーションの効果の粒。色が付いているものしか出てこない
+      else if (index === 10) r.list(() => (r.varint(), r.i32()));
+      else if (index === 14) r.opt(() => r.i64());
+      else r.varint();
+    }
+  };
+  /** エンティティの状態。必要なのはアイテムと、額縁と絵画の向きや種類だけなので、そこまで読む */
   const metadata = (e, r) => {
     for (;;) {
       const index = r.u8();
       if (index === 255) return;
-      if (e.player && index > 6) return;
       const type = r.varint();
       let v;
       if (type === 0) v = r.i8();
@@ -147,16 +199,27 @@ export function readFlashback(file, loadIds) {
       else if (type === 8) v = r.bool();
       else if (type === 12) v = r.varint();
       else if (index === 6) v = r.varint();
-      else return;
-      if (index === 6 && e.player) push(e.player.pose, v);
+      else if (e.painting && index >= 8) {
+        const id = r.varint();
+        e.painting.variant = id > 0 ? id - 1 : { width: r.varint(), height: r.varint(), asset_id: r.str() };
+        return;
+      } else return;
       if (type === 7 && e.drop) e.drop.item = v ?? e.drop.item;
       if (type === 7 && e.frame && index >= 8) e.frame.item = v;
       if (type === 1 && e.frame && index >= 9) e.frame.rotation = v;
-      if (type === 12 && e.frame) e.frame.facing = v;
+      if (type === 12 && (e.frame ?? e.painting)) (e.frame ?? e.painting).facing = v;
     }
   };
 
+  /** 音。必要なのは角笛だけ */
+  const sound = (r) => {
+    const id = r.varint();
+    const n = (id === 0 ? r.str() : ids.sounds[id - 1])?.match(/goat_horn\.sound\.(\d)$/)?.[1];
+    if (n !== undefined) out.horns.push([tick, Number(n)]);
+  };
   const packets = {
+    sound,
+    sound_entity: sound,
     login(r) {
       localId = r.i32();
       r.bool();
@@ -190,7 +253,8 @@ export function readFlashback(file, loadIds) {
     },
     set_entity_data(r) {
       const e = entities.get(r.varint());
-      if (e && (e.player || e.drop || e.frame)) metadata(e, r);
+      if (e?.player) playerData(e.player, r);
+      else if (e?.drop || e?.frame || e?.painting) metadata(e, r);
     },
     set_equipment(r) {
       const e = entities.get(r.varint());
@@ -200,7 +264,8 @@ export function readFlashback(file, loadIds) {
         for (;;) {
           const slot = r.u8();
           const item = stack(r);
-          if ((slot & 127) === 5) push(e.player.head, item ? describe(item) : "");
+          const kind = WORN[slot & 127];
+          if (kind) push(e.player[kind], !item ? "" : kind.endsWith("hand") ? describeHeld(item) : describe(item, true));
           if (slot < 128) return;
         }
       } catch (error) {
@@ -217,11 +282,11 @@ export function readFlashback(file, loadIds) {
       const riders = new Set(r.list(() => r.varint()));
       // 知らないものに乗ったという知らせは、ゲームと同じように無視する
       if (!entities.has(vehicle)) return warn("知らないものに乗った");
+      mounted = true;
       for (const [id, e] of entities) {
-        if (!e.player) continue;
         if (riders.has(id)) {
           e.vehicle = vehicle;
-          push(e.player.sit, 1);
+          if (e.player) push(e.player.sit, 1);
         } else if (e.vehicle === vehicle) stand(e);
       }
     },
@@ -293,17 +358,35 @@ export function readFlashback(file, loadIds) {
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) map[(y + j) * 128 + x + i] = data[j * w + i];
     },
   };
-  /** 頭のアイテムを比べやすい文字にする */
-  const describe = (item) =>
-    JSON.stringify({
+  /** 手に持っているものを比べやすい文字にする。名前は出さないので、見た目に関わるものだけ */
+  const describeHeld = (item) => {
+    const { custom_name, item_name, profile, dyed_color, potion_contents } = item.components;
+    const label = plain(custom_name ?? item_name);
+    return JSON.stringify({
       id: ids.items[item.id],
-      label: plain(item.components.custom_name ?? item.components.item_name) || undefined,
-      profile: item.components.profile?.properties?.find((p) => p.name === "textures")?.value,
+      label: /パトランプ|眼鏡|メガネ|めがね|サングラス/.test(label) ? label : undefined,
+      profile: profile?.properties?.find((p) => p.name === "textures")?.value,
+      dye: dyed_color === undefined ? undefined : dyed_color & 0xffffff,
+      potion: potion_contents && (potion_contents.color === undefined ? ids.potions[potion_contents.potion] : potion_contents.color & 0xffffff),
     });
+  };
+  /** アイテムを比べやすい文字にする。身に着けているもの (worn) は、染色と装飾も入れる */
+  const describe = (item, worn = false) => {
+    const { custom_name, item_name, profile, trim, dyed_color } = item.components;
+    return JSON.stringify({
+      id: ids.items[item.id],
+      label: plain(custom_name ?? item_name) || undefined,
+      profile: profile?.properties?.find((p) => p.name === "textures")?.value,
+      ...(worn && trim ? { trim: [out.trims.material[trim.material], out.trims.pattern[trim.pattern]] } : {}),
+      ...(worn && dyed_color !== undefined ? { dye: dyed_color & 0xffffff } : {}),
+    });
+  };
   out.describe = describe;
 
   const actions = {
     next_tick() {
+      if (mounted) for (const e of entities.values()) if (e.player) push(e.player.ride, carrier(e));
+      mounted = false;
       tick++;
     },
     game_packet(r) {
@@ -318,8 +401,12 @@ export function readFlashback(file, loadIds) {
     },
     configuration_packet(r) {
       if (r.varint() !== registryPacket) return;
-      if (r.str() !== "minecraft:worldgen/biome") return;
-      out.biomes = r.list(() => ({ name: r.str().replace("minecraft:", ""), data: r.opt(() => r.nbt()) }));
+      const registry = r.str().replace("minecraft:", "");
+      if (!/^(worldgen\/biome|trim_material|trim_pattern|painting_variant)$/.test(registry)) return;
+      const list = r.list(() => ({ name: r.str().replace("minecraft:", ""), data: r.opt(() => r.nbt()) }));
+      if (registry === "worldgen/biome") out.biomes = list;
+      else if (registry === "painting_variant") out.variants = list;
+      else out.trims[registry.replace("trim_", "")] = list.map((e) => e.name);
     },
     create_local_player(r) {
       const uuid = r.uuid();

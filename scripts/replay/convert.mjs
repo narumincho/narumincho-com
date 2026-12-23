@@ -1,19 +1,25 @@
 // 隠れ鬼の Flashback の録画を、サイトの 3D リプレイ (/kakure-oni/<回>/replay/) のデータにする
 //   node scripts/replay/convert.mjs 1 2 3   (回を省くとすべて)
 import { execFile } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import sharp from "sharp";
+import { inArena, matchTeams, readMatches, uniformOf } from "./arena.mjs";
 import { Atlas, CELL, decode, PAD, PER } from "./atlas.mjs";
 import { Blocks } from "./blocks.mjs";
 import { Reader } from "./buffer.mjs";
 import { readChunk } from "./chunks.mjs";
 import { plain, readFlashback } from "./flashback.mjs";
 import { gameInfo } from "./games.mjs";
-import { loadMinecraft, loadSkin, skinHash } from "./minecraft.mjs";
-import { users, uuidOf } from "./names.mjs";
+import { gearTexture } from "./gear.mjs";
+import { Looks } from "./look.mjs";
+import { loadCape, loadMinecraft, loadSkin, skinHash } from "./minecraft.mjs";
+import { motionOf, pack } from "./motion.mjs";
+import { accountOf, users, uuidByName } from "./names.mjs";
+import { FINE } from "../../src/replay/data.ts";
 
 const ROOT = path.join(import.meta.dirname, "../..");
 const CACHE = path.join(ROOT, "node_modules/.cache/replay");
@@ -50,23 +56,48 @@ const percentile = (sorted, p) => sorted[Math.max(0, Math.min(sorted.length - 1,
 /** 見えていた時間 (tick ごと) の、位置と向きと姿勢 */
 function track(recording, uuids, ticks, dimension) {
   const n = ticks + 1;
-  const a = { x: new Float64Array(n), y: new Float64Array(n), z: new Float64Array(n), yaw: new Float64Array(n), pitch: new Float64Array(n), f: new Uint8Array(n) };
+  const a = { x: new Float64Array(n), y: new Float64Array(n), z: new Float64Array(n), yaw: new Float64Array(n), pitch: new Float64Array(n), f: new Uint8Array(n), ride: new Array(n).fill("") };
   for (const uuid of uuids) {
     const p = recording.players.get(uuid);
-    const on = new Uint8Array(n);
-    for (const [from, to] of p.on) on.fill(1, Math.min(n, from), Math.min(n, to));
-    let i = 0;
+    const own = recording.profiles.get(uuid)?.local === true;
+    /** 見えていた間ごとの動き */
+    const motions = new Array(n);
+    for (const [from, to] of p.on) {
+      let part = [];
+      const add = (end) => {
+        if (part.length === 0) return;
+        // 現れたときの向きは送られてこないので、次に届いた向きにする
+        if (part.length > 1) part[0] = [...part[0].slice(0, 4), ...part[1].slice(4)];
+        if (part[0][6] === dimension) motions.fill(motionOf(part, end, own), Math.min(n, part[0][0]), Math.min(n, end));
+      };
+      for (const e of p.pos) {
+        if (e[0] < from || e[0] >= to) continue;
+        if (part.length && e[6] !== part[0][6]) {
+          add(e[0]);
+          part = [];
+        }
+        // 同じ tick に何度も届いたら、最後のもの
+        if (part.at(-1)?.[0] === e[0]) part.pop();
+        part.push(e);
+      }
+      add(to);
+    }
     let pose = 0;
     let sit = 0;
-    let last;
+    let ride = 0;
+    let use = 0;
     for (let t = 0; t < n; t++) {
-      while (i < p.pos.length && p.pos[i][0] <= t) last = p.pos[i++];
       while (pose + 1 < p.pose.length && p.pose[pose + 1][0] <= t) pose++;
       while (sit + 1 < p.sit.length && p.sit[sit + 1][0] <= t) sit++;
-      if (!last || !on[t] || last[6] !== dimension) continue;
-      [, a.x[t], a.y[t], a.z[t], a.yaw[t], a.pitch[t]] = last;
+      while (ride + 1 < p.ride.length && p.ride[ride + 1][0] <= t) ride++;
+      while (use + 1 < p.use.length && p.use[use + 1][0] <= t) use++;
+      if (!motions[t]) continue;
+      [a.x[t], a.y[t], a.z[t], a.yaw[t], a.pitch[t]] = motions[t](t);
       const k = p.pose[pose]?.[1] ?? 0;
-      a.f[t] = 1 | (k === 5 ? 2 : 0) | (k === 1 || k === 2 || k === 3 || k === 4 ? 4 : 0) | (p.sit[sit]?.[1] || k === 10 ? 8 : 0);
+      a.ride[t] = p.ride[ride]?.[0] <= t ? p.ride[ride][1] : "";
+      a.f[t] = 1 | (k === 5 ? 2 : 0) | (k === 1 || k === 2 || k === 3 || k === 4 ? 4 : 0) | (p.sit[sit]?.[1] || k === 10 ? 8 : 0) | (k === 1 ? 16 : 0);
+      // 手のものを使っている (弓を引く・望遠鏡をのぞく・食べるなど)
+      if (p.use[use]?.[0] <= t && p.use[use][1] & 1) a.f[t] |= p.use[use][1] & 2 ? 96 : 32;
     }
   }
   // 見えていない間は、直前の位置のままにする (続けて同じ値のほうが小さくなる)
@@ -78,25 +109,37 @@ function track(recording, uuids, ticks, dimension) {
   return first < 0 ? undefined : a;
 }
 
-/** 差を取って並べる。値はほとんど変わらないので、よく縮む */
-const delta = (values, scale, offset = 0) => {
-  const out = new Int16Array(values.length);
-  let old = 0;
-  values.forEach((v, i) => {
-    const q = Math.max(-32768, Math.min(32767, Math.round((v - offset) * scale)));
-    out[i] = q - old;
-    old = q;
-  });
-  const bytes = Buffer.from(out.buffer);
-  const split = Buffer.alloc(bytes.length);
-  for (let i = 0; i < out.length; i++) {
-    split[i] = bytes[i * 2];
-    split[out.length + i] = bytes[i * 2 + 1];
+/**
+ * 人に乗っている人の位置を、乗られている人の位置から決める。
+ * サーバーは乗っている人の位置を細かくは送ってこないので、録画の位置のままでは 0.1 秒ほど遅れて付いてくる。
+ * ゲームの画面では、いつも乗っているものにぴったり付いている
+ */
+function seat(people) {
+  const owner = new Map(people.flatMap((p) => p.profiles.map((e) => [e.uuid, p])));
+  const n = Math.max(0, ...people.map((p) => p.a.f.length));
+  for (let t = 0; t < n; t++) {
+    const done = new Set();
+    const place = (p) => {
+      if (done.has(p)) return;
+      done.add(p);
+      if (!(p.a.f[t] & 1) || !p.a.ride[t]) return;
+      const [uuid, between] = p.a.ride[t].split(" ");
+      const under = owner.get(uuid);
+      if (!under || under === p || !(under.a.f[t] & 1)) return;
+      // 人の上に人が乗り、その上にまた人が乗ることもある
+      place(under);
+      // 背の高さ (立つ・しゃがむ・はう) の上に、挟まっているものの高さ 0.5 を足し、座る深さ 0.6 を引く
+      const height = (under.a.f[t] & 4 ? 0.6 : under.a.f[t] & 2 ? 1.5 : 1.8) + 0.5 * Number(between) - 0.6;
+      [p.a.x[t], p.a.z[t]] = [under.a.x[t], under.a.z[t]];
+      // 位置は細かさを決めて書き出すので、端数で上下に震えないようにそろえる
+      p.a.y[t] = under.a.y[t] + Math.round(height * FINE.place) / FINE.place;
+    };
+    for (const p of people) place(p);
   }
-  return split;
-};
+}
+
+/** 角度を、360 度をまたいでも続くようにする */
 const turn = (values) => {
-  // 角度は 360 度をまたいでも続くようにする
   const out = new Float64Array(values.length);
   let add = 0;
   for (let i = 0; i < values.length; i++) {
@@ -107,8 +150,7 @@ const turn = (values) => {
     }
     out[i] = values[i] + add;
   }
-  // 回り続けて大きくなりすぎたら、入る範囲に戻す
-  return out.map((v) => (Math.abs(v) > 3200 ? ((v % 360) + 360) % 360 : v));
+  return out;
 };
 
 /** チャットの行から、参加者たちの発言だけを取り出す (個人宛てのメッセージや、サーバーのお知らせは除く) */
@@ -126,7 +168,8 @@ async function convert(no) {
   let mc;
   const rec = readFlashback(session.file, (version) => (mc = loadMinecraft(version, CACHE)).ids);
   const { states, lang, asset } = mc;
-  const games = info.games.map((g) => ({ ...g, end: Math.min(g.end ?? rec.ticks, rec.ticks) }));
+  const matches = info.arena ? readMatches(rec, states) : [];
+  const games = [...info.games, ...matches.map(({ start, end }, i) => ({ start, end, label: `${i + 1} 試合目` }))].map((g) => ({ ...g, end: Math.min(g.end ?? rec.ticks, rec.ticks) }));
   const last = games.at(-1)?.end ?? rec.ticks;
   const ticks = Math.min(rec.ticks, last + TAIL);
   const playing = (t) => games.length === 0 || games.some((g) => t >= g.start && t <= g.end);
@@ -151,13 +194,14 @@ async function convert(no) {
   }
   const people = [];
   for (const [name, profiles] of byName) {
-    // 本人 (スキンの付いた UUID v4) を先に、分身をあとに重ねる
-    profiles.sort((a, b) => Number(b.local) - Number(a.local) || Number(b.uuid[14] === "4") - Number(a.uuid[14] === "4"));
+    // 本人 (サイトのユーザーの UUID か、スキンの付いた UUID v4) を先に、分身をあとに重ねる
+    profiles.sort((a, b) => Number(b.local) - Number(a.local) || Number(accountOf.has(b.uuid)) - Number(accountOf.has(a.uuid)) || Number(b.uuid[14] === "4") - Number(a.uuid[14] === "4"));
     const a = track(rec, profiles.map((p) => p.uuid), ticks, dimension);
-    if (a) people.push({ name, profiles, a, local: profiles.some((p) => p.local) });
+    if (a) people.push({ name, uuid: profiles[0].uuid, profiles, a, local: profiles.some((p) => p.local) });
   }
+  seat(people);
   const tableNames = info.table?.rows.map((r) => r.name) ?? [];
-  const known = new Set([...tableNames, ...people.filter((p) => session.uuids.has(uuidOf.get(p.name))).map((p) => p.name), local?.name]);
+  const known = new Set([...tableNames, ...people.filter((p) => session.uuids.has(accountOf.get(p.uuid))).map((p) => p.name), local?.name]);
 
   // ---- 頭の印から分かる、鬼だった時間
   const isMark = (v) => v !== "" && (/"id":"redstone_block"/.test(v) || /"label":"パトランプ/.test(v));
@@ -176,6 +220,11 @@ async function convert(no) {
     p.oni = info.marks ? p.oni.filter(([a, b]) => b > a) : [];
     p.seen = 0;
     for (let t = 0; t <= ticks; t++) if (p.a.f[t] && playing(t)) p.seen++;
+    if (!info.arena) continue;
+    // 闘技場の回は参加者の記録が無いので、試合に出た人と、サイトのユーザーのうち会場で見ていた人にする
+    p.team = uniformOf(rec.players.get(p.profiles[0].uuid).chest, ticks);
+    const watched = accountOf.has(p.uuid) && p.a.f.some((f, t) => f & 1 && playing(t) && inArena(p.a.x[t], p.a.z[t]));
+    if (p.team.length || watched) known.add(p.name);
   }
 
   // ---- 残す範囲
@@ -537,17 +586,25 @@ async function convert(no) {
     }
     return { file: skinFiles.get(skin.hash), slim: skin.slim };
   };
-  const itemTexture = async (id) => {
-    for (const p of [`item/${id}`, `item/${id}_00`, `block/${id}`]) {
-      if (!asset.has(`textures/${p}.png`)) continue;
-      const img = await decode(asset.read(`textures/${p}.png`));
-      if (img.w === 16) return { tile: atlas.tile(blocks.square(img)), img };
+  /** 防具・エリトラ・マントの絵。どの回でも同じものは 1 つにする */
+  const saveGear = async (img) => {
+    const png = await sharp(img.data, { raw: { width: img.w, height: img.h, channels: 4 } }).png({ compressionLevel: 9 }).toBuffer();
+    const name = `${crypto.createHash("sha256").update(img.data).digest("hex").slice(0, 20)}.png`;
+    const file = path.join(OUT, "gear", name);
+    if (!fs.existsSync(file)) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const tmp = `${file}.${process.pid}`;
+      fs.writeFileSync(tmp, png);
+      fs.renameSync(tmp, file);
     }
-    return undefined;
+    return name;
   };
-  const item = async (text) => {
-    if (itemIndex.has(text)) return itemIndex.get(text);
-    const { id, label, profile } = JSON.parse(text);
+  const itemLooks = new Looks(mc, atlas, blocks, (n) => tints[0][n - 1]);
+  /** using: 使っているあいだの見た目 */
+  const item = async (text, using = false) => {
+    const key = using ? `使用 ${text}` : text;
+    if (itemIndex.has(key)) return itemIndex.get(key);
+    const { id, label, profile, trim, dye, potion } = JSON.parse(text);
     const name = lang[`item.minecraft.${id}`] ?? lang[`block.minecraft.${id}`] ?? id;
     const e = { id, n: name };
     if (label && label !== name) e.l = label;
@@ -557,10 +614,11 @@ async function convert(no) {
       if (skin) e.skin = skin.file;
     } else if (/"label":"パトランプ/.test(text)) e.k = "lamp";
     else if (/眼鏡|メガネ|めがね|サングラス/.test(label ?? "")) e.k = "glasses";
-    else if (/_helmet$/.test(id)) {
-      e.k = "helmet";
-      e.c = { leather: "#a06540", chainmail: "#8a8a8a", iron: "#d8d8d8", golden: "#f2d14b", diamond: "#4fe3d6", netherite: "#4a4446", turtle: "#47bf4a", copper: "#d0795a" }[id.replace("_helmet", "")] ?? "#bbbbbb";
-    } else e.k = "block";
+    else {
+      const gear = await gearTexture(asset, { id, trim, dye });
+      e.k = !gear ? "block" : id === "elytra" ? "elytra" : /_helmet$/.test(id) ? "helmet" : "armor";
+      if (gear) e.gear = await saveGear(gear);
+    }
     // 立方体のブロックは立方体、ほかは絵 1 枚で描く
     const s = states.findIndex((b) => b.name === id);
     if (s >= 0) {
@@ -570,14 +628,27 @@ async function convert(no) {
         if (b.tm) e.tm = b.tm.map((m) => (m === 4 ? b.tf : m ? tints[0][m - 1] : 0));
       }
     }
-    if (!e.tb) {
-      const t = await itemTexture(id);
-      if (t) e.ti = t.tile;
-    }
-    itemIndex.set(text, items.length);
+    const { hold, at, m, quads } = await itemLooks.look({ id, dye, potion }, using);
+    if (hold) e.hold = hold;
+    if (!e.tb && quads) e.quads = quads;
+    else if (!e.tb && at) Object.assign(e, { at, m });
+    itemIndex.set(key, items.length);
     items.push(e);
     return items.length - 1;
   };
+  /** 手に持っているもの。使っているあいだの見た目が違うものは、その番号も付ける */
+  const heldItem = async (text) => {
+    const i = await item(text);
+    if (items[i].use === undefined) {
+      const using = await itemLooks.look(JSON.parse(text), true);
+      const look = ({ hold, at, m }) => JSON.stringify([hold, at?.tile, m]);
+      items[i].use = look(using) === look(await itemLooks.look(JSON.parse(text))) ? -1 : await item(text, true);
+    }
+    return i;
+  };
+
+  /** 残す範囲の中にあって、石で埋めていないところか */
+  const shows = (x, y, z) => x >= x0 && x < x1 && z >= z0 && z < z1 && y >= y0 && y < y0 + NY && seen[((y - y0) * NZ + (z - z0)) * NX + (x - x0)];
 
   // ---- 額縁
   const mapIds = [];
@@ -588,7 +659,7 @@ async function convert(no) {
   for (const f of rec.frames.values()) {
     if (f.dimension !== dimension || !facing[f.facing]) continue;
     const [px, py, pz] = [f.x, f.y, f.z].map(Math.floor);
-    if (px < x0 || px >= x1 || pz < z0 || pz >= z1 || py < y0 || py >= y0 + NY) continue;
+    if (!shows(px, py, pz)) continue;
     const n = facing[f.facing];
     // 額縁の面の、右と上
     const right = n[1] ? [1, 0, 0] : [n[2], 0, -n[0]];
@@ -615,10 +686,22 @@ async function convert(no) {
     frameQuads.push([shade, frameBack[back].tile, quad(0.375, 0.04, 0), [3 / 16 - 1 / 16, 13 / 16 + 1 / 16]]);
     if (f.item) {
       const it = items[await item(rec.describe(f.item))];
-      const tile = it.tb ? it.tb[4] : it.ti;
+      const tile = it.tb ? it.tb[4] : (it.at?.tile ?? it.quads?.find((q) => q.at.tile !== undefined)?.at.tile);
       if (tile !== undefined) frameQuads.push([f.glow ? 1 : shade, tile, quad(0.25, 0.06, f.rotation), [0, 1]]);
     }
   }
+
+  // ---- 絵画。場所は、絵の中心があるブロック
+  const paintings = [];
+  for (const { x, y, z, facing: side, variant, dimension: d } of rec.paintings.values()) {
+    if (d !== dimension || side < 2 || !facing[side] || !shows(x, y, z)) continue;
+    // 種類が送られてこないのは、最初の種類のとき
+    const { width, height, asset_id } = typeof variant === "object" ? variant : rec.variants[variant ?? 0].data;
+    const name = `painting/${asset_id.replace("minecraft:", "")}`;
+    const img = await blocks.image(name);
+    if (img) paintings.push({ at: [x - x0, y - y0, z - z0, side, width, height], sheet: atlas.sheet(name, img) });
+  }
+  const paintingBack = paintings.length ? atlas.tile(blocks.square(await blocks.image("painting/back"))) : undefined;
 
   // ---- 参加者と鬼の表
   const visible = players.filter((p) => p.a.f.some((f) => f & 1));
@@ -644,10 +727,26 @@ async function convert(no) {
       rows.push(row);
     }
     if (start === null) for (const r of info.table.rows) rows.find((e) => e.name === r.name).spans = [...merge(r.on, "oni"), ...merge(r.exit, "exit")];
+  } else if (info.arena) {
+    // 試合に出ていた時間。得点の多い順で、見ていただけの人は最後
+    const played = matches.map((m) => matchTeams(m, visible, [x0, y0, z0]));
+    visible.forEach((p, i) => {
+      p.goals = played.reduce((sum, m) => sum + m.goals.filter((g) => g.at <= m.end && g.by.includes(i)).length, 0);
+      const spans = played.flatMap(({ start, end, members }) => members.flatMap((m, team) => (m.includes(i) ? [[start, end, ["red", "blue"][team]]] : [])));
+      rows.push({ name: p.name, spans });
+    });
+    const goals = new Map(visible.map((p) => [p.name, p.goals]));
+    rows.sort((a, b) => Number(b.spans.length > 0) - Number(a.spans.length > 0) || goals.get(b.name) - goals.get(a.name) || a.name.localeCompare(b.name));
   } else {
     for (const p of visible.filter((p) => p.seen > 0 || p.oni.length)) rows.push({ name: p.name, spans: p.oni.map(([a, b]) => [a, b, "oni"]) });
     // 早く鬼になった順。鬼にならなかった人は最後
     rows.sort((a, b) => (a.spans[0]?.[0] ?? Infinity) - (b.spans[0]?.[0] ?? Infinity) || a.name.localeCompare(b.name));
+  }
+
+  // 映っていない人は UUID が分からないので、名前から探しておく
+  for (const row of rows) {
+    const uuid = visible.some((p) => p.name === row.name) ? undefined : uuidByName(row.name);
+    if (uuid) row.uuid = uuid;
   }
 
   // 画面の中の「鬼」の札。表が 1 秒単位ならそのまま、20 秒や 30 秒ごとの表なら頭の印のほうが細かく分かる
@@ -666,19 +765,52 @@ async function convert(no) {
   const order = new Map(rows.map((r, i) => [r.name, i]));
   visible.sort((a, b) => (order.get(a.name) ?? 999) - (order.get(b.name) ?? 999));
 
+  const versus = matches.map((m) => matchTeams(m, visible, [x0, y0, z0]));
+
   // ---- 動き
   const parts = [];
   const list = [];
   for (const p of visible) {
     const textures = p.profiles.find((e) => e.textures)?.textures;
     const skin = await saveSkin(textures);
-    const head = [];
-    for (const [t, v] of p.head) {
-      const k = v === "" ? -1 : await item(v);
-      if ((head.at(-1)?.[1] ?? -1) !== k) head.push([t, k]);
+    const own = rec.players.get(p.profiles[0].uuid);
+    const worn = async (log, add = item) => {
+      const out = [];
+      for (const [t, v] of log) {
+        if (t > ticks) break;
+        const k = v === "" ? -1 : await add(v);
+        if ((out.at(-1)?.[1] ?? -1) !== k) out.push([t, k]);
+      }
+      return out;
+    };
+    const wear = {};
+    for (const k of ["chest", "legs", "feet"]) {
+      const log = await worn(own[k]);
+      if (log.length) wear[k] = log;
     }
-    list.push({ name: p.name, ...(p.local ? { local: true } : {}), ...(skin ? { skin: skin.file, slim: skin.slim } : {}), head, oni: p.tags });
-    parts.push(delta(p.a.x, 32, x0), delta(p.a.y, 32, y0), delta(p.a.z, 32, z0), delta(turn(p.a.yaw), 10), delta(p.a.pitch, 10), Buffer.from(p.a.f));
+    for (const k of ["hand", "offhand"]) {
+      const log = await worn(own[k], heldItem);
+      if (log.length) wear[k] = log;
+    }
+    // スキンの表示設定で、マントや上着を隠している人もいる
+    const shown = own.parts.filter(([t]) => t <= ticks).at(-1)?.[1] ?? 127;
+    const cape = shown & 1 && textures ? await loadCape(textures, CACHE) : undefined;
+    list.push({
+      name: p.name,
+      uuid: p.uuid,
+      ...(p.local ? { local: true } : {}),
+      ...(skin ? { skin: skin.file, slim: skin.slim } : {}),
+      ...(cape ? { cape: await saveGear(await decode(cape.png)) } : {}),
+      ...((shown | 1) === 127 ? {} : { hidden: ~shown & 126 }),
+      ...(own.arm.at(-1)?.[1] === 0 ? { lefty: true } : {}),
+      head: await worn(p.head),
+      ...wear,
+      oni: p.tags,
+      ...(p.team?.length ? { team: p.team } : {}),
+    });
+    const place = (values, offset) => pack(values.map((v) => v - offset), p.a.f, FINE.place, p.local ? 0 : 0.05);
+    const angle = (values) => pack(values, p.a.f, FINE.angle, p.local ? 0 : 0.5);
+    parts.push(place(p.a.x, x0), place(p.a.y, y0), place(p.a.z, z0), angle(turn(p.a.yaw)), angle(p.a.pitch), Buffer.from(p.a.f));
   }
 
   // ---- 落ちたアイテム
@@ -711,6 +843,13 @@ async function convert(no) {
   const out = path.join(OUT, String(no));
   fs.mkdirSync(out, { recursive: true });
   const finished = palette.map((e) => blocks.finish(e));
+  const finishedItems = items.map(({ at, use, ...e }) => {
+    const f = blocks.finish(e);
+    if (use >= 0) f.use = use;
+    if (at?.tile !== undefined) f.ti = at.tile;
+    else if (at) f.ts = [at.sheet.x, at.sheet.y];
+    return f;
+  });
   const flat = (quads, uv) => quads.flatMap(([shade, tile, pts, range]) => [shade, ...pts.flatMap(([x, y, z, s, t]) => [x, y, z, ...uv(tile, s, t, range).map((v) => round(v, 100))])]);
   let maps;
   if (mapIds.length) {
@@ -748,28 +887,33 @@ async function convert(no) {
     size: [NX, NY, NZ],
     games,
     note: info.note,
+    ...(versus.length ? { versus } : {}),
     ...(info.underground ? { underground: true } : {}),
     ...(info.table?.slot && info.table.start === null ? { slot: info.table.slot, slots: 30 } : {}),
     rows,
     players: list,
-    items,
+    items: finishedItems,
     drops: usefulDrops,
     chat,
+    horns: rec.horns.filter(([t]) => t <= ticks),
     palette: [...index.keys()].map((v) => finished[v]),
     events: changes.map(([t, i, v]) => [t, i, index.get(v)]),
     biome: { dims: [bx, bz, by], tint: tints, names },
     atlas: { w: atlas.w, h: atlas.h, cell: CELL, pad: PAD, per: PER, white, gside },
     ...(maps ? { maps: { w: Math.ceil(Math.sqrt(mapIds.length)) * 128, h: Math.ceil(mapIds.length / Math.ceil(Math.sqrt(mapIds.length))) * 128, q: maps } } : {}),
     ...(frameQuads.length ? { frames: flat(frameQuads, (tile, s, t, [a, b]) => atlas.uv({ tile }, (a + s * (b - a)) * 16, (a + t * (b - a)) * 16)) } : {}),
+    ...(paintings.length
+      ? { paintings: { back: atlas.uv({ tile: paintingBack }, 0, 0), list: paintings.map(({ at, sheet }) => [...at, sheet.x, sheet.y, sheet.img.w, sheet.img.h]) } }
+      : {}),
     ...(video
-      ? { video: { off: video.off, len: video.len, shots: video.shots.map(({ a, b, panes }) => ({ a, b, panes })) } }
+      ? { video: { off: video.off, len: video.len, shots: video.shots.map(({ player, with: others = [], a, b, panes }) => ({ a, b, cast: [player, ...others].map((name) => list.findIndex((p) => p.name === name)), panes })) } }
       : {}),
   };
   fs.writeFileSync(path.join(out, "data.bin"), gz(JSON.stringify(data)));
   const bytes = fs.readdirSync(out).reduce((a, f) => a + fs.statSync(path.join(out, f)).size, 0);
   console.log(
     `第${no}回 ${rec.meta.version_string} ${(ticks / 1200).toFixed(1)}分 ${NX}x${NY}x${NZ} (${dimension.replace("minecraft:", "")}) 参加者 ${list.length}/${rows.length} ` +
-      `見た目 ${alive.size} 変化 ${changes.length} 絵 ${mapIds.length}+${frameQuads.length} 落とし物 ${usefulDrops.length} チャット ${chat.length} アイテム ${items.length} ${(bytes / 1e6).toFixed(2)}MB` +
+      `見た目 ${alive.size} 変化 ${changes.length} 絵 ${mapIds.length}+${frameQuads.length} 絵画 ${paintings.length} 落とし物 ${usefulDrops.length} チャット ${chat.length} アイテム ${items.length} ${(bytes / 1e6).toFixed(2)}MB` +
       (blocks.missing.size ? `\n  見つからない: ${[...blocks.missing].slice(0, 8).join(", ")}` : "") +
       (rec.warnings.size ? `\n  注意: ${[...rec.warnings].map(([m, c]) => `${m} x${c}`).join(", ")}` : "") +
       (rows.some((r) => !list.some((p) => p.name === r.name)) ? `\n  録画にいない: ${rows.filter((r) => !list.some((p) => p.name === r.name)).map((r) => r.name).join(", ")}` : ""),

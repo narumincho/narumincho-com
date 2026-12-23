@@ -131,6 +131,8 @@ export const createFilm = async (container: HTMLElement, videoId: string, start:
   let lastT = Number.NaN;
   let rate = 1;
   let seekPending = true;
+  /** 一度でも流したか。流す前の動画は、シークしただけで再生が始まってしまう */
+  let played = false;
   let seekedAt = 0;
   let pausedAt = 0;
   let steppedAt = now();
@@ -145,10 +147,11 @@ export const createFilm = async (container: HTMLElement, videoId: string, start:
     const state = player.getPlayerState();
     if (clock.t !== lastT) seekPending = true;
     const want = wanted();
+    played ||= (clock.playing && inside()) || state === PLAYING;
     if (want && rate !== clock.speed) player.setPlaybackRate((rate = clock.speed));
     // 流せない速さのときは、ときどき止め絵を進める
     if (clock.playing && clock.speed > MAX_RATE && inside() && time - seekedAt > 800) seekPending = true;
-    if (seekPending && time - seekedAt > 250) {
+    if (seekPending && played && time - seekedAt > 250) {
       seekPending = false;
       seekedAt = time;
       const to = Math.min(Math.max(at(), 0), duration - 0.5);
@@ -195,7 +198,5 @@ export const createFilm = async (container: HTMLElement, videoId: string, start:
     lastT = clock.t;
   };
 
-  if (!inside()) clock.t = start * TPS;
-  clock.setPlaying(true);
   return { step };
 };

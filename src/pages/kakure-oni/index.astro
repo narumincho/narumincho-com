@@ -18,7 +18,7 @@ import {
   thumbnailOf,
 } from "../../lib/entries.ts";
 import { formatShortDate } from "../../lib/format.ts";
-import { replayNumber, replayPath } from "../../lib/replays.ts";
+import { MUSIC_PATH, replayNumber, replayPath } from "../../lib/replays.ts";
 import { MORINO_PARTY_URL } from "../../lib/server-map.ts";
 import "../../styles/article.css";
 import "../../styles/kakure-oni.css";
@@ -69,7 +69,7 @@ const TABS = [
           <div>
             <h1 class="ko-title">マイクラ 隠れ鬼</h1>
             <p class="ko-lead">
-              マイクラのサーバー <a href={MORINO_PARTY_URL}>もりのパーティ!</a> で、毎回ちがう建物や街を会場に開催している隠れ鬼の記録。録画は 3D で再生できます。
+              マイクラのサーバー <a href={MORINO_PARTY_URL}>もりのパーティ!</a> で、毎回ちがう建物や街を会場に開催している隠れ鬼の記録。録画は 3D で再生できます。<a href={MUSIC_PATH}>リプレイの曲を聴く</a>
             </p>
           </div>
         </div>

@@ -62,7 +62,7 @@ const mentioned = articles
           </dl>
           {data.formerAccounts.map((former) => (
             <div class="mc-user-former">
-              <p>旧アカウント <b>{former.name}</b></p>
+              <p>{former.alt ? "別アカウント" : "旧アカウント"} <b>{former.name}</b></p>
               <dl class="mc-user-ids">
                 <dt>UUID</dt>
                 <dd><code>{former.uuid}</code></dd>

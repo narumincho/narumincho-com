@@ -1,9 +1,16 @@
 // 隠れ鬼の 3D リプレイの画面。録画の時刻 t (1/20 秒) を進めながら、世界・参加者・表・チャットを合わせて動かす
 import * as THREE from "three";
-import { loadReplay, type Replay, type Shot } from "./data.ts";
+import { changesOf } from "./changes.ts";
+import { Board } from "./board.ts";
+import { type Cuts, loadCuts, loadReplay, type Replay, type Score, type Shot } from "./data.ts";
 import type { Film } from "./film.ts";
 import { Glow } from "./glow.ts";
+import { purseOf } from "./prize.ts";
+import { type Look, makeLink, type Mode, readLink } from "./link.ts";
 import { Drops, itemName, Items, loadImage, Player, type State } from "./player.ts";
+import { makeResults, Scoreboard, scoreAt, TEAMS } from "./scoreboard.ts";
+import { Sound } from "./sound.ts";
+import { scene as tagScene } from "./tags.ts";
 import { serverMapUrl } from "../lib/server-map.ts";
 import { World } from "./world.ts";
 
@@ -45,9 +52,28 @@ const say = (text: string) => {
   message.textContent = text;
 };
 
+/** 時刻の文字が重なるところを省く。ゲームの始まりと終わりを優先する */
+const fitTicks = (ticks: HTMLElement) => {
+  const width = ticks.clientWidth;
+  const shown: [number, number][] = [];
+  const marks = [...ticks.children] as HTMLElement[];
+  for (const e of [...marks.filter((m) => !m.textContent!.endsWith("分")), ...marks.filter((m) => m.textContent!.endsWith("分"))]) {
+    const w = e.offsetWidth;
+    if (w === 0) continue;
+    // 端の文字は、はみ出さないところまで寄せる
+    const x = clamp((Number.parseFloat(e.style.left) / 100) * width, Math.min(w / 2 - 8, width / 2), Math.max(width - w / 2 + 8, width / 2));
+    const hit = shown.some(([a, b]) => x - w / 2 < b + 5 && x + w / 2 > a - 5);
+    e.style.visibility = hit ? "hidden" : "";
+    e.style.translate = `${x - (Number.parseFloat(e.style.left) / 100) * width}px`;
+    if (!hit) shown.push([x - w / 2, x + w / 2]);
+  }
+};
+
 async function start(replay: Replay, base: string) {
   const { data } = replay;
   const T = data.ticks;
+  /** 2 チームで得点を争う試合 (第38回)。ほかの回では空 */
+  const versus = data.versus ?? [];
   // テクスチャの色をそのまま出す (明るさは頂点の色に入っている)
   THREE.ColorManagement.enabled = false;
   const canvas = $<HTMLCanvasElement>("canvas");
@@ -79,9 +105,10 @@ async function start(replay: Replay, base: string) {
   scene.add(drops.group);
 
   const game = data.games[0];
-  let t = clamp((game?.start ?? 0) - 40, 0, T);
-  const hash = location.hash.match(/^#t=(\d+)$/);
-  if (hash) t = clamp(Number(hash[1]) * TPS, 0, T);
+  const link = readLink(new URL(location.href));
+  /** リンクで時刻が決まっているか */
+  let timed = link.seconds !== undefined;
+  let t = clamp(link.seconds === undefined ? (game?.start ?? 0) - 40 : link.seconds * TPS, 0, T);
   let playing = false;
   let speed = 1;
   /** 見ている人。-1 は全体 */
@@ -89,11 +116,14 @@ async function start(replay: Replay, base: string) {
   /** 最後に見ていた人。はじめは録画した人 */
   let lastView = Math.max(0, data.players.findIndex((p) => p.local));
   /** fp: 1人称, tp: 3人称 (背中側から), front: 3人称 (正面から) */
-  let mode: "fp" | "tp" | "front" = "tp";
-  let videoCamera = false;
+  let mode: Mode = "tp";
+  /** カメラをカット割り (第1回の動画か、自動カメラ) に任せているとき、その一覧 */
+  let cuts: readonly Shot[] | undefined;
   /** 3人称で、ドラッグして変えた向き (その人の向きとは関係なく固定)。undefined なら背中側から見る */
   let around: { yaw: number; pitch: number } | undefined;
   let aroundDistance = 4.2;
+  /** カメラを自分で (またはリンクで) 選んだか。選んでいなければ、カット割りを読み込めしだい始める */
+  let picked = false;
   /** 鬼を自動で追う */
   let chasing = false;
   let fly: { x: number; y: number; z: number; yaw: number; pitch: number } | undefined;
@@ -101,7 +131,11 @@ async function start(replay: Replay, base: string) {
   /** 発光表示 (壁の向こうの人も枠で見える)。使うまで用意しない */
   let glow: Glow | undefined;
   let glowing = false;
+  /** 自動カメラが、壁の向こうにいても見せる人 */
+  let shining: readonly number[] = [];
   let clipY = 1e9;
+  /** 曲と効果音。第1回には無い */
+  let sound: Sound | undefined;
 
   // 全体の表示は、みんなの真ん中のあたりを上から見る
   const states = players.map((p) => p.state(Math.max(t, game?.start ?? 0)));
@@ -110,7 +144,9 @@ async function start(replay: Replay, base: string) {
     const v = (shown.length ? shown : states).map(f).sort((a, b) => a - b);
     return v[v.length >> 1] ?? 0;
   };
-  const orbit = { x: mean((s) => s.x), y: mean((s) => s.y), z: mean((s) => s.z), distance: 75, yaw: 0.6, pitch: 0.9 };
+  // 試合では、2 つのチームのまんなかを見る
+  const between = versus.length ? { x: data.size[0] / 2, y: mean((s) => s.y), z: data.size[2] / 2 } : undefined;
+  const orbit = { x: mean((s) => s.x), y: mean((s) => s.y), z: mean((s) => s.z), distance: 75, yaw: 0.6, pitch: 0.9, ...between };
 
   // 穴の底や木の陰など、手前がふさがっていて見えないときは、見やすい向きを探す
   if (!data.underground) {
@@ -138,7 +174,10 @@ async function start(replay: Replay, base: string) {
   const detached = data.slot !== undefined;
   const pct = (tick: number) => `${((clamp(tick, 0, T) / T) * 100).toFixed(3)}%`;
   const hasPrize = data.rows.some((r) => r.prize !== undefined);
-  const rows: { tr: HTMLElement; player: number; fp?: HTMLButtonElement; tp?: HTMLButtonElement }[] = [];
+  const rows: { tr: HTMLElement; player: number; lane: HTMLElement }[] = [];
+  const purse = purseOf(data, replay.tracks);
+  /** 参加者の名前 → その人のページ */
+  const pages = JSON.parse($("users").textContent!) as Record<string, string>;
 
   const face = (skin?: string) => {
     const c = el("canvas", "rp-face");
@@ -153,13 +192,14 @@ async function start(replay: Replay, base: string) {
     }
     return c;
   };
-  const select = (i: number, m?: "fp" | "tp") => {
+  const select = (i: number, m?: Mode) => {
+    picked = true;
     if (m) mode = m;
     view = i;
     chasing = false;
     around = undefined;
     fly = undefined;
-    videoCamera = false;
+    cuts = undefined;
     refresh();
   };
   {
@@ -179,10 +219,12 @@ async function start(replay: Replay, base: string) {
       for (let m = step; m <= minutes - step / 3; m += step) if (g.start + m * 1200 >= 0) mark(pct(g.start + m * 1200), `${m}分`);
       mark(pct(g.end), g.end < T - 200 && !data.games.some((o) => o.start === g.end) ? "終了" : "");
     }
-    if (!detached) th.append($("track"));
+    new ResizeObserver(() => fitTicks(ticks)).observe(ticks);
     th.append(ticks);
-    head.append(el("th", "rp-name", detached ? "ゲーム開始から" : "再生位置"), th);
+    head.append(el("th", "rp-name", "ゲーム開始から"), th);
     if (hasPrize) head.append(el("th", "rp-prize", "賞金"));
+    if (purse?.ran) head.append(el("th", "rp-prize", "逃げた秒数"));
+    if (versus.length) head.append(el("th", "rp-prize", "得点"));
     const thead = el("thead");
     thead.append(head);
     const body = el("tbody");
@@ -193,24 +235,26 @@ async function start(replay: Replay, base: string) {
       const name = el("th", "rp-name");
       const row = el("div", "rp-name-row");
       const main = button("", () => select(player), "rp-player");
-      main.append(face(data.players[player]?.skin), el("span", "rp-player-name", r.name));
+      main.append(el("span", "rp-player-name", r.name));
+      const page = pages[r.name];
+      const portrait = page ? el("a", "rp-portrait") : el("span", "rp-portrait");
+      if (portrait instanceof HTMLAnchorElement) {
+        portrait.href = page!;
+        portrait.title = `${r.name} のページ`;
+        portrait.setAttribute("aria-label", portrait.title);
+      }
+      portrait.append(face(data.players[player]?.skin));
       // 録画した人が参加していない回 (第8回) もある
       if (data.players[player]?.local) main.append(el("small", "", data.rows.some((e) => e.name === r.name) ? "録画" : "録画のみ"));
-      row.append(main);
-      const entry: (typeof rows)[number] = { tr, player };
+      row.append(portrait, main);
+      const lane = el("div", "rp-lane");
+      const entry: (typeof rows)[number] = { tr, player, lane };
       if (player < 0) {
         main.disabled = true;
         main.title = "録画に映っていません";
-      } else {
-        entry.fp = button("1人称", () => select(player, "fp"), "rp-mini");
-        entry.tp = button("3人称", () => select(player, "tp"), "rp-mini");
-        entry.fp.setAttribute("aria-label", `${r.name} の1人称`);
-        entry.tp.setAttribute("aria-label", `${r.name} の3人称`);
-        row.append(entry.fp, entry.tp);
-      }
+      } else main.title = `${r.name} の視点にする`;
       name.append(row);
       const td = el("td", "rp-axis");
-      const lane = el("div", "rp-lane");
       const span = (a: number, b: number, className: string, title = "") => {
         if (!detached && (b <= 0 || a >= T)) return;
         const s = el("span", className);
@@ -221,14 +265,21 @@ async function start(replay: Replay, base: string) {
         lane.append(s);
       };
       for (const g of data.games) span(g.start, g.end, "rp-game");
-      const kinds = { touch: "タッチされていた", exit: "参加していない", oni: "鬼", green: "鬼 (賞金は加算)", task: "タスク" };
+      const kinds = { touch: "タッチされていた", exit: "参加していない", oni: "鬼", green: "鬼 (賞金は加算)", task: "タスク", red: "赤チーム", blue: "青チーム" };
       const from = (tick: number) => (detached ? tick : tick - (data.games.findLast((g) => g.start <= tick)?.start ?? 0));
-      for (const kind of ["exit", "touch", "oni", "green", "task"] as const) {
+      for (const kind of ["exit", "touch", "oni", "green", "task", "red", "blue"] as const) {
         for (const [a, b, k] of r.spans) if (k === kind) span(a, b, `rp-span rp-${k}`, `${r.name} ${kinds[k]} ${time(from(a))}〜${time(from(b))}`);
       }
       for (const [at, text] of r.marks ?? []) {
         const s = el("span", "rp-mark", text);
         s.style.left = pct(at);
+        lane.append(s);
+      }
+      const goals = versus.flatMap((m) => m.goals.filter((g) => g.at <= m.end && g.by.includes(player)));
+      for (const { at, team } of goals) {
+        const s = el("i", `rp-goal is-${TEAMS[team].kind}`);
+        s.style.left = pct(at);
+        s.title = `${r.name} が${TEAMS[team].name}に得点 ${time(from(at))}`;
         lane.append(s);
       }
       if (!detached) {
@@ -240,6 +291,14 @@ async function start(replay: Replay, base: string) {
       td.append(lane);
       tr.append(name, td);
       if (hasPrize) tr.append(el("td", "rp-prize", r.prize === undefined ? "" : r.prize.toLocaleString()));
+      if (purse?.ran) {
+        // 2 ゲームある回は、合わせた秒数を出す
+        const games = (purse.ran[player] ?? []).flatMap((n, i) => (n === undefined ? [] : [{ n, label: data.games[i]!.label }]));
+        const cell = el("td", "rp-prize", games.length ? games.reduce((sum, g) => sum + g.n, 0).toLocaleString() : "");
+        if (games.length > 1) cell.title = games.map((g) => `${g.label} ${g.n.toLocaleString()}`).join("、");
+        tr.append(cell);
+      }
+      if (versus.length) tr.append(el("td", "rp-prize", versus.some((m) => m.members.flat().includes(player)) ? String(goals.length) : ""));
       body.append(tr);
       rows.push(entry);
     }
@@ -281,8 +340,31 @@ async function start(replay: Replay, base: string) {
     playing = v;
     play.textContent = v ? "❚❚ 停止" : "▶ 再生";
     if (v && t >= T) t = 0;
+    if (sound) sound.playing = v;
     wake();
   };
+  // ---------- 音。押すと鳴らす・消すが切り替わる
+  const soundButton = root.querySelector<HTMLButtonElement>("[data-r=sound]");
+  const volume = root.querySelector<HTMLInputElement>("[data-r=volume]");
+  const showSound = () => {
+    if (!sound || !soundButton || !volume) return;
+    const on = sound.on && sound.volume > 0;
+    soundButton.textContent = on ? "🔊" : "🔇";
+    soundButton.setAttribute("aria-pressed", String(on));
+    volume.value = String(Math.round(sound.volume * 100));
+  };
+  const toggleSound = () => {
+    if (!sound) return;
+    if (sound.volume === 0) [sound.volume, sound.on] = [0.8, true];
+    else sound.on = !sound.on;
+    showSound();
+  };
+  soundButton?.addEventListener("click", toggleSound);
+  volume?.addEventListener("input", () => {
+    if (!sound) return;
+    [sound.volume, sound.on] = [Number(volume.value) / 100, true];
+    showSound();
+  });
   play.addEventListener("click", () => setPlaying(!playing));
   seek.addEventListener("input", () => { t = Number(seek.value); });
   $<HTMLSelectElement>("speed").addEventListener("change", (e) => {
@@ -291,77 +373,90 @@ async function start(replay: Replay, base: string) {
     // 選んだあともキーで操作できるようにする
     select.blur();
   });
+  const skip = (seconds: number) => { t = clamp(t + seconds * TPS, 0, T); };
+  $("back").addEventListener("click", () => skip(-10));
+  $("forward").addEventListener("click", () => skip(10));
   const jumps = $("jumps");
-  if (data.games.length > 1) for (const g of data.games) jumps.append(button(`${g.label ?? "ゲーム"}へ`, () => { t = clamp(g.start - 40, 0, T); }));
-  else jumps.append(button(game && game.start > 0 ? "開始の合図へ" : "最初へ", () => { t = clamp((game?.start ?? 0) - 40, 0, T); }));
+  const toGame = (start: number) => { t = clamp(start - 40, 0, T); };
+  if (versus.length) {
+    // 試合が多いので、番号だけを並べる。下の線は勝ったチームの色
+    const group = el("span", "rp-group rp-match-jumps");
+    group.append(el("span", "", "試合"), ...versus.map((m, i) => {
+      const b = button(String(i + 1), () => toGame(m.start), `is-${TEAMS[m.winner].kind}`);
+      b.title = `${i + 1} 試合目の始まりへ (赤 ${scoreAt(m, T).join(" − ")} 青)`;
+      b.setAttribute("aria-label", `${i + 1} 試合目へ`);
+      return b;
+    }));
+    jumps.append(group);
+  } else if (data.games.length > 1) for (const g of data.games) jumps.append(button(`${g.label ?? "ゲーム"}へ`, () => toGame(g.start)));
+  else jumps.append(button(game && game.start > 0 ? "開始へ" : "最初へ", () => toGame(game?.start ?? 0)));
 
-  // ---------- 鬼の交代。次の交代へ飛ぶ・いまの鬼を追う
+  // ---------- 見せ場 (鬼がタッチしたときと、見つけたとき。試合では、得点したとき)。再生位置に印を付け、少し前へ飛べるようにする
   const LEAD = 3 * TPS;
-  /** at: 鬼になった (タッチされた) 時刻, by: そのときに鬼をやめた人 */
-  const changes: { at: number; by: number }[] = [];
-  {
-    const touched = !detached && data.rows.some((r) => r.spans.some((s) => s[2] === "touch"));
-    const spans = data.players.map((p) =>
-      (touched
-        ? (data.rows.find((r) => r.name === p.name)?.spans ?? []).filter((s) => s[2] === "touch").map(([a, b]): [number, number] => [a, b])
-        : p.oni.map(([a, b]): [number, number] => [a, b])
-      ).sort((x, y) => x[0] - y[0]),
-    );
-    spans.forEach((list, i) => {
-      let last = Number.NEGATIVE_INFINITY;
-      for (const [a, b] of list) {
-        // 始めから鬼だった人と、頭の印を付け直しただけのときは数えない
-        if (a > TPS && data.games.some((g) => a > g.start + TPS && a < g.end) && a - last > 5 * TPS) {
-          let by = -1;
-          let at = a;
-          let nearest = 20 * TPS;
-          spans.forEach((other, j) => {
-            if (j === i) return;
-            for (const [, end] of other) {
-              if (Math.abs(end - a) >= nearest) continue;
-              nearest = Math.abs(end - a);
-              by = j;
-              // 頭の印は、前の鬼が外してから次の人がかぶるまでに間がある。外した時刻のほうが、タッチした瞬間に近い
-              at = Math.min(a, end);
-            }
-          });
-          changes.push({ at, by });
-        }
-        last = b;
-      }
-    });
-    changes.sort((a, b) => a.at - b.at);
+  const changes = changesOf(data, replay.tracks);
+  interface Scene {
+    at: number;
+    kind: "touch" | "find" | "red" | "blue";
+    /** 鬼。だれがタッチしたか分からなければ -1。得点では、得点した人 */
+    oni: number;
+    other: number;
   }
-  /** 交代の少し前へ飛ぶので、その分もずらして探す */
-  const nextChange = () => changes.find((c) => c.at - LEAD > t + 5);
-  const previousChange = () => changes.findLast((c) => c.at - LEAD < t - 2 * TPS);
-  const toChange = (c: (typeof changes)[number] | undefined) => {
-    if (!c) return;
-    t = Math.max(0, c.at - LEAD);
+  let scenes: Scene[] = [];
+  const previousButton = $<HTMLButtonElement>("previous-scene");
+  const nextButton = $<HTMLButtonElement>("next-scene");
+  /** 発見は、カット割りと一緒に読み込む */
+  const makeScenes = (finds: Score["finds"]) => {
+    const all: Scene[] = [
+      ...changes.map(({ at, by, to }): Scene => ({ at, kind: "touch", oni: by, other: to })),
+      ...finds.map(([at, oni, other]): Scene => ({ at, kind: "find", oni, other })),
+      ...versus.flatMap((m) => m.goals.filter((g) => g.at <= m.end).map(({ jump, team, by }): Scene => ({ at: jump, kind: TEAMS[team].kind, oni: by[0] ?? -1, other: -1 }))),
+    ].sort((a, b) => a.at - b.at);
+    const place = (className: string, a: number, b?: number) => {
+      const e = el("i", className);
+      e.style.left = pct(a);
+      if (b !== undefined) e.style.width = `${((clamp(b, 0, T) - clamp(a, 0, T)) / T) * 100}%`;
+      return e;
+    };
+    $("marks").replaceChildren(...data.games.map((g) => place("rp-game", g.start, g.end)), ...all.map((e) => place(`rp-mark-${e.kind}`, e.at)));
+    for (const kind of ["touch", "find"]) root.querySelector<HTMLElement>(`[data-legend=mark-${kind}]`)!.hidden = !all.some((e) => e.kind === kind);
+    // 見つけてすぐタッチしたときのように続いているものは、はじめの 1 つにまとめる
+    scenes = [];
+    for (const e of all) if (e.at - (scenes.at(-1)?.at ?? Number.NEGATIVE_INFINITY) > 6 * TPS) scenes.push(e);
+    previousButton.hidden = nextButton.hidden = scenes.length === 0;
+  };
+  makeScenes([]);
+  /** 少し前へ飛ぶので、その分もずらして探す */
+  const nextScene = () => scenes.find((e) => e.at - LEAD > t + 5);
+  const previousScene = () => scenes.findLast((e) => e.at - LEAD < t - 2 * TPS);
+  const toScene = (e: Scene | undefined) => {
+    if (!e) return;
+    t = Math.max(0, e.at - LEAD);
     // 追っているときは、これからタッチする人から見せる
-    if (chasing && c.by >= 0 && players[c.by]!.isOni(t) && players[c.by]!.state(t).on) {
-      view = c.by;
+    if (chasing && e.oni >= 0 && players[e.oni]!.isOni(t) && players[e.oni]!.state(t).on) {
+      view = e.oni;
       around = undefined;
       refresh();
     }
   };
-  const previousButton = $<HTMLButtonElement>("previous-change");
-  const nextButton = $<HTMLButtonElement>("next-change");
+  if (versus.length) {
+    previousButton.title = "前の得点の、少し前へ戻る";
+    nextButton.title = "次の得点の、少し前へ進む";
+  }
+  previousButton.addEventListener("click", () => toScene(previousScene()));
+  nextButton.addEventListener("click", () => toScene(nextScene()));
+
+  // ---------- カメラの選択。自動カメラは、カット割りのところで決める
   const chase = $<HTMLButtonElement>("chase");
-  previousButton.addEventListener("click", () => toChange(previousChange()));
-  nextButton.addEventListener("click", () => toChange(nextChange()));
-  previousButton.hidden = nextButton.hidden = changes.length === 0;
   chase.hidden = !data.players.some((p) => p.oni.length > 0);
-  chase.addEventListener("click", () => {
-    const on = !chasing;
-    if (on) {
-      fly = undefined;
-      videoCamera = false;
-      around = undefined;
-    }
-    chasing = on;
+  const startChase = () => {
+    picked = true;
+    fly = undefined;
+    cuts = undefined;
+    around = undefined;
+    chasing = true;
     refresh();
-  });
+  };
+  chase.addEventListener("click", startChase);
   /** 見ている人が鬼でなくなったら、いちばん新しく鬼になった人へ移る */
   const followOni = () => {
     if (view >= 0 && players[view]!.isOni(t) && players[view]!.state(t).on) return;
@@ -379,6 +474,8 @@ async function start(replay: Replay, base: string) {
 
   const overview = $<HTMLButtonElement>("overview");
   overview.addEventListener("click", () => select(-1));
+  const free = $<HTMLButtonElement>("free");
+  free.addEventListener("click", () => startFly());
 
   const glowButton = $<HTMLButtonElement>("glow");
   const toggleGlow = () => {
@@ -405,10 +502,11 @@ async function start(replay: Replay, base: string) {
   let lastW = 0;
   const startFly = () => {
     if (fly) return;
+    picked = true;
     const d = camera.getWorldDirection(new THREE.Vector3());
     fly = { ...camera.position, x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: Math.atan2(-d.x, d.z) / RAD, pitch: -Math.asin(clamp(d.y, -1, 1)) / RAD };
     view = -1;
-    videoCamera = false;
+    cuts = undefined;
     chasing = false;
     refresh();
   };
@@ -449,16 +547,18 @@ async function start(replay: Replay, base: string) {
       e.preventDefault();
       // 押しっぱなしで切り替わり続けないようにする
       if (!e.repeat) setPlaying(!playing);
-    } else if (e.code === "KeyJ") t = Math.max(0, t - 10 * TPS);
-    else if (e.code === "KeyL") t = Math.min(T, t + 10 * TPS);
+    } else if (e.code === "KeyJ") skip(-10);
+    else if (e.code === "KeyL") skip(10);
     else if (e.code === "KeyF") {
       if (!e.repeat) toggleFull();
     } else if (e.code === "KeyG") {
       if (!e.repeat) toggleGlow();
+    } else if (e.code === "KeyM") {
+      if (!e.repeat) toggleSound();
     } else if (e.key === "Escape" && screen.classList.contains("is-full")) setFull(false);
     else if (target.closest("input")) return;
-    else if (e.key === "ArrowRight") t = Math.min(T, t + 100);
-    else if (e.key === "ArrowLeft") t = Math.max(0, t - 100);
+    else if (e.key === "ArrowRight") skip(5);
+    else if (e.key === "ArrowLeft") skip(-5);
     else if (e.key === "0") select(-1);
     else if (/^[1-9]$/.test(e.key)) {
       const r = rows[Number(e.key) - 1];
@@ -468,7 +568,7 @@ async function start(replay: Replay, base: string) {
 
   const stage = $("stage");
   const screen = $("screen");
-  const bar = $("bar");
+  const controls = $("controls");
   if (matchMedia("(pointer: coarse)").matches) stage.classList.add("is-touch");
   {
     const pad = $("stick");
@@ -537,10 +637,10 @@ async function start(replay: Replay, base: string) {
     if (dx === 0 && dy === 0) return;
     [p.x, p.y] = [e.clientX, e.clientY];
     p.moved += Math.hypot(dx, dy);
-    if (!fly && (view >= 0 || videoCamera)) {
+    if (!fly && (view >= 0 || cuts)) {
       // 押しただけのときの小さなずれでは、視点を変えない
       if (p.moved < 5) return;
-      if (videoCamera) startFly();
+      if (cuts) startFly();
       else {
         const [a, b] = [...pointers.values()];
         if (a && b) {
@@ -580,7 +680,7 @@ async function start(replay: Replay, base: string) {
   canvas.addEventListener("wheel", (e) => {
     // 誰かの視点のときは、ページをスクロールできるようにしておく (全画面ならカメラの遠さを変える)
     const full = screen.classList.contains("is-full");
-    if (!full && (view >= 0 || videoCamera)) return;
+    if (!full && (view >= 0 || cuts)) return;
     e.preventDefault();
     if (view >= 0) {
       aroundDistance = clamp(aroundDistance * Math.exp(e.deltaY * 0.001), 1.5, 40);
@@ -592,8 +692,7 @@ async function start(replay: Replay, base: string) {
 
   // ---------- 全画面。3D 表示の上に操作のバーを重ね、再生中に触らずにいたら隠す
   const fullButton = $<HTMLButtonElement>("fullscreen");
-  const track = $("track");
-  const trackHome = { parent: track.parentElement!, next: track.nextSibling };
+  const reel = $("reel");
   let overBar = false;
   let idle = 0;
   const wake = () => {
@@ -601,7 +700,7 @@ async function start(replay: Replay, base: string) {
     clearTimeout(idle);
     if (!screen.classList.contains("is-full")) return;
     idle = window.setTimeout(() => {
-      if (!playing || overBar || document.activeElement?.closest(".rp-bar select")) wake();
+      if (!playing || overBar || document.activeElement?.closest(".rp-controls select")) wake();
       else screen.classList.add("is-idle");
     }, 3000);
   };
@@ -609,9 +708,8 @@ async function start(replay: Replay, base: string) {
     if (screen.classList.contains("is-full") === on) return;
     screen.classList.toggle("is-full", on);
     document.documentElement.classList.toggle("rp-lock", on);
-    // シークバーは表の中にあるので、全画面のあいだだけバーに移す
-    if (on) bar.prepend(track);
-    else trackHome.parent.insertBefore(track, trackHome.next);
+    fullButton.textContent = on ? "✕" : "⛶";
+    fullButton.title = on ? "全画面をやめる (F)" : "全画面 (F)";
     fullButton.setAttribute("aria-label", on ? "全画面をやめる" : "全画面");
     if (!on && document.fullscreenElement) void document.exitFullscreen();
     wake();
@@ -627,13 +725,14 @@ async function start(replay: Replay, base: string) {
     if (!document.fullscreenElement) setFull(false);
   });
   for (const type of ["pointermove", "pointerdown"]) screen.addEventListener(type, wake);
-  bar.addEventListener("pointerenter", (e) => { overBar = e.pointerType === "mouse"; });
-  bar.addEventListener("pointerleave", () => { overBar = false; });
-  new ResizeObserver(() => screen.style.setProperty("--bar", `${bar.offsetHeight}px`)).observe(bar);
-  // 全画面では表が見えないので、だれを見るかをバーで選ぶ
+  controls.addEventListener("pointerenter", (e) => { overBar = e.pointerType === "mouse"; });
+  controls.addEventListener("pointerleave", () => { overBar = false; });
+  new ResizeObserver(() => screen.style.setProperty("--bar", `${controls.offsetHeight}px`)).observe(controls);
+  // 全画面では表が見えないので、だれを見るかをここでも選べるようにする
   const watch = $<HTMLSelectElement>("watch");
+  const follow = root.querySelector<HTMLButtonElement>("[data-r=follow]");
   const perspective = $<HTMLButtonElement>("perspective");
-  watch.append(new Option("自由カメラ", "fly"), new Option("全体", "-1"), ...rows.filter((r) => r.player >= 0).map((r) => new Option(data.players[r.player]!.name, String(r.player))));
+  watch.append(new Option("だれかの視点…", ""), ...rows.filter((r) => r.player >= 0).map((r) => new Option(data.players[r.player]!.name, String(r.player))));
   watch.options[0]!.disabled = true;
   watch.addEventListener("change", () => {
     select(Number(watch.value));
@@ -652,23 +751,20 @@ async function start(replay: Replay, base: string) {
     refresh();
   });
 
-  // ---------- 当日の動画 (YouTube)。リプレイと同じ時刻で流す。押されるまで YouTube にはつながない
+  // ---------- 当日の動画 (YouTube)。リプレイと同じ時刻で流す。動画が無い時間も、止めたまま表示しておく
   let film: Film | undefined;
   const filmBox = root.querySelector<HTMLElement>("[data-r=film]");
   const loadFilm = root.querySelector<HTMLButtonElement>("[data-r=load-film]");
-  loadFilm?.addEventListener("click", async () => {
-    if (!filmBox) return;
+  const openFilm = async () => {
+    if (!filmBox || !loadFilm) return;
     const fail = (error: unknown) => {
       console.error(error);
       film = undefined;
       filmBox.hidden = true;
       filmBox.replaceChildren();
       loadFilm.hidden = false;
-      loadFilm.disabled = false;
-      loadFilm.textContent = "動画を再生できませんでした。もう一度";
     };
-    loadFilm.disabled = true;
-    loadFilm.textContent = "動画を読み込んでいます…";
+    loadFilm.hidden = true;
     filmBox.hidden = false;
     try {
       const { createFilm } = await import("./film.ts");
@@ -680,23 +776,119 @@ async function start(replay: Replay, base: string) {
         get playing() { return playing; },
         setPlaying,
       }, fail);
-      loadFilm.hidden = true;
     } catch (error) {
       fail(error);
     }
-  });
-  // 第1回は、カメラも動画に合わせられる
+  };
+  loadFilm?.addEventListener("click", openFilm);
+
+  // ---------- カット割り。第1回は動画のカメラに合わせ、ほかの回は scripts/auto-camera.mjs で作った自動カメラ
   const { video } = data;
-  const follow = root.querySelector<HTMLButtonElement>("[data-r=follow]");
-  follow?.addEventListener("click", () => {
-    if (!video) return;
-    videoCamera = !videoCamera;
+  let shots: readonly Shot[] | undefined = video?.shots;
+  const readCuts = async () => {
+    const { shots: list, score }: Cuts = await loadCuts(`${base}${data.no}/`);
+    shots = list;
+    makeScenes(score.finds);
+    sound = new Sound(score, data.horns);
+    showSound();
+    // 読み込みのあいだに再生を始めていた
+    sound.playing = playing;
+  };
+  const startCuts = () => {
+    cuts = shots;
     chasing = false;
     fly = undefined;
     view = -1;
-    if (videoCamera && (t < video.off || t >= video.off + video.len)) t = video.off;
+    // 動画の無い時間からは、動画の始まりへ移る
+    if (video && !timed && (t < video.off || t >= video.off + video.len)) t = video.off;
     refresh();
+  };
+  follow?.addEventListener("click", async () => {
+    timed = false;
+    if (cuts) return;
+    follow.disabled = true;
+    try {
+      if (!shots) await readCuts();
+      startCuts();
+    } catch (error) {
+      console.error(error);
+      follow.textContent = "自動カメラ (もう一度)";
+      follow.title = "読み込めませんでした。もう一度押してください";
+    } finally {
+      follow.disabled = false;
+    }
   });
+  // ---------- 自動カメラのタイムライン。カットの切り替わりを拡大して流し、参加者の行には注目している時間を印す
+  /** カットの帯の、1 tick の幅 (px) */
+  const REEL_TICK = 1.6;
+  const tableBox = table.closest<HTMLElement>(".rp-table")!;
+  const reelView = $("reel-view");
+  const reelStrip = reelView.firstElementChild as HTMLElement;
+  /** カットごとの、帯と行の印 */
+  let cutMarks: HTMLElement[][] | undefined;
+  /** 顔の絵。大きさは font-size で決まる */
+  const smallFace = (p: number) => {
+    const skin = data.players[p]?.skin;
+    const f = el("i", "rp-face");
+    // 顔の上に、帽子の部分を重ねる
+    if (skin) f.style.background = `url(${base}skins/${skin}) -5em -1em / 8em auto, url(${base}skins/${skin}) -1em -1em / 8em auto`;
+    return f;
+  };
+  const board = new Board($("board"), data, purse, smallFace);
+  const scoreboard = versus.length ? new Scoreboard($("versus"), $("news"), data, versus, smallFace) : undefined;
+  if (versus.length) {
+    $("versus").hidden = $("results").hidden = false;
+    stage.classList.add("has-versus");
+    $("results").replaceChildren(...makeResults(data, versus, smallFace, (m) => toGame(m.start)));
+  }
+  const makeReel = (list: readonly Shot[]) => {
+    reelStrip.style.width = `${T * REEL_TICK}px`;
+    cutMarks = list.map(({ a, b, who = "", cast = [] }, i) => {
+      const title = `カット ${i + 1}  ${time(a)}〜${time(b)}  ${who}`;
+      const cut = el("div", "rp-cut");
+      cut.style.left = `${a * REEL_TICK}px`;
+      cut.style.width = `${(b - a) * REEL_TICK}px`;
+      cut.title = title;
+      cut.dataset.at = String(a);
+      cut.append(...cast.slice(0, 3).map(smallFace));
+      cut.append(el("span", "", who));
+      reelStrip.append(cut);
+      if (detached) return [cut];
+      return [cut, ...cast.flatMap((p, n) => {
+        const lane = rows.find((r) => r.player === p)?.lane;
+        if (!lane) return [];
+        const s = el("span", n === 0 ? "rp-watch" : "rp-watch is-sub");
+        s.style.left = pct(a);
+        s.style.width = `${((b - a) / T) * 100}%`;
+        s.title = title;
+        lane.append(s);
+        return [s];
+      })];
+    });
+  };
+  reelStrip.addEventListener("click", (e) => {
+    const cut = (e.target as HTMLElement).closest<HTMLElement>("[data-at]");
+    if (cut) t = Number(cut.dataset.at);
+  });
+  /** カットが替わったときや、自動カメラを始めたりやめたりしたときの、印の更新 */
+  let marked = -1;
+  const showCast = () => {
+    // 動画のカメラのカットには、名前 (who) がない
+    const auto = cuts?.[0]?.who !== undefined;
+    if (auto && !cutMarks) makeReel(cuts!);
+    reel.hidden = !auto;
+    stage.classList.toggle("has-reel", auto);
+    tableBox.classList.toggle("is-auto", auto);
+    const now = auto ? shownCut : -1;
+    if (marked !== now) {
+      for (const e of cutMarks?.[marked] ?? []) e.classList.remove("is-now");
+      for (const e of cutMarks?.[now] ?? []) e.classList.add("is-now");
+      marked = now;
+    }
+    const cast = cuts?.[now]?.cast ?? [];
+    for (const r of rows) r.tr.classList.toggle("is-watched", cast.includes(r.player));
+  };
+
   const mix = (list: number[][], at: number) => {
     let k = 0;
     while (k + 1 < list.length && list[k + 1]![0]! <= at) k++;
@@ -705,21 +897,28 @@ async function start(replay: Replay, base: string) {
     const f = b[0]! > a[0]! ? clamp((at - a[0]!) / (b[0]! - a[0]!), 0, 1) : 0;
     return (i: number) => a[i]! + (b[i]! - a[i]!) * f;
   };
-  const filmShot = (at: number): number => video?.shots.findIndex((s) => at >= s.a && at < s.b) ?? -1;
+  const glowOf = (p: Player) => {
+    const team = p.team(t);
+    return p.isOni(t) ? "red" : team === undefined ? "white" : TEAMS[team].kind;
+  };
   const draw = () => {
     renderer.render(scene, camera);
-    if (!glowing) return;
+    if (!glowing && shining.length === 0) return;
     glow ??= new Glow();
-    glow.render(renderer, scene, camera, players.filter((p) => p.root.visible).map((p) => ({ model: p.model, oni: p.isOni(t) })));
+    glow.render(renderer, scene, camera, players.filter((p, i) => p.root.visible && (glowing || shining.includes(i))).map((p) => ({ model: p.model, color: glowOf(p) })));
   };
-  /** 動画と同じところにカメラを置いて描く */
-  const renderFilm = ({ panes }: Shot) => {
+  /** カット割りのとおりにカメラを置いて描く */
+  const renderShot = ({ panes }: Shot) => {
     const { x: w, y: h } = renderer.getSize(new THREE.Vector2());
     // 動画の 1 画素の大きさ。動画に映っている範囲がすべて入るようにする
     const k = Math.min(w / FILM_WIDTH, h / FILM_HEIGHT);
     // 座標の表示などには、はじめの画面のカメラを使うので、最後に描く
-    for (const { r, lens, keys } of panes.toReversed()) {
-      const [fov, cx, cy] = lens;
+    for (const [pane, { r, lens, keys, zoom }] of [...panes.entries()].toReversed()) {
+      tagScene.pane = pane;
+      const [wide, cx, cy] = lens;
+      const near = zoom ? clamp((t - zoom[0]) / (zoom[1] - zoom[0]), 0, 1) : 0;
+      // はじめに勢いよく寄って、すっと止まる
+      const fov = zoom ? wide + (zoom[2] - wide) * (1 - (1 - near) ** 3) : wide;
       const v = mix(keys, t);
       camera.position.set(v(1), v(2), v(3));
       camera.lookAt(camera.position.clone().add(look(v(4), v(5))));
@@ -802,21 +1001,23 @@ async function start(replay: Replay, base: string) {
     for (const r of rows) {
       const on = view >= 0 && r.player === view;
       r.tr.classList.toggle("is-selected", on);
-      r.fp?.setAttribute("aria-pressed", String(on && mode === "fp"));
-      r.tp?.setAttribute("aria-pressed", String(on && mode !== "fp"));
     }
-    overview.setAttribute("aria-pressed", String(view < 0 && !fly && !videoCamera));
-    follow?.setAttribute("aria-pressed", String(videoCamera));
+    overview.setAttribute("aria-pressed", String(view < 0 && !fly && !cuts && !chasing));
+    free.setAttribute("aria-pressed", String(fly !== undefined));
+    stage.classList.toggle("is-free", fly !== undefined);
+    follow?.setAttribute("aria-pressed", String(cuts !== undefined));
     chase.setAttribute("aria-pressed", String(chasing));
-    watch.value = fly || videoCamera ? "fly" : String(view);
+    watch.value = view >= 0 && !chasing ? String(view) : "";
+    watch.classList.toggle("is-on", watch.value !== "");
     perspective.hidden = view < 0;
     perspective.textContent = mode === "fp" ? "3人称にする" : "1人称にする";
-    $("clip-box").hidden = view >= 0 || videoCamera;
+    $("clip-box").hidden = view >= 0 || cuts !== undefined;
     showWho();
   };
   let shownCut = -1;
   const showWho = () => {
-    $("who").textContent = videoCamera ? `動画のカメラ${shownCut < 0 ? "" : ` カット ${shownCut + 1}`}` : fly ? "自由カメラ" : view < 0 ? "全体" : `${players[view]!.info.name}${mode === "fp" ? " の目線" : ""}`;
+    showCast();
+    $("who").textContent = cuts ? (cuts[shownCut]?.who ?? `動画のカメラ${shownCut < 0 ? "" : ` カット ${shownCut + 1}`}`) : fly ? "自由カメラ" : view < 0 ? "全体" : `${players[view]!.info.name}${mode === "fp" ? " の目線" : ""}`;
   };
   refresh();
 
@@ -826,8 +1027,9 @@ async function start(replay: Replay, base: string) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     film?.step(dt);
+    const moved = playing && !film ? dt * TPS * speed : 0;
     if (playing) {
-      if (!film) t += dt * TPS * speed;
+      t += moved;
       if (t >= T) {
         t = T;
         setPlaying(false);
@@ -835,20 +1037,23 @@ async function start(replay: Replay, base: string) {
     }
     if (chasing) followOni();
     world.sync(t);
+    const cut = cuts?.findIndex((s) => t >= s.a && t < s.b) ?? -1;
+    tagScene.frame++;
+    if (cut !== shownCut) {
+      shownCut = cut;
+      tagScene.cut++;
+      showWho();
+    }
+    const shot = cuts?.[cut];
+    shining = shot?.glow ? (shot.cast ?? []) : [];
     let current: State | undefined;
     players.forEach((p, i) => {
       const s = p.state(t);
       if (i === view) current = s;
-      p.root.visible = s.on && !(i === view && mode === "fp");
-      if (p.root.visible) p.pose(t, s, glowing || (view < 0 && !fly && !videoCamera), Math.max(1, p.root.position.distanceTo(camera.position) / 16));
+      p.root.visible = s.on && !(i === view && mode === "fp") && i !== shot?.eye;
+      if (p.root.visible) p.pose(t, s, glowing || shining.includes(i) || (view < 0 && !fly && !cuts), Math.max(1, p.root.position.distanceTo(camera.position) / 16));
     });
-    const cut = videoCamera ? filmShot(t) : -1;
-    if (cut !== shownCut) {
-      shownCut = cut;
-      showWho();
-    }
-    const shot = video?.shots[cut];
-    world.clip.constant = view >= 0 || videoCamera ? 1e9 : clipY;
+    world.clip.constant = view >= 0 || cuts ? (shot?.clip ?? 1e9) : clipY;
     if (!shot) {
       setFov(70);
       if (fly) placeFly(dt);
@@ -870,8 +1075,13 @@ async function start(replay: Replay, base: string) {
       }
     }
     drops.sync(t, camera.position);
-    if (shot) renderFilm(shot);
-    else draw();
+    sound?.step({ t, moved, cast: shot ? (shot.cast ?? []) : view >= 0 ? [view] : undefined, person: view >= 0 ? view : undefined });
+    if (!reel.hidden) reelView.scrollLeft = t * REEL_TICK;
+    if (shot) renderShot(shot);
+    else {
+      tagScene.pane = 0;
+      draw();
+    }
 
     const missing = current && !current.on;
     if (ready && missing === message.hidden) say(missing ? "この時間は録画に映っていません" : "");
@@ -881,7 +1091,7 @@ async function start(replay: Replay, base: string) {
     if ($("coordinate").textContent !== coordinate) {
       $("coordinate").textContent = coordinate;
       // 全体のときは、カメラではなく見ている先を開く
-      const target = view < 0 && !fly && !videoCamera ? { x: Math.floor(orbit.x + data.origin[0]), z: Math.floor(orbit.z + data.origin[2]), zoom: 4 } : { x, y, z, zoom: 5 };
+      const target = view < 0 && !fly && !cuts ? { x: Math.floor(orbit.x + data.origin[0]), z: Math.floor(orbit.z + data.origin[2]), zoom: 4 } : { x, y, z, zoom: 5 };
       $<HTMLAnchorElement>("map").href = serverMapUrl(target);
     }
 
@@ -897,25 +1107,93 @@ async function start(replay: Replay, base: string) {
       const oni = players.filter((e) => e.isOni(t)).map((e) => e.info.name);
       for (const r of rows) r.tr.classList.toggle("is-oni", r.player >= 0 && players[r.player]!.isOni(t));
       $("oni").textContent = detached || !players.some((e) => e.info.oni.length) ? "" : `いまの鬼: ${oni.join("、") || "なし"}`;
-      previousButton.disabled = !previousChange();
-      nextButton.disabled = !nextChange();
+      if (versus.length) {
+        const now = data.games.findLastIndex((e) => t >= e.start - 40);
+        for (const list of [$("results").children, $("jumps").querySelectorAll("button")]) [...list].forEach((e, i) => e.classList.toggle("is-now", i === now));
+      }
+      previousButton.disabled = !previousScene();
+      nextButton.disabled = !nextScene();
       showChat();
     }
+    // 止めたままカメラを替えたときも、写している人に合わせる
+    if (scoreboard) scoreboard.update(t);
+    else board.update(t, shot ? (shot.cast ?? []) : view >= 0 ? [view] : [], (p) => players[p]!.isOni(t));
     const hat = $("hat");
-    const wearing = view >= 0 && current?.on ? players[view]!.hatAt(t) : -1;
+    const wearing = view >= 0 && current?.on ? players[view]!.wornAt("head", t) : -1;
     const isOni = view >= 0 && players[view]!.isOni(t);
-    const hatText = isOni ? "鬼" : wearing >= 0 ? `頭: ${itemName(data.items[wearing]!)}` : "";
+    const team = view >= 0 && current?.on ? players[view]!.team(t) : undefined;
+    const hatText = isOni ? "鬼" : team !== undefined ? TEAMS[team].name : wearing >= 0 ? `頭: ${itemName(data.items[wearing]!)}` : "";
     if (hat.textContent !== hatText) {
       hat.textContent = hatText;
       hat.hidden = hatText === "";
       hat.classList.toggle("is-oni", isOni);
+      for (const [i, { kind }] of TEAMS.entries()) hat.classList.toggle(`is-${kind}`, i === team);
     }
     requestAnimationFrame(frame);
   };
 
+  // ---------- いまの時刻とカメラで開くリンク
+  const [ox, oy, oz] = data.origin;
+  const lookNow = (): Look => {
+    if (cuts) return { kind: "auto" };
+    if (fly) return { kind: "free", at: [fly.x + ox, fly.y + oy, fly.z + oz, fly.yaw, fly.pitch] };
+    if (chasing) return { kind: "chase" };
+    if (view >= 0) return { kind: "player", name: players[view]!.info.name, mode, turn: around && [around.yaw, around.pitch, aroundDistance] };
+    return { kind: "all", at: [orbit.x + ox, orbit.y + oy, orbit.z + oz, orbit.yaw / RAD, orbit.pitch / RAD, orbit.distance] };
+  };
+  const openLook = (l: Look) => {
+    if (l.kind === "free") {
+      const [x, y, z, yaw, pitch] = l.at as [number, number, number, number, number];
+      fly = { x: x - ox, y: y - oy, z: z - oz, yaw, pitch: clamp(pitch, -89.9, 89.9) };
+    } else if (l.kind === "all") {
+      const [x, y, z, yaw, pitch, distance] = l.at as [number, number, number, number, number, number];
+      Object.assign(orbit, { x: x - ox, y: y - oy, z: z - oz, yaw: yaw * RAD, pitch: clamp(pitch * RAD, -0.2, 1.55), distance: clamp(distance, 4, 300) });
+    } else if (l.kind === "chase") return startChase();
+    else if (l.kind === "player") {
+      const i = players.findIndex((p) => p.info.name === l.name);
+      if (i < 0) return;
+      select(i, l.mode);
+      if (l.turn) {
+        around = { yaw: l.turn[0]!, pitch: clamp(l.turn[1]!, -85, 85) };
+        aroundDistance = clamp(l.turn[2]!, 1.5, 40);
+      }
+    } else return;
+    picked = true;
+    refresh();
+  };
+  openLook(link.look);
+  if (link.glow) toggleGlow();
+  const share = $<HTMLButtonElement>("share");
+  const shareText = share.textContent;
+  let shareTimer = 0;
+  share.addEventListener("click", async () => {
+    const url = makeLink(location.origin + location.pathname, { seconds: t / TPS, look: lookNow(), glow: glowing });
+    try {
+      // スマホでは、アプリを選んで送れるようにする
+      if (matchMedia("(pointer: coarse)").matches && "share" in navigator) return await navigator.share({ title: document.title, url });
+      await navigator.clipboard.writeText(url);
+      share.textContent = "コピーしました";
+      clearTimeout(shareTimer);
+      shareTimer = window.setTimeout(() => { share.textContent = shareText; }, 2000);
+    } catch (error) {
+      // 送るのをやめただけなら、何もしない
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      prompt("このリンクをコピーしてください", url);
+    }
+  });
+
   // ---------- 読み込みながら、近いところから見せていく
   let ready = false;
-  const [atlas, maps] = await Promise.all([loadImage(`${base}${data.no}/blocks.webp`), data.maps ? loadImage(`${base}${data.no}/maps.webp`) : undefined]);
+  void openFilm();
+  const [atlas, maps] = await Promise.all([
+    loadImage(`${base}${data.no}/blocks.webp`),
+    data.maps ? loadImage(`${base}${data.no}/maps.webp`) : undefined,
+    follow && !shots
+      ? readCuts().catch((error: unknown) => console.error(error))
+      : undefined,
+  ]);
+  // はじめはカット割りに任せる。リンクや、読み込みのあいだに押したボタンで、ほかのカメラになっていたら変えない
+  if (follow && shots && !picked) startCuts();
   world.atlas.image = atlas;
   world.atlas.needsUpdate = true;
   let mapTexture: THREE.Texture | undefined;
@@ -929,6 +1207,7 @@ async function start(replay: Replay, base: string) {
   await new Promise((r) => setTimeout(r, 20));
   world.computeLight();
   world.addFrames(mapTexture);
+  world.addPaintings();
   requestAnimationFrame(frame);
   await world.build(new THREE.Vector3(orbit.x, orbit.y, orbit.z), (r) => say(`世界を組み立てています… ${Math.round(r * 100)}%`));
   ready = true;

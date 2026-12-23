@@ -10,7 +10,7 @@ import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, KAKURE_ONI_ID, newestFi
 import { articleDescription, kakureOniDescription } from "../lib/description.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
 import { formatDate, tagPath } from "../lib/format.ts";
-import { replayNumber, replayPath } from "../lib/replays.ts";
+import { oniLabelOf, replayNumber, replayPath } from "../lib/replays.ts";
 import "../styles/article.css";
 
 export async function getStaticPaths() {
@@ -40,8 +40,7 @@ const replay = replayNumber(article);
 /** X の投稿へのリンクカードがあるか (あるページだけで埋め込みのスクリプトを読む) */
 const hasXPost = /class="link-card" href="https:\/\/(x|twitter)\.com\/\w+\/status\/\d+/.test(article.body ?? "");
 const kindLabel = { article: "記事", webapp: "Webアプリ", subpage: "ページ" }[data.kind];
-/** 通し番号。題の「第N回」は、増やし鬼と別に数えていてずれる回があるので、一覧と同じ # で書く */
-const oniLabel = oni && `隠れ鬼 #${oni.no}`;
+const oniLabel = oni && oniLabelOf(oni.no);
 const description = oni
   ? kakureOniDescription(article, { no: oni.no, participants: participants.length, hasReplay: replay !== undefined })
   : articleDescription(article);
