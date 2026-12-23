@@ -354,62 +354,12 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
       </div>
     </section>
 
-    <section class="home-section" id="archive-2018" aria-labelledby="archive-title">
+    <section class="home-section" id="archive-2018">
       <div class="container">
-        <div class="home-section-head">
-          <span class="eyebrow">2018</span>
-          <h2 id="archive-title">プチコン3号 RPG「DESIRED Route」・NPIME</h2>
-          <p>2018年のホームページで公開していた創作物・技術解説の記録です。</p>
-        </div>
-        <div class="cards-grid">
-          {
-            siteData.peticomProjects.map((p) => (
-              <article class="card wide">
-                <div class="card-header">
-                  <h3 class="card-title">{p.title}</h3>
-                  <span class="card-category-badge badge-peticom">プチコン3号・2018記録</span>
-                </div>
-                <p class="card-desc">{p.description}</p>
-                {p.publicKey && (
-                  <div class="public-key-box">
-                    <span class="public-key-label">N プチコン漢字入力 Beta の公開キー</span>
-                    <div class="public-key-val-wrap">
-                      <code class="public-key-val">{p.publicKey}</code>
-                      <button type="button" class="copy-btn" data-copy={p.publicKey} title="公開キーをコピー">
-                        コピー
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {p.articles.length > 0 && (
-                  <div class="archive-articles">
-                    <div class="archive-articles-title">当時の紹介・技術記事</div>
-                    <div class="archive-article-tags">
-                      {p.articles.map((art) => (
-                        <a href={art.url} class="archive-article-link">{art.title}</a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </article>
-            ))
-          }
-        </div>
-        <div class="history-banner">
-          <div class="history-banner-text">
-            <h3>2018年 当時サイトのアーカイブ</h3>
-            <p>
-              プチコン3号 RPG「DESIRED Route」のウィンドウ挙動や漢字フォント解説、NPIME
-              の当時のページはこちらから閲覧できます。
-            </p>
-          </div>
-          <a href="/archive/2018/" class="btn btn-secondary">当時のサイトを開く</a>
-        </div>
+        <a href="/archive/2018/" class="archive-link">2018年 当時サイトのアーカイブ <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </main>
-
-  <div class="toast" role="status" aria-live="polite"></div>
 
   <script>
     // 記事のタグ絞り込み
@@ -435,30 +385,6 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
           group.querySelector("[data-year-count]")!.textContent = String(count);
         }
         if (!tag) openBefore = undefined;
-      });
-    }
-
-    // 公開キーのコピー
-    const toast = document.querySelector<HTMLElement>(".toast");
-    let toastTimer: ReturnType<typeof setTimeout> | undefined;
-    const showToast = (message: string) => {
-      if (!toast) return;
-      toast.textContent = message;
-      toast.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
-    };
-    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-      button.addEventListener("click", async () => {
-        const text = button.dataset.copy ?? "";
-        try {
-          await navigator.clipboard.writeText(text);
-          button.textContent = "済!";
-          showToast(`公開キー「${text}」をコピーしました！`);
-          setTimeout(() => (button.textContent = "コピー"), 2000);
-        } catch {
-          showToast("コピーに失敗しました");
-        }
       });
     }
   </script>
