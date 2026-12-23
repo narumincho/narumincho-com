@@ -14,6 +14,7 @@ export interface Link {
   /** 録画の始まりからの秒数。無ければ、いつもの始まりから */
   seconds?: number;
   look: Look;
+  /** 発光表示。はじめはオンなので、オフのときだけ URL に glow=0 を入れる */
   glow: boolean;
 }
 
@@ -38,7 +39,7 @@ export const readLink = (url: URL): Link => {
       : name
         ? { kind: "player", name, mode: MODES.includes(mode) ? (mode as Mode) : "tp", turn: numbers("turn", 3) }
         : { kind: q.has("chase") ? "chase" : "auto" };
-  return { seconds, look, glow: q.has("glow") };
+  return { seconds, look, glow: q.get("glow") !== "0" };
 };
 
 export const makeLink = (page: string, { seconds, look, glow }: Link): string => {
@@ -52,6 +53,6 @@ export const makeLink = (page: string, { seconds, look, glow }: Link): string =>
     if (look.mode !== "tp") parts.push(`mode=${look.mode}`);
     if (look.turn) parts.push(`turn=${list(look.turn)}`);
   }
-  if (glow) parts.push("glow=1");
+  if (!glow) parts.push("glow=0");
   return `${page}?${parts.join("&")}`;
 };

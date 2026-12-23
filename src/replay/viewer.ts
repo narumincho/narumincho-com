@@ -1,5 +1,6 @@
 // 隠れ鬼の 3D リプレイの画面。録画の時刻 t (1/20 秒) を進めながら、世界・参加者・表・チャットを合わせて動かす
 import * as THREE from "three";
+import { Awake } from "./awake.ts";
 import { changesOf } from "./changes.ts";
 import { Board } from "./board.ts";
 import { type Cuts, loadCuts, loadReplay, type Replay, type Score, type Shot } from "./data.ts";
@@ -130,7 +131,8 @@ async function start(replay: Replay, base: string) {
   let flySpeed = 12;
   /** 発光表示 (壁の向こうの人も枠で見える)。使うまで用意しない */
   let glow: Glow | undefined;
-  let glowing = false;
+  /** はじめはオン。オフにしたリンクで開いたときだけ、オフで始める */
+  let glowing = link.glow;
   /** 自動カメラが、壁の向こうにいても見せる人 */
   let shining: readonly number[] = [];
   let clipY = 1e9;
@@ -336,8 +338,10 @@ async function start(replay: Replay, base: string) {
 
   // ---------- 操作
   const play = $<HTMLButtonElement>("play");
+  const awake = new Awake();
   const setPlaying = (v: boolean) => {
     playing = v;
+    awake.wanted = v;
     play.textContent = v ? "❚❚ 停止" : "▶ 再生";
     if (v && t >= T) t = 0;
     if (sound) sound.playing = v;
@@ -478,6 +482,7 @@ async function start(replay: Replay, base: string) {
   free.addEventListener("click", () => startFly());
 
   const glowButton = $<HTMLButtonElement>("glow");
+  glowButton.setAttribute("aria-pressed", String(glowing));
   const toggleGlow = () => {
     glowing = !glowing;
     glowButton.setAttribute("aria-pressed", String(glowing));
@@ -1162,7 +1167,6 @@ async function start(replay: Replay, base: string) {
     refresh();
   };
   openLook(link.look);
-  if (link.glow) toggleGlow();
   const share = $<HTMLButtonElement>("share");
   const shareText = share.textContent;
   let shareTimer = 0;
