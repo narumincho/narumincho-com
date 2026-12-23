@@ -90,7 +90,11 @@ export class Glow {
     renderer.setRenderTarget(null);
     camera.layers.set(0);
     scene.background = background;
-    for (const [mesh, material] of swapped) mesh.material = material;
+    for (const [mesh, material] of swapped) {
+      mesh.material = material;
+      // 層に残すと、次に別の人を光らせるときに、この人の枠まで出てしまう
+      mesh.layers.disable(LAYER);
+    }
 
     renderer.autoClear = false;
     renderer.render(this.#screen, this.#screenCamera);

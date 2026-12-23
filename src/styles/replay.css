@@ -242,9 +242,11 @@
   display: none;
 }
 
-/* カットの帯に重ならないようにする */
-.has-reel .rp-board {
-  bottom: 46px;
+/* カットの帯に重ならないようにする。スマホの大きさでは帯を出さないので、そのままでよい */
+@media (min-width: 561px) and (min-height: 501px) {
+  .has-reel .rp-board {
+    bottom: 46px;
+  }
 }
 
 .is-full .rp-board {
@@ -1559,13 +1561,21 @@ a.rp-portrait:is(:hover, :focus-visible) .rp-face {
   }
 }
 
-/* 横向きのスマホの全画面では、映像が見えるように、カットの帯と使わないものを省く */
+/* スマホの大きさでは、縦向きでも横向きでも、映像が見えるようにカットの帯を出さない */
+@media (max-width: 560px), (max-height: 500px) {
+  .rp-reel,
+  .rp-about-reel {
+    display: none;
+  }
+}
+
+/* 横向きのスマホの全画面では、使わないものも省く */
 @media (max-height: 500px) {
   .is-full .rp-controls {
     gap: 4px;
   }
 
-  .is-full :is(.rp-reel, .rp-jumps, .rp-volume, .rp-game-clock) {
+  .is-full :is(.rp-jumps, .rp-volume, .rp-game-clock) {
     display: none;
   }
 
