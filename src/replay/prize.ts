@@ -46,6 +46,8 @@ export interface Purse {
   unit: "prize" | "seconds";
   /** players と同じ並び。数えられない人は undefined */
   amounts: (Amount | undefined)[];
+  /** 賞金がない回の、ゲームごとの逃げていた秒数。players と同じ並び。いなかったゲームは undefined */
+  ran?: (number | undefined)[][];
 }
 
 /** 参加していた時間 (映り始めてから、映らなくなるまで) */
@@ -102,21 +104,24 @@ export const purseOf = (data: ReplayData, tracks: readonly Track[]): Purse | und
   }
   // 鬼のいない回 (闘技場での試合)
   if (!data.players.some((p) => p.oni.length > 0)) return undefined;
-  return {
-    unit: "seconds",
-    amounts: data.players.map(({ name }, i) => {
-      const row = rowOf(name);
-      if (!row) return undefined;
-      const lost = union(row.spans.map(([a, b]): Span => [a, b]));
-      const stays = data.games.map((g) => present(tracks[i], g.start, Math.min(g.end, data.ticks)));
-      if (!stays.some(Boolean)) return undefined;
+  /** 参加者ごと、ゲームごとの数え方 */
+  const counts = data.players.map(({ name }, i) => {
+    const row = rowOf(name);
+    const lost = union((row?.spans ?? []).map(([a, b]): Span => [a, b]));
+    return data.games.map((g): Amount | undefined => {
+      const stay = row && present(tracks[i], g.start, Math.min(g.end, data.ticks));
+      if (!stay) return undefined;
       return (t) => {
-        // 2 ゲームある回は、ゲームごとに数え直す
-        const stay = stays[data.games.findLastIndex((g) => t >= g.start)];
-        if (!stay || t <= stay[0]) return 0;
+        if (t <= stay[0]) return 0;
         const now = Math.min(t, stay[1]);
         return Math.floor((now - stay[0] - inside(lost, stay[0], now)) / TPS);
       };
-    }),
+    });
+  });
+  return {
+    unit: "seconds",
+    // 2 ゲームある回は、ゲームごとに数え直す
+    amounts: counts.map((list) => (list.some(Boolean) ? (t) => list[data.games.findLastIndex((g) => t >= g.start)]?.(t) ?? 0 : undefined)),
+    ran: counts.map((list) => list.map((count) => count?.(data.ticks))),
   };
 };

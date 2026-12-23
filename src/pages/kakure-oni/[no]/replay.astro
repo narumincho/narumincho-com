@@ -2,9 +2,9 @@
 // 隠れ鬼の録画 (Flashback) を 3D で再生するページ。データは scripts/replay/ で public/replay/<回>/ に作る
 import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { entryPath, KAKURE_ONI_ID, minecraftPlacePath, placeByName, thumbnailOf } from "../../../lib/entries.ts";
+import { entryPath, KAKURE_ONI_ID, minecraftPlacePath, minecraftUserPath, placeByName, thumbnailOf } from "../../../lib/entries.ts";
 import { formatShortDate } from "../../../lib/format.ts";
-import { hasAutoCamera, isVersus, MUSIC_PATH, oniLabelOf, REPLAY_VIDEOS, replayNumber, replayPath } from "../../../lib/replays.ts";
+import { hasAutoCamera, isVersus, MUSIC_PATH, oniLabelOf, REPLAY_VIDEOS, replayAccounts, replayNumber, replayPath } from "../../../lib/replays.ts";
 import "../../../styles/replay.css";
 
 export async function getStaticPaths() {
@@ -30,6 +30,14 @@ const { flashback } = event.data;
 const video = REPLAY_VIDEOS[no];
 const auto = hasAutoCamera(no);
 const versus = isVersus(no);
+/** 参加者の名前 → その人のページ */
+const accounts = replayAccounts(no);
+const users = await getCollection("minecraftUsers");
+const pages: Record<string, string> = {};
+for (const [name, account] of accounts) {
+  const user = users.find(({ data }) => data.uuid === account || data.formerAccounts.some((a) => a.uuid === account));
+  if (user) pages[name] = minecraftUserPath(user.data.uuid);
+}
 const legends = [
   ["oni", "鬼"],
   ["touch", "タッチされていた"],
@@ -184,8 +192,8 @@ const legends = [
         <details>
           <summary>操作のしかた</summary>
           <ul>
-            <li>名前か「1人称」「3人称」を押すと、その人の視点になります。1〜9 のキーでも選べます (0 は全体)</li>
-            <li>その人を見ているときにドラッグすると、追ったまま、まわりを回せます。「3人称」をもう一度押すと背中側に戻ります</li>
+            <li>表の名前を押すと、その人の視点になります。1〜9 のキーでも選べます (0 は全体)。1人称と3人称は、3D 表示の下の「1人称にする」「3人称にする」で切り替えます。表の顔を押すと、その人のページを開きます</li>
+            <li>その人を見ているときにドラッグすると、追ったまま、まわりを回せます。名前をもう一度押すと背中側に戻ります</li>
             <li>F5 で、ゲームと同じように 1人称 → 3人称 (背中側) → 3人称 (正面) と切り替わります。ページの再読み込みは Ctrl + R (Mac は ⌘ + R) を使ってください</li>
             {versus
               ? <li>3D 表示の上は、会場のライトと同じ得点と、試合の時間です。顔の横の数字は、その人の得点です。「見せ場 ›」は、次に得点するところの 3 秒前へ移ります。再生位置の上の赤と青の印が、その時刻です</li>
@@ -217,6 +225,7 @@ const legends = [
       </div>
     </div>
 
+    <script type="application/json" is:inline data-r="users" set:html={JSON.stringify(pages)} />
     <p class="rp-legal">
       動きや地形は、開催者が Flashback で録画したものから作っています。録画した人から遠くて見えなかったところは再現していません。<br />
       NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

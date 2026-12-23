@@ -1,10 +1,18 @@
 import fs from "node:fs";
+import zlib from "node:zlib";
 import type { CollectionEntry } from "astro:content";
+import type { ReplayData } from "../replay/data.ts";
 
 /** 記事 (隠れ鬼の回) の番号。slug が kakure-oni/<番号> */
 export const replayNumber = (entry: CollectionEntry<"articles">): number | undefined => {
   const no = Number(entry.data.slug.match(/^kakure-oni\/(\d+)$/)?.[1]);
   return no && fs.existsSync(`public/replay/${no}/data.bin`) ? no : undefined;
+};
+
+/** 回の参加者の、録画の中の名前 → アカウントの UUID */
+export const replayAccounts = (no: number): Map<string, string> => {
+  const { rows, players } = JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString()) as ReplayData;
+  return new Map([...rows, ...players].flatMap(({ name, uuid }) => (uuid ? [[name, uuid] as const] : [])));
 };
 
 /** 隠れ鬼ではなく、2 チームで得点を争う試合をした回 (闘技場) か */

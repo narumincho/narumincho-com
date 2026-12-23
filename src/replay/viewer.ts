@@ -174,7 +174,10 @@ async function start(replay: Replay, base: string) {
   const detached = data.slot !== undefined;
   const pct = (tick: number) => `${((clamp(tick, 0, T) / T) * 100).toFixed(3)}%`;
   const hasPrize = data.rows.some((r) => r.prize !== undefined);
-  const rows: { tr: HTMLElement; player: number; lane: HTMLElement; fp?: HTMLButtonElement; tp?: HTMLButtonElement }[] = [];
+  const rows: { tr: HTMLElement; player: number; lane: HTMLElement }[] = [];
+  const purse = purseOf(data, replay.tracks);
+  /** 参加者の名前 → その人のページ */
+  const pages = JSON.parse($("users").textContent!) as Record<string, string>;
 
   const face = (skin?: string) => {
     const c = el("canvas", "rp-face");
@@ -220,6 +223,7 @@ async function start(replay: Replay, base: string) {
     th.append(ticks);
     head.append(el("th", "rp-name", "ゲーム開始から"), th);
     if (hasPrize) head.append(el("th", "rp-prize", "賞金"));
+    if (purse?.ran) head.append(el("th", "rp-prize", "逃げた秒数"));
     if (versus.length) head.append(el("th", "rp-prize", "得点"));
     const thead = el("thead");
     thead.append(head);
@@ -231,22 +235,24 @@ async function start(replay: Replay, base: string) {
       const name = el("th", "rp-name");
       const row = el("div", "rp-name-row");
       const main = button("", () => select(player), "rp-player");
-      main.append(face(data.players[player]?.skin), el("span", "rp-player-name", r.name));
+      main.append(el("span", "rp-player-name", r.name));
+      const page = pages[r.name];
+      const portrait = page ? el("a", "rp-portrait") : el("span", "rp-portrait");
+      if (portrait instanceof HTMLAnchorElement) {
+        portrait.href = page!;
+        portrait.title = `${r.name} のページ`;
+        portrait.setAttribute("aria-label", portrait.title);
+      }
+      portrait.append(face(data.players[player]?.skin));
       // 録画した人が参加していない回 (第8回) もある
       if (data.players[player]?.local) main.append(el("small", "", data.rows.some((e) => e.name === r.name) ? "録画" : "録画のみ"));
-      row.append(main);
+      row.append(portrait, main);
       const lane = el("div", "rp-lane");
       const entry: (typeof rows)[number] = { tr, player, lane };
       if (player < 0) {
         main.disabled = true;
         main.title = "録画に映っていません";
-      } else {
-        entry.fp = button("1人称", () => select(player, "fp"), "rp-mini");
-        entry.tp = button("3人称", () => select(player, "tp"), "rp-mini");
-        entry.fp.setAttribute("aria-label", `${r.name} の1人称`);
-        entry.tp.setAttribute("aria-label", `${r.name} の3人称`);
-        row.append(entry.fp, entry.tp);
-      }
+      } else main.title = `${r.name} の視点にする`;
       name.append(row);
       const td = el("td", "rp-axis");
       const span = (a: number, b: number, className: string, title = "") => {
@@ -285,6 +291,13 @@ async function start(replay: Replay, base: string) {
       td.append(lane);
       tr.append(name, td);
       if (hasPrize) tr.append(el("td", "rp-prize", r.prize === undefined ? "" : r.prize.toLocaleString()));
+      if (purse?.ran) {
+        // 2 ゲームある回は、合わせた秒数を出す
+        const games = (purse.ran[player] ?? []).flatMap((n, i) => (n === undefined ? [] : [{ n, label: data.games[i]!.label }]));
+        const cell = el("td", "rp-prize", games.length ? games.reduce((sum, g) => sum + g.n, 0).toLocaleString() : "");
+        if (games.length > 1) cell.title = games.map((g) => `${g.label} ${g.n.toLocaleString()}`).join("、");
+        tr.append(cell);
+      }
       if (versus.length) tr.append(el("td", "rp-prize", versus.some((m) => m.members.flat().includes(player)) ? String(goals.length) : ""));
       body.append(tr);
       rows.push(entry);
@@ -821,7 +834,7 @@ async function start(replay: Replay, base: string) {
     if (skin) f.style.background = `url(${base}skins/${skin}) -5em -1em / 8em auto, url(${base}skins/${skin}) -1em -1em / 8em auto`;
     return f;
   };
-  const board = new Board($("board"), data, purseOf(data, replay.tracks), smallFace);
+  const board = new Board($("board"), data, purse, smallFace);
   const scoreboard = versus.length ? new Scoreboard($("versus"), $("news"), data, versus, smallFace) : undefined;
   if (versus.length) {
     $("versus").hidden = $("results").hidden = false;
@@ -988,8 +1001,6 @@ async function start(replay: Replay, base: string) {
     for (const r of rows) {
       const on = view >= 0 && r.player === view;
       r.tr.classList.toggle("is-selected", on);
-      r.fp?.setAttribute("aria-pressed", String(on && mode === "fp"));
-      r.tp?.setAttribute("aria-pressed", String(on && mode !== "fp"));
     }
     overview.setAttribute("aria-pressed", String(view < 0 && !fly && !cuts && !chasing));
     free.setAttribute("aria-pressed", String(fly !== undefined));

@@ -88,8 +88,8 @@ const minecraftUsers = defineCollection({
     notionId: z.string().optional(),
     /** 旧名などのメモ */
     note: z.array(z.string()).default([]),
-    /** 前に使っていた別のアカウント。記録は今のアカウントにまとめる */
-    formerAccounts: z.array(z.object({ uuid: z.uuid(), name: z.string(), notionId: z.string().optional() })).default([]),
+    /** 前に使っていた別のアカウント。記録は今のアカウントにまとめる。前のものではなく、今のアカウントと使い分けているものは alt */
+    formerAccounts: z.array(z.object({ uuid: z.uuid(), name: z.string(), notionId: z.string().optional(), alt: z.literal(true).optional() })).default([]),
     /** 参加した隠れ鬼の回 (記事の ID)。前のアカウントで参加した回も含む */
     kakureOni: z.array(z.string()).default([]),
   }),

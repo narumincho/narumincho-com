@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import { handovers } from "../src/replay/changes.ts";
 import { loadReplay } from "../src/replay/data.ts";
-import { uuidOf } from "./replay/names.mjs";
+import { accountOf } from "./replay/names.mjs";
 
 const TICKS = 20;
 /** ランキングに使わない回と、その理由 */
@@ -83,7 +83,7 @@ for (const no of fs.readdirSync("public/replay").map(Number).filter(Boolean).sor
       if (from < 0 || to - from < MIN_PRESENT) continue;
       if (from - start < EDGE) from = start;
       if (end - to < EDGE) to = end;
-      players.push({ name: row.name, from, to, exits: row.spans.filter(([, , kind]) => kind === "exit") });
+      players.push({ name: row.name, uuid: accountOf.get(data.players.find((p) => p.name === row.name).uuid), from, to, exits: row.spans.filter(([, , kind]) => kind === "exit") });
     }
 
     let spans = players.flatMap((p, who) => {
@@ -112,7 +112,7 @@ for (const no of fs.readdirSync("public/replay").map(Number).filter(Boolean).sor
       ...(game.label ? { label: game.label } : {}),
       length: seconds(end - start),
       players: players.map((p) => ({
-        ...(uuidOf.has(p.name) ? { uuid: uuidOf.get(p.name) } : {}),
+        ...(p.uuid ? { uuid: p.uuid } : {}),
         name: p.name,
         from: t(p.from),
         to: t(p.to),

@@ -18,7 +18,7 @@ import { gearTexture } from "./gear.mjs";
 import { Looks } from "./look.mjs";
 import { loadCape, loadMinecraft, loadSkin, skinHash } from "./minecraft.mjs";
 import { motionOf, pack } from "./motion.mjs";
-import { users, uuidOf } from "./names.mjs";
+import { accountOf, users, uuidByName } from "./names.mjs";
 import { FINE } from "../../src/replay/data.ts";
 
 const ROOT = path.join(import.meta.dirname, "../..");
@@ -194,14 +194,14 @@ async function convert(no) {
   }
   const people = [];
   for (const [name, profiles] of byName) {
-    // 本人 (スキンの付いた UUID v4) を先に、分身をあとに重ねる
-    profiles.sort((a, b) => Number(b.local) - Number(a.local) || Number(b.uuid[14] === "4") - Number(a.uuid[14] === "4"));
+    // 本人 (サイトのユーザーの UUID か、スキンの付いた UUID v4) を先に、分身をあとに重ねる
+    profiles.sort((a, b) => Number(b.local) - Number(a.local) || Number(accountOf.has(b.uuid)) - Number(accountOf.has(a.uuid)) || Number(b.uuid[14] === "4") - Number(a.uuid[14] === "4"));
     const a = track(rec, profiles.map((p) => p.uuid), ticks, dimension);
-    if (a) people.push({ name, profiles, a, local: profiles.some((p) => p.local) });
+    if (a) people.push({ name, uuid: profiles[0].uuid, profiles, a, local: profiles.some((p) => p.local) });
   }
   seat(people);
   const tableNames = info.table?.rows.map((r) => r.name) ?? [];
-  const known = new Set([...tableNames, ...people.filter((p) => session.uuids.has(uuidOf.get(p.name))).map((p) => p.name), local?.name]);
+  const known = new Set([...tableNames, ...people.filter((p) => session.uuids.has(accountOf.get(p.uuid))).map((p) => p.name), local?.name]);
 
   // ---- 頭の印から分かる、鬼だった時間
   const isMark = (v) => v !== "" && (/"id":"redstone_block"/.test(v) || /"label":"パトランプ/.test(v));
@@ -223,7 +223,7 @@ async function convert(no) {
     if (!info.arena) continue;
     // 闘技場の回は参加者の記録が無いので、試合に出た人と、サイトのユーザーのうち会場で見ていた人にする
     p.team = uniformOf(rec.players.get(p.profiles[0].uuid).chest, ticks);
-    const watched = uuidOf.has(p.name) && p.a.f.some((f, t) => f & 1 && playing(t) && inArena(p.a.x[t], p.a.z[t]));
+    const watched = accountOf.has(p.uuid) && p.a.f.some((f, t) => f & 1 && playing(t) && inArena(p.a.x[t], p.a.z[t]));
     if (p.team.length || watched) known.add(p.name);
   }
 
@@ -743,6 +743,12 @@ async function convert(no) {
     rows.sort((a, b) => (a.spans[0]?.[0] ?? Infinity) - (b.spans[0]?.[0] ?? Infinity) || a.name.localeCompare(b.name));
   }
 
+  // 映っていない人は UUID が分からないので、名前から探しておく
+  for (const row of rows) {
+    const uuid = visible.some((p) => p.name === row.name) ? undefined : uuidByName(row.name);
+    if (uuid) row.uuid = uuid;
+  }
+
   // 画面の中の「鬼」の札。表が 1 秒単位ならそのまま、20 秒や 30 秒ごとの表なら頭の印のほうが細かく分かる
   if (info.table?.oniLog) {
     const slots = [null, null];
@@ -791,6 +797,7 @@ async function convert(no) {
     const cape = shown & 1 && textures ? await loadCape(textures, CACHE) : undefined;
     list.push({
       name: p.name,
+      uuid: p.uuid,
       ...(p.local ? { local: true } : {}),
       ...(skin ? { skin: skin.file, slim: skin.slim } : {}),
       ...(cape ? { cape: await saveGear(await decode(cape.png)) } : {}),

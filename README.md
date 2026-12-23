@@ -31,7 +31,7 @@ npm run auto-camera  # 3D リプレイのデータから、自動カメラのカ
 
 - `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名は Notion のページ ID、URL は frontmatter の `slug`)。検索結果やシェアで出す説明文は frontmatter の `description` に書き、なければ本文の始まりから作る (隠れ鬼の回は、日付・場所・参加人数から作る)
 - `src/content/chijoe/*.md`: もりのパーティ! の地上絵 (`/chijoe/<番号>/`)
-- `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`。アカウントを変えた人は今のアカウントにまとめ、前のものを `formerAccounts` に書く (前の URL は今のページへ転送する)
+- `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`。アカウントを変えた人は今のアカウントにまとめ、前のものを `formerAccounts` に書く (前の URL は今のページへ転送する)。使い分けている別のアカウントも、`alt` を付けてここに書く
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.mjs` の `SKIPPED`
 - `src/data/giant-labyrinth-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
@@ -67,7 +67,7 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
 - 人に乗っている人は、録画の位置だと 0.1 秒ほど遅れて付いてくるので、`convert.mjs` の `seat` で、乗られている人の位置から決め直している
 - 鬼の時間は、記録の画像がある回 (1〜6, 8〜17) は `scripts/replay/tables.json`、ほかの回は頭にかぶったものから決める
 - ゲームの開始と終了の時刻は `scripts/replay/games.mjs` (第38回だけは `scripts/replay/arena.mjs` が録画から決める)
-- 録画の中の名前が今と違う人 (改名、サブアカウント) は、`src/data/minecraft-users.json` の `formerAccounts` か `note`、または `scripts/replay/names.mjs` の `RENAMED` で今のユーザーと結びつける
+- 参加者とサイトのユーザーは、録画に入っている UUID で結びつける (`data.bin` の `players` の `uuid`)。名前を変えただけなら何もしなくてよい。別のアカウントで参加した人は、`src/data/minecraft-users.json` の `formerAccounts` に足す。録画に映っていない人 (第5回) だけは、`scripts/replay/names.mjs` で名前から探す
 - 画面を開いたときのカメラは、第1回が「動画のカメラ」、ほかの回が「自動カメラ」
 - 「自動カメラ」のカットの割り方とカメラの置き方は `scripts/replay/director.ts`。タッチの前後と、鬼が見つけた瞬間は必ず写す。見つけた瞬間は、鬼の側から見せたあと、発見の音と同時に、見つかった人へ一気に寄る (`camera.bin` の `zoom`)。追いかけが始まったら、終わるまでその 2 人を写す。ほかの時間は、隠れている人と近くの鬼を両方の側から交互に見せ、ときどき鬼のまわりを上から引いて見せる。壁に隠れている相手は枠で見せ (`glow`)、引きの絵が屋根でふさがるときは、屋根を外す (`clip`)。カメラは、カットごとに数百か所を試して、人がよく見えるところに置く
 - だれがだれをタッチしたかは `src/replay/changes.ts`。鬼の印を外した時刻とかぶった時刻に加えて、そのころに 2 人が近くにいたかで組を決める。うまさランキングの元のデータも同じ決め方

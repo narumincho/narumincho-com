@@ -108,7 +108,9 @@ export interface Pane {
 }
 
 export interface ReplayPlayer {
+  /** 録画した日の名前とアカウント。いまのアカウントと違うことがある */
   name: string;
+  uuid: string;
   local?: true;
   skin?: string;
   slim?: boolean;
@@ -165,7 +167,8 @@ export interface ReplayData {
   /** 録画と時間を合わせられない表のとき、1 枠の長さと数 */
   slot?: number;
   slots?: number;
-  rows: { name: string; prize?: number; spans: [number, number, SpanKind][]; marks?: [number, string][] }[];
+  /** uuid は、録画に映っていない人のいまのアカウント */
+  rows: { name: string; uuid?: string; prize?: number; spans: [number, number, SpanKind][]; marks?: [number, string][] }[];
   players: ReplayPlayer[];
   items: Item[];
   drops: { i: number; n: number; t0: number; t1: number; p: [number, number, number, number][] }[];
