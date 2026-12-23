@@ -131,6 +131,8 @@ async function start(replay: Replay, base: string) {
   /** 発光表示 (壁の向こうの人も枠で見える)。使うまで用意しない */
   let glow: Glow | undefined;
   let glowing = false;
+  /** 自動カメラが、壁の向こうにいても見せる人 */
+  let shining: readonly number[] = [];
   let clipY = 1e9;
   /** 曲と効果音。第1回には無い */
   let sound: Sound | undefined;
@@ -378,7 +380,7 @@ async function start(replay: Replay, base: string) {
 
   // ---------- 見せ場 (鬼がタッチしたときと、見つけたとき。試合では、得点したとき)。再生位置に印を付け、少し前へ飛べるようにする
   const LEAD = 3 * TPS;
-  const changes = changesOf(data);
+  const changes = changesOf(data, replay.tracks);
   interface Scene {
     at: number;
     kind: "touch" | "find" | "red" | "blue";
@@ -888,9 +890,9 @@ async function start(replay: Replay, base: string) {
   };
   const draw = () => {
     renderer.render(scene, camera);
-    if (!glowing) return;
+    if (!glowing && shining.length === 0) return;
     glow ??= new Glow();
-    glow.render(renderer, scene, camera, players.filter((p) => p.root.visible).map((p) => ({ model: p.model, color: glowOf(p) })));
+    glow.render(renderer, scene, camera, players.filter((p, i) => p.root.visible && (glowing || shining.includes(i))).map((p) => ({ model: p.model, color: glowOf(p) })));
   };
   /** カット割りのとおりにカメラを置いて描く */
   const renderShot = ({ panes }: Shot) => {
@@ -898,9 +900,12 @@ async function start(replay: Replay, base: string) {
     // 動画の 1 画素の大きさ。動画に映っている範囲がすべて入るようにする
     const k = Math.min(w / FILM_WIDTH, h / FILM_HEIGHT);
     // 座標の表示などには、はじめの画面のカメラを使うので、最後に描く
-    for (const [pane, { r, lens, keys }] of [...panes.entries()].toReversed()) {
+    for (const [pane, { r, lens, keys, zoom }] of [...panes.entries()].toReversed()) {
       tagScene.pane = pane;
-      const [fov, cx, cy] = lens;
+      const [wide, cx, cy] = lens;
+      const near = zoom ? clamp((t - zoom[0]) / (zoom[1] - zoom[0]), 0, 1) : 0;
+      // はじめに勢いよく寄って、すっと止まる
+      const fov = zoom ? wide + (zoom[2] - wide) * (1 - (1 - near) ** 3) : wide;
       const v = mix(keys, t);
       camera.position.set(v(1), v(2), v(3));
       camera.lookAt(camera.position.clone().add(look(v(4), v(5))));
@@ -1029,14 +1034,15 @@ async function start(replay: Replay, base: string) {
       showWho();
     }
     const shot = cuts?.[cut];
+    shining = shot?.glow ? (shot.cast ?? []) : [];
     let current: State | undefined;
     players.forEach((p, i) => {
       const s = p.state(t);
       if (i === view) current = s;
       p.root.visible = s.on && !(i === view && mode === "fp") && i !== shot?.eye;
-      if (p.root.visible) p.pose(t, s, glowing || (view < 0 && !fly && !cuts), Math.max(1, p.root.position.distanceTo(camera.position) / 16));
+      if (p.root.visible) p.pose(t, s, glowing || shining.includes(i) || (view < 0 && !fly && !cuts), Math.max(1, p.root.position.distanceTo(camera.position) / 16));
     });
-    world.clip.constant = view >= 0 || cuts ? 1e9 : clipY;
+    world.clip.constant = view >= 0 || cuts ? (shot?.clip ?? 1e9) : clipY;
     if (!shot) {
       setFov(70);
       if (fly) placeFly(dt);

@@ -36,18 +36,20 @@ async function make(no) {
   globalThis.fetch = async (name) => new Response(fs.readFileSync(name));
   const dir = `public/replay/${no}/`;
   const replay = await loadReplay(dir, () => {});
-  const changes = changesOf(replay.data);
+  const changes = changesOf(replay.data, replay.tracks);
   const world = new World(replay);
   const sight = new Sight(world, replay.data);
   const hunts = huntsOf(replay, sight, changes);
   const shots = direct(replay, world, sight, changes, hunts);
   const score = scoreOf(replay, hunts, shots);
-  const cuts = shots.map(({ a, b, panes, who, cast, eye }) => ({
+  const cuts = shots.map(({ a, b, panes, who, cast, eye, glow, clip }) => ({
     a,
     b,
     who,
     cast,
     eye,
+    glow,
+    clip,
     panes: panes.map((p) => ({ ...p, keys: thin(p.keys).map(([t, x, y, z, yaw, pitch]) => [t, round(x, 100), round(y, 100), round(z, 100), round(yaw, 10), round(pitch, 10)]) })),
   }));
   const bytes = zlib.gzipSync(JSON.stringify({ shots: cuts, score }), { level: 9 });

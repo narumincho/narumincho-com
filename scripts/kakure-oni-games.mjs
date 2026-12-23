@@ -2,7 +2,8 @@
 // src/data/kakure-oni-games.json に書き出す。サイトのランキング (src/lib/oni-ranking.ts) の元になる
 // 使い方: npm run kakure-oni-games (新しい回のリプレイを足したときや、参加者を直したとき)
 import fs from "node:fs";
-import zlib from "node:zlib";
+import { handovers } from "../src/replay/changes.ts";
+import { loadReplay } from "../src/replay/data.ts";
 import { uuidOf } from "./replay/names.mjs";
 
 const TICKS = 20;
@@ -19,7 +20,7 @@ const USED_GAMES = { 27: [0] };
 
 /** 始まってからこの時間までに鬼になっていて、渡した人がいなければ、最初の鬼とみなす */
 const FIRST_ONI = 10 * TICKS;
-/** 印を外してから次の人が付けるまでが、これより長いときは、誰から誰に渡ったかはっきりしないので数えない */
+/** 印を外してから次の人が付けるまでの、いちばん長い時間 */
 const MAX_HANDOVER = 60 * TICKS;
 /** 自分で印を付け直したとみなす、切れ目の長さ */
 const MAX_REWEAR = 30 * TICKS;
@@ -28,10 +29,8 @@ const EDGE = 60 * TICKS;
 /** 映っていた時間がこれより短い人は、参加していないとみなす */
 const MIN_PRESENT = 120 * TICKS;
 
-const read = (file) => {
-  const bytes = fs.readFileSync(file);
-  return bytes[0] === 0x1f && bytes[1] === 0x8b ? zlib.gunzipSync(bytes) : bytes;
-};
+// リプレイの読み込みはブラウザ用なので、ファイルを返す fetch を渡す
+globalThis.fetch = async (name) => new Response(fs.readFileSync(name));
 const seconds = (tick) => Math.round(tick / TICKS);
 
 /** 重なったり続いたりしている時間をまとめる */
@@ -44,33 +43,24 @@ const union = (spans) => {
   return out;
 };
 
-/** 鬼だった時間の一覧から、渡した人と渡された人の組を作る */
-const pair = (spans, start, end) => {
-  const free = new Set();
-  const waiting = [...spans].sort((x, y) => x.to - y.to);
-  for (const span of [...spans].sort((x, y) => x.from - y.from)) {
-    while (waiting.length && waiting[0].to <= span.from + TICKS) free.add(waiting.shift());
-    for (const f of free) if (span.from - f.to > MAX_HANDOVER) free.delete(f);
-    // 同じころに 2 人が渡していたら、先に外した人から先に付けた人へ渡ったとみなす
-    const giver = [...free].find((f) => f.who !== span.who && f.to < end);
-    if (giver) {
-      free.delete(giver);
-      giver.caught = span.who;
-      span.by = giver;
-    } else span.first = span.from <= start + FIRST_ONI;
-  }
+/** 鬼だった時間の一覧から、渡した人と渡された人の組を作る。body は、参加者の番号から、その人の動きを引く */
+const pair = (spans, start, end, body, exact) => {
+  const taken = spans.filter((s) => s.from > start);
+  const given = spans.filter((s) => s.to < end);
+  const ids = handovers(taken.map((s) => ({ who: s.who, at: s.from })), given.map((s) => ({ who: s.who, at: s.to })), body, exact);
+  taken.forEach((s, i) => {
+    s.by = given[ids[i]];
+  });
+  for (const s of spans) s.first = !s.by && s.from <= start + FIRST_ONI;
 };
 
 const games = [];
 const warnings = [];
 for (const no of fs.readdirSync("public/replay").map(Number).filter(Boolean).sort((a, b) => a - b)) {
   if (no in SKIPPED) continue;
-  const data = JSON.parse(read(`public/replay/${no}/data.bin`).toString("utf8"));
-  const tracks = read(`public/replay/${no}/tracks.bin`);
-  const length = data.ticks + 1;
-  const size = tracks.length / data.players.length;
-  /** 名前 → tick ごとの、映っていたか */
-  const flags = new Map(data.players.map((p, i) => [p.name, tracks.subarray((i + 1) * size - length, (i + 1) * size)]));
+  const { data, tracks } = await loadReplay(`public/replay/${no}/`, () => {});
+  /** 名前 → 動き */
+  const bodies = new Map(data.players.map((p, i) => [p.name, tracks[i]]));
   // 記事の記録画像がある回は、タッチされた時刻が分かる。ない回は、頭に鬼の印を付けていた時間を使う
   const touched = data.rows.some((r) => r.spans.some(([, , kind]) => kind === "touch"));
 
@@ -81,12 +71,12 @@ for (const no of fs.readdirSync("public/replay").map(Number).filter(Boolean).sor
 
     const players = [];
     for (const row of data.rows) {
-      const flag = flags.get(row.name);
-      if (!flag) continue;
+      const flags = bodies.get(row.name)?.flags;
+      if (!flags) continue;
       let from = -1;
       let to = -1;
       for (let t = start; t <= end; t++) {
-        if (!flag[t]) continue;
+        if (!(flags[t] & 1)) continue;
         if (from < 0) from = t;
         to = t;
       }
@@ -110,7 +100,7 @@ for (const no of fs.readdirSync("public/replay").map(Number).filter(Boolean).sor
       span.merged = true;
     }
     spans = spans.filter((s) => !s.merged && s.to > start && s.from < end + MAX_HANDOVER);
-    pair(spans, start, end);
+    pair(spans, start, end, players.map((p) => bodies.get(p.name)), touched);
 
     // 捕まった時刻は、捕まえた人が印を外した時刻
     const caughtAt = (s) => Math.max(start, s.by ? Math.min(s.by.to, s.from) : s.from);

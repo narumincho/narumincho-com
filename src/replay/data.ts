@@ -64,6 +64,10 @@ export interface Shot {
   cast?: number[];
   /** その人の目線のカットなら、その人 (体を消す) */
   eye?: number;
+  /** 壁の向こうの人も、枠と名札で見せる */
+  glow?: true;
+  /** 屋根を外して中を見せる。この高さより上を描かない */
+  clip?: number;
 }
 
 /** 場面ごとの曲 (music/tunes.ts)。始まる前, 隠れる, 探す, 追いかけ, 残り 1 分, 終わったあと */
@@ -99,6 +103,8 @@ export interface Pane {
   lens: [number, number, number];
   /** [tick, x, y, z, yaw, pitch] */
   keys: number[][];
+  /** 途中で一気に寄る [始まり, 終わり, 寄ったあとの縦の画角] */
+  zoom?: [from: number, to: number, fov: number];
 }
 
 export interface ReplayPlayer {

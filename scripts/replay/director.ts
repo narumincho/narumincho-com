@@ -2,7 +2,7 @@
 // カットごとにたくさんのカメラの位置を試して、いちばんよく見えるところを選ぶ。
 // 数値は、第1回の動画 (video-1.json) のカットの長さや、人までの距離を目安にしている
 import type { Change } from "../../src/replay/changes.ts";
-import type { Match, Replay, Shot, Team } from "../../src/replay/data.ts";
+import type { Match, Pane, Replay, Shot, Team } from "../../src/replay/data.ts";
 import type { World } from "../../src/replay/world.ts";
 import type { huntsOf } from "./score.ts";
 import type { Sight } from "./sight.ts";
@@ -20,6 +20,13 @@ const SHORTEST = 50;
 const LENGTHS = [50, 70, 90, 120, 160, 210];
 /** カットの長さが同じにならないようにつける、長短の変化 */
 const RHYTHM = [1, 0.75, 1.5, 0.85, 1.2, 0.7, 1.7];
+/** 発見の音に合わせて、見つかった人へ寄る長さ [tick] と、寄ったあとの背の高さ (画面の高さに対する割合) */
+const SNAP = 6;
+const CLOSE = 0.48;
+/** 鬼と隠れている人を、1 つの場面として見せる距離 [ブロック] */
+const AROUND = 24;
+/** 引きの絵を挟む間隔 [tick] */
+const MAP_EVERY = 45 * TPS;
 /** 体の中心と頭の高さ */
 const CHEST = 1;
 const HEAD = 1.6;
@@ -91,7 +98,7 @@ const pathOf = ({ x, y, z, yaw, flags }: Replay["tracks"][number]): Path => {
 };
 
 type Point = [x: number, y: number, z: number];
-type Kind = "fix" | "zoom" | "follow" | "chase" | "top" | "eye" | "wide" | "lamp";
+type Kind = "fix" | "zoom" | "follow" | "chase" | "top" | "eye" | "wide" | "map" | "lamp";
 /** カメラの置き方 */
 interface Rig {
   kind: Kind;
@@ -104,6 +111,8 @@ interface Rig {
   distance: number;
   /** その人の目線 (eye) */
   eye?: number;
+  /** その人のいるところに置くので、体を消す */
+  hide?: number;
   /** この人だけを画面の中心にする */
   focus?: number;
 }
@@ -112,6 +121,8 @@ interface Take {
   score: number;
   /** 見えていた割合 */
   seen: number;
+  /** 2 人目が、壁に隠れていた割合 */
+  hidden: number;
   /** まんなかの時刻に、カメラが向いている yaw */
   bearing: number;
   keys: number[][];
@@ -121,8 +132,14 @@ interface Subject {
   who: number[];
   /** ここがいちばん大事な時刻 (タッチや発見の瞬間) */
   peak?: number;
-  /** 鬼が見つけた瞬間 */
+  /** 鬼が見つける、少し前から見つけた瞬間まで */
   find?: boolean;
+  /** 見つかった人の様子。はじめの人へ、一気に寄る */
+  found?: boolean;
+  /** 追いかけの途中。逃げている人も中心にしてみる */
+  chase?: boolean;
+  /** 2 人目は、画面の中にいれば、壁に隠れていてもよい (枠で見せる) */
+  through?: boolean;
   /** 穴に飛び込んで得点する瞬間なら、そのチーム */
   goal?: Team;
 }
@@ -137,7 +154,7 @@ export interface AutoShot extends Shot {
   touch: boolean;
 }
 
-export function direct(replay: Replay, world: World, sight: Sight, changes: readonly Change[], hunts: Pick<ReturnType<typeof huntsOf>, "finds">): AutoShot[] {
+export function direct(replay: Replay, world: World, sight: Sight, changes: readonly Change[], hunts: Pick<ReturnType<typeof huntsOf>, "finds" | "chases">): AutoShot[] {
   const { data, tracks } = replay;
   const T = data.ticks;
   /** 試合では、だれかを見つけたところではなく、得点を見せる */
@@ -148,10 +165,10 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   const isOni = (p: number, t: number) => data.players[p]!.oni.some(([a, b]) => t >= a && t < b);
   const inGame = (t: number) => data.games.some((g) => t >= g.start && t < g.end);
   const on = (p: number, t: number) => paths[p]!.run[clamp(Math.round(t), 0, T)] !== 0;
-  /** a から b まで、途切れずに映っているか */
   /** その時刻の試合と、その人のチーム (第38回の闘技場) */
   const matchAt = (t: number): Match | undefined => data.versus?.find((m) => t >= m.start && t < m.end);
   const teamOf = (match: Match | undefined, p: number): Team | undefined => (match?.members[0].includes(p) ? 0 : match?.members[1].includes(p) ? 1 : undefined);
+  /** a から b まで、途切れずに映っているか */
   const steady = (p: number, a: number, b: number) => {
     const { run } = paths[p]!;
     const id = run[clamp(a, 0, T)]!;
@@ -232,6 +249,15 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     }),
   );
 
+  // ---------- 追いかけ。同じ 2 人の、すぐ続くものはつなげる
+  const chases: { a: number; b: number; who: [number, number]; touched: boolean }[] = [];
+  for (const [a, b, oni, other] of data.versus ? [] : hunts.chases) {
+    const last = chases.findLast((c) => c.who[0] === oni && c.who[1] === other);
+    if (last && a - last.b < 3 * TPS) last.b = Math.max(last.b, b);
+    else chases.push({ a, b, who: [oni, other], touched: false });
+  }
+  for (const c of chases) c.touched = changes.some((e) => e.to === c.who[1] && e.at > c.a && e.at < c.b + 5 * TPS);
+
   // ---------- カメラを試して点数をつける
   /** 写すものの中心。2 人が離れすぎているときは、はじめの人に寄せる */
   const center = ({ who, goal, peak }: Subject, t: number, focus?: number): Point => {
@@ -302,9 +328,12 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   const ROUGH = [[0, HEAD, 0.6], [0, CHEST, 0.4]] as const;
   const FINE = [[0, HEAD, 0.35], [0, CHEST, 0.25], [0.28, 1.25, 0.15], [-0.28, 1.25, 0.15], [0, 0.4, 0.1]] as const;
   /** カメラの動きに点数をつける */
-  const judge = ({ who, peak }: Subject, rig: Rig, keys: number[][], points: typeof ROUGH | typeof FINE, still: boolean): Take | undefined => {
-    const zoom = Math.tan((rig.fov * RAD) / 2);
-    let [seen, weights, size, wall, face, swing, crowd, empty] = [0, 0, 0, 0, 0, 0, 0, 0];
+  const judge = ({ who, peak, find, found, through }: Subject, rig: Rig, keys: number[][], points: typeof ROUGH | typeof FINE, still: boolean): Take | undefined => {
+    const wide = Math.tan((rig.fov * RAD) / 2);
+    const start = keys[0]![0]!;
+    let [seen, weights, size, wall, face, swing, crowd, empty, hidden] = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    /** 主役が見えていた割合と、through のときに相手が画面に入っていた割合 */
+    let [lead, inside] = [0, 0];
     for (const [i, key] of keys.entries()) {
       const [t, x, y, z, yaw, pitch] = key as [number, number, number, number, number, number];
       const [sin, cos, flat, down] = [Math.sin(yaw * RAD), Math.cos(yaw * RAD), Math.cos(pitch * RAD), Math.sin(pitch * RAD)];
@@ -313,10 +342,13 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       const [rx, rz] = [-cos, -sin];
       const [ux, uy, uz] = [-sin * down, flat, cos * down];
       const weight = peak !== undefined && Math.abs(t - peak) <= 20 ? 4 : 1;
+      // 寄ったあとは、画面に入る範囲が狭い
+      const zoom = found && t - start >= SNAP ? Math.tan((snapped(rig.distance) * RAD) / 2) : wide;
       let most = 0;
       who.forEach((p, n) => {
-        if (p === rig.eye) return;
-        const w = weight * (n === 0 ? 1 : 0.8);
+        if (p === rig.eye || p === rig.hide) return;
+        // 見つける前は、まだ相手が見えていないのがふつう
+        const w = weight * (n === 0 ? 1 : found ? (t - start >= SNAP ? 0 : 0.5) : find ? (t < peak! - 12 ? 0.05 : 0.5) : through ? 0.35 : 0.8);
         weights += w;
         if (!on(p, t)) return;
         const q = paths[p]!;
@@ -332,27 +364,38 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
           const [px, py, pz] = [X + rx * side, Y + height * tall, Z + rz * side];
           const depth = px * fx + py * fy + pz * fz;
           if (depth < 0.5 || Math.abs(px * rx + pz * rz) / depth / zoom / ASPECT > 0.9 || Math.abs(px * ux + py * uy + pz * uz) / depth / zoom > 0.9) continue;
-          visible += share * sight.between(x, y, z, x + px, y + py, z + pz);
+          const clear = sight.between(x, y, z, x + px, y + py, z + pz);
+          if (through && n > 0) {
+            // 隠れていても枠で見えるが、じかに見えるほうがよい
+            hidden += (share * (1 - clear)) / keys.length;
+            inside += share / keys.length;
+            visible += share * (0.8 + 0.2 * clear);
+          } else visible += share * clear;
         }
         // 頭の上の名札が、画面の上で切れないようにする
         const tag = Y + 2.1 * tall + 0.4 * Math.max(1, range / 16);
         if ((X * ux + tag * uy + Z * uz) / (X * fx + tag * fy + Z * fz) / zoom > 0.97) visible *= 0.8;
         seen += w * visible;
-        most = Math.max(most, visible);
+        // 枠だけで見えていても、だれも写っていないのと同じ
+        if (!through || n === 0) most = Math.max(most, visible);
+        if (n === 0) lead += visible / keys.length;
         const far = Math.log((range * zoom) / Math.tan((FOV * RAD) / 2) / (n === 0 ? 6 : 8));
-        size += w * Math.min(1.5, far > 0 ? far * far : far * far * 1.6);
+        size += w * Math.min(1.5, far > 0 ? far * far : far * far * 1.6) * (found ? 0.2 : through && n > 0 ? 0.25 : 1);
         const facing = tracks[p]!.yaw[j]! * RAD;
         face += w * ((Math.sin(facing) * X - Math.cos(facing) * Z) / Math.max(0.5, Math.hypot(X, Z)));
       });
-      if (most < 0.3) empty++;
+      if (most < 0.3 && !(find && t < peak! - 12)) empty++;
       // 目の前にだれかがいて、画面がふさがる
       for (const p of rig.eye === undefined ? everyone : []) {
         const q = paths[p]!;
         const j = clamp(Math.round(t), 0, T);
-        if (q.run[j] === 0) continue;
+        if (q.run[j] === 0 || p === rig.hide) continue;
         const [X, Y, Z] = [q.x[j]! - x, q.y[j]! + clamp(y - q.y[j]!, 0.2, 1.7) - y, q.z[j]! - z];
         const near = Math.hypot(X, Y, Z);
-        if (near < 2.4 && X * fx + Y * fy + Z * fz > near * 0.3) crowd += weight * (near < 1.5 ? 1 : 0.35);
+        const depth = X * fx + Y * fy + Z * fz;
+        if (near < 2.4 && depth > near * 0.3) crowd += weight * (near < 1.5 ? 1 : 0.35);
+        // 寄った先で、手前にいる別の人のほうが目立たないようにする
+        else if (found && !who.includes(p) && depth > 0.5 && depth < rig.distance && Math.abs(X * rx + Z * rz) / depth / zoom / ASPECT < 0.5) crowd += weight * 0.6;
       }
       // 半分まで見て、あまり見えていなければ、あきらめる
       if (points === ROUGH && i === keys.length >> 1 && peak === undefined && seen < weights * 0.5) return undefined;
@@ -369,15 +412,20 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       if (last) swing += Math.max(0, Math.hypot(turn(yaw - last[4]!) * flat, pitch - last[5]!) - ((t - last[0]!) / TPS) * 35);
     }
     const ratio = seen / weights;
+    // 「近くにだれがいる」と見せるのだから、相手が画面の外にいては意味がない
+    if (through && (inside < 0.75 || lead < 0.6)) return undefined;
     const { kind } = rig;
     // 高さの好み。真上は、たまに使うと位置関係が分かりやすい
     const height = kind === "top" ? 0.16 : kind === "eye" ? 0.25 : rig.pitch > 35 ? (rig.pitch - 35) / 250 : rig.pitch < 8 ? 0.05 : 0;
     // 動いている人は追いかけ、止まっている人は置いたカメラでじっくり見せる
     const style = still ? (rig.at ? 0.12 : 0) : kind === "chase" ? 0.06 : 0;
     const seconds = (keys.at(-1)![0]! - keys[0]![0]!) / TPS;
-    const score = 2.2 * ratio - 0.3 * (size / weights) - 0.9 * (wall / keys.length) - 1.2 * (crowd / weights) - 0.9 * (empty / keys.length) + 0.14 * (face / weights) - 0.012 * (swing / seconds) - height + style;
-    return { rig, score, seen: ratio, bearing: keys[keys.length >> 1]![4]!, keys };
+    const score = 2.2 * ratio - 0.3 * (size / weights) - 0.9 * (wall / keys.length) - 1.2 * (crowd / weights) - 0.9 * (empty / keys.length) + (found ? 0.5 : 0.14) * (face / weights) - 0.012 * (swing / seconds) - height + style - (through || who.length === 1 ? 1.5 * Math.max(0, 0.85 - lead) : 0);
+    return { rig, score, seen: ratio, hidden, bearing: keys[keys.length >> 1]![4]!, keys };
   };
+
+  /** 見つかった人へ寄ったあとの、縦の画角 */
+  const snapped = (range: number) => clamp((2 * Math.atan(1.8 / 2 / (CLOSE * range))) / RAD, 12, 58);
 
   /** 前のカットと似た絵や、向きが急に入れ替わる絵を避ける */
   let previous: { who: number[]; take: Take } | undefined;
@@ -451,7 +499,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
 
   /** a から b までをいちばんよく写せるカメラを選ぶ */
   const shoot = (subject: Subject, a: number, b: number): Take | undefined => {
-    const { who, peak } = subject;
+    const { who, peak, find, found, chase } = subject;
     const n = Math.min(8, Math.ceil((b - a) / STEP) + 1);
     const times = Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
     /** 全員が入る距離 */
@@ -467,7 +515,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       takes.push(take);
     };
     // タッチのところは狭いことが多いので、どちらかだけを中心にした置き方も試す
-    for (const focus of peak === undefined ? [undefined] : [undefined, ...who]) {
+    for (const focus of found ? [who[0]!] : chase ? [undefined, who[1]!] : peak === undefined ? [undefined] : [undefined, ...who]) {
       const centers = times.map((t) => center(subject, t + 5, focus));
       const still = isStill(centers);
       const attempt = (rig: Rig) => {
@@ -484,7 +532,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
         for (const pitch of [3, 16, 30, 48]) {
           for (let yaw = pitch * 1.3; yaw < 360; yaw += 24) {
             const d = offset(yaw, pitch);
-            const list = [...ranges(still ? [3.2, 5, 7.5] : [3.4, 5, 8, 12]), 19];
+            const list = found ? [2.6, 4, 6, 9] : [...ranges(still ? [3.2, 5, 7.5] : [3.4, 5, 8, 12]), 19];
             const free = sight.reach(...c, ...d, list.at(-1)! * 1.15);
             for (const r of list) {
               if (free < r * 1.15) break;
@@ -497,14 +545,22 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       }
       if (!still) {
         for (const pitch of [12, 26, 42, 62]) {
-          for (let yaw = pitch; yaw < 360; yaw += 30) for (const r of ranges([3, 4.5, 7.5])) attempt({ kind: "follow", fov: FOV, yaw, pitch, distance: r, focus });
+          for (let yaw = pitch; yaw < 360; yaw += 30) for (const r of found ? [4.5, 7.5] : ranges([3, 4.5, 7.5])) attempt({ kind: "follow", fov: FOV, yaw, pitch, distance: r, focus });
           // 背中側・正面・ななめから、向きを変えながらついていく
-          for (const yaw of [180, 150, -150, 0, 35, -35]) attempt({ kind: "chase", fov: FOV, yaw, pitch, distance: Math.max(4.2, wide * 0.5 + 3), focus });
+          for (const yaw of [180, 150, -150, 0, 35, -35]) attempt({ kind: "chase", fov: FOV, yaw, pitch, distance: found ? 6 : Math.max(4.2, wide * 0.5 + 3), focus });
         }
       }
-      for (const r of ranges([7, 11])) attempt({ kind: "top", fov: FOV, yaw: Math.round(a / 7) % 360, pitch: 84, distance: r, focus });
+      if (found) {
+        // 見つけた鬼のいるところから。鬼からは見えているので、狭いところでも写せる
+        const at = eyeKeys(who[1]!, [a])[0]!.slice(1, 4) as Point;
+        const c = centers[0]!;
+        const [dx, dy, dz] = [at[0] - c[0], at[1] - c[1], at[2] - c[2]];
+        const range = Math.hypot(dx, dy, dz);
+        if (range > 2.4) attempt({ kind: "zoom", fov: FOV, at, yaw: Math.atan2(dx, dz) / RAD, pitch: Math.asin(dy / range) / RAD, distance: range, focus, hide: who[1]! });
+      } else for (const r of ranges([7, 11])) attempt({ kind: "top", fov: FOV, yaw: Math.round(a / 7) % 360, pitch: 84, distance: r, focus });
     }
-    if (who.length === 2) for (const eye of who) judged({ kind: "eye", fov: 70, yaw: 0, pitch: 0, distance: 1, eye }, eyeKeys(eye, times), false);
+    // 見つける瞬間は、鬼の目線で
+    if (who.length === 2 && !found && !subject.through) for (const eye of find ? [who[0]!] : who) judged({ kind: "eye", fov: 70, yaw: 0, pitch: 0, distance: 1, eye }, eyeKeys(eye, times), false);
 
     // よさそうなものだけ、書き出す動きのとおりに細かく調べる
     let best: Take | undefined;
@@ -521,8 +577,9 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   // ---------- カットを割る
-  const caption = ({ who, peak, find, goal }: Subject, a: number, b: number) => {
-    const [p, q] = who as [number, number?];
+  const caption = ({ who, peak, find, found, goal, through }: Subject, a: number, b: number) => {
+    // 鬼を先に書く
+    const [p, q] = (found || (through && !isOni(who[0]!, a)) ? who.toReversed() : who) as [number, number?];
     const match = matchAt((a + b) / 2);
     const side = (e: number) => ["赤 ", "青 "][teamOf(match, e) ?? 2] ?? "";
     if (goal !== undefined) return `${["赤", "青"][goal]} ${who.map(name).join("、")} が得点`;
@@ -530,7 +587,8 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     if (who.length > 2) return `${who.slice(0, 3).map(name).join("、")}${who.length > 3 ? " ほか" : ""}`;
     if (q === undefined) return `${isOni(p, (a + b) / 2) ? "鬼 " : ""}${name(p)}`;
     if (free) return `${name(p)} と ${name(q)}`;
-    if (find) return `鬼 ${name(p)} が ${name(q)} を発見`;
+    if (find || found) return `鬼 ${name(p)} が ${name(q)} を発見`;
+    if (through) return distance(p, q, a) - distance(p, q, b) > 3 ? `鬼 ${name(p)} が ${name(q)} に近づく` : `鬼 ${name(p)} の近くに ${name(q)}`;
     if (peak !== undefined) return `鬼 ${name(p)} が ${name(q)} をタッチ`;
     const seen = pairs.find((e) => e.oni === p && e.other === q)?.seen;
     const chased = seen && average(seen, a, b) > 0.4 && paths[q]!.speed[clamp((a + b) >> 1, 0, T)]! > 2;
@@ -540,7 +598,10 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   /** 最後に写した時刻 */
   const shownAt = everyone.map(() => 0);
   const add = (subject: Subject, take: Take, a: number, b: number) => {
-    shots.push({ a, b, panes: [{ lens: [take.rig.fov, 0, 0], keys: take.keys }], who: caption(subject, a, b), cast: subject.who, ...(take.rig.eye === undefined ? {} : { eye: take.rig.eye }), kind: take.rig.kind, seen: take.seen, touch: subject.peak !== undefined && !subject.find });
+    const zoom: Pane["zoom"] = subject.found ? [a, a + SNAP, Math.round(snapped(take.rig.distance))] : undefined;
+    // 鬼の近さが分かるように、壁に隠れているほうを枠で見せる
+    const glow = subject.through && take.hidden > 0.35;
+    shots.push({ a, b, panes: [{ lens: [take.rig.fov, 0, 0], keys: take.keys, ...(zoom ? { zoom } : {}) }], who: caption(subject, a, b), cast: subject.who, ...(glow ? { glow } : {}), ...((take.rig.eye ?? take.rig.hide) === undefined ? {} : { eye: take.rig.eye ?? take.rig.hide }), kind: take.rig.kind, seen: take.seen, touch: subject.peak !== undefined && !subject.find && !subject.found });
     for (const p of subject.who) shownAt[p] = b;
     previous = { who: subject.who, take };
     used.push({ who: subject.who[0]!, bearing: take.bearing, distance: take.rig.distance });
@@ -548,7 +609,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** 必ず写すところ: タッチや発見の前後 */
-  const touches: { a: number; b: number; who: number[]; peak: number; find?: boolean; goal?: Team; /** 会場の得点のライトが点くところ */ lamp?: Match["lamps"][number]; count?: number }[] = [];
+  const touches: { a: number; b: number; who: number[]; peak?: number; find?: boolean; found?: boolean; goal?: Team; /** 会場の得点のライトが点くところ */ lamp?: Match["lamps"][number]; count?: number }[] = [];
   for (const { at, by, to } of changes) {
     // 増やし鬼では、鬼をやめる人がいない。そのとき近くにいた鬼がタッチしたことにする
     const from = by >= 0 ? by : everyone.filter((p) => p !== to && isOni(p, at - 20) && on(p, at)).sort((p, q) => distance(p, to, at) - distance(q, to, at)).find((p) => distance(p, to, at) < 8);
@@ -570,11 +631,18 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     if (b - a >= 30) touches.push({ a, b, who: [from, to], peak });
   }
 
-  // 鬼が見つけた瞬間も、タッチと重ならなければ必ず写す
+  // 鬼が見つけた瞬間も必ず写す。見つけるまでは鬼の側から見せ、発見の音と同時に、見つかった人へ一気に寄る
   for (const [at, oni, other] of finds) {
-    const [a, b] = [Math.max(0, at - 30), Math.min(T, at + 45)];
-    if (!steady(oni, a, b) || !steady(other, a, b) || touches.some((e) => a < e.b && b > e.a)) continue;
-    touches.push({ a, b, who: [oni, other], peak: at, find: true });
+    const a = Math.max(0, at - 40);
+    const over = touches.filter((e) => a < e.b && at + 45 > e.a);
+    const [next] = over;
+    // 見つけてからタッチするまでに間があるなら、タッチのカットは、見つかった人を見せたあとから始める
+    const follows = over.length === 1 && next!.who[0] === oni && next!.who[1] === other && next!.peak! - at >= 45;
+    if (over.length > 0 && !follows) continue;
+    const b = Math.min(T, follows ? Math.min(at + 45, next!.peak! - 25) : at + 45);
+    if (b - at < 20 || !steady(oni, a, b) || !steady(other, a, b)) continue;
+    if (follows) next!.a = Math.max(next!.a, b);
+    touches.push({ a, b: at, who: [oni, other], peak: at, find: true }, { a: at, b, who: [other, oni], found: true });
   }
   // 試合では、穴に飛び込むところと、続けて得点のライトが点くところを写す
   const goals = (data.versus ?? []).flatMap((m) => m.goals.filter((g) => g.at <= m.end && g.by.length > 0).map((g) => ({ ...g, lamp: m.lamps[g.team], count: m.goals.filter((e) => e.team === g.team && e.at <= g.at).length })));
@@ -627,6 +695,80 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     return true;
   };
 
+  /** 引きの絵。鬼と、そのまわりに隠れている人たちが、どこにいるかを上から見せる。隠れるときは屋根を外し、それでも見えない人は枠で見せる */
+  const mapShot = (who: number[], a: number, b: number, chase = false): boolean => {
+    const times = [a, (a + b) >> 1, b];
+    /** 全員のまんなか */
+    const [from0, , to0] = times.map((t): Point => {
+      const range = (f: (p: Path) => Float32Array) => {
+        const v = who.map((p) => f(paths[p]!)[t]!);
+        return (Math.min(...v) + Math.max(...v)) / 2;
+      };
+      return [range((p) => p.x), range((p) => p.y) + CHEST, range((p) => p.z)];
+    }) as [Point, Point, Point];
+    const at = (k: number) => from0.map((v, i) => v + (to0[i]! - v) * k) as Point;
+    const fov = 55;
+    const zoom = Math.tan((fov * RAD) / 2);
+    /** 屋根を外す高さ。いちばん上にいる人の頭の少し上 */
+    const roof = Math.max(...who.flatMap((p) => times.map((t) => paths[p]!.y[t]!))) + 2.7;
+    let best: { score: number; yaw: number; pitch: number; r: number; seen: number; open: boolean } | undefined;
+    for (const pitch of [42, 55, 68]) {
+      for (let yaw = 0; yaw < 360; yaw += 24) {
+        for (const r of [...(chase ? [8, 10] : []), 13, 17, 22, 28, 35, 44]) {
+          const eyes = [0, 0.5, 1].map((k) => from(at(k), offset(yaw + (k - 0.5) * 8, pitch), r));
+          // 全員が、端によりすぎずに入る、いちばん近いところ
+          const fits = times.every((t, n) => {
+            const [, x, y, z, turned, down] = keyOf(t, eyes[n]!, at(n / 2)) as [number, number, number, number, number, number];
+            const [sin, cos, c, s] = [Math.sin(turned * RAD), Math.cos(turned * RAD), Math.cos(down * RAD), Math.sin(down * RAD)];
+            return who.every((p) => {
+              const q = paths[p]!;
+              const [X, Y, Z] = [q.x[t]! - x, q.y[t]! + CHEST - y, q.z[t]! - z];
+              const depth = -X * sin * c - Y * s + Z * cos * c;
+              return depth > 1 && Math.abs(X * cos + Z * sin) / depth / zoom / ASPECT < 0.8 && Math.abs(-X * sin * s + Y * c + Z * cos * s) / depth / zoom < 0.72;
+            });
+          });
+          if (!fits) continue;
+          if (eyes.every((e) => sight.roomy(...e))) {
+            const [ex, ey, ez] = eyes[1]!;
+            for (const open of [false, true]) {
+              if (open && ey <= roof) continue;
+              /** 屋根を外すと、その高さまでは何にもさえぎられない */
+              const enter = (x: number, y: number, z: number): Point => {
+                const k = open && y < roof ? (ey - roof) / (ey - y) : 0;
+                return [ex + (x - ex) * k, ey + (y - ey) * k, ez + (z - ez) * k];
+              };
+              // 目の前がふさがっているところには置かない
+              if (!open && sight.reach(ex, ey, ez, ...(offset(yaw, pitch).map((v) => -v) as Point), r) <= Math.max(5, r * 0.3)) continue;
+              const [cx, cy, cz] = at(0.5);
+              const middle = sight.clear(...enter(cx, cy, cz), cx, cy, cz) ? 0.2 : 0;
+              const seen = who.filter((p) => {
+                const q = paths[p]!;
+                const [x, y, z] = [q.x[times[1]!]!, q.y[times[1]!]! + HEAD, q.z[times[1]!]!];
+                return sight.clear(...enter(x, y, z), x, y, z);
+              }).length / who.length;
+              const score = seen + middle - (open ? 0.25 : 0) - r / 70 - Math.abs(pitch - 55) / 100;
+              if (!best || score > best.score) best = { score, yaw, pitch, r, seen, open };
+            }
+          }
+          break;
+        }
+      }
+    }
+    if (!best) return false;
+    const { yaw, pitch, r, seen, open } = best;
+    const keys: number[][] = [];
+    for (let i = 0; i <= 16; i++) {
+      const c = at(i / 16);
+      // ゆっくり回る
+      keys.push(keyOf(a + ((b - a) * i) / 16, from(c, offset(yaw + (i / 16 - 0.5) * 8, pitch), r), c, keys.at(-1)?.[4]));
+    }
+    const text = chase ? `鬼 ${name(who[0]!)} が ${name(who[1]!)} を追う` : `鬼 ${name(who[0]!)} のまわりに ${who.slice(1, 4).map(name).join("、")}${who.length > 4 ? " ほか" : ""}`;
+    shots.push({ a, b, panes: [{ lens: [fov, 0, 0], keys }], who: text, cast: who, glow: true, ...(open ? { clip: Math.round(roof * 10) / 10 } : {}), kind: "map", seen, touch: false });
+    recent.push("map");
+    previous = undefined;
+    return true;
+  };
+
   /** 会場の得点のライトが点くところ。5 つとも入るように、正面の近くに置いたカメラで写す */
   const lampShot = ({ who, goal, lamp, count }: (typeof touches)[number], a: number, b: number): boolean => {
     const [x, y, z] = lamp!;
@@ -657,6 +799,9 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   let t = 0;
+  /** 最後に引きの絵を見せた時刻と、最後に 2 人以上を写した時刻 */
+  let mapped = Number.NEGATIVE_INFINITY;
+  let together = 0;
   /** ビューアーの「開始の合図へ」で移るところ */
   const openings = data.games.map((g) => Math.max(0, g.start - 40)).filter((s, i) => data.games[i]!.start >= 0 && s < T);
   while (t < T) {
@@ -676,11 +821,11 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       else touches.splice(touches.indexOf(touch), 1);
       continue;
     }
-    if (touch && !touch.lamp && limit === touch.a && limit - t < SHORTEST) {
-      const subject: Subject = { who: touch.who, peak: touch.peak, find: touch.find, goal: touch.goal };
+    if (touch && !touch.lamp && limit === touch.a && limit - t < (touch.found ? 1 : SHORTEST)) {
+      const subject: Subject = { who: touch.who, peak: touch.peak, find: touch.find, found: touch.found, goal: touch.goal };
       const take = shoot(subject, t, touch.b);
       // 前半がよく見えないなら、タッチの直前からにして、その前に別のカットを入れる
-      const late = touch.peak - (touch.find ? 25 : 45);
+      const late = touch.peak === undefined || touch.find ? t : touch.peak - 45;
       if (take && take.seen < 0.85 && late - t >= SHORTEST) {
         const short = shoot(subject, late, touch.b);
         if (short && short.score > take.score + 0.1) {
@@ -706,7 +851,49 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     }
     const ahead = t + 100;
     const again = (who: number[]) => (previous && who.length === previous.who.length && who.every((p) => previous!.who.includes(p)) ? 1 : 0);
+    /** 隠れ鬼の最中か */
+    const playing = !data.versus && !free && inGame(t) && inGame(t + 40);
+    // 追いかけているあいだは、終わるまでその 2 人から離れない。いくつもあるときは、同じ追いかけを続ける
+    const hunted = chases.filter((c) => t >= c.a - 10 && t < c.b - 15 && c.who.every((p) => on(p, t))).map(({ who, touched }) => ({
+      subject: { who, chase: true },
+      interest: 1.1 + again(who) * 0.3 + (touched ? 0.15 : 0) + clamp(1 - distance(...who, t) / 20, 0, 1) * 0.3,
+    }));
+    // 壁が多くて 2 人ともは写せないときも、逃げている人を主役にして、鬼を枠で見せて続ける
+    const behind = hunted.map(({ subject: { who }, interest }) => ({ subject: { who: who.toReversed(), through: true } as Subject, interest: interest - 0.1 }));
+    /** 隠れている人と、いちばん近い鬼 */
+    const nearby = playing
+      ? everyone.flatMap((p) => {
+          if (!on(p, t) || isOni(p, t)) return [];
+          const [oni] = everyone.filter((q) => q !== p && on(q, t) && isOni(q, t)).sort((a, b) => distance(a, p, t) - distance(b, p, t));
+          if (oni === undefined) return [];
+          const [now, later] = [distance(oni, p, t), distance(oni, p, Math.min(T, ahead))];
+          return [{ p, oni, near: 1 - Math.min(now, later) / AROUND, closing: clamp((now - later) / 12, 0, 0.3) }];
+        })
+      : [];
+    const close = nearby.filter((c) => c.near > 0);
+    if (playing && hunted.length === 0 && t - mapped > (t - together > MAP_EVERY / 2 ? MAP_EVERY / 2 : MAP_EVERY) && limit - t >= 80 && inGame(t - 200)) {
+      // ときどき、鬼のまわりにだれがいるかを引いて見せる
+      const groups = everyone
+        .map((oni) => [oni, ...nearby.filter((c) => c.oni === oni && c.near > -0.8).sort((a, b) => b.near - a.near).slice(0, 5).map((c) => c.p)])
+        .filter((who) => who.length > 1 && who.every((p) => steady(p, t, t + 80)))
+        .sort((a, b) => b.length - a.length);
+      const b = limit - t < 80 + SHORTEST ? limit : t + 80;
+      if (groups[0] && b - t <= 110 && mapShot(groups[0], t, b)) {
+        mapped = together = t = b;
+        continue;
+      }
+    }
+    // 鬼と、その近くに隠れている人を、両方の側から交互に見せる
+    for (const { p, oni, near, closing } of close) {
+      // 何組もいるなら、しばらく写っていない人のいる組から
+      const waited = clamp((t - shownAt[p]!) / TPS / 60, 0, 1) * 0.25;
+      for (const who of [[p, oni], [oni, p]]) {
+        const same = again(who) * (previous?.who[0] === who[0] ? 0.35 : 0.05);
+        options.push({ subject: { who, through: true }, interest: 0.35 + near * 0.55 + closing + waited - same });
+      }
+    }
     for (const { oni, other, heat } of pairs) {
+      if (playing && close.some((c) => c.oni === oni && c.p === other)) continue;
       const h = average(heat, t, ahead);
       if (h > 0.12) options.push({ subject: { who: [oni, other] }, interest: h * 1.1 - again([oni, other]) * (h > 0.6 ? 0.05 : 0.2) });
     }
@@ -715,11 +902,18 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       // しばらく写っていない人を優先して、みんなの様子を見せる
       const passed = (t - shownAt[p]!) / TPS;
       const rest = clamp(passed / 60, 0, 1) * 0.4 - clamp(1 - passed / 25, 0, 1) * (isOni(p, t) ? 0.15 : 0.3);
-      options.push({ subject: { who: [p] }, interest: average(alone[p]!, t, ahead) + rest - again([p]) * 0.15 });
+      // 鬼から遠くてじっとしている人は、たまにでよい
+      const dull = playing && !isOni(p, t) ? 0.12 + clamp(1 - paths[p]!.speed[clamp(t + 40, 0, T)]! / 3, 0, 1) * 0.15 : 0;
+      options.push({ subject: { who: [p] }, interest: average(alone[p]!, t, ahead) + rest - dull - again([p]) * 0.15 });
     }
     options.sort((a, b) => b.interest - a.interest);
+    // 組ばかりにならないように、1 人の様子も 3 人までは試す
+    const singles = options.filter((o) => o.subject.who.length === 1).slice(0, 3);
+    const chosen = (o: (typeof options)[number], i: number) => i < 5 || singles.includes(o);
     let best: { subject: Subject; take: Take; b: number; score: number } | undefined;
-    for (const { subject, interest } of options.slice(0, 5)) {
+    for (const { subject, interest } of [...hunted.sort((a, b) => b.interest - a.interest).slice(0, 3), ...behind.sort((a, b) => b.interest - a.interest).slice(0, 2), ...options.filter(chosen)]) {
+      // 追いかけをよく写せたら、ほかは試さない
+      if (!("chase" in subject) && best?.subject.chase && best.take.seen > 0.5) break;
       // 緊張した場面は短く、静かな場面は少し長く
       const ideal = (interest > 0.7 ? 80 : 110) * RHYTHM[shots.length % RHYTHM.length]!;
       const lengths = LENGTHS.filter((l) => l > ideal * 0.55 && l < ideal * 1.7);
@@ -735,9 +929,21 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
         if (!best || score > best.score) best = { subject, take, b, score };
       }
     }
+    // 迷路のように、追いかけをどこからも写せないところでは、上から屋根を外して見せる
+    const [lost] = hunted;
+    if (lost && !(best && lost.subject.who.every((p) => best.subject.who.includes(p))) && shots.at(-1)?.kind !== "map") {
+      const { who } = lost.subject;
+      const end = Math.max(t + 60, Math.min(t + 140, chases.find((c) => c.who[0] === who[0] && c.who[1] === who[1] && t < c.b)!.b));
+      const b = limit - end < SHORTEST ? limit : end;
+      if (b - t >= 40 && b - t <= 200 && who.every((p) => steady(p, t, b)) && mapShot(who, t, b, true)) {
+        together = t = b;
+        continue;
+      }
+    }
     if (best) {
       add(best.subject, best.take, t, best.b);
       t = best.b;
+      if (best.subject.who.length > 1) together = t;
     } else {
       // だれも映っていない時間は、前のカットを続ける
       const b = Math.min(T, t + 40);
