@@ -80,31 +80,53 @@ export class Mixer {
   readonly #loop: boolean;
   readonly #dry: Sides;
   readonly #send: Wave;
+  /** 沈みぐあい (0〜1)。BLOCK ごとに 1 つ */
+  #dip: Float32Array | undefined;
   constructor(seconds: number, loop: boolean) {
     this.#length = samples(seconds);
     this.#loop = loop;
     this.#dry = [new Float32Array(this.#length), new Float32Array(this.#length)];
     this.#send = new Float32Array(this.#length);
   }
-  #put(to: Wave, wave: Wave, at: number, gain: number) {
+  /** at 秒のところで、duck を付けて足す音を沈ませ、back 秒かけて戻す。その音を足す前に呼ぶ */
+  dip(at: number, back: number) {
+    const size = Math.ceil(this.#length / BLOCK);
+    const dip = (this.#dip ??= new Float32Array(size));
+    const [start, count] = [Math.round((at * RATE) / BLOCK), Math.round((back * RATE) / BLOCK)];
+    // ぷつっと鳴らないように、少し前から下げ始める
+    for (let i = -4; i < count; i++) {
+      const k = (((start + i) % size) + size) % size;
+      const x = i / count;
+      dip[k] = Math.max(dip[k]!, i < 0 ? (i + 5) / 5 : 1 - x * x * (3 - 2 * x));
+    }
+  }
+  #put(to: Wave, wave: Wave, at: number, gain: number, duck: number) {
     const n = this.#length;
     let k = this.#loop ? ((at % n) + n) % n : at;
     for (let i = Math.max(0, -k); i < wave.length; ) {
       const end = Math.min(wave.length, n - k);
-      for (; i < end; i++) to[k + i]! += wave[i]! * gain;
+      const dip = duck ? this.#dip : undefined;
+      if (dip) {
+        for (; i < end; i++) {
+          const p = (k + i) / BLOCK;
+          const j = p | 0;
+          const v = dip[j]!;
+          to[k + i]! += wave[i]! * gain * (1 - duck * (v + ((dip[j + 1] ?? dip[0]!) - v) * (p - j)));
+        }
+      } else for (; i < end; i++) to[k + i]! += wave[i]! * gain;
       if (!this.#loop) return;
       k -= n;
     }
   }
-  /** at は始まり [秒]、pan は -1 (左) 〜 1 (右)、wet は残響へ送る量 */
-  add(wave: Wave, at: number, gain: number, pan = 0, wet = 0.2) {
+  /** at は始まり [秒]、pan は -1 (左) 〜 1 (右)、wet は残響へ送る量、duck は dip で沈む深さ (0〜1) */
+  add(wave: Wave, at: number, gain: number, pan = 0, wet = 0.2, duck = 0) {
     const k = Math.round(at * RATE);
     const angle = ((pan + 1) * Math.PI) / 4;
     // 遠いほうの耳には、少し遅れて届く
     const late = Math.round(pan * 16);
-    this.#put(this.#dry[0], wave, k + Math.max(0, late), Math.cos(angle) * gain);
-    this.#put(this.#dry[1], wave, k + Math.max(0, -late), Math.sin(angle) * gain);
-    this.#put(this.#send, wave, k, gain * wet);
+    this.#put(this.#dry[0], wave, k + Math.max(0, late), Math.cos(angle) * gain, duck);
+    this.#put(this.#dry[1], wave, k + Math.max(0, -late), Math.sin(angle) * gain, duck);
+    this.#put(this.#send, wave, k, gain * wet, duck);
   }
   /** 残響をかけて、左右の波形にする。air は高い音を足す量 */
   finish({ room = 0.84, damp = 0.35, drive = 1, air = 0 } = {}): Sides {

@@ -10,6 +10,7 @@ import { purseOf } from "./prize.ts";
 import { type Look, makeLink, type Mode, readLink } from "./link.ts";
 import { Drops, Items, loadImage, Player, type State } from "./player.ts";
 import { makeResults, Scoreboard, scoreAt, TEAMS } from "./scoreboard.ts";
+import type { Version } from "./music/list.ts";
 import { Sound } from "./sound.ts";
 import { scene as tagScene } from "./tags.ts";
 import { serverMapUrl } from "../lib/server-map.ts";
@@ -355,12 +356,14 @@ async function start(replay: Replay, base: string) {
   // ---------- 音。押すと鳴らす・消すが切り替わる
   const soundButton = root.querySelector<HTMLButtonElement>("[data-r=sound]");
   const volume = root.querySelector<HTMLInputElement>("[data-r=volume]");
+  const version = root.querySelector<HTMLSelectElement>("[data-r=version]");
   const showSound = () => {
     if (!sound || !soundButton || !volume) return;
     const on = sound.on && sound.volume > 0;
     soundButton.textContent = on ? "🔊" : "🔇";
     soundButton.setAttribute("aria-pressed", String(on));
     volume.value = String(Math.round(sound.volume * 100));
+    if (version) version.value = sound.version;
   };
   const toggleSound = () => {
     if (!sound) return;
@@ -373,6 +376,11 @@ async function start(replay: Replay, base: string) {
     if (!sound) return;
     [sound.volume, sound.on] = [Number(volume.value) / 100, true];
     showSound();
+  });
+  version?.addEventListener("change", () => {
+    if (sound) sound.version = version.value as Version;
+    // 選んだあともキーで操作できるようにする
+    version.blur();
   });
   play.addEventListener("click", () => setPlaying(!playing));
   seek.addEventListener("input", () => { t = Number(seek.value); });

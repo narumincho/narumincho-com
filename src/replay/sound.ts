@@ -1,7 +1,8 @@
 // 角笛・場面ごとの曲・発見や得点の音。どれも music/ の楽譜からブラウザの中で合成し、いつ鳴らすかは camera.bin に入っている
-import { actionOf, CHASE } from "./action.ts";
+import { actionOf } from "./action.ts";
 import type { ReplayData, Score, Tune } from "./data.ts";
 import { Deck } from "./music/deck.ts";
+import { type Piece, timeAt, type Version, VERSIONS } from "./music/list.ts";
 import { Maker } from "./music/maker.ts";
 import { readSetting, saveSetting } from "./music/setting.ts";
 import type { Effect } from "./music/tunes.ts";
@@ -65,6 +66,19 @@ export class Sound {
     this.#setting.volume = v;
     this.#save();
   }
+  /** 曲の版。変えると、いまの場面の曲から入れ替わる */
+  get version(): Version { return this.#setting.version; }
+  set version(v: Version) {
+    if (v === this.#setting.version) return;
+    this.#setting.version = v;
+    saveSetting(this.#setting);
+    // 前の版を待っていたら、できても流さない
+    this.#turn++;
+    this.#tune = "";
+    this.#prepared = undefined;
+    if (this.#deck) this.#gather();
+  }
+  #piece(tune: Tune): Piece { return `${this.version}/${tune}`; }
   /** 音を出す設定になっているか */
   get #audible(): boolean { return this.on && this.volume > 0; }
   #save() {
@@ -81,11 +95,15 @@ export class Sound {
     const wanted = this.#playing && this.#audible && !document.hidden;
     if (wanted && !this.#deck) {
       this.#deck = new Deck();
-      this.#prepare(this.#before);
-      // 先に頼んでいない残りの音も作る。いま流す曲は、あとから頼んでも先に作る
-      for (const [, name] of [...this.#score.tunes, ...this.#horns]) if (name) void this.#maker.load(name);
+      this.#gather();
     }
     if (this.#deck) this.#deck.volume = wanted ? this.volume : 0;
+  }
+  /** すぐ要る音から順に、残りの音も作る。いま流す曲は、あとから頼んでも先に作る */
+  #gather() {
+    this.#prepare(this.#before);
+    for (const [, tune] of this.#score.tunes) if (tune) void this.#maker.load(this.#piece(tune));
+    for (const [, name] of this.#horns) void this.#maker.load(name);
   }
 
   /** この時刻から再生したときに、すぐ要る音を頼む */
@@ -94,11 +112,11 @@ export class Sound {
     if (this.#prepared === now) return;
     this.#prepared = now;
     const tune = this.#score.tunes.slice(now).find(([, name]) => name)?.[1];
-    if (tune) void this.#maker.load(tune, true);
+    if (tune) void this.#maker.load(this.#piece(tune), true);
     const horn = this.#horns.find(([at]) => at >= t)?.[1];
     if (horn) void this.#maker.load(horn);
     void this.#maker.load(this.#score.goals ? "goal" : "find");
-    if (tune === "wait" || tune === "hide" || tune === "seek") void this.#maker.load("chase");
+    if (tune === "wait" || tune === "hide" || tune === "seek") void this.#maker.load(this.#piece("chase"));
   }
 
   /** この時刻の曲と、曲の頭にあたる時刻 */
@@ -106,7 +124,9 @@ export class Sound {
     const now = this.#score.tunes.findLastIndex(([at]) => t >= at);
     const [since, tune] = this.#score.tunes[now] ?? [0, ""];
     // 追いかけのたびに、曲の違うところから始める
-    const enter = (at: number, n: number): [Tune, number] => ["chase", at - CHASE.starts[n % CHASE.starts.length]! * CHASE.bar * TPS];
+    const form = VERSIONS[this.version].tunes.chase;
+    const { starts = [0] } = form;
+    const enter = (at: number, n: number): [Tune, number] => ["chase", at - timeAt(form, starts[n % starts.length]!) * TPS];
     if (tune === "chase") return enter(since, this.#score.tunes.slice(0, now).filter(([, name]) => name === "chase").length);
     if (tune !== "hide" && tune !== "seek") return [tune, since];
     let action = this.#score.action;
@@ -155,7 +175,7 @@ export class Sound {
     const deck = this.#deck!;
     const asked = deck.now;
     const turn = ++this.#turn;
-    const buffer = tune ? await this.#maker.load(tune, true) : undefined;
+    const buffer = tune ? await this.#maker.load(this.#piece(tune), true) : undefined;
     // 合成しているあいだに、次の場面へ移っていたら、そちらに任せる。場面の途中から見始めたときは、曲も途中から
     if (turn === this.#turn) deck.play(buffer, at + deck.now - asked, tune === "chase" ? "chase" : deck.position === undefined ? "alone" : "scene");
   }

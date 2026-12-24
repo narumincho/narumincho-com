@@ -11,9 +11,10 @@ export const midi = (name: string): number => {
   return LETTERS[m[1]!]! + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + (Number(m[3]) + 1) * 12;
 };
 
-/** 和音の種類 → 根音からの高さ [半音]。3 度・5 度・7 度の順 */
+/** 和音の種類 → 根音からの高さ [半音]。3 度・5 度・7 度・9 度・13 度の順 */
 const KINDS: Record<string, number[]> = {
   "": [0, 4, 7], m: [0, 3, 7], 5: [0, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], sus4: [0, 5, 7], "7sus4": [0, 5, 7, 10], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], m7b5: [0, 3, 6, 10],
+  69: [0, 4, 7, 9, 2], maj9: [0, 4, 7, 11, 2], m9: [0, 3, 7, 10, 2], 9: [0, 4, 7, 10, 2], "7b9": [0, 4, 7, 10, 1], 13: [0, 4, 7, 10, 2, 9],
 };
 interface Chord {
   root: number;
@@ -71,8 +72,9 @@ export const comp = (list: Harmony, center: string, count: number, patterns: str
   const voicings = new Map<Chord, string>();
   let before: number[] | undefined;
   for (const chord of list.flat()) {
-    // 音の数が足りないときは、低音が受け持つ根音から省く
-    const kind = chord.kind.length > count ? chord.kind.slice(chord.kind.length - count) : chord.kind;
+    // 音の数が足りないときは、低音が受け持つ根音から省く。13 度まであるときは、響きの変わらない 5 度も省く
+    const full = chord.kind.length > 5 ? chord.kind.toSpliced(2, 1) : chord.kind;
+    const kind = full.length > count ? full.slice(full.length - count) : full;
     let best: { notes: number[]; cost: number } | undefined;
     for (let low = middle - 11; low <= middle + 2; low++) {
       const notes = stack({ ...chord, kind }, low, count);

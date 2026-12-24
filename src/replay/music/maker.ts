@@ -1,13 +1,15 @@
 // 曲と効果音を、裏 (Web Worker) で合成して貯めておく
-import type { Tune } from "../data.ts";
+import type { Piece } from "./list.ts";
 import { RATE, type Sides } from "./synth.ts";
 import type { Effect } from "./tunes.ts";
 
 /** 同時に合成する数 */
 const HANDS = 2;
+/** 貯めておく曲の数。1 曲で 30 MB ほどになるので、1 つの版の分だけにして、長く使っていないものから捨てる */
+const KEEP = 6;
 
 interface Making {
-  name: Tune | Effect;
+  name: Piece | Effect;
   done: (buffer: AudioBuffer | undefined) => void;
 }
 /** 音を合成する人 */
@@ -20,14 +22,22 @@ export class Maker {
   readonly #hands: Hand[] = Array.from({ length: HANDS }, () => ({}));
   /** これから合成する音。先に要るものから順 */
   readonly #queue: Making[] = [];
-  readonly #buffers = new Map<Tune | Effect, Promise<AudioBuffer | undefined>>();
+  readonly #ready = new Set<Piece | Effect>();
+  readonly #buffers = new Map<Piece | Effect, Promise<AudioBuffer | undefined>>();
 
-  /** 音を用意する。まだ作っていなければ順番待ちに入れ、first なら、いちばん先に作る。作れなければ undefined */
-  load(name: Tune | Effect, first = false): Promise<AudioBuffer | undefined> {
-    let buffer = this.#buffers.get(name);
-    if (!buffer) {
-      buffer = new Promise((done) => this.#queue.push({ name, done }));
-      this.#buffers.set(name, buffer);
+  /** 作り終わっていて、すぐ鳴らせるか */
+  ready(name: Piece | Effect): boolean { return this.#ready.has(name); }
+  /** 音を用意する。まだ作っていなければ順番待ちに入れ、first なら、いちばん先に作る。作れないか、待つあいだに捨てられたら undefined */
+  load(name: Piece | Effect, first = false): Promise<AudioBuffer | undefined> {
+    const buffer = this.#buffers.get(name) ?? new Promise<AudioBuffer | undefined>((done) => this.#queue.push({ name, done }));
+    // 最後に使った順に並べておく
+    this.#buffers.delete(name);
+    this.#buffers.set(name, buffer);
+    for (const old of [...this.#buffers.keys()].filter((key) => key.includes("/")).slice(0, -KEEP)) {
+      this.#buffers.delete(old);
+      this.#ready.delete(old);
+      const waiting = this.#queue.findIndex((making) => making.name === old);
+      if (waiting >= 0) this.#queue.splice(waiting, 1)[0]!.done(undefined);
     }
     if (first) this.#queue.sort((a, b) => Number(b.name === name) - Number(a.name === name));
     this.#make();
@@ -50,6 +60,7 @@ export class Maker {
     const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
     hand.worker = worker;
     const finish = (buffer?: AudioBuffer) => {
+      if (buffer && hand.making && this.#buffers.has(hand.making.name)) this.#ready.add(hand.making.name);
       hand.making?.done(buffer);
       hand.making = undefined;
       this.#make();

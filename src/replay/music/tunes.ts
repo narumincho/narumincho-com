@@ -1,18 +1,17 @@
-// リプレイの BGM と効果音の楽譜
+// 和風の版の BGM と、効果音の楽譜。ほかの版は electronic.ts と celtic.ts
 import type { Tune } from "../data.ts";
+import { CELTIC } from "./celtic.ts";
+import { ELECTRONIC } from "./electronic.ts";
 import { normalize } from "./loudness.ts";
-import { CHASE } from "../action.ts";
 import { comp, harmony, line, midi } from "./harmony.ts";
-import { TUNES } from "./list.ts";
+import { type Piece, type Version, VERSIONS } from "./list.ts";
 import { Mixer } from "./mixer.ts";
-import { Song } from "./song.ts";
+import { repeat, rest, Song } from "./song.ts";
 import { drums, hertz, horn, instruments, reseed, type Sides, sting } from "./synth.ts";
 
 export type Effect = "ponder" | "sing" | "find" | "goal";
 
-const repeat = <T>(list: T[], times: number): T[] => Array.from({ length: times }, () => list).flat();
-/** 休みの小節 */
-const rest = (bars: number) => repeat(["-"], bars);
+const FORMS = VERSIONS.japanese.tunes;
 
 /*
  * どの曲にも、はじめの 4 度上がり (ラ → レ) から音階を上がって戻る、同じ主題 (レ ソ… ラ シ | ラ… / ラ レ… ミ ファ | ミ…) が出てくる。
@@ -21,7 +20,7 @@ const rest = (bars: number) => repeat(["-"], bars);
 
 /** 始まる前。のんびりした箏と笛 */
 const wait = () => {
-  const s = new Song(TUNES.wait);
+  const s = new Song(FORMS.wait);
   const [a, b, c, d] = [
     harmony("G6 | D/F# | Em7 | Bm7 | Cmaj7 | G/B | Am7 | D7sus4 D7"),
     harmony("G6 | D/F# | Em7 | Bm7 | Cmaj7 | G/B Em7 | Am7 D7 | G6"),
@@ -58,7 +57,7 @@ const wait = () => {
 
 /** 隠れているとき。忍び足の低音と、はじいた弦。場面の入れ替わりと同じ長さで、1 曲がちょうど終わる */
 const hide = () => {
-  const s = new Song({ ...TUNES.hide, swing: 0.24 });
+  const s = new Song({ ...FORMS.hide, swing: 0.24 });
   const intro = harmony("Dm | Dm/C | Bm7b5 | Bbmaj7");
   const a = harmony("Dm | Dm/C | Bm7b5 | Bbmaj7 | Gm | Dm/F | Em7b5 | A7");
   const b = harmony("Gm | Gm/F | Em7b5 | A7 | Dm | Dm/C | Bbmaj7 E7 | A7");
@@ -109,7 +108,7 @@ const hide = () => {
 
 /** 探しているとき。低くのびる音の上に、箏と尺八。鬼の側から見た曲で、足音がだんだん近づく */
 const seek = () => {
-  const s = new Song(TUNES.seek);
+  const s = new Song(FORMS.seek);
   const b = harmony("Gm | Eb | D5 | D5 | Gm | Ebmaj7 | A7sus4 | A5");
   const c = harmony("Gm | Eb | Cm | D5 | Gm | Eb | A5 | D5");
   const [low, turn, east, minor] = ["D3 A3 D4 Eb4 D4 A3 G3, A3", "D3 A3 Bb3 A3 G3 Eb3 D3 -", "D3 G3 Bb3 Eb4 D4 Bb3 G3, Bb3", "D3 G3 Bb3 D4 G4 D4 Bb3, G3"];
@@ -141,9 +140,9 @@ const seek = () => {
   return s.mixer.finish({ room: 0.89, damp: 0.3, air: 0.6 });
 };
 
-/** 追いかけ。太鼓と速い弦。CHASE.starts のどこから始めても、出だしになる */
+/** 追いかけ。太鼓と速い弦。starts のどこから始めても、出だしになる */
 const chase = () => {
-  const s = new Song(TUNES.chase);
+  const s = new Song(FORMS.chase);
   const a = harmony("Dm | Dm/F | Bb | C | Dm | Dm/F | Gm7 | A7sus4 A7 | Dm | Dm/F | Bb | C | Gm7 | Bbmaj7 | Em7b5 A7 | Dm");
   const b = harmony("Bbmaj7 | C | Am7 | Dm | Gm7 | C7 | Fmaj7 | A7 | Bbmaj7 | C | Am7 | Dm | Gm7 | Em7b5 | A7sus4 | A7");
   const d = harmony("Em | Em/G | C | D | Em | C | A7sus4 | A7");
@@ -190,16 +189,16 @@ const chase = () => {
   s.beatOn("hat", [...repeat(["o . x . o . x ."], 32), ...rest(8), ...repeat(["o . x . o . x ."], 8)], { gain: 0.09, pan: 0.3 });
   s.beatOn("shime", [...repeat([". . x . . x . . x . . x . . x ."], 16), ...repeat([". - x - . - x - . - x - . . x ."], 16), ...repeat([". . o . . o . . o . . o . . o ."], 6), "o . o . o . o . oooo oooo", "xxxxxxxxxxxxxxxx", ...repeat([". . x . . x . . x . . x . . x ."], 8)], { gain: 0.1, pan: -0.4, wet: 0.2 });
   s.beatOn("taiko", [...repeat(["x - - - - - - -", "- - - - - - o o", "x - - - - - - -", "- - - - x - x x"], 8), ...repeat(["x - o o x - o -", "x - o o x o x o"], 3), "x o x o x o x o", "x x x x x x x x", ...repeat(["x - - o - - o -", "x - - o - o x x"], 4)], { gain: 0.23, wet: 0.28 });
-  s.beatOn("odaiko", Array.from({ length: CHASE.bars }, (_, i) => (i % 16 === 0 || i === 40 ? "x - - - - - - -" : i % 8 === 0 ? "o - - - - - - -" : "-")), { gain: 0.28, wet: 0.3 });
+  s.beatOn("odaiko", Array.from({ length: FORMS.chase.bars }, (_, i) => (i % 16 === 0 || i === 40 ? "x - - - - - - -" : i % 8 === 0 ? "o - - - - - - -" : "-")), { gain: 0.28, wet: 0.3 });
   s.beatOn("tom", [...repeat(["- o - o - - o -", "- - o o - o x -"], 3), "- o - o - - o -", "oooo oooo xxxx xxxx"], { from: 32, gain: 0.28, pan: 0.25, wet: 0.25 });
-  s.beatOn("cymbal", Array.from({ length: CHASE.bars }, (_, i) => (i % 16 === 0 || i === 40 ? "x" : i % 8 === 0 && i !== 40 ? "o" : "-")), { gain: 0.09, pan: -0.25, wet: 0.3 });
+  s.beatOn("cymbal", Array.from({ length: FORMS.chase.bars }, (_, i) => (i % 16 === 0 || i === 40 ? "x" : i % 8 === 0 && i !== 40 ? "o" : "-")), { gain: 0.09, pan: -0.25, wet: 0.3 });
   for (const bar of [16, 32, 40, 48]) s.mixer.add(drums.swell(1), s.time(bar * 4) - 1.75, 0.06, 0.2, 0.3);
   return s.mixer.finish({ room: 0.76, drive: 1.35, air: 0.4 });
 };
 
 /** 残り 1 分。時計の音に合わせて、少しずつ高く、にぎやかになる。ちょうど 60 秒 */
 const last = () => {
-  const s = new Song(TUNES.last);
+  const s = new Song(FORMS.last);
   const chords = harmony("Dm | Bb | Gm | A7sus4 A7 | Dm/F | Bb | Gm6 | A7");
   s.beatOn("tick", repeat(["x - . - o - . -"], 32), { gain: 0.26, pan: 0.2, wet: 0.35 });
   s.beatOn("tock", repeat(["- - x - - - x -"], 32), { gain: 0.21, pan: -0.2, wet: 0.35 });
@@ -235,7 +234,7 @@ const last = () => {
 
 /** 終わったあと。お祭りのように、ほっとして明るく */
 const after = () => {
-  const s = new Song({ ...TUNES.after, swing: 0.12 });
+  const s = new Song({ ...FORMS.after, swing: 0.12 });
   const a = harmony("G | D/F# | Em7 | C | G/B | C | Am7 D7 | G");
   const b = harmony("Em | C | G | D/F# | Em | C | Am7 | D7sus4 D7");
   const all = [...a, ...a, ...b, ...a];
@@ -325,22 +324,19 @@ const goal = () => {
   return m.finish({ room: 0.86 });
 };
 
-/** 名前 → 作り方と、音の大きさ [LUFS] */
-const SOUNDS: Record<Tune | Effect, [() => Sides, number]> = {
-  wait: [wait, -20],
-  hide: [hide, -20],
-  seek: [seek, -21],
-  chase: [chase, -17],
-  last: [last, -18],
-  after: [after, -19],
-  ponder: [ponder, -15],
-  sing: [sing, -15],
-  find: [find, -14],
-  goal: [goal, -16],
+/** 場面ごとの、曲の大きさ [LUFS]。どの版でも同じにする */
+const LEVELS: Record<Tune, number> = { wait: -20, hide: -20, seek: -21, chase: -17, last: -18, after: -19 };
+const MUSIC: Record<Version, Record<Tune, () => Sides>> = { japanese: { wait, hide, seek, chase, last, after }, electronic: ELECTRONIC, celtic: CELTIC };
+/** 効果音の作り方と、大きさ [LUFS] */
+const EFFECTS: Record<Effect, [() => Sides, number]> = { ponder: [ponder, -15], sing: [sing, -15], find: [find, -14], goal: [goal, -16] };
+const partsOf = (name: Piece | Effect): [name: string, compose: () => Sides, lufs: number] => {
+  if (name in EFFECTS) return [name, ...EFFECTS[name as Effect]];
+  const [version, tune] = name.split("/") as [Version, Tune];
+  return [tune, MUSIC[version][tune], LEVELS[tune]];
 };
 /** 曲や効果音を合成する。曲は、終わりから始まりへそのままつながる */
-export const make = (name: Tune | Effect): Sides => {
+export const make = (sound: Piece | Effect): Sides => {
+  const [name, compose, lufs] = partsOf(sound);
   reseed([...name].reduce((s, c) => s * 31 + c.charCodeAt(0), 7) >>> 0);
-  const [compose, lufs] = SOUNDS[name];
   return normalize(compose(), lufs);
 };

@@ -4,7 +4,7 @@ import { getEntry } from "astro:content";
 import { i18n, langStaticPaths } from "../../../i18n/lang.ts";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { KAKURE_ONI_ID, KAKURE_ONI_PATH } from "../../../lib/entries.ts";
-import { EFFECTS, TUNE_ORDER, TUNES } from "../../../replay/music/list.ts";
+import { EFFECTS, TUNE_ORDER, TUNES, VERSION_ORDER, VERSIONS } from "../../../replay/music/list.ts";
 import "../../../styles/kakure-oni.css";
 import "../../../styles/music.css";
 
@@ -14,6 +14,7 @@ const { lang, t, path } = i18n(Astro.url.pathname);
 const page = await getEntry("articles", KAKURE_ONI_ID);
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 const first = TUNES[TUNE_ORDER[0]!];
+const { seconds } = VERSIONS[VERSION_ORDER[0]!].tunes[TUNE_ORDER[0]!];
 const title = t("隠れ鬼の曲", "Hide-and-Tag Music", "Muziko de la kaŝkaptoludo");
 ---
 
@@ -21,9 +22,9 @@ const title = t("隠れ鬼の曲", "Hide-and-Tag Music", "Muziko de la kaŝkapto
   title={title}
   image={page?.data.cover}
   description={t(
-    `マイクラ 隠れ鬼の 3D リプレイで、場面に合わせて流れる ${TUNE_ORDER.length} 曲と効果音を聴けるページです。`,
-    `Listen to the ${TUNE_ORDER.length} tunes and the sound effects that play to match the scenes in the 3D replays of Minecraft hide-and-tag.`,
-    `Aŭskultu la ${TUNE_ORDER.length} melodiojn kaj la sonefektojn, kiuj akompanas la scenojn en la 3D-reludoj de la Minecraft-kaŝkaptoludo.`,
+    `マイクラ 隠れ鬼の 3D リプレイで、場面に合わせて流れる ${TUNE_ORDER.length} 曲と効果音を聴けるページです。曲は、和風・電子音・ケルトの 3 つの版があります。`,
+    `Listen to the ${TUNE_ORDER.length} tunes and the sound effects that play to match the scenes in the 3D replays of Minecraft hide-and-tag. The tunes come in three versions: Japanese-style, electronic and Celtic.`,
+    `Aŭskultu la ${TUNE_ORDER.length} melodiojn kaj la sonefektojn, kiuj akompanas la scenojn en la 3D-reludoj de la Minecraft-kaŝkaptoludo. La melodioj ekzistas en tri versioj: japaneca, elektronika kaj kelta.`,
   )}
 >
   <main class="page-main ko mu" data-music style={`--tune: ${first.color}`}>
@@ -33,15 +34,34 @@ const title = t("隠れ鬼の曲", "Hide-and-Tag Music", "Muziko de la kaŝkapto
         <h1 class="ko-title">{title}</h1>
         <p class="ko-lead">
           {t(
-            `3D リプレイで、場面に合わせて流れる ${TUNE_ORDER.length} 曲と効果音です。録音した音は使わず、このページを開いたブラウザの中で合成しています。`,
-            `These are the ${TUNE_ORDER.length} tunes and the sound effects that play to match the scenes in the 3D replays. No recorded sounds are used: everything is synthesized in the browser that opened this page.`,
-            `Jen la ${TUNE_ORDER.length} melodioj kaj la sonefektoj, kiuj akompanas la scenojn en la 3D-reludoj. Neniuj registritaj sonoj estas uzataj: ĉio estas sintezata en via retumilo.`,
+            `3D リプレイで、場面に合わせて流れる ${TUNE_ORDER.length} 曲と効果音です。曲は、同じ主題で作った、和風・電子音・ケルトの 3 つの版があります。録音した音は使わず、このページを開いたブラウザの中で合成しています。`,
+            `These are the ${TUNE_ORDER.length} tunes and the sound effects that play to match the scenes in the 3D replays. The tunes come in three versions built on the same theme: Japanese-style, electronic and Celtic. No recorded sounds are used: everything is synthesized in the browser that opened this page.`,
+            `Jen la ${TUNE_ORDER.length} melodioj kaj la sonefektoj, kiuj akompanas la scenojn en la 3D-reludoj. La melodioj ekzistas en tri versioj laŭ la sama temo: japaneca, elektronika kaj kelta. Neniuj registritaj sonoj estas uzataj: ĉio estas sintezata en via retumilo.`,
           )}
         </p>
       </div>
     </header>
 
     <div class="container mu-body">
+      <section class="mu-versions" aria-labelledby="mu-versions">
+        <h2 id="mu-versions">{t("曲の版", "Version", "Versio")}</h2>
+        <div role="group" aria-labelledby="mu-versions">
+          {
+            VERSION_ORDER.map((name, i) => (
+              <button type="button" data-version={name} aria-pressed={i === 0 ? "true" : "false"}>
+                <b>{VERSIONS[name].title[lang]}</b>
+                <span>{VERSIONS[name].about[lang]}</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="mu-note">{t(
+          "選んだ版が、3D リプレイでも流れます。リプレイの画面でも切り替えられます。",
+          "The one you choose also plays in the 3D replays. You can switch it there too.",
+          "La elektita versio sonas ankaŭ en la 3D-reludoj. Vi povas ŝanĝi ĝin ankaŭ tie.",
+        )}</p>
+      </section>
+
       <section class="mu-deck" aria-label={t("選んでいる曲", "Selected tune", "Elektita melodio")}>
         <div class="mu-now">
           <h2 data-m="title">{first.title[lang]}</h2>
@@ -49,7 +69,7 @@ const title = t("隠れ鬼の曲", "Hide-and-Tag Music", "Muziko de la kaŝkapto
         </div>
         <div class="mu-wave">
           <canvas data-m="wave" aria-hidden="true"></canvas>
-          <input type="range" data-m="seek" min="0" max={first.seconds} step="0.1" value="0" aria-label={t("再生位置", "Playback position", "Loko en la melodio")} />
+          <input type="range" data-m="seek" min="0" max={seconds} step="0.1" value="0" aria-label={t("再生位置", "Playback position", "Loko en la melodio")} />
           <span class="mu-making" data-m="making" role="status" hidden>{t("曲を作っています…", "Making the tune…", "La melodio estas farata…")}</span>
         </div>
         <div class="mu-parts" data-m="parts" role="group" aria-label={t("曲の区切り", "Sections of the tune", "Partoj de la melodio")}></div>
@@ -57,7 +77,7 @@ const title = t("隠れ鬼の曲", "Hide-and-Tag Music", "Muziko de la kaŝkapto
           <button type="button" data-m="previous" aria-label={t("前の曲", "Previous tune", "Antaŭa melodio")}>⏮&#xFE0E;</button>
           <button type="button" class="mu-play" data-m="play">▶ {t("再生", "Play", "Ludi")}</button>
           <button type="button" data-m="next" aria-label={t("次の曲", "Next tune", "Sekva melodio")}>⏭&#xFE0E;</button>
-          <span class="mu-clock"><b data-m="now">0:00</b> / <span data-m="total">{clock(first.seconds)}</span></span>
+          <span class="mu-clock"><b data-m="now">0:00</b> / <span data-m="total">{clock(seconds)}</span></span>
           <button type="button" class="mu-repeat" data-m="repeat" aria-pressed="false" title={t("入れると同じ曲を繰り返し、切ると次の曲へ進みます", "On: repeats the same tune. Off: goes on to the next tune", "Ŝaltita: ripetas la saman melodion. Malŝaltita: pluiras al la sekva")}>🔁 {t("繰り返す", "Repeat", "Ripeti")}</button>
           <label class="mu-volume"><span aria-hidden="true">🔊</span><input type="range" data-m="volume" min="0" max="100" value="80" aria-label={t("音量", "Volume", "Laŭteco")} /></label>
         </div>
@@ -65,26 +85,29 @@ const title = t("隠れ鬼の曲", "Hide-and-Tag Music", "Muziko de la kaŝkapto
 
       <section aria-labelledby="mu-tunes">
         <h2 id="mu-tunes">{t("場面ごとの曲", "Tunes for each scene", "Melodioj por ĉiu sceno")}</h2>
-        <ol class="mu-list">
-          {
-            TUNE_ORDER.map((name) => {
-              const { title, scene, about, color, seconds } = TUNES[name];
-              return (
-                <li style={`--tune: ${color}`}>
-                  <button type="button" data-tune={name}>
-                    <span class="mu-icon" aria-hidden="true"></span>
-                    <span class="mu-text">
-                      <b>{title[lang]}</b>
-                      <span>{about[lang]}</span>
-                      <small>{t("流れる場面", "Plays when", "Sonas")}: {scene[lang]}</small>
-                    </span>
-                    <span class="mu-length">{clock(seconds)}</span>
-                  </button>
-                </li>
-              );
-            })
-          }
-        </ol>
+        {
+          VERSION_ORDER.map((version, i) => (
+            <ol class="mu-list" data-list={version} hidden={i > 0}>
+              {TUNE_ORDER.map((name) => {
+                const { title, scene, color } = TUNES[name];
+                const { about, seconds } = VERSIONS[version].tunes[name];
+                return (
+                  <li style={`--tune: ${color}`}>
+                    <button type="button" data-tune={`${version}/${name}`}>
+                      <span class="mu-icon" aria-hidden="true"></span>
+                      <span class="mu-text">
+                        <b>{title[lang]}</b>
+                        <span>{about[lang]}</span>
+                        <small>{t("流れる場面", "Plays when", "Sonas")}: {scene[lang]}</small>
+                      </span>
+                      <span class="mu-length">{clock(seconds)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          ))
+        }
       </section>
 
       <section aria-labelledby="mu-effects">
