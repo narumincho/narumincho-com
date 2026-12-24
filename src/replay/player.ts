@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Item, ReplayData, Track } from "./data.ts";
 import { TEAMS, teamAt } from "./scoreboard.ts";
 import { label, NameTag } from "./tags.ts";
+import { itemName, t as say } from "./words.ts";
 import type { World } from "./world.ts";
 
 /** スキンの 1 ピクセルの長さ (ブロック) */
@@ -131,7 +132,6 @@ const ICON_SHADES = [1, 0.78, 0.92, 0.62] as const;
 const HOLD_BLOCK = [75, 45, 0, 0, 2.5 / 16, 0, 0.375, 0.375, 0.375];
 const HOLD_LAMP = [0, 0, 0, 0.5 / 16, 1.5 / 16, 0, 0.25, 0.25, 0.25];
 
-export const itemName = (it: Item) => (it.l ? `${it.l} (${it.n})` : it.n);
 
 export class Items {
   readonly #world: World;
@@ -313,7 +313,7 @@ export class Player {
     this.#last = data.ticks;
     this.#items = items;
     this.#tag = new NameTag(this.info.name);
-    this.#oniTag = new NameTag(`鬼  ${this.info.name}`, "#d3202f");
+    this.#oniTag = new NameTag(`${say("鬼", "Seeker", "Ĉasanto")}  ${this.info.name}`, "#d3202f");
     this.#teamTags = this.info.team ? TEAMS.map(({ color }) => new NameTag(this.info.name, color)) : [];
     this.root.add(...[this.#tag, this.#oniTag, ...this.#teamTags].map((tag) => tag.group), this.#model);
     let hue = 0;

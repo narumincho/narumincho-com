@@ -2,6 +2,7 @@
 // Minecraft のユーザーのプレイヤーヘッドを並べる
 // chips: 名前つきでユーザーページへのリンクにする / stack: 顔だけを重ねて並べる (max 人まで)
 // faces: 全員の顔だけを並べて、ユーザーページへのリンクにする
+import { i18n } from "../i18n/lang.ts";
 import { minecraftAvatar, minecraftUserPath, type MinecraftUser } from "../lib/entries.ts";
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { users, variant, max = 8 } = Astro.props;
+const { path } = i18n(Astro.url.pathname);
 const shown = variant === "stack" ? users.slice(0, max) : users;
 const rest = users.length - shown.length;
 ---
@@ -20,7 +22,7 @@ const rest = users.length - shown.length;
     <ul class="player-faces">
       {shown.map((user) => (
         <li>
-          <a href={minecraftUserPath(user.data.uuid)} title={user.data.name}>
+          <a href={path(minecraftUserPath(user.data.uuid))} title={user.data.name}>
             <img src={minecraftAvatar(user.data.uuid)} alt={user.data.name} width="32" height="32" loading="lazy" />
           </a>
         </li>
@@ -30,7 +32,7 @@ const rest = users.length - shown.length;
     <ul class="player-chips">
       {shown.map((user) => (
         <li>
-          <a class="player-chip" href={minecraftUserPath(user.data.uuid)}>
+          <a class="player-chip" href={path(minecraftUserPath(user.data.uuid))}>
             <img src={minecraftAvatar(user.data.uuid)} alt="" width="24" height="24" loading="lazy" />
             {user.data.name}
           </a>

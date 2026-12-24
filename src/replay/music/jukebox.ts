@@ -1,4 +1,5 @@
 // 曲を聴く画面 (/kakure-oni/music/) を動かす
+import { i18n } from "../../i18n/lang.ts";
 import type { Tune } from "../data.ts";
 import { Deck } from "./deck.ts";
 import { EFFECTS, TUNE_ORDER, TUNES } from "./list.ts";
@@ -6,6 +7,7 @@ import { Maker } from "./maker.ts";
 import { readSetting, saveSetting } from "./setting.ts";
 import type { Effect } from "./tunes.ts";
 
+const { lang, t } = i18n(location.pathname);
 const root = document.querySelector<HTMLElement>("[data-music]")!;
 const get = <E extends HTMLElement>(name: string) => root.querySelector<E>(`[data-m="${name}"]`)!;
 const [title, scene, making, parts, now, total] = ["title", "scene", "making", "parts", "now", "total"].map((name) => get(name)) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
@@ -106,7 +108,7 @@ const draw = () => {
 };
 
 const showState = () => {
-  play.textContent = playing ? "⏸ 停止" : "▶ 再生";
+  play.textContent = playing ? `⏸ ${t("停止", "Pause", "Paŭzi")}` : `▶ ${t("再生", "Play", "Ludi")}`;
   for (const row of rows) {
     const on = row.dataset.tune === tune;
     row.setAttribute("aria-current", String(on));
@@ -117,12 +119,12 @@ const showState = () => {
 /** 曲を用意する。いちばん先に合成し、できたら波形を描く */
 const load = async (name: Tune) => {
   const waiting = !shapes.has(name);
-  if (waiting && name === tune) [making.hidden, making.textContent] = [false, "曲を作っています…"];
+  if (waiting && name === tune) [making.hidden, making.textContent] = [false, t("曲を作っています…", "Making the tune…", "La melodio estas farata…")];
   const buffer = await maker.load(name, true);
   if (buffer && !shapes.has(name)) shapes.set(name, shapeOf(buffer));
   if (name === tune) {
     making.hidden = buffer !== undefined;
-    if (!buffer) making.textContent = "このブラウザでは曲を作れませんでした";
+    if (!buffer) making.textContent = t("このブラウザでは曲を作れませんでした", "The tune could not be made in this browser", "Ne eblis fari la melodion en ĉi tiu retumilo");
     draw();
   }
   return buffer;
@@ -151,15 +153,15 @@ const select = (name: Tune) => {
   start = 0;
   const info = TUNES[name];
   root.style.setProperty("--tune", info.color);
-  title.textContent = info.title;
-  scene.textContent = info.scene;
+  title.textContent = info.title[lang];
+  scene.textContent = info.scene[lang];
   total.textContent = clock(info.seconds);
   seek.max = String(info.seconds);
   parts.replaceChildren(...info.parts.map(([bar, label], i) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = label;
-    button.title = `${label} (${clock((bar / info.bars) * info.seconds)} から)`;
+    button.textContent = label[lang];
+    button.title = `${label[lang]} (${t("", "from ", "de ")}${clock((bar / info.bars) * info.seconds)}${t(" から", "", "")})`;
     button.style.setProperty("--bars", String((info.parts[i + 1]?.[0] ?? info.bars) - bar));
     button.addEventListener("click", () => jump((bar / info.bars) * info.seconds));
     return button;

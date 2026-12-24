@@ -1,6 +1,7 @@
 // 右下の表示 (第1回の動画と同じ形)。ゲームの経過時間と、写している人の顔と賞金を出す。賞金がない回は、逃げていた秒数を出す
 import type { ReplayData } from "./data.ts";
 import type { Purse } from "./prize.ts";
+import { t as say } from "./words.ts";
 
 const TPS = 20;
 
@@ -71,7 +72,7 @@ export class Board {
         const amount = document.createElement("b");
         const unit = document.createElement("i");
         if (purse!.unit === "prize") unit.className = "rp-acorn";
-        else unit.textContent = "秒";
+        else unit.textContent = say("秒", "s", "s");
         line.append(this.#face(player), amount, unit);
         return { player, line, amount };
       });

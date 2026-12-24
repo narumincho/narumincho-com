@@ -78,11 +78,11 @@ const responsiveImagesPlugin = {
 const minecraftUserLinksPlugin = {
   name: "minecraft-user-links",
   raw(node) {
-    if (!node.value.includes('href="/minecraft/users/')) return;
+    if (!node.value.includes("/minecraft/users/")) return;
     const value = node.value.replace(
-      /<a href="\/minecraft\/users\/([0-9a-f-]{36})\/">/g,
-      (_, uuid) =>
-        `<a class="mc-user-link" href="/minecraft/users/${uuid}/"><img class="mc-user-link-head" src="${minecraftAvatar(uuid)}" alt="" width="18" height="18" loading="lazy" decoding="async">`,
+      /<a href="((?:\/en|\/eo)?\/minecraft\/users\/([0-9a-f-]{36})\/)">/g,
+      (_, href, uuid) =>
+        `<a class="mc-user-link" href="${href}"><img class="mc-user-link-head" src="${minecraftAvatar(uuid)}" alt="" width="18" height="18" loading="lazy" decoding="async">`,
     );
     if (value !== node.value) return { ...node, value };
   },
@@ -160,7 +160,7 @@ const sitemap = () => {
       "astro:build:done": ({ dir, pages, logger }) => {
         const urls = pages
           .map(({ pathname }) => pathname)
-          .filter((pathname) => !/^404\/?$/.test(pathname))
+          .filter((pathname) => !/^(?:(?:en|eo)\/)?404\/?$/.test(pathname))
           .sort()
           .map((pathname) => new URL(pathname, site).href.replaceAll("&", "&amp;"));
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url}</loc></url>`).join("\n")}\n</urlset>\n`;

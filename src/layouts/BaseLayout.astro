@@ -1,6 +1,9 @@
 ---
+import LangMenu from "../components/LangMenu.astro";
 import SiteMenu from "../components/SiteMenu.astro";
+import TranslationNote from "../components/TranslationNote.astro";
 import { siteData } from "../data/siteData.ts";
+import { i18n, LANGS, switchLang } from "../i18n/lang.ts";
 import { responsiveImage } from "../lib/thumbs.mjs";
 import "../styles/style.css";
 
@@ -9,21 +12,32 @@ interface Props {
   description?: string;
   /** シェアしたときに出す画像。なければサイトのアイコン */
   image?: string;
+  /** 本文の訳がまだ無く、日本語のまま出しているページ */
+  untranslated?: boolean;
+  /** 訳したことの断り書きを、上のバーの下に出さずに、ページの中で出す */
+  noteInPage?: boolean;
+  /** 検索結果に出さないページ (404) */
+  noindex?: boolean;
 }
 
-const { title, description = siteData.description, image = "/icon.png" } =
+const { pathname } = Astro.url;
+const { lang, t, path } = i18n(pathname);
+const { title, description = siteData.description[lang], image = "/icon.png", untranslated, noteInPage = false, noindex = false } =
   Astro.props;
-const fullTitle = title ? `${title} | ${siteData.title}` : siteData.title;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const siteTitle = siteData.title[lang];
+const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
+const canonical = new URL(pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
-const isTop = Astro.url.pathname === "/";
+const isTop = pathname === path("/");
 const { width, height } = responsiveImage(image);
 /** 横長で十分に大きい画像だけ、X で大きく出す。小さい画像や縦長の画像は、大きく出すと粗くなったり切れたりする */
 const isLargeCard = width !== undefined && height !== undefined && width >= 600 && width >= height * 1.2;
+/** 同じページの、言語ごとの URL */
+const alternates = LANGS.map((to) => ({ lang: to, href: new URL(switchLang(pathname, to), Astro.site).href }));
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -32,8 +46,16 @@ const isLargeCard = width !== undefined && height !== undefined && width >= 600 
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
     <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        {alternates.map((alternate) => <link rel="alternate" hreflang={alternate.lang} href={alternate.href} />)}
+        <link rel="alternate" hreflang="x-default" href={alternates[0]!.href} />
+      </>
+    )}
 
     <meta property="og:type" content={isTop ? "website" : "article"} />
+    <meta property="og:locale" content={t("ja_JP", "en_US", "eo_EO")} />
+    <meta property="og:site_name" content={siteTitle} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -45,16 +67,27 @@ const isLargeCard = width !== undefined && height !== undefined && width >= 600 
   </head>
   <body>
     {
-      !isTop && (
-        <nav class="site-nav" aria-label="メニュー">
+      isTop ? (
+        <div class="container top-lang">
+          <TranslationNote />
+          <LangMenu variant="inline" />
+        </div>
+      ) : (
+        <nav class="site-nav" aria-label={t("メニュー", "Menu", "Menuo")}>
           <div class="container site-nav-inner">
-            <a href="/" class="site-nav-home">
+            <a href={path("/")} class="site-nav-home">
               <img src="/icon.png" alt="" width="28" height="28" />
-              <span>{siteData.title}</span>
+              <span>{siteTitle}</span>
             </a>
             <SiteMenu />
+            <LangMenu variant="menu" />
           </div>
         </nav>
+      )
+    }
+    {
+      !isTop && !noteInPage && lang !== "ja" && (
+        <div class="container translation-note-bar"><TranslationNote untranslated={untranslated} /></div>
       )
     }
 
@@ -62,7 +95,7 @@ const isLargeCard = width !== undefined && height !== undefined && width >= 600 
 
     <footer>
       <div class="container">
-        <p>&copy; ナルミンチョ</p>
+        <p>&copy; {t("ナルミンチョ", "Narumincho", "Narumincho")}</p>
       </div>
     </footer>
   </body>

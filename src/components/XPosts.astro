@@ -4,11 +4,16 @@
 ---
 
 <script>
+  import { langOf } from "../i18n/lang.ts";
+
   interface XWidgets {
     readonly widgets: {
       createTweet(id: string, target: HTMLElement, options: Record<string, unknown>): Promise<HTMLElement | undefined>;
     };
   }
+
+  /** 埋め込みの枠の言語。X はエスペラント語を選べないので英語にする */
+  const LANG = langOf(location.pathname) === "ja" ? "ja" : "en";
 
   /** 画面のどれだけ手前から読み込むか */
   const LOAD_MARGIN = "600px";
@@ -39,7 +44,7 @@
     card.after(target);
     try {
       const { widgets } = await loadWidgets();
-      const post = await widgets.createTweet(id, target, { theme: "dark", lang: "ja", dnt: true, align: "center" });
+      const post = await widgets.createTweet(id, target, { theme: "dark", lang: LANG, dnt: true, align: "center" });
       if (post) {
         target.inert = false;
         card.remove();

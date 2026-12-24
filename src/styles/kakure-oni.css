@@ -967,6 +967,13 @@ html:has(.ko-rules[open]) {
   color: var(--text-secondary);
 }
 
+/* 訳したページに添える、元の日本語の名前 */
+.mc-place-original {
+  margin-top: 2px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
 /* ---------- 場所の一覧の地図 ---------- */
 .mc-places-head {
   display: flex;

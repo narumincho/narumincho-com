@@ -1,0 +1,184 @@
+---
+// マイクラの場所 1 か所のページ。隠れ鬼の会場としての開催歴と、そこで買った地上絵を出す
+import { getCollection } from "astro:content";
+import PlayerHeads from "../../../../components/PlayerHeads.astro";
+import ResponsiveImg from "../../../../components/ResponsiveImg.astro";
+import { i18n, LANG_PARAMS } from "../../../../i18n/lang.ts";
+import { nameIn } from "../../../../i18n/names.ts";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import {
+  chijoePath,
+  entryPath,
+  KAKURE_ONI_ID,
+  minecraftPlacePath,
+  newestFirst,
+  participantsOf,
+  thumbnailOf,
+  type MinecraftPlace,
+} from "../../../../lib/entries.ts";
+import { serverMapUrl } from "../../../../lib/server-map.ts";
+import { getArticles, getChijoe } from "../../../../lib/translations.ts";
+import "../../../../styles/article.css";
+import "../../../../styles/kakure-oni.css";
+
+export async function getStaticPaths() {
+  const places = await getCollection("minecraftPlaces");
+  return LANG_PARAMS.flatMap((lang) => places.map((place) => ({ params: { lang, slug: place.data.slug }, props: { place } })));
+}
+
+interface Props {
+  place: MinecraftPlace;
+}
+
+const { place } = Astro.props;
+const { data } = place;
+const { lang, t, path, shortDate } = i18n(Astro.url.pathname);
+const name = nameIn(lang, data.name);
+const listTitle = t("Minecraft の場所", "Minecraft Places", "Minecraft-lokoj");
+const places = await getCollection("minecraftPlaces");
+const parent = places.find((p) => p.data.slug === data.parent);
+const children = places.filter((p) => p.data.parent === data.slug);
+const users = await getCollection("minecraftUsers");
+const articles = await getArticles(lang);
+const allEvents = articles.filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate).sort(newestFirst);
+const eventNo = new Map(allEvents.map((e, i) => [e.id, allEvents.length - i]));
+const events = allEvents.filter((e) => e.data.eventPlace === data.name);
+const works = (await getChijoe(lang))
+  .filter((w) => w.data.place === data.name)
+  .sort((a, b) => b.data.no - a.data.no);
+const article = articles.find((a) => a.data.slug === data.article);
+const owners = users.filter((u) => data.owners.includes(u.data.uuid));
+/** この会場の隠れ鬼に参加した人 (参加回数の多い順) */
+const participantCounts = new Map<string, number>();
+for (const e of events) for (const u of participantsOf(e, users)) participantCounts.set(u.id, (participantCounts.get(u.id) ?? 0) + 1);
+const participants = users
+  .filter((u) => participantCounts.has(u.id))
+  .sort((a, b) => participantCounts.get(b.id)! - participantCounts.get(a.id)! || a.data.name.localeCompare(b.data.name));
+const seeOnMap = (place: string) => t(`${place}を地図で見る`, `See ${place} on the map`, `Vidi sur la mapo: ${place}`);
+const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.image)?.data.image;
+---
+
+<BaseLayout
+  title={`${name} | ${listTitle}`}
+  description={t(
+    `Minecraft の場所「${name}」での隠れ鬼の開催歴や地上絵`,
+    `Hide-and-tag games and map art at the Minecraft place "${name}"`,
+    `Kaŝkaptoludoj kaj mapbildoj ĉe la Minecraft-loko "${name}"`,
+  )}
+  image={image}
+>
+  <main class="page-main ko theme-minecraft">
+    <header class="ko-hero">
+      <div class="container ko-hero-inner">
+        <div class="ko-hero-text">
+          <a class="ko-eyebrow" href={path("/minecraft/places/")}>{listTitle}</a>
+          <h1 class="ko-title">{name}</h1>
+          {/* サーバーの地図などでは日本語の名前なので、訳したページでも探せるように添える */}
+          {name !== data.name && <p class="mc-place-original" lang="ja">{data.name}</p>}
+          {parent && <p class="mc-place-parent">📍 {t("", "In ", "En ")}<a href={path(minecraftPlacePath(parent.data.slug))}>{nameIn(lang, parent.data.name)}</a>{t(" の中", "", "")}</p>}
+          {owners.length > 0 && <div class="mc-place-owners"><PlayerHeads users={owners} variant="chips" /></div>}
+          {data.locations.length > 0 && (
+            <ul class="mc-maps">
+              {data.locations.map((l) => (
+                <li>
+                  <a href={serverMapUrl(l)} aria-label={seeOnMap(nameIn(lang, l.label ?? data.name))}>
+                    🗺️ {l.label ? nameIn(lang, l.label) : t("地図で見る", "See on the map", "Vidi sur la mapo")}
+                    <span>{l.dimension === "minecraft_the_nether" && `${nameIn(lang, "ネザー")} `}{l.x}, {l.z}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {article && <p class="mc-user-links"><a href={path(entryPath(article))}>{article.data.icon} {article.data.title} →</a></p>}
+        </div>
+        {image && <ResponsiveImg class="ko-hero-image" src={image} sizes="(min-width: 900px) 220px, 30vw" alt="" fetchpriority="high" />}
+      </div>
+    </header>
+
+    <div class="container ko-body">
+      {
+        children.length > 0 && (
+          <section aria-labelledby="children-title">
+            <div class="ko-list-head">
+              <h2 id="children-title">{t("中にある場所", "Places inside", "Lokoj interne")}</h2>
+            </div>
+            <ul class="mc-mentions">
+              {children.map((c) => <li><a href={path(minecraftPlacePath(c.data.slug))}>📍 {nameIn(lang, c.data.name)}</a></li>)}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        events.length > 0 && (
+          <section aria-labelledby="events-title">
+            <div class="ko-list-head">
+              <h2 id="events-title">{t("ここで開催した隠れ鬼", "Hide-and-tag games held here", "Kaŝkaptoludoj okazintaj ĉi tie")} <span>{events.length}{t("回", "", "")}</span></h2>
+            </div>
+            <ol class="ko-grid ko-grid-dense">
+              {events.map((e) => {
+                const src = thumbnailOf(e);
+                const people = participantsOf(e, users);
+                return (
+                  <li class="ko-card">
+                    <a href={path(entryPath(e))} class="ko-card-link">
+                      <div class="ko-card-media">
+                        {src ? <ResponsiveImg src={src} sizes="(min-width: 900px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">🏃</div>}
+                        <span class="ko-card-no">#{eventNo.get(e.id)}</span>
+                      </div>
+                      <div class="ko-card-body">
+                        <time datetime={e.data.eventDate!.toISOString()}>{shortDate(e.data.eventDate!)}</time>
+                        <h3>{e.data.title}</h3>
+                        {people.length > 0 && (
+                          <span class="ko-card-people">
+                            <PlayerHeads users={people} variant="stack" max={5} />
+                            {people.length}{t("人", "", "")}
+                          </span>
+                        )}
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        participants.length > 0 && (
+          <section aria-labelledby="participants-title">
+            <div class="ko-list-head">
+              <h2 id="participants-title">{t("ここでの隠れ鬼に参加した人", "Players of hide-and-tag here", "Partoprenintoj de la kaŝkaptoludoj ĉi tie")} <span>{participants.length}{t("人", "", "")}</span></h2>
+            </div>
+            <PlayerHeads users={participants} variant="chips" />
+          </section>
+        )
+      }
+
+      {
+        works.length > 0 && (
+          <section aria-labelledby="works-title">
+            <div class="ko-list-head">
+              <h2 id="works-title">{t("ここで買った地上絵", "Map art bought here", "Mapbildoj aĉetitaj ĉi tie")} <span>{works.length}{t("点", "", "")}</span></h2>
+            </div>
+            <ol class="ko-grid ko-grid-arts">
+              {works.map((w) => (
+                <li class="ko-card">
+                  <a href={path(chijoePath(w.data.no))} class="ko-card-link">
+                    <div class="ko-card-media ko-card-media-square">
+                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, 33vw" loading="lazy" />}
+                    </div>
+                    <div class="ko-card-body">
+                      <h3>{w.data.title}</h3>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+// 404 ページの中身。日本語は src/pages/404.astro、訳は src/pages/[lang]/404.astro から出す
+import { i18n } from "../i18n/lang.ts";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const { t, path } = i18n(Astro.url.pathname);
+const title = t("ページが見つかりません", "Page not found", "Paĝo ne trovita");
+---
+
+<BaseLayout
+  title={title}
+  description={t("お探しのページは見つかりませんでした。", "The page you are looking for was not found.", "La serĉata paĝo ne estis trovita.")}
+  noindex
+>
+  <main class="container page-main not-found">
+    <h1>{title}</h1>
+    <p>
+      {t(
+        "URL が変わったか、ページが無くなった可能性があります。上のメニューか、トップページから探してください。",
+        "The URL may have changed, or the page may be gone. Try the menu above or the top page.",
+        "Eble la URL ŝanĝiĝis aŭ la paĝo ne plu ekzistas. Serĉu per la supra menuo aŭ de la ĉefpaĝo.",
+      )}
+    </p>
+    <p><a href={path("/")} class="btn btn-primary">{t("トップページへ", "Go to the top page", "Al la ĉefpaĝo")}</a></p>
+  </main>
+</BaseLayout>

@@ -74,6 +74,23 @@ const chijoe = defineCollection({
 });
 
 /**
+ * 記事と地上絵の英語・エスペラント語訳。題と説明文と本文だけを持ち、ほかの情報は元の記事から取る。
+ * ID は <言語>/<articles か chijoe>/<元のファイル名>。読み方は src/lib/translations.ts
+ */
+const translations = defineCollection({
+  loader: glob({
+    pattern: "{en,eo}/{articles,chijoe}/*.md",
+    base: "./src/content/translations",
+    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+  }),
+  schema: z.object({
+    title: z.string(),
+    /** 元の記事に description があるものだけ */
+    description: z.string().optional(),
+  }),
+});
+
+/**
  * Minecraft のユーザー。ID は Minecraft の UUID で、URL /minecraft/users/<UUID>/ になる
  */
 const minecraftUsers = defineCollection({
@@ -178,4 +195,4 @@ const giantLabyrinthChallenges = defineCollection({
   }),
 });
 
-export const collections = { articles, chijoe, minecraftUsers, minecraftPlaces, giantLabyrinthChallenges, zennArticles, youtubeVideos };
+export const collections = { articles, chijoe, translations, minecraftUsers, minecraftPlaces, giantLabyrinthChallenges, zennArticles, youtubeVideos };

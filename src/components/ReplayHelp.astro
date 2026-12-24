@@ -1,0 +1,149 @@
+---
+// 3D リプレイの「操作のしかた」。長いので、項目ごとに 3 つの言語を並べて書く
+import { i18n } from "../i18n/lang.ts";
+import { MUSIC_PATH } from "../lib/replays.ts";
+
+interface Props {
+  /** 自動カメラのある回 */
+  auto: boolean;
+  /** 2 チームで得点を争う試合の回 */
+  versus: boolean;
+  /** 当日の動画のある回 */
+  film: boolean;
+}
+
+const { auto, versus, film } = Astro.props;
+const { t, path } = i18n(Astro.url.pathname);
+const music = path(MUSIC_PATH);
+---
+
+<ul>
+  <li>
+    {t(
+      "表の名前を押すと、その人の視点になります。1〜9 のキーでも選べます (0 は全体)。1人称と3人称は、3D 表示の下の「1人称にする」「3人称にする」で切り替えます。表の顔を押すと、その人のページを開きます",
+      "Press a name in the table to see from that player's view. You can also choose with the keys 1 to 9 (0 is the overview). Switch between first and third person with the \"First person\" / \"Third person\" button below the 3D view. Press a face in the table to open that player's page",
+      "Premu nomon en la tabelo por rigardi el la vidpunkto de tiu ludanto. Eblas elekti ankaŭ per la klavoj 1 ĝis 9 (0 estas la superrigardo). Ŝanĝu inter unua kaj tria persono per la butono \"Unua persono\" / \"Tria persono\" sub la 3D-vido. Premu vizaĝon en la tabelo por malfermi la paĝon de tiu ludanto",
+    )}
+  </li>
+  <li>
+    {t(
+      "その人を見ているときにドラッグすると、追ったまま、まわりを回せます。名前をもう一度押すと背中側に戻ります",
+      "While watching a player, drag to move around that player while still following. Press the name again to return to the view from behind",
+      "Dum vi rigardas ludanton, trenu por rondiri ĉirkaŭ tiu, daŭre sekvante. Premu la nomon denove por reveni al la vido de malantaŭe",
+    )}
+  </li>
+  <li>
+    {t(
+      "F5 で、ゲームと同じように 1人称 → 3人称 (背中側) → 3人称 (正面) と切り替わります。ページの再読み込みは Ctrl + R (Mac は ⌘ + R) を使ってください",
+      "F5 switches first person → third person (from behind) → third person (from the front), just like in the game. To reload the page, use Ctrl + R (⌘ + R on a Mac)",
+      "F5 ŝanĝas unuan personon → trian personon (de malantaŭe) → trian personon (de antaŭe), same kiel en la ludo. Por reŝargi la paĝon uzu Ctrl + R (⌘ + R ĉe Mac)",
+    )}
+  </li>
+  <li>
+    {versus
+      ? t(
+        "3D 表示の上は、会場のライトと同じ得点と、試合の時間です。顔の横の数字は、その人の得点です。「見せ場 ›」は、次に得点するところの 3 秒前へ移ります。再生位置の上の赤と青の印が、その時刻です",
+        "At the top of the 3D view are the score, shown like the lights in the arena, and the time of the match. The number next to a face is that player's points. \"Highlight ›\" jumps to 3 seconds before the next goal. The red and blue marks above the playback position show those times",
+        "Supre en la 3D-vido estas la poentoj, montrataj kiel la lampoj en la areno, kaj la tempo de la matĉo. La nombro apud vizaĝo estas la poentoj de tiu ludanto. \"Elstaraĵo ›\" saltas al 3 sekundoj antaŭ la sekva poento. La ruĝaj kaj bluaj markoj super la glitilo montras tiujn tempojn",
+      )
+      : t(
+        `「鬼を追う」で、いまの鬼を自動で追います。「見せ場 ›」は、次に鬼がタッチするところ${auto ? "や、だれかを見つけるところ" : ""}の 3 秒前へ移ります。再生位置の上の印が、その時刻です`,
+        `"Follow seeker" follows the current seeker automatically. "Highlight ›" jumps to 3 seconds before the seeker next tags${auto ? " or spots" : ""} someone. The marks above the playback position show those times`,
+        `"Sekvi ĉasanton" aŭtomate sekvas la nunan ĉasanton. "Elstaraĵo ›" saltas al 3 sekundoj antaŭ ol la ĉasanto sekvafoje tuŝas${auto ? " aŭ trovas" : ""} iun. La markoj super la glitilo montras tiujn tempojn`,
+      )}
+  </li>
+  {auto && (
+    <li>
+      {t(
+        `はじめは「自動カメラ」です。${versus ? "得点や競り合い" : "タッチや追いかけっこ"}などの見せ場に合わせて、カメラが自動で切り替わります。ドラッグすると、そこから自由カメラになります。`,
+        `At first the "Auto camera" is on. The camera switches automatically to show highlights such as ${versus ? "goals and struggles" : "tags and chases"}. Drag to turn it into a free camera from there. `,
+        `Komence la "Aŭtomata" kamerao estas ŝaltita. La kamerao aŭtomate ŝanĝiĝas por montri elstaraĵojn, ekzemple ${versus ? "poentojn kaj interbatalojn" : "tuŝojn kaj postkurojn"}. Trenu, kaj de tie ĝi iĝas libera kamerao. `,
+      )}<span class="rp-about-reel">{t(
+        "3D 表示の下の帯がカットの移り変わりで、押すとそのカットへ移ります。",
+        "The strip below the 3D view shows the sequence of cuts. Press one to jump to it. ",
+        "La strio sub la 3D-vido montras la sinsekvon de scenoj. Premu scenon por salti al ĝi. ",
+      )}</span>{t(
+        "参加者の行の水色の線は、カメラが注目している時間です",
+        "The light blue lines in the players' rows show when the camera is focused on them",
+        "La helbluaj linioj en la vicoj de la ludantoj montras, kiam la kamerao rigardas ilin",
+      )}
+    </li>
+  )}
+  {film && (
+    <li>
+      {t(
+        "はじめは「動画のカメラ」です。当日の動画と同じところから見られます。ドラッグすると、そこから自由カメラになります",
+        "At first the \"Video camera\" is on. You see from the same position as in the video of that day. Drag to turn it into a free camera from there",
+        "Komence la \"Filma kamerao\" estas ŝaltita. Vi rigardas el la sama loko kiel en la filmeto de tiu tago. Trenu, kaj de tie ĝi iĝas libera kamerao",
+      )}
+    </li>
+  )}
+  {auto && (
+    <li>
+      {versus
+        ? t(
+          "再生すると、角笛と、場面に合わせた曲と、得点したときの音が鳴ります。🔊 か M で消せます。",
+          "When you play the replay, you hear the horns, music that matches the scenes, and a sound for each goal. Turn them off with 🔊 or M. ",
+          "Kiam vi ludas la reludon, vi aŭdas la kornojn, muzikon laŭ la scenoj kaj sonon ĉe ĉiu poento. Malŝaltu ilin per 🔊 aŭ M. ",
+        )
+        : t(
+          "再生すると、角笛と、場面に合わせた曲と、鬼が見つけたときの音が鳴ります。🔊 か M で消せます。見つけた瞬間は、視線と動きから割り出した目安です。",
+          "When you play the replay, you hear the horns, music that matches the scenes, and a sound when the seeker spots someone. Turn them off with 🔊 or M. The moments of spotting are estimates worked out from gaze and movement. ",
+          "Kiam vi ludas la reludon, vi aŭdas la kornojn, muzikon laŭ la scenoj kaj sonon, kiam la ĉasanto trovas iun. Malŝaltu ilin per 🔊 aŭ M. La momentoj de trovo estas taksoj laŭ rigardo kaj movo. ",
+        )}<a href={music}>{t("曲だけを聴く", "Listen to the music only", "Aŭskulti nur la muzikon")}</a>
+    </li>
+  )}
+  {!versus && (
+    <li>
+      {t(
+        "右下は、ゲームの経過時間と、写している人の顔と、その時点の賞金 (賞金がない回は、逃げていた秒数) です。鬼のあいだは増えません。何人か写っているときは、時間の下の人が主役です。顔の赤い枠は、いま鬼の人です",
+        "At the bottom right are the time since the game started, the faces of the players being shown, and their prizes at that moment (in games without prizes, the seconds they spent as runners). The amount does not grow while a player is the seeker. When several players are shown, the one below the time is the main one. A red frame around a face marks the current seeker",
+        "Malsupre dekstre estas la tempo de la komenco de la ludo, la vizaĝoj de la montrataj ludantoj kaj iliaj premioj je tiu momento (en ludoj sen premioj, la sekundoj, dum kiuj ili fuĝis). La sumo ne kreskas, dum la ludanto estas ĉasanto. Kiam montriĝas pluraj ludantoj, la ĉefa estas tiu sub la tempo. Ruĝa kadro ĉirkaŭ vizaĝo signas la nunan ĉasanton",
+      )}
+    </li>
+  )}
+  <li>
+    {t(
+      `はじめは「発光表示」がオンで、ゲームの発光エフェクトのように、壁の向こうにいる人も枠と名前で見えます。${versus ? "枠と名前は、チームの色です" : "鬼は赤い枠です"}。ボタンか G で消せます${auto && !versus ? "が、自動カメラが壁の向こうの人を見せるカットでは、その人の枠だけ出ます" : ""}`,
+      `At first "Glow" is on: like the glowing effect in the game, players behind walls can be seen by their outlines and names. ${versus ? "Outlines and names are in the team colors" : "The seeker has a red outline"}. Turn it off with the button or G${auto && !versus ? ", but in cuts where the auto camera shows a player behind a wall, only that player's outline still appears" : ""}`,
+      `Komence "Brilo" estas ŝaltita: same kiel ĉe la brila efekto en la ludo, ludantoj malantaŭ muroj videblas per konturo kaj nomo. ${versus ? "La konturoj kaj nomoj havas la koloron de la teamo" : "La ĉasanto havas ruĝan konturon"}. Malŝaltu ĝin per la butono aŭ G${auto && !versus ? ", sed en scenoj, kie la aŭtomata kamerao montras ludanton malantaŭ muro, aperas nur ties konturo" : ""}`,
+    )}
+  </li>
+  <li>
+    {t(
+      "全体のときは、ドラッグで回転、ホイールやピンチで拡大、Shift か右ボタンのドラッグで移動",
+      "In the overview: drag to rotate, use the wheel or pinch to zoom, and drag with Shift or the right button to move",
+      "En la superrigardo: trenu por turni, uzu la radeton aŭ pinĉon por zomi, kaj trenu kun Shift aŭ per la dekstra butono por movi",
+    )}
+  </li>
+  {film && (
+    <li>
+      {t(
+        "当日の動画 (YouTube) も、同じ時刻で流れます。動画の中で止めたり飛ばしたりしても、リプレイがついていきます (4 倍以上のときは止め絵)",
+        "The video of that day (YouTube) plays in sync. If you pause or skip inside the video, the replay follows (at 4× speed or more the video shows still pictures)",
+        "La filmeto de tiu tago (YouTube) ludiĝas samtempe. Se vi paŭzas aŭ saltas en la filmeto, la reludo sekvas (ĉe 4-obla rapido aŭ pli la filmeto montras senmovajn bildojn)",
+      )}
+    </li>
+  )}
+  <li>
+    {t(
+      "自由カメラ: W A S D で移動、スペースか E で上昇、Shift か Q で下降、W を素早く 2 回で速く、ホイールで速さ",
+      "Free camera: W A S D to move, Space or E to go up, Shift or Q to go down, W twice quickly to go fast, and the wheel to change the speed",
+      "Libera kamerao: W A S D por movi, spacostango aŭ E supren, Shift aŭ Q malsupren, W rapide dufoje por rapidi, kaj la radeto por ŝanĝi la rapidon",
+    )}
+  </li>
+  <li>
+    {t(
+      "「🔗 リンク」で、いまの時刻とカメラの位置から始まるリンクをコピーできます",
+      "\"🔗 Link\" copies a link that starts from the current time and camera position",
+      "\"🔗 Ligilo\" kopias ligilon, kiu komenciĝas de la nuna tempo kaj la nuna loko de la kamerao",
+    )}
+  </li>
+  <li>
+    {t(
+      "K かスペースで再生と停止、← → で 5 秒、J と L で 10 秒ずつ移動、F で全画面。帯やチャットを押すと、その時刻へ移ります",
+      "K or Space plays and pauses, ← → moves 5 seconds, J and L move 10 seconds, and F is full screen. Press a bar or a chat message to jump to that time",
+      "K aŭ spacostango ludas kaj paŭzas, ← → moviĝas je 5 sekundoj, J kaj L je 10 sekundoj, kaj F estas la tuta ekrano. Premu strion aŭ mesaĝon de la babilado por salti al tiu tempo",
+    )}
+  </li>
+</ul>

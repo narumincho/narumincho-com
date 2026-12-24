@@ -321,6 +321,14 @@ a:hover {
   white-space: nowrap;
 }
 
+.dead-link:lang(en)::after {
+  content: "dead link";
+}
+
+.dead-link:lang(eo)::after {
+  content: "rompita ligilo";
+}
+
 /* Footer */
 footer {
   margin-top: auto;
@@ -348,6 +356,11 @@ footer {
   height: 52px;
 }
 
+/* 言語の切り替えは右端に置き、メニューはその左に寄せる */
+.site-nav .site-menu {
+  margin-left: auto;
+}
+
 .site-nav-home {
   display: inline-flex;
   align-items: center;
@@ -362,6 +375,10 @@ footer {
 
 /* スマホではメニューを 1 行に入れるため、アイコンだけにする */
 @media (max-width: 639px) {
+  .site-nav-inner {
+    gap: 4px;
+  }
+
   .site-nav-home span {
     position: absolute;
     width: 1px;
@@ -370,6 +387,49 @@ footer {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* 英語とエスペラント語はメニューの文字が長いので、サイト名とメニューの 2 行に分ける */
+  .site-nav-inner:not(:lang(ja)) {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    height: auto;
+    padding-block: 8px 6px;
+  }
+
+  .site-nav-home:not(:lang(ja)) span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .site-nav-inner:not(:lang(ja)) .site-menu {
+    order: 1;
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-left: -4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav-inner:not(:lang(ja)) .lang-menu {
+    margin-left: auto;
+  }
+}
+
+/* 訳したページの断り書き (src/components/TranslationNote.astro) */
+.translation-note-bar {
+  max-width: 1120px;
+  padding-top: 8px;
+}
+
+/* トップページの一番上の、断り書きと言語の切り替え */
+.top-lang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 20px;
+  padding-top: 10px;
 }
 
 /* 404 */

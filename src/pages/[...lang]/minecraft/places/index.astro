@@ -1,0 +1,177 @@
+---
+// マイクラの場所の一覧 (隠れ鬼の会場、地上絵の購入場所など)
+import { getCollection } from "astro:content";
+import ResponsiveImg from "../../../../components/ResponsiveImg.astro";
+import { chijoeCount, oniCount } from "../../../../i18n/counts.ts";
+import { i18n, langStaticPaths } from "../../../../i18n/lang.ts";
+import { nameIn } from "../../../../i18n/names.ts";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { KAKURE_ONI_ID, minecraftPlacePath, newestFirst, thumbnailOf } from "../../../../lib/entries.ts";
+import type { PlacePoint } from "../../../../lib/places-map.ts";
+import { serverMapUrl } from "../../../../lib/server-map.ts";
+import { getArticles, getChijoe } from "../../../../lib/translations.ts";
+import { responsiveImage } from "../../../../lib/thumbs.mjs";
+import "../../../../styles/kakure-oni.css";
+
+export const getStaticPaths = langStaticPaths;
+
+const locale = i18n(Astro.url.pathname);
+const { lang, t, path } = locale;
+const events = (await getArticles(lang))
+  .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
+  .sort(newestFirst);
+const works = await getChijoe(lang);
+const places = (await getCollection("minecraftPlaces"))
+  .map((place) => {
+    const placeEvents = events.filter((e) => e.data.eventPlace === place.data.name);
+    const placeWorks = works.filter((w) => w.data.place === place.data.name);
+    return {
+      place,
+      oni: placeEvents.length,
+      chijoe: placeWorks.length,
+      image: placeEvents.map(thumbnailOf).find(Boolean) ?? placeWorks.find((w) => w.data.image)?.data.image,
+    };
+  })
+  .sort((a, b) => b.oni - a.oni || b.chijoe - a.chijoe || a.place.data.name.localeCompare(b.place.data.name, "ja"));
+
+const title = t("Minecraft の場所", "Minecraft Places", "Minecraft-lokoj");
+
+/** 地図に出す地点 (オーバーワールドだけ) */
+const points: PlacePoint[] = places.flatMap(({ place, oni, chijoe, image }) =>
+  place.data.locations
+    .filter((l) => !l.dimension || l.dimension === "minecraft_overworld")
+    .map(({ label, x, y, z, zoom }) => ({
+      name: nameIn(lang, label ?? place.data.name),
+      href: path(minecraftPlacePath(place.data.slug)),
+      image: image && (responsiveImage(image).srcset?.split(" ")[0] ?? image),
+      oni,
+      chijoe,
+      x,
+      y,
+      z,
+      zoom,
+    })),
+);
+const seeOnMap = (name: string) => t(`${name}を地図で見る`, `See ${name} on the map`, `Vidi sur la mapo: ${name}`);
+const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l.dimension || l.dimension === "minecraft_overworld"));
+---
+
+<BaseLayout
+  title={title}
+  description={t(
+    `隠れ鬼の会場や地上絵を買った場所など、記録に登場する Minecraft の場所 ${places.length} か所`,
+    `${places.length} Minecraft places that appear in the records, such as hide-and-tag venues and places where I bought map art`,
+    `${places.length} Minecraft-lokoj, kiuj aperas en la raportoj, ekzemple lokoj de kaŝkaptoludoj kaj lokoj, kie mi aĉetis mapbildojn`,
+  )}
+>
+  <main class="page-main ko theme-minecraft">
+    <header class="ko-hero">
+      <div class="container mc-places-head">
+        <div>
+          <h1 class="ko-title">{title}</h1>
+          <p class="ko-lead">
+            {t(
+              `隠れ鬼の会場や、地上絵を買った場所など、記録に登場する場所 ${places.length} か所です。`,
+              `${places.length} places that appear in the records, such as hide-and-tag venues and places where I bought map art.`,
+              `${places.length} lokoj, kiuj aperas en la raportoj, ekzemple lokoj de kaŝkaptoludoj kaj lokoj, kie mi aĉetis mapbildojn.`,
+            )}
+          </p>
+        </div>
+        <div class="ko-chips mc-view" role="group" aria-label={t("表示のしかた", "View", "Aspekto")}>
+          <button type="button" class="ko-chip is-active" data-view="list" aria-pressed="true">{t("一覧", "List", "Listo")}</button>
+          <button type="button" class="ko-chip" data-view="map" aria-pressed="false">🗺️ {t("地図", "Map", "Mapo")}</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container ko-body">
+      <section class="mc-map-view" data-map-view data-points={JSON.stringify(points)} aria-label={t("場所の地図", "Map of the places", "Mapo de la lokoj")} hidden>
+        <div class="mc-map" data-map></div>
+        <p class="mc-map-note">
+          {t("印を押すと、場所の名前とページへのリンクが出ます。", "Press a marker to see the name of the place and a link to its page.", "Premu markon por vidi la nomon de la loko kaj ligilon al ĝia paĝo.")}
+          {offMap.length > 0 && (
+            <>
+              {t("地図に無い場所:", "Places not on the map:", "Lokoj ne sur la mapo:")}
+              {offMap.map(({ place }) => <a href={path(minecraftPlacePath(place.data.slug))}>{nameIn(lang, place.data.name)}</a>)}
+            </>
+          )}
+        </p>
+      </section>
+      <ol class="ko-grid ko-grid-dense" data-list-view>
+        {
+          places.map(({ place, oni, chijoe, image }) => (
+            <li class="ko-card">
+              <a href={path(minecraftPlacePath(place.data.slug))} class="ko-card-link">
+                <div class="ko-card-media">
+                  {image ? <ResponsiveImg src={image} sizes="(min-width: 900px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">📍</div>}
+                </div>
+                <div class="ko-card-body">
+                  <h3>{nameIn(lang, place.data.name)}</h3>
+                  <span class="mc-users-meta">
+                    {oni > 0 && <span>{oniCount(locale, oni)}</span>}
+                    {chijoe > 0 && <span>{chijoeCount(locale, chijoe)}</span>}
+                  </span>
+                </div>
+              </a>
+              {place.data.locations.length > 0 && (
+                <div class="ko-card-foot">
+                  {place.data.locations.map((l) => (
+                    <a class="ko-card-place" href={serverMapUrl(l)} aria-label={seeOnMap(nameIn(lang, l.label ?? place.data.name))}>
+                      🗺️ {l.label ? nameIn(lang, l.label) : t("地図", "Map", "Mapo")}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </main>
+
+  <script>
+    import { i18n } from "../../../../i18n/lang.ts";
+    import type { PlacePoint } from "../../../../lib/places-map.ts";
+
+    const mapView = document.querySelector<HTMLElement>("[data-map-view]")!;
+    const listView = document.querySelector<HTMLElement>("[data-list-view]")!;
+    const container = mapView.querySelector<HTMLElement>("[data-map]")!;
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-view]")];
+    let opened = false;
+
+    /** 地図の部品と画像は、地図を開くまで読み込まない */
+    const show = async (view: string) => {
+      const isMap = view === "map";
+      mapView.hidden = !isMap;
+      listView.hidden = isMap;
+      for (const b of buttons) {
+        const active = b.dataset.view === view;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      }
+      if (!isMap || opened) return;
+      opened = true;
+      try {
+        const { createPlacesMap } = await import("../../../../lib/places-map.ts");
+        createPlacesMap(container, JSON.parse(mapView.dataset.points!) as PlacePoint[]);
+      } catch (error) {
+        console.error(error);
+        opened = false;
+        const { t } = i18n(location.pathname);
+        container.textContent = t("地図を読み込めませんでした", "The map could not be loaded", "La mapo ne povis esti ŝargita");
+      }
+    };
+    for (const b of buttons) {
+      b.addEventListener("click", () => {
+        const view = b.dataset.view!;
+        // 地図のまま共有したり戻ったりできるように、URL に残す
+        const url = new URL(location.href);
+        if (view === "map") url.searchParams.set("view", "map");
+        else url.searchParams.delete("view");
+        history.replaceState(null, "", url);
+        void show(view);
+      });
+    }
+    if (new URLSearchParams(location.search).get("view") === "map") void show("map");
+  </script>
+</BaseLayout>

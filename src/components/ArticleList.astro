@@ -1,7 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { entryPath } from "../lib/entries.ts";
-import { formatDate, tagPath } from "../lib/format.ts";
+import { i18n } from "../i18n/lang.ts";
+import { nameIn } from "../i18n/names.ts";
+import { entryPath, tagPath } from "../lib/entries.ts";
 import LikeCount from "./LikeCount.astro";
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 }
 
 const { articles } = Astro.props;
+const { lang, path, date } = i18n(Astro.url.pathname);
 ---
 
 <ul class="notion-articles-list">
@@ -16,18 +18,18 @@ const { articles } = Astro.props;
     articles.map((article) => (
       <li class="notion-article-item">
         <div class="notion-article-main">
-          <a class="notion-article-title" href={entryPath(article)}>
+          <a class="notion-article-title" href={path(entryPath(article))}>
             {article.data.icon && <span class="article-icon">{article.data.icon}</span>}
             {article.data.title}
           </a>
           <div class="notion-article-meta">
             {article.data.tags.map((tag) => (
-              <a class="article-tag" href={tagPath(tag)}>
-                {tag}
+              <a class="article-tag" href={path(tagPath(tag))}>
+                {nameIn(lang, tag)}
               </a>
             ))}
             <time class="article-date" datetime={article.data.createdAt.toISOString()}>
-              {formatDate(article.data.createdAt)}
+              {date(article.data.createdAt)}
             </time>
             <LikeCount id={article.id} />
           </div>

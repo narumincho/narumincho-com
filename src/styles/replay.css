@@ -1551,6 +1551,14 @@ a.rp-portrait:is(:hover, :focus-visible) .rp-face {
     flex: 1 1 auto;
   }
 
+  /* 英語とエスペラント語は名前が長いので、ボタンの中で折り返す */
+  .rp-cameras button:not(:lang(ja)) {
+    min-width: 0;
+    padding-inline: 5px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
   .rp-bar .rp-end:has([data-r="share"]) {
     flex-basis: 100%;
     gap: 6px;

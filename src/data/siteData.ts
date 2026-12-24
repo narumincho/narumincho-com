@@ -6,16 +6,20 @@ export interface AccountLink {
   iconSvg: string;
 }
 
+import type { Lang } from "../i18n/lang.ts";
+
+type Localized = Readonly<Record<Lang, string>>;
+
 /** ほかの人の OSS へのコントリビュート。トップの活動履歴に並べる */
 export interface Contribution {
-  title: string;
+  title: Localized;
   /** プルリクエスト */
   url: string;
   icon: string;
   /** マージされた日時 */
   mergedAt: string;
   /** 名前が載っているリリースのブログ */
-  release?: { href: string; label: string };
+  release?: { href: string; label: Localized };
 }
 
 /** トップの注目アイテム。記事か Webアプリの slug か、YouTube の動画の ID で指す */
@@ -25,11 +29,14 @@ export type Featured = ({ slug: string } | { youtube: string }) & {
 };
 
 export const siteData = {
-  title: "ナルミンチョの創作記録",
+  title: { ja: "ナルミンチョの創作記録", en: "Narumincho's Creations", eo: "Kreaĵoj de Narumincho" } satisfies Localized,
   author: "ナルミンチョ",
   url: "https://narumincho.com",
-  description:
-    "ナルミンチョの創作記録。マイクラのサーバー「もりのパーティ!」の隠れ鬼と地上絵、Webアプリ、definy、プチコン3号の作品などを紹介しています。",
+  description: {
+    ja: "ナルミンチョの創作記録。マイクラのサーバー「もりのパーティ!」の隠れ鬼と地上絵、Webアプリ、definy、プチコン3号の作品などを紹介しています。",
+    en: "Things made by Narumincho: hide-and-tag games and map art on the Minecraft server \"Morino Party!\", web apps, definy, works for Petitcom 3, and more.",
+    eo: "Aferoj faritaj de Narumincho: kaŝkaptoludoj kaj mapbildoj en la Minecraft-servilo \"Morino Party!\", retaplikaĵoj, definy, verkoj por Petitcom 3 kaj pli.",
+  } satisfies Localized,
   accounts: [
     {
       id: "twitter",
@@ -85,13 +92,17 @@ export const siteData = {
   ] as Featured[],
   contributions: [
     {
-      title: "Deno の LSP の TaskDefinition に description を追加",
+      title: {
+        ja: "Deno の LSP の TaskDefinition に description を追加",
+        en: "Added description to TaskDefinition in Deno's LSP",
+        eo: "Aldono de description al TaskDefinition en la LSP de Deno",
+      },
       url: "https://github.com/denoland/deno/pull/29244",
       icon: "🦕",
       mergedAt: "2025-05-12T22:33:39Z",
       release: {
         href: "https://deno.com/blog/v2.4#other-fun-things:~:text=Walker%2C%20MikaelUrankar%2C%20nana4gonta%2C-,narumincho,-%2C%20Nicholas%20Berlette%2C%20scarf",
-        label: "Deno 2.4 のブログ",
+        label: { ja: "Deno 2.4 のブログ", en: "Deno 2.4 blog post", eo: "Blogaĵo pri Deno 2.4" },
       },
     },
   ] as Contribution[],

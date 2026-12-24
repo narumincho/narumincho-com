@@ -1,0 +1,43 @@
+---
+// 訳したページに載せる「Opus 5.6 で翻訳した」という断り書きと、元の日本語のページへのリンク
+import { i18n, switchLang, TRANSLATOR } from "../i18n/lang.ts";
+
+interface Props {
+  /** 本文の訳がまだ無く、日本語のまま出しているページ */
+  untranslated?: boolean;
+}
+
+const { untranslated = false } = Astro.props;
+const { lang, t } = i18n(Astro.url.pathname);
+---
+
+{
+  lang !== "ja" && (
+    <p class="translation-note">
+      {untranslated
+        ? t("", "This article has not been translated yet, so its text is shown in Japanese.", "Ĉi tiu artikolo ankoraŭ ne estas tradukita, do ĝia teksto aperas en la japana.")
+        : t("", `Translated from Japanese by ${TRANSLATOR}.`, `Tradukita el la japana de ${TRANSLATOR}.`)}{" "}
+      <a href={switchLang(Astro.url.pathname, "ja")} hreflang="ja" data-lang-link>{t("", "Original page", "Originala paĝo")}</a>
+    </p>
+  )
+}
+
+<style>
+  .translation-note {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .translation-note a {
+    margin-left: 0.3em;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .translation-note a:hover {
+    color: var(--text-primary);
+  }
+</style>

@@ -1,6 +1,7 @@
 // 2 チームで得点を争う試合 (第38回の闘技場) の表示。画面の上に、会場のライトと同じように 1 点ずつ点くライトと、時間を出す。
 // 得点したときと、勝ちが決まったときは、その下に知らせを出す
 import type { Match, ReplayData, ReplayPlayer, Team } from "./data.ts";
+import { both, t as say } from "./words.ts";
 
 const TPS = 20;
 /** 先にこれだけ取ったチームの勝ち */
@@ -9,8 +10,8 @@ const GOAL = 5;
 const NEWS = { goal: 3.5 * TPS, win: 7 * TPS };
 
 export const TEAMS = [
-  { kind: "red", name: "赤チーム", color: "#c22f38" },
-  { kind: "blue", name: "青チーム", color: "#2f56d0" },
+  { kind: "red", name: say("赤チーム", "Red Team", "Ruĝa teamo"), color: "#c22f38" },
+  { kind: "blue", name: say("青チーム", "Blue Team", "Blua teamo"), color: "#2f56d0" },
 ] as const;
 
 /** その時刻に着ている上着のチーム */
@@ -100,7 +101,7 @@ export class Scoreboard {
       });
     }
     const label = this.#data.games[index]?.label ?? "";
-    write(this.#label, t < match.start ? `${label}まで` : t < match.end ? label : `${label} 終了`);
+    write(this.#label, t < match.start ? say(`${label}まで`, `Until ${label}`, `Ĝis: ${label}`) : t < match.end ? label : say(`${label} 終了`, `${label} over`, `${label} finita`));
     write(this.#clock, time(t < match.start ? match.start - t : Math.min(t, match.end) - match.start));
     const score = scoreAt(match, t);
     this.#sides.forEach((side, team) => {
@@ -129,11 +130,20 @@ export class Scoreboard {
     this.#news.hidden = !goal;
     if (!goal) return;
     const { kind, name } = TEAMS[goal.team];
-    const names = goal.by.map((p) => this.#data.players[p]!.name).join(" と ");
+    const names = both(goal.by.map((p) => this.#data.players[p]!.name));
     const card = el("div", `rp-news-card is-${kind}${won ? " is-win" : ""}`);
     const words = el("span");
-    if (won) words.append(el("b", "", `${name}の勝ち！`), el("small", "", `${score.join(" − ")}${names ? `　決めたのは ${names}` : ""}`));
-    else words.append(el("b", "", names ? `${names} が得点！` : `${name}が得点！`), el("small", "", `${name} ${match.goals.filter((g) => g.team === goal.team && g.at <= goal.at).length} 点目`));
+    if (won) {
+      const by = names && say(`　決めたのは ${names}`, `, final point by ${names}`, `, lasta poento de ${names}`);
+      words.append(el("b", "", say(`${name}の勝ち！`, `${name} wins!`, `${name} venkis!`)), el("small", "", `${score.join(" − ")}${by}`));
+    } else {
+      const n = match.goals.filter((g) => g.team === goal.team && g.at <= goal.at).length;
+      const by = names || name;
+      words.append(
+        el("b", "", say(names ? `${names} が得点！` : `${name}が得点！`, `Goal by ${by}!`, `Poento de ${by}!`)),
+        el("small", "", say(`${name} ${n} 点目`, `${name}, point ${n}`, `${name}, ${n}-a poento`)),
+      );
+    }
     card.append(...(won ? match.members[goal.team] : goal.by).map((p) => this.#face(p)), words);
     // 入れ替えるたびに、出てくる動きを付ける
     this.#news.replaceChildren(card);
@@ -149,7 +159,7 @@ export const makeResults = (data: ReplayData, matches: readonly Match[], face: (
     b.addEventListener("click", () => open(match));
     const score = scoreAt(match, match.end);
     const head = el("span", "rp-result-head");
-    head.append(el("b", "", data.games[i]?.label ?? ""), el("small", "", `${time(match.end - match.start)}　${TEAMS[match.winner].name}の勝ち`));
+    head.append(el("b", "", data.games[i]?.label ?? ""), el("small", "", say(`${time(match.end - match.start)}　${TEAMS[match.winner].name}の勝ち`, `${time(match.end - match.start)}, ${TEAMS[match.winner].name} won`, `${time(match.end - match.start)}, venkis ${TEAMS[match.winner].name}`)));
     b.append(head, ...TEAMS.map(({ kind, name }, team) => {
       const row = el("span", `rp-result-team is-${kind}${match.winner === team ? " is-winner" : ""}`);
       const { box, lamps } = lampsOf();
@@ -161,7 +171,7 @@ export const makeResults = (data: ReplayData, matches: readonly Match[], face: (
         return f;
       }));
       const count = el("b", "", String(score[team as Team]));
-      count.setAttribute("aria-label", `${name} ${score[team as Team]} 点`);
+      count.setAttribute("aria-label", `${name}: ${score[team as Team]}${say(" 点", "", "")}`);
       row.append(members, box, count);
       return row;
     }));

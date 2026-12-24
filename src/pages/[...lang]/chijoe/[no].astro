@@ -1,0 +1,116 @@
+---
+// 地上絵 1 点のページ
+import { getCollection } from "astro:content";
+import { i18n, LANG_PARAMS } from "../../../i18n/lang.ts";
+import { nameIn } from "../../../i18n/names.ts";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { chijoePath, minecraftAvatar, minecraftPlacePath, minecraftUserPath, placeByName, type Chijoe } from "../../../lib/entries.ts";
+import { parseCoordinates, serverMapUrl } from "../../../lib/server-map.ts";
+import { getChijoe, renderIn } from "../../../lib/translations.ts";
+import "../../../styles/article.css";
+
+export async function getStaticPaths() {
+  const pages = await Promise.all(LANG_PARAMS.map(async (lang) => {
+    const works = (await getChijoe(lang ?? "ja")).sort((a, b) => a.data.no - b.data.no);
+    return works.map((work, i) => ({
+      params: { lang, no: String(work.data.no) },
+      props: { work, prev: works[i - 1], next: works[i + 1] },
+    }));
+  }));
+  return pages.flat();
+}
+
+interface Props {
+  work: Chijoe;
+  prev: Chijoe | undefined;
+  next: Chijoe | undefined;
+}
+
+const { work, prev, next } = Astro.props;
+const { data } = work;
+const { lang, t, path, number } = i18n(Astro.url.pathname);
+const { Content, untranslated } = await renderIn(lang, work);
+const users = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
+
+const places = await getCollection("minecraftPlaces");
+// 「非売品」は場所ではないのでリンクにしない
+const placeHref =
+  data.place && data.place !== "非売品" ? path(minecraftPlacePath(placeByName(places, data.place).data.slug)) : undefined;
+
+const locations = data.coordinates ? parseCoordinates(data.coordinates) : [];
+
+/** [項目名, 値, リンク先] */
+/** 座標の「付近」だけを訳す */
+const near = (word: string) => data.coordinates?.replace(/ ?付近/, ` ${word}`);
+const coordinatesLabel = t("座標", "Coordinates", "Koordinatoj");
+const props: [string, string | undefined, string?][] = [
+  [t("状態", "Status", "Stato"), nameIn(lang, data.status)],
+  [t("地上絵博物館", "Map Art Museum", "Muzeo de Mapbildoj"), data.floor && nameIn(lang, data.floor)],
+  [t("購入価格", "Price", "Prezo"), data.price !== undefined ? `${number(data.price)} ${t("どんぐり", "acorns", "glanoj")}` : undefined],
+  [t("購入場所", "Bought at", "Aĉetita ĉe"), data.place && nameIn(lang, data.place), placeHref],
+  [coordinatesLabel, t(data.coordinates, near("(approx.)"), near("(proksimume)"))],
+  [t("使っている地図", "Maps used", "Uzitaj mapoj"), data.maps !== undefined ? t(`${data.maps} 枚`, String(data.maps), String(data.maps)) : undefined],
+];
+---
+
+<BaseLayout
+  title={`${data.title} | ${t("地上絵", "Map Art", "Mapbildo")}`}
+  description={t(`もりのパーティ! の地上絵「${data.title}」`, `Map art on Morino Party!: "${data.title}"`, `Mapbildo en Morino Party!: "${data.title}"`)}
+  image={data.image}
+  untranslated={untranslated}
+>
+  <main class="container page-main">
+    <article class="article">
+      <header class="article-header">
+        <a class="article-parent" href={path("/chijoe/")}>← 🗺️ {t("もりのパーティ! 地上絵", "Morino Party! Map Art", "Mapbildoj de Morino Party!")}</a>
+        <h1 class="article-title">{data.title}</h1>
+        <div class="article-meta">
+          <span class="article-kind">{t("地上絵", "Map Art", "Mapbildo")} #{data.no}</span>
+        </div>
+      </header>
+
+      <div class="prose">
+        <div class="table-wrap">
+          <table class="page-props">
+            <tbody>
+              {props.filter(([, value]) => value).map(([name, value, href]) => (
+                <tr>
+                  <th>{name}</th>
+                  <td>
+                    {href ? <a href={href}>📍 {value}</a> : value}
+                    {name === coordinatesLabel && locations.map((l) => (
+                      <a class="map-link" href={serverMapUrl({ ...l, zoom: 5 })} aria-label={t(`${l.x}, ${l.z} を地図で見る`, `See ${l.x}, ${l.z} on the map`, `Vidi ${l.x}, ${l.z} sur la mapo`)}>
+                        🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : t("地図", "Map", "Mapo")}
+                      </a>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+              {data.creators.length > 0 && (
+                <tr>
+                  <th>{t("作者・販売者", "Creators and sellers", "Aŭtoroj kaj vendistoj")}</th>
+                  <td>
+                    <div class="user-chips">
+                    {data.creators.map((uuid) => (
+                      <a class="user-chip" href={path(minecraftUserPath(uuid))}>
+                        <img src={minecraftAvatar(uuid)} alt="" width="20" height="20" loading="lazy" />
+                        {users.get(uuid) ?? uuid}
+                      </a>
+                    ))}
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <Content />
+      </div>
+
+      <nav class="pager" aria-label={t("前後の地上絵", "Previous and next map art", "Antaŭa kaj sekva mapbildoj")}>
+        {prev ? <a href={path(chijoePath(prev.data.no))} rel="prev"><span>← #{prev.data.no}</span>{prev.data.title}</a> : <span></span>}
+        {next ? <a href={path(chijoePath(next.data.no))} rel="next"><span>#{next.data.no} →</span>{next.data.title}</a> : <span></span>}
+      </nav>
+    </article>
+  </main>
+</BaseLayout>

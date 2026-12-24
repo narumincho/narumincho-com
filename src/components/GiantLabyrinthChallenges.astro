@@ -3,8 +3,8 @@
 import { getCollection } from "astro:content";
 import PlayerHeads from "./PlayerHeads.astro";
 import ResponsiveImg from "./ResponsiveImg.astro";
+import { i18n } from "../i18n/lang.ts";
 import { GIANT_LABYRINTH_PATH } from "../lib/entries.ts";
-import { formatDate } from "../lib/format.ts";
 
 interface Props {
   /** 指定すると、そのプレイヤーの挑戦だけを出す */
@@ -12,6 +12,7 @@ interface Props {
 }
 
 const { playerUuid } = Astro.props;
+const { t, path, date, count } = i18n(Astro.url.pathname);
 const users = await getCollection("minecraftUsers");
 const challenges = (await getCollection("giantLabyrinthChallenges"))
   .filter((c) => !playerUuid || c.data.players.includes(playerUuid))
@@ -24,10 +25,14 @@ const clearedCount = challenges.filter((c) => c.data.cleared).length;
     <section class:list={["labyrinth-challenges", { "is-player": playerUuid }]} aria-labelledby="labyrinth-challenges-title">
       <div class="labyrinth-challenges-head">
         <h2 id="labyrinth-challenges-title">
-          {playerUuid ? "巨大迷宮への挑戦" : "挑戦者"}
-          <span>{challenges.length}組 / クリア {clearedCount}組</span>
+          {playerUuid
+            ? t("巨大迷宮への挑戦", "Giant Labyrinth Attempts", "Provoj en la Giganta Labirinto")
+            : t("挑戦者", "Challengers", "Provintoj")}
+          <span>
+            {count(challenges.length, "組", ["group", "groups"], ["grupo", "grupoj"])} / {t(`クリア ${clearedCount}組`, `${clearedCount} cleared`, `${clearedCount} sukcesis`)}
+          </span>
         </h2>
-        {playerUuid && <a href={GIANT_LABYRINTH_PATH}>巨大迷宮のページへ →</a>}
+        {playerUuid && <a href={path(GIANT_LABYRINTH_PATH)}>{t("巨大迷宮のページへ", "To the Giant Labyrinth page", "Al la paĝo de la Giganta Labirinto")} →</a>}
       </div>
       <ol>
         {challenges.map((c) => (
@@ -37,9 +42,9 @@ const clearedCount = challenges.filter((c) => c.data.cleared).length;
               <PlayerHeads users={c.data.players.flatMap((uuid) => users.filter((u) => u.data.uuid === uuid))} variant="chips" />
             </div>
             <ul class="labyrinth-challenge-status">
-              <li class={c.data.cleared ? "is-yes" : "is-no"}>{c.data.cleared ? "🏆 クリア" : "未クリア"}</li>
-              {c.data.clearedAt && <li><time datetime={c.data.clearedAt.toISOString()}>{formatDate(c.data.clearedAt)}</time></li>}
-              {c.data.diamondBlock && <li class="is-yes">💎 ダイヤモンドブロックを渡した</li>}
+              <li class={c.data.cleared ? "is-yes" : "is-no"}>{c.data.cleared ? t("🏆 クリア", "🏆 Cleared", "🏆 Sukcesis") : t("未クリア", "Not cleared", "Ne sukcesis")}</li>
+              {c.data.clearedAt && <li><time datetime={c.data.clearedAt.toISOString()}>{date(c.data.clearedAt)}</time></li>}
+              {c.data.diamondBlock && <li class="is-yes">{t("💎 ダイヤモンドブロックを渡した", "💎 Received the diamond block", "💎 Ricevis la diamantan blokon")}</li>}
             </ul>
             {c.data.images.length > 0 && (
               <div class="labyrinth-challenge-images">

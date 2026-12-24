@@ -1,0 +1,114 @@
+---
+// 隠れ鬼の 3D リプレイで流れる曲と効果音を聴くページ
+import { getEntry } from "astro:content";
+import { i18n, langStaticPaths } from "../../../i18n/lang.ts";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { KAKURE_ONI_ID, KAKURE_ONI_PATH } from "../../../lib/entries.ts";
+import { EFFECTS, TUNE_ORDER, TUNES } from "../../../replay/music/list.ts";
+import "../../../styles/kakure-oni.css";
+import "../../../styles/music.css";
+
+export const getStaticPaths = langStaticPaths;
+
+const { lang, t, path } = i18n(Astro.url.pathname);
+const page = await getEntry("articles", KAKURE_ONI_ID);
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+const first = TUNES[TUNE_ORDER[0]!];
+const title = t("隠れ鬼の曲", "Hide-and-Tag Music", "Muziko de la kaŝkaptoludo");
+---
+
+<BaseLayout
+  title={title}
+  image={page?.data.cover}
+  description={t(
+    `マイクラ 隠れ鬼の 3D リプレイで、場面に合わせて流れる ${TUNE_ORDER.length} 曲と効果音を聴けるページです。`,
+    `Listen to the ${TUNE_ORDER.length} tunes and the sound effects that play to match the scenes in the 3D replays of Minecraft hide-and-tag.`,
+    `Aŭskultu la ${TUNE_ORDER.length} melodiojn kaj la sonefektojn, kiuj akompanas la scenojn en la 3D-reludoj de la Minecraft-kaŝkaptoludo.`,
+  )}
+>
+  <main class="page-main ko mu" data-music style={`--tune: ${first.color}`}>
+    <header class="ko-hero">
+      <div class="container">
+        <a class="mu-back" href={path(KAKURE_ONI_PATH)}>← {t("マイクラ 隠れ鬼", "Minecraft Hide-and-Tag", "Minecraft-kaŝkaptoludo")}</a>
+        <h1 class="ko-title">{title}</h1>
+        <p class="ko-lead">
+          {t(
+            `3D リプレイで、場面に合わせて流れる ${TUNE_ORDER.length} 曲と効果音です。録音した音は使わず、このページを開いたブラウザの中で合成しています。`,
+            `These are the ${TUNE_ORDER.length} tunes and the sound effects that play to match the scenes in the 3D replays. No recorded sounds are used: everything is synthesized in the browser that opened this page.`,
+            `Jen la ${TUNE_ORDER.length} melodioj kaj la sonefektoj, kiuj akompanas la scenojn en la 3D-reludoj. Neniuj registritaj sonoj estas uzataj: ĉio estas sintezata en via retumilo.`,
+          )}
+        </p>
+      </div>
+    </header>
+
+    <div class="container mu-body">
+      <section class="mu-deck" aria-label={t("選んでいる曲", "Selected tune", "Elektita melodio")}>
+        <div class="mu-now">
+          <h2 data-m="title">{first.title[lang]}</h2>
+          <p data-m="scene">{first.scene[lang]}</p>
+        </div>
+        <div class="mu-wave">
+          <canvas data-m="wave" aria-hidden="true"></canvas>
+          <input type="range" data-m="seek" min="0" max={first.seconds} step="0.1" value="0" aria-label={t("再生位置", "Playback position", "Loko en la melodio")} />
+          <span class="mu-making" data-m="making" role="status" hidden>{t("曲を作っています…", "Making the tune…", "La melodio estas farata…")}</span>
+        </div>
+        <div class="mu-parts" data-m="parts" role="group" aria-label={t("曲の区切り", "Sections of the tune", "Partoj de la melodio")}></div>
+        <div class="mu-bar">
+          <button type="button" data-m="previous" aria-label={t("前の曲", "Previous tune", "Antaŭa melodio")}>⏮&#xFE0E;</button>
+          <button type="button" class="mu-play" data-m="play">▶ {t("再生", "Play", "Ludi")}</button>
+          <button type="button" data-m="next" aria-label={t("次の曲", "Next tune", "Sekva melodio")}>⏭&#xFE0E;</button>
+          <span class="mu-clock"><b data-m="now">0:00</b> / <span data-m="total">{clock(first.seconds)}</span></span>
+          <button type="button" class="mu-repeat" data-m="repeat" aria-pressed="false" title={t("入れると同じ曲を繰り返し、切ると次の曲へ進みます", "On: repeats the same tune. Off: goes on to the next tune", "Ŝaltita: ripetas la saman melodion. Malŝaltita: pluiras al la sekva")}>🔁 {t("繰り返す", "Repeat", "Ripeti")}</button>
+          <label class="mu-volume"><span aria-hidden="true">🔊</span><input type="range" data-m="volume" min="0" max="100" value="80" aria-label={t("音量", "Volume", "Laŭteco")} /></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="mu-tunes">
+        <h2 id="mu-tunes">{t("場面ごとの曲", "Tunes for each scene", "Melodioj por ĉiu sceno")}</h2>
+        <ol class="mu-list">
+          {
+            TUNE_ORDER.map((name) => {
+              const { title, scene, about, color, seconds } = TUNES[name];
+              return (
+                <li style={`--tune: ${color}`}>
+                  <button type="button" data-tune={name}>
+                    <span class="mu-icon" aria-hidden="true"></span>
+                    <span class="mu-text">
+                      <b>{title[lang]}</b>
+                      <span>{about[lang]}</span>
+                      <small>{t("流れる場面", "Plays when", "Sonas")}: {scene[lang]}</small>
+                    </span>
+                    <span class="mu-length">{clock(seconds)}</span>
+                  </button>
+                </li>
+              );
+            })
+          }
+        </ol>
+      </section>
+
+      <section aria-labelledby="mu-effects">
+        <h2 id="mu-effects">{t("効果音", "Sound effects", "Sonefektoj")}</h2>
+        <div class="mu-pads">
+          {
+            Object.entries(EFFECTS).map(([name, { title, scene }]) => (
+              <button type="button" data-effect={name}>
+                <b>{title[lang]}</b>
+                <span>{scene[lang]}</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="mu-note">{t(
+          "曲を流しながら押すと、リプレイと同じように、曲が一瞬小さくなります。",
+          "If you press one while a tune is playing, the tune gets quieter for a moment, just like in the replays.",
+          "Se vi premas ilin dum melodio sonas, la melodio momente mallaŭtiĝas, same kiel en la reludoj.",
+        )}</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    import "../../../replay/music/jukebox.ts";
+  </script>
+</BaseLayout>

@@ -1,5 +1,6 @@
 // 地形を glTF (.glb) のファイルにする。座標はゲームと同じ (1 が 1 ブロック)
 import * as THREE from "three";
+import { t } from "./words.ts";
 import type { World } from "./world.ts";
 
 const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -10,7 +11,7 @@ const png = (image: HTMLImageElement) =>
     c.width = image.width;
     c.height = image.height;
     c.getContext("2d")!.drawImage(image, 0, 0);
-    c.toBlob(async (b) => (b ? resolve(new Uint8Array(await b.arrayBuffer())) : reject(new Error("画像を書き出せません"))), "image/png");
+    c.toBlob(async (b) => (b ? resolve(new Uint8Array(await b.arrayBuffer())) : reject(new Error(t("画像を書き出せません", "The images could not be exported", "Ne eblis eksporti la bildojn")))), "image/png");
   });
 
 /** radius: カメラのまわりのブロック数。0 ならすべて */
@@ -89,7 +90,7 @@ export async function exportGLB(world: World, camera: THREE.PerspectiveCamera, o
       ...alpha,
     });
   }
-  if (primitives.length === 0) throw new Error("この範囲には地形がありません");
+  if (primitives.length === 0) throw new Error(t("この範囲には地形がありません", "There is no terrain in this area", "En ĉi tiu areo ne estas tereno"));
   const q = camera.quaternion;
   const json = new TextEncoder().encode(
     JSON.stringify({
