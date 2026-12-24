@@ -1,6 +1,8 @@
 ---
 // 隠れ鬼のうまさのランキングと、その計算方法・途中式
 import { getCollection } from "astro:content";
+import { i18n } from "../i18n/lang.ts";
+import { nameIn } from "../i18n/names.ts";
 import { entryPath, KAKURE_ONI_ID, minecraftAvatar, minecraftUserPath } from "../lib/entries.ts";
 import {
   MIN_ROUNDS,
@@ -17,11 +19,14 @@ import {
 /** 計算の例に使う回。人数と交代が少なく、手で追いやすい */
 const EXAMPLE_NO = 46;
 
+const { lang, t, path, decimal } = i18n(Astro.url.pathname);
 const names = new Map((await getCollection("minecraftUsers")).map((user) => [user.data.uuid, user.data.name]));
 const paths = new Map(
   (await getCollection("articles", (e) => e.data.parent === KAKURE_ONI_ID)).map((e) => [e.data.slug, entryPath(e)]),
 );
-const roundPath = (no: number) => paths.get(`kakure-oni/${no}`)!;
+const roundPath = (no: number) => path(paths.get(`kakure-oni/${no}`)!);
+/** 開催の回の呼び方 */
+const round = (no: number) => t(`第${no}回`, `#${no}`, `#${no}`);
 
 const ranking = oniRanking();
 /** 棒の長さ。100 点が真ん中で、50 点で空、150 点でいっぱい */
@@ -31,16 +36,32 @@ const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds 
 
 const example = ONI_GAMES.find((game) => game.no === EXAMPLE_NO)!;
 const exampleScores = scoreGame(example);
-const nameIn = (game: OniGame, i: number) => {
+const playerName = (game: OniGame, i: number) => {
   const { uuid, name } = game.players[i]!;
   return (uuid && names.get(uuid)) ?? name;
 };
+/** 鬼の時間の合計 [秒] */
+const exampleOniSeconds = example.oni.reduce((sum, [, a, b]) => sum + b! - a!, 0);
+
+// 式と表の中で何度も使う言葉
+const RUNNER = t("逃げ", "Runner", "Fuĝanto");
+const ONI = t("鬼", "Seeker", "Ĉasanto");
+const TOTAL = t("総合", "Total", "Sumo");
+const EXPECTED = t("予想", "expected", "atendite");
+const CAUGHT = t("捕まった", "got caught", "kaptita");
+const CATCHES = t("捕まえた", "caught others", "kaptis");
+/** 表の見出し */
+const cap = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 ---
 
 <section class="skill" aria-labelledby="skill-title">
-  <h2 id="skill-title">うまさランキング</h2>
+  <h2 id="skill-title">{t("うまさランキング", "Skill Ranking", "Rangolisto laŭ lerteco")}</h2>
   <p class="skill-lead">
-    録画から分かる「誰がいつ鬼だったか」をもとに、逃げるうまさと、鬼のうまさをポイントにしました。平均が 100 点です。名前を押すと途中式が見られます。
+    {t(
+      "録画から分かる「誰がいつ鬼だったか」をもとに、逃げるうまさと、鬼のうまさをポイントにしました。平均が 100 点です。名前を押すと途中式が見られます。",
+      "The recordings show who was the seeker and when. From that I calculated points for skill as a runner and skill as a seeker. The average is 100 points. Press a name to see the calculation.",
+      "La registraĵoj montras, kiu kaj kiam estis ĉasanto. El tio mi kalkulis poentojn por la lerteco fuĝi kaj la lerteco ĉasi. La mezumo estas 100 poentoj. Premu nomon por vidi la kalkulon.",
+    )}
   </p>
 
   <ol class="skill-list">
@@ -53,74 +74,74 @@ const nameIn = (game: OniGame, i: number) => {
               <img src={minecraftAvatar(s.uuid)} alt="" width="28" height="28" loading="lazy" />
               <span class="skill-name">
                 {names.get(s.uuid)}
-                <small>{s.rounds}回</small>
+                <small>{t(`${s.rounds}回`, `${s.rounds} games`, `${s.rounds} ludoj`)}</small>
               </span>
               <span class="skill-part">
-                逃げ <b>{s.runner.toFixed(1)}</b>
+                {RUNNER} <b>{decimal(s.runner, 1)}</b>
                 <i style={`--w: ${bar(s.runner)}`} />
               </span>
               <span class="skill-part">
-                鬼 <b>{s.oni.toFixed(1)}</b>
+                {ONI} <b>{decimal(s.oni, 1)}</b>
                 <i style={`--w: ${bar(s.oni)}`} />
               </span>
               <span class="skill-total">
-                {s.total.toFixed(1)}
-                <small>点</small>
+                {decimal(s.total, 1)}
+                <small>{t("点", "pts", "p.")}</small>
               </span>
             </summary>
             <div class="skill-detail">
               <dl class="skill-formula">
-                <dt>逃げ</dt>
+                <dt>{RUNNER}</dt>
                 <dd>
-                  (予想 {s.expectedCaught.toFixed(2)} + {PRIOR}) ÷ (捕まった {s.caught} + {PRIOR}) × 100 = <b>{s.runner.toFixed(1)}</b>
+                  ({EXPECTED} {decimal(s.expectedCaught, 2)} + {PRIOR}) ÷ ({CAUGHT} {s.caught} + {PRIOR}) × 100 = <b>{decimal(s.runner, 1)}</b>
                 </dd>
-                <dt>鬼</dt>
+                <dt>{ONI}</dt>
                 <dd>
-                  (捕まえた {s.catches} + {PRIOR}) ÷ (予想 {s.expectedCatches.toFixed(2)} + {PRIOR}) × 100 = <b>{s.oni.toFixed(1)}</b>
+                  ({CATCHES} {s.catches} + {PRIOR}) ÷ ({EXPECTED} {decimal(s.expectedCatches, 2)} + {PRIOR}) × 100 = <b>{decimal(s.oni, 1)}</b>
                 </dd>
-                <dt>総合</dt>
+                <dt>{TOTAL}</dt>
                 <dd>
-                  ({s.runner.toFixed(1)} + {s.oni.toFixed(1)}) ÷ 2 = <b>{s.total.toFixed(1)}</b>
+                  ({decimal(s.runner, 1)} + {decimal(s.oni, 1)}) ÷ 2 = <b>{decimal(s.total, 1)}</b>
                 </dd>
               </dl>
-              <div class="skill-scroll" tabindex="0" role="region" aria-label={`${names.get(s.uuid)} の回ごとの内訳`}>
+              <div class="skill-scroll" tabindex="0" role="region" aria-label={t(`${names.get(s.uuid)} の回ごとの内訳`, `Details of ${names.get(s.uuid)} for each game`, `Detaloj de ${names.get(s.uuid)} por ĉiu ludo`)}>
                 <table>
                   <thead>
                     <tr>
-                      <th>回</th>
-                      <th>捕まった</th>
-                      <th>予想</th>
-                      <th>捕まえた</th>
-                      <th>予想 (鬼の時間 ÷ この回の平均)</th>
+                      <th>{t("回", "Game", "Ludo")}</th>
+                      <th>{cap(CAUGHT)}</th>
+                      <th>{cap(EXPECTED)}</th>
+                      <th>{cap(CATCHES)}</th>
+                      <th>{t("予想 (鬼の時間 ÷ この回の平均)", "Expected (time as seeker ÷ average of this game)", "Atendite (tempo kiel ĉasanto ÷ mezumo de ĉi tiu ludo)")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {s.games.map((g) => (
                       <tr>
                         <th>
-                          <a href={roundPath(g.game.no)}>第{g.game.no}回</a> {g.game.label}
+                          <a href={roundPath(g.game.no)}>{round(g.game.no)}</a> {g.game.label && nameIn(lang, g.game.label)}
                         </th>
                         <td>{g.caught}</td>
-                        <td>{g.expectedCaught.toFixed(2)}</td>
+                        <td>{decimal(g.expectedCaught, 2)}</td>
                         <td>{g.catches}</td>
                         <td>
-                          {g.expectedCatches.toFixed(2)} <small>({g.oniSeconds}秒 ÷ {g.secondsPerCatch.toFixed(1)}秒)</small>
+                          {decimal(g.expectedCatches, 2)} <small>({g.oniSeconds}{t("秒", " s", " s")} ÷ {decimal(g.secondsPerCatch, 1)}{t("秒", " s", " s")})</small>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
                     <tr>
-                      <th>合計</th>
+                      <th>{t("合計", "Sum", "Sume")}</th>
                       <td>{s.caught}</td>
-                      <td>{s.expectedCaught.toFixed(2)}</td>
+                      <td>{decimal(s.expectedCaught, 2)}</td>
                       <td>{s.catches}</td>
-                      <td>{s.expectedCatches.toFixed(2)}</td>
+                      <td>{decimal(s.expectedCatches, 2)}</td>
                     </tr>
                   </tfoot>
                 </table>
               </div>
-              <a class="skill-user" href={minecraftUserPath(s.uuid)}>{names.get(s.uuid)} のページへ →</a>
+              <a class="skill-user" href={path(minecraftUserPath(s.uuid))}>{t(`${names.get(s.uuid)} のページへ`, `To the page of ${names.get(s.uuid)}`, `Al la paĝo de ${names.get(s.uuid)}`)} →</a>
             </div>
           </details>
         </li>
@@ -129,42 +150,68 @@ const nameIn = (game: OniGame, i: number) => {
   </ol>
 
   <details class="skill-how">
-    <summary>計算方法</summary>
+    <summary>{t("計算方法", "How it is calculated", "Kiel ĝi estas kalkulata")}</summary>
     <div>
       <p>
-        使うのは、鬼の印を頭に付けていた時間と、記事の記録画像です。{ONI_GAMES.length} ゲームで {catchCount} 回あった鬼の交代を数えました。
-        会場の広さや人数は回ごとに違うので、回数をそのまま比べず、<strong>「全員が同じうまさだったら何回になるか」という予想</strong>と比べます。
+        {t(
+          <>使うのは、鬼の印を頭に付けていた時間と、記事の記録画像です。{ONI_GAMES.length} ゲームで {catchCount} 回あった鬼の交代を数えました。会場の広さや人数は回ごとに違うので、回数をそのまま比べず、<strong>「全員が同じうまさだったら何回になるか」という予想</strong>と比べます。</>,
+          <>The data are the times when players wore the seeker's mark on their heads, and the record images in the articles. I counted {catchCount} changes of seeker in {ONI_GAMES.length} games. The size of the venue and the number of players differ from game to game, so instead of comparing the raw counts, I compare them with <strong>an expected value: how many there would be if everyone were equally skilled</strong>.</>,
+          <>La datumoj estas la tempoj, dum kiuj ludantoj portis la signon de ĉasanto sur la kapo, kaj la raportaj bildoj en la artikoloj. Mi nombris {catchCount} ŝanĝojn de ĉasanto en {ONI_GAMES.length} ludoj. La grandeco de la loko kaj la nombro de ludantoj varias, do mi ne komparas la nudajn nombrojn, sed komparas ilin kun <strong>atendata valoro: kiom estus, se ĉiuj estus same lertaj</strong>.</>,
+        )}
       </p>
 
-      <h3>1. 逃げのうまさ</h3>
+      <h3>1. {t("逃げのうまさ", "Skill as a runner", "Lerteco fuĝi")}</h3>
       <p>
-        誰かが捕まるたびに、そのとき逃げていた全員の予想に「1 ÷ 逃げていた人数」を足します。5 人が逃げていたら 0.2 ずつです。
-        実際に捕まった回数が、予想より少ないほど高い点になります。最初から鬼だった分は、捕まった回数に入れません。
+        {t(
+          "誰かが捕まるたびに、そのとき逃げていた全員の予想に「1 ÷ 逃げていた人数」を足します。5 人が逃げていたら 0.2 ずつです。実際に捕まった回数が、予想より少ないほど高い点になります。最初から鬼だった分は、捕まった回数に入れません。",
+          "Each time someone is caught, \"1 ÷ the number of runners\" is added to the expected value of everyone who was running at that moment. With 5 runners, that is 0.2 each. The fewer times you were actually caught compared with the expected value, the higher your points. Being the seeker from the start does not count as being caught.",
+          "Ĉiufoje, kiam iu estas kaptita, \"1 ÷ la nombro de fuĝantoj\" aldoniĝas al la atendata valoro de ĉiuj, kiuj tiam fuĝis. Se fuĝis 5 ludantoj, tio estas po 0,2. Ju malpli ofte vi estis vere kaptita kompare kun la atendata valoro, des pli altaj estas viaj poentoj. Esti ĉasanto ekde la komenco ne kalkuliĝas kiel kaptiĝo.",
+        )}
       </p>
-      <p class="skill-eq">逃げ = (予想 + {PRIOR}) ÷ (捕まった回数 + {PRIOR}) × 100</p>
-
-      <h3>2. 鬼のうまさ</h3>
-      <p>
-        回ごとに、鬼が 1 人捕まえるまでの平均の時間を出します。鬼だった時間をその平均で割ったものが、捕まえる人数の予想です。
-        同じ時間でたくさん捕まえるほど高い点になります。
-      </p>
-      <p class="skill-eq">鬼 = (捕まえた人数 + {PRIOR}) ÷ (予想 + {PRIOR}) × 100</p>
-
-      <h3>3. 総合</h3>
-      <p class="skill-eq">総合 = (逃げ + 鬼) ÷ 2</p>
-      <p>
-        {PRIOR} を足しているのは、参加が少ない人の点が 1 回の運で大きく動かないようにするためです。平均どおりの結果を {PRIOR} 回分、全員に足したのと同じです。
+      <p class="skill-eq">
+        {t(`逃げ = (予想 + ${PRIOR}) ÷ (捕まった回数 + ${PRIOR}) × 100`, `Runner = (expected + ${PRIOR}) ÷ (times caught + ${PRIOR}) × 100`, `Fuĝanto = (atendite + ${PRIOR}) ÷ (nombro de kaptiĝoj + ${PRIOR}) × 100`)}
       </p>
 
-      <h3>例: 第{EXAMPLE_NO}回</h3>
+      <h3>2. {t("鬼のうまさ", "Skill as a seeker", "Lerteco ĉasi")}</h3>
       <p>
-        {example.players.length} 人が参加して、鬼は 1 人、交代は {example.catches.length} 回でした。
-        鬼の時間は合わせて {example.oni.reduce((sum, [, a, b]) => sum + b! - a!, 0)} 秒なので、1 人捕まえるまでの平均は
-        {example.oni.reduce((sum, [, a, b]) => sum + b! - a!, 0)} ÷ {example.catches.length} = {secondsPerCatch(example).toFixed(1)} 秒です。
+        {t(
+          "回ごとに、鬼が 1 人捕まえるまでの平均の時間を出します。鬼だった時間をその平均で割ったものが、捕まえる人数の予想です。同じ時間でたくさん捕まえるほど高い点になります。",
+          "For each game, I calculate the average time a seeker needs to catch one player. Your time as the seeker divided by that average is the expected number of catches. The more players you catch in the same time, the higher your points.",
+          "Por ĉiu ludo mi kalkulas la mezuman tempon, kiun ĉasanto bezonas por kapti unu ludanton. Via tempo kiel ĉasanto dividita per tiu mezumo estas la atendata nombro de kaptoj. Ju pli da ludantoj vi kaptas en la sama tempo, des pli altaj estas viaj poentoj.",
+        )}
+      </p>
+      <p class="skill-eq">
+        {t(`鬼 = (捕まえた人数 + ${PRIOR}) ÷ (予想 + ${PRIOR}) × 100`, `Seeker = (players caught + ${PRIOR}) ÷ (expected + ${PRIOR}) × 100`, `Ĉasanto = (nombro de kaptitoj + ${PRIOR}) ÷ (atendite + ${PRIOR}) × 100`)}
+      </p>
+
+      <h3>3. {TOTAL}</h3>
+      <p class="skill-eq">{TOTAL} = ({RUNNER} + {ONI}) ÷ 2</p>
+      <p>
+        {t(
+          `${PRIOR} を足しているのは、参加が少ない人の点が 1 回の運で大きく動かないようにするためです。平均どおりの結果を ${PRIOR} 回分、全員に足したのと同じです。`,
+          `${PRIOR} is added so that the points of people who played only a few games do not change a lot through one stroke of luck. It is the same as giving everyone ${PRIOR} extra average results.`,
+          `${PRIOR} estas aldonata, por ke la poentoj de homoj, kiuj ludis malmulte, ne multe ŝanĝiĝu pro unu bonŝanco. Tio samas kiel aldoni al ĉiuj ${PRIOR} mezumajn rezultojn.`,
+        )}
+      </p>
+
+      <h3>{t(`例: 第${EXAMPLE_NO}回`, `Example: game #${EXAMPLE_NO}`, `Ekzemplo: ludo #${EXAMPLE_NO}`)}</h3>
+      <p>
+        {t(
+          `${example.players.length} 人が参加して、鬼は 1 人、交代は ${example.catches.length} 回でした。鬼の時間は合わせて ${exampleOniSeconds} 秒なので、1 人捕まえるまでの平均は ${exampleOniSeconds} ÷ ${example.catches.length} = ${decimal(secondsPerCatch(example), 1)} 秒です。`,
+          `${example.players.length} players took part, there was 1 seeker, and the seeker changed ${example.catches.length} times. The seekers' time adds up to ${exampleOniSeconds} seconds, so the average time to catch one player is ${exampleOniSeconds} ÷ ${example.catches.length} = ${decimal(secondsPerCatch(example), 1)} seconds.`,
+          `Partoprenis ${example.players.length} ludantoj, estis 1 ĉasanto, kaj la ĉasanto ŝanĝiĝis ${example.catches.length} fojojn. La tempo de la ĉasantoj estas sume ${exampleOniSeconds} sekundoj, do la mezuma tempo por kapti unu ludanton estas ${exampleOniSeconds} ÷ ${example.catches.length} = ${decimal(secondsPerCatch(example), 1)} sekundoj.`,
+        )}
       </p>
       <div class="skill-scroll">
         <table>
-          <thead><tr><th>時刻</th><th>捕まえた → 捕まった</th><th>逃げていた人</th><th>予想に足す数</th></tr></thead>
+          <thead>
+            <tr>
+              <th>{t("時刻", "Time", "Tempo")}</th>
+              <th>{t("捕まえた → 捕まった", "Caught by → caught", "Kaptinto → kaptito")}</th>
+              <th>{t("逃げていた人", "Runners", "Fuĝantoj")}</th>
+              <th>{t("予想に足す数", "Added to expected", "Aldonata al la atendata valoro")}</th>
+            </tr>
+          </thead>
           <tbody>
             {
               example.catches.map((c) => {
@@ -172,9 +219,9 @@ const nameIn = (game: OniGame, i: number) => {
                 return (
                   <tr>
                     <td>{time(c[0]!)}</td>
-                    <td>{nameIn(example, c[1]!)} → {nameIn(example, c[2]!)}</td>
-                    <td>{runners.map((i) => nameIn(example, i)).join("、")}</td>
-                    <td>1 ÷ {runners.length} = {(1 / runners.length).toFixed(2)}</td>
+                    <td>{playerName(example, c[1]!)} → {playerName(example, c[2]!)}</td>
+                    <td>{runners.map((i) => playerName(example, i)).join(t("、", ", ", ", "))}</td>
+                    <td>1 ÷ {runners.length} = {decimal(1 / runners.length, 2)}</td>
                   </tr>
                 );
               })
@@ -184,32 +231,58 @@ const nameIn = (game: OniGame, i: number) => {
       </div>
       <div class="skill-scroll">
         <table>
-          <thead><tr><th>参加者</th><th>捕まった</th><th>予想</th><th>捕まえた</th><th>予想</th></tr></thead>
+          <thead>
+            <tr>
+              <th>{t("参加者", "Player", "Ludanto")}</th>
+              <th>{cap(CAUGHT)}</th>
+              <th>{cap(EXPECTED)}</th>
+              <th>{cap(CATCHES)}</th>
+              <th>{cap(EXPECTED)}</th>
+            </tr>
+          </thead>
           <tbody>
             {
               exampleScores.map((g, i) => (
                 <tr>
-                  <th>{nameIn(example, i)}</th>
+                  <th>{playerName(example, i)}</th>
                   <td>{g.caught}</td>
-                  <td>{g.expectedCaught.toFixed(2)}</td>
+                  <td>{decimal(g.expectedCaught, 2)}</td>
                   <td>{g.catches}</td>
-                  <td>{g.oniSeconds} ÷ {g.secondsPerCatch.toFixed(1)} = {g.expectedCatches.toFixed(2)}</td>
+                  <td>{g.oniSeconds} ÷ {decimal(g.secondsPerCatch, 1)} = {decimal(g.expectedCatches, 2)}</td>
                 </tr>
               ))
             }
           </tbody>
         </table>
       </div>
-      <p>これを全部の回で足し合わせて、上の式に入れます。</p>
+      <p>
+        {t(
+          "これを全部の回で足し合わせて、上の式に入れます。",
+          "These are added up over all games and put into the formulas above.",
+          "Ĉi tiuj nombroj estas sumigataj tra ĉiuj ludoj kaj metataj en la suprajn formulojn.",
+        )}
+      </p>
 
-      <h3>読むときの注意</h3>
+      <h3>{t("読むときの注意", "Things to keep in mind", "Atentindaĵoj")}</h3>
       <ul>
-        <li>数えられる回に {MIN_ROUNDS} 回以上参加した人だけを載せています。</li>
-        <li>点には運も入っています。使う回を選び直すと、多くの人の点が 5〜10 点ほど動くので、近い順位の差は気にしすぎないでください。</li>
-        <li>一緒に遊んだ相手の強さは入れていません。</li>
         <li>
-          数えていない回:{" "}
-          {SKIPPED_ROUNDS.map(({ no, reason }, i) => <>{i > 0 && "、"}<a href={roundPath(no)}>第{no}回</a> ({reason})</>)}、第27回の後半 (増やし鬼)
+          {t(
+            `数えられる回に ${MIN_ROUNDS} 回以上参加した人だけを載せています。`,
+            `Only people who played in at least ${MIN_ROUNDS} countable games are listed.`,
+            `Estas listigitaj nur homoj, kiuj partoprenis en almenaŭ ${MIN_ROUNDS} kalkuleblaj ludoj.`,
+          )}
+        </li>
+        <li>
+          {t(
+            "点には運も入っています。使う回を選び直すと、多くの人の点が 5〜10 点ほど動くので、近い順位の差は気にしすぎないでください。",
+            "The points include luck. If other games are chosen for the calculation, the points of many people move by about 5 to 10, so please do not worry too much about small differences in rank.",
+            "La poentoj enhavas ankaŭ bonŝancon. Se oni elektas aliajn ludojn por la kalkulo, la poentoj de multaj homoj ŝanĝiĝas je ĉirkaŭ 5 ĝis 10, do ne tro zorgu pri malgrandaj diferencoj en la rango.",
+          )}
+        </li>
+        <li>{t("一緒に遊んだ相手の強さは入れていません。", "The strength of the other players is not taken into account.", "La forto de la aliaj ludantoj ne estas konsiderata.")}</li>
+        <li>
+          {t("数えていない回:", "Games not counted:", "Nekalkulitaj ludoj:")}{" "}
+          {SKIPPED_ROUNDS.map(({ no, reason }, i) => <>{i > 0 && t("、", ", ", ", ")}<a href={roundPath(no)}>{round(no)}</a> ({nameIn(lang, reason)})</>)}{t("、第27回の後半 (増やし鬼)", ", the second half of #27 (Infection Tag)", ", la dua duono de #27 (infekta kaptoludo)")}
         </li>
       </ul>
     </div>

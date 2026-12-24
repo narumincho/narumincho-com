@@ -1,13 +1,15 @@
 ---
 // 主なページへのメニュー。上のバー (トップページでは題の下) に出す
+import { i18n } from "../i18n/lang.ts";
 import { GIANT_LABYRINTH_PATH, KAKURE_ONI_PATH } from "../lib/entries.ts";
 
+const { t, path } = i18n(Astro.url.pathname);
 const ITEMS = [
-  { href: KAKURE_ONI_PATH, label: "隠れ鬼" },
-  { href: "/chijoe/", label: "地上絵" },
-  { href: GIANT_LABYRINTH_PATH, label: "巨大迷宮" },
-  { href: "/minecraft/places/", label: "場所" },
-  { href: "/minecraft/users/", label: "ユーザー" },
+  { href: path(KAKURE_ONI_PATH), label: t("隠れ鬼", "Hide-and-Tag", "Kaŝkaptoludo") },
+  { href: path("/chijoe/"), label: t("地上絵", "Map Art", "Mapbildoj") },
+  { href: path(GIANT_LABYRINTH_PATH), label: t("巨大迷宮", "Labyrinth", "Labirinto") },
+  { href: path("/minecraft/places/"), label: t("場所", "Places", "Lokoj") },
+  { href: path("/minecraft/users/"), label: t("ユーザー", "Players", "Ludantoj") },
 ];
 const { pathname } = Astro.url;
 /** 今いるページなら page、その中のページなら true */
@@ -51,15 +53,23 @@ const current = (href: string) => (pathname === href ? "page" : pathname.startsW
     }
 
     .site-menu a {
-      padding-inline: clamp(5px, 2vw, 8px);
+      padding-inline: clamp(4px, 1.35vw, 8px);
       font-size: 0.8rem;
+    }
+
+    .site-menu:not(:lang(ja)) {
+      flex-wrap: wrap;
+    }
+
+    .site-menu:not(:lang(ja)) a {
+      font-size: 0.78rem;
     }
   }
 
   @media (max-width: 359px) {
     .site-menu a {
-      padding-inline: 4px;
-      font-size: 0.74rem;
+      padding-inline: 3px;
+      font-size: 0.72rem;
     }
   }
 </style>

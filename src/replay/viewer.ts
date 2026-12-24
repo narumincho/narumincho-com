@@ -8,11 +8,12 @@ import type { Film } from "./film.ts";
 import { Glow } from "./glow.ts";
 import { purseOf } from "./prize.ts";
 import { type Look, makeLink, type Mode, readLink } from "./link.ts";
-import { Drops, itemName, Items, loadImage, Player, type State } from "./player.ts";
+import { Drops, Items, loadImage, Player, type State } from "./player.ts";
 import { makeResults, Scoreboard, scoreAt, TEAMS } from "./scoreboard.ts";
 import { Sound } from "./sound.ts";
 import { scene as tagScene } from "./tags.ts";
 import { serverMapUrl } from "../lib/server-map.ts";
+import { caption, decimal, itemName, list, number, t as inLang } from "./words.ts";
 import { World } from "./world.ts";
 
 const TPS = 20;
@@ -58,7 +59,7 @@ const fitTicks = (ticks: HTMLElement) => {
   const width = ticks.clientWidth;
   const shown: [number, number][] = [];
   const marks = [...ticks.children] as HTMLElement[];
-  for (const e of [...marks.filter((m) => !m.textContent!.endsWith("分")), ...marks.filter((m) => m.textContent!.endsWith("分"))]) {
+  for (const e of [...marks.filter((m) => !("minute" in m.dataset)), ...marks.filter((m) => "minute" in m.dataset)]) {
     const w = e.offsetWidth;
     if (w === 0) continue;
     // 端の文字は、はみ出さないところまで寄せる
@@ -212,21 +213,25 @@ async function start(replay: Replay, base: string) {
       const s = el("span", "", text);
       s.style.left = left;
       ticks.append(s);
+      return s;
     };
-    if (detached) for (let m = 0; m <= (data.slot! * data.slots!) / 1200; m += 3) mark(`${((m * 1200) / (data.slot! * data.slots!)) * 100}%`, `${m}分`);
+    const markMinute = (left: string, minute: number) => {
+      mark(left, inLang(`${minute}分`, `${minute} min`, `${minute} min`)).dataset.minute = "";
+    };
+    if (detached) for (let m = 0; m <= (data.slot! * data.slots!) / 1200; m += 3) markMinute(`${((m * 1200) / (data.slot! * data.slots!)) * 100}%`, m);
     else for (const g of data.games.length ? data.games : [{ start: 0, end: T }]) {
       const minutes = (g.end - g.start) / 1200;
       const step = T > 40000 ? 5 : minutes > 12 ? 3 : minutes > 5 ? 2 : 1;
-      if (g.start >= 0) mark(pct(g.start), g.label ?? "開始");
-      for (let m = step; m <= minutes - step / 3; m += step) if (g.start + m * 1200 >= 0) mark(pct(g.start + m * 1200), `${m}分`);
-      mark(pct(g.end), g.end < T - 200 && !data.games.some((o) => o.start === g.end) ? "終了" : "");
+      if (g.start >= 0) mark(pct(g.start), g.label ?? inLang("開始", "Start", "Komenco"));
+      for (let m = step; m <= minutes - step / 3; m += step) if (g.start + m * 1200 >= 0) markMinute(pct(g.start + m * 1200), m);
+      mark(pct(g.end), g.end < T - 200 && !data.games.some((o) => o.start === g.end) ? inLang("終了", "End", "Fino") : "");
     }
     new ResizeObserver(() => fitTicks(ticks)).observe(ticks);
     th.append(ticks);
-    head.append(el("th", "rp-name", "ゲーム開始から"), th);
-    if (hasPrize) head.append(el("th", "rp-prize", "賞金"));
-    if (purse?.ran) head.append(el("th", "rp-prize", "逃げた秒数"));
-    if (versus.length) head.append(el("th", "rp-prize", "得点"));
+    head.append(el("th", "rp-name", inLang("ゲーム開始から", "Since the game started", "De la komenco")), th);
+    if (hasPrize) head.append(el("th", "rp-prize", inLang("賞金", "Prize", "Premio")));
+    if (purse?.ran) head.append(el("th", "rp-prize", inLang("逃げた秒数", "Seconds as runner", "Sekundoj de fuĝo")));
+    if (versus.length) head.append(el("th", "rp-prize", inLang("得点", "Points", "Poentoj")));
     const thead = el("thead");
     thead.append(head);
     const body = el("tbody");
@@ -242,19 +247,19 @@ async function start(replay: Replay, base: string) {
       const portrait = page ? el("a", "rp-portrait") : el("span", "rp-portrait");
       if (portrait instanceof HTMLAnchorElement) {
         portrait.href = page!;
-        portrait.title = `${r.name} のページ`;
+        portrait.title = inLang(`${r.name} のページ`, `Page of ${r.name}`, `Paĝo de ${r.name}`);
         portrait.setAttribute("aria-label", portrait.title);
       }
       portrait.append(face(data.players[player]?.skin));
       // 録画した人が参加していない回 (第8回) もある
-      if (data.players[player]?.local) main.append(el("small", "", data.rows.some((e) => e.name === r.name) ? "録画" : "録画のみ"));
+      if (data.players[player]?.local) main.append(el("small", "", data.rows.some((e) => e.name === r.name) ? inLang("録画", "recorder", "filmis") : inLang("録画のみ", "recorder only", "nur filmis")));
       row.append(portrait, main);
       const lane = el("div", "rp-lane");
       const entry: (typeof rows)[number] = { tr, player, lane };
       if (player < 0) {
         main.disabled = true;
-        main.title = "録画に映っていません";
-      } else main.title = `${r.name} の視点にする`;
+        main.title = inLang("録画に映っていません", "Not in the recording", "Ne videblas en la registraĵo");
+      } else main.title = inLang(`${r.name} の視点にする`, `See from the view of ${r.name}`, `Rigardi el la vidpunkto de ${r.name}`);
       name.append(row);
       const td = el("td", "rp-axis");
       const span = (a: number, b: number, className: string, title = "") => {
@@ -267,7 +272,7 @@ async function start(replay: Replay, base: string) {
         lane.append(s);
       };
       for (const g of data.games) span(g.start, g.end, "rp-game");
-      const kinds = { touch: "タッチされていた", exit: "参加していない", oni: "鬼", green: "鬼 (賞金は加算)", task: "タスク", red: "赤チーム", blue: "青チーム" };
+      const kinds = JSON.parse($("kinds").textContent!) as Record<(typeof r.spans)[number][2], string>;
       const from = (tick: number) => (detached ? tick : tick - (data.games.findLast((g) => g.start <= tick)?.start ?? 0));
       for (const kind of ["exit", "touch", "oni", "green", "task", "red", "blue"] as const) {
         for (const [a, b, k] of r.spans) if (k === kind) span(a, b, `rp-span rp-${k}`, `${r.name} ${kinds[k]} ${time(from(a))}〜${time(from(b))}`);
@@ -281,7 +286,7 @@ async function start(replay: Replay, base: string) {
       for (const { at, team } of goals) {
         const s = el("i", `rp-goal is-${TEAMS[team].kind}`);
         s.style.left = pct(at);
-        s.title = `${r.name} が${TEAMS[team].name}に得点 ${time(from(at))}`;
+        s.title = inLang(`${r.name} が${TEAMS[team].name}に得点 ${time(from(at))}`, `${r.name} scored for the ${TEAMS[team].name} at ${time(from(at))}`, `${r.name} gajnis poenton por la ${TEAMS[team].name.toLowerCase()} je ${time(from(at))}`);
         lane.append(s);
       }
       if (!detached) {
@@ -292,12 +297,12 @@ async function start(replay: Replay, base: string) {
       }
       td.append(lane);
       tr.append(name, td);
-      if (hasPrize) tr.append(el("td", "rp-prize", r.prize === undefined ? "" : r.prize.toLocaleString()));
+      if (hasPrize) tr.append(el("td", "rp-prize", r.prize === undefined ? "" : number(r.prize)));
       if (purse?.ran) {
         // 2 ゲームある回は、合わせた秒数を出す
         const games = (purse.ran[player] ?? []).flatMap((n, i) => (n === undefined ? [] : [{ n, label: data.games[i]!.label }]));
-        const cell = el("td", "rp-prize", games.length ? games.reduce((sum, g) => sum + g.n, 0).toLocaleString() : "");
-        if (games.length > 1) cell.title = games.map((g) => `${g.label} ${g.n.toLocaleString()}`).join("、");
+        const cell = el("td", "rp-prize", games.length ? number(games.reduce((sum, g) => sum + g.n, 0)) : "");
+        if (games.length > 1) cell.title = list(games.map((g) => `${g.label} ${number(g.n)}`));
         tr.append(cell);
       }
       if (versus.length) tr.append(el("td", "rp-prize", versus.some((m) => m.members.flat().includes(player)) ? String(goals.length) : ""));
@@ -321,7 +326,7 @@ async function start(replay: Replay, base: string) {
     li.append(b);
     return li;
   });
-  chat.replaceChildren(...(lines.length ? lines : [el("li", "rp-empty", "チャットはありません")]));
+  chat.replaceChildren(...(lines.length ? lines : [el("li", "rp-empty", inLang("チャットはありません", "There is no chat", "Ne estas babilado"))]));
   let chatShown = -1;
   const showChat = () => {
     let n = 0;
@@ -342,7 +347,7 @@ async function start(replay: Replay, base: string) {
   const setPlaying = (v: boolean) => {
     playing = v;
     awake.wanted = v;
-    play.textContent = v ? "❚❚ 停止" : "▶ 再生";
+    play.textContent = v ? `❚❚ ${inLang("停止", "Pause", "Paŭzi")}` : `▶ ${inLang("再生", "Play", "Ludi")}`;
     if (v && t >= T) t = 0;
     if (sound) sound.playing = v;
     wake();
@@ -385,15 +390,19 @@ async function start(replay: Replay, base: string) {
   if (versus.length) {
     // 試合が多いので、番号だけを並べる。下の線は勝ったチームの色
     const group = el("span", "rp-group rp-match-jumps");
-    group.append(el("span", "", "試合"), ...versus.map((m, i) => {
+    group.append(el("span", "", inLang("試合", "Match", "Matĉo")), ...versus.map((m, i) => {
       const b = button(String(i + 1), () => toGame(m.start), `is-${TEAMS[m.winner].kind}`);
-      b.title = `${i + 1} 試合目の始まりへ (赤 ${scoreAt(m, T).join(" − ")} 青)`;
-      b.setAttribute("aria-label", `${i + 1} 試合目へ`);
+      b.title = inLang(
+        `${i + 1} 試合目の始まりへ (赤 ${scoreAt(m, T).join(" − ")} 青)`,
+        `To the start of match ${i + 1} (Red ${scoreAt(m, T).join(" − ")} Blue)`,
+        `Al la komenco de la ${i + 1}-a matĉo (Ruĝa ${scoreAt(m, T).join(" − ")} Blua)`,
+      );
+      b.setAttribute("aria-label", inLang(`${i + 1} 試合目へ`, `To match ${i + 1}`, `Al la ${i + 1}-a matĉo`));
       return b;
     }));
     jumps.append(group);
-  } else if (data.games.length > 1) for (const g of data.games) jumps.append(button(`${g.label ?? "ゲーム"}へ`, () => toGame(g.start)));
-  else jumps.append(button(game && game.start > 0 ? "開始へ" : "最初へ", () => toGame(game?.start ?? 0)));
+  } else if (data.games.length > 1) for (const g of data.games) jumps.append(button(inLang(`${g.label ?? "ゲーム"}へ`, `To ${g.label ?? "game"}`, `Al: ${g.label ?? "ludo"}`), () => toGame(g.start)));
+  else jumps.append(button(game && game.start > 0 ? inLang("開始へ", "To start", "Al komenco") : inLang("最初へ", "To beginning", "Al komenco"), () => toGame(game?.start ?? 0)));
 
   // ---------- 見せ場 (鬼がタッチしたときと、見つけたとき。試合では、得点したとき)。再生位置に印を付け、少し前へ飛べるようにする
   const LEAD = 3 * TPS;
@@ -443,8 +452,8 @@ async function start(replay: Replay, base: string) {
     }
   };
   if (versus.length) {
-    previousButton.title = "前の得点の、少し前へ戻る";
-    nextButton.title = "次の得点の、少し前へ進む";
+    previousButton.title = inLang("前の得点の、少し前へ戻る", "Back to just before the previous goal", "Reen al iom antaŭ la antaŭa poento");
+    nextButton.title = inLang("次の得点の、少し前へ進む", "Forward to just before the next goal", "Antaŭen al iom antaŭ la sekva poento");
   }
   previousButton.addEventListener("click", () => toScene(previousScene()));
   nextButton.addEventListener("click", () => toScene(nextScene()));
@@ -494,7 +503,7 @@ async function start(replay: Replay, base: string) {
     const v = Number(clip.value);
     const top = Math.min(data.size[1], orbit.y + 40);
     clipY = v >= 100 ? 1e9 : Math.max(0, orbit.y - 16) + (v / 100) * (top - Math.max(0, orbit.y - 16));
-    $("clip-value").textContent = v >= 100 ? "切らない" : `Y ${Math.round(clipY + data.origin[1])}`;
+    $("clip-value").textContent = v >= 100 ? inLang("切らない", "no cut", "sen tranĉo") : `Y ${Math.round(clipY + data.origin[1])}`;
   };
   clip.addEventListener("input", updateClip);
   // 地下の会場は、天井を切って見せる
@@ -709,13 +718,15 @@ async function start(replay: Replay, base: string) {
       else screen.classList.add("is-idle");
     }, 3000);
   };
+  const enterFull = inLang("全画面", "Full screen", "Tuta ekrano");
+  const leaveFull = inLang("全画面をやめる", "Leave full screen", "Forlasi la tutan ekranon");
   const setFull = (on: boolean) => {
     if (screen.classList.contains("is-full") === on) return;
     screen.classList.toggle("is-full", on);
     document.documentElement.classList.toggle("rp-lock", on);
     fullButton.textContent = on ? "✕" : "⛶";
-    fullButton.title = on ? "全画面をやめる (F)" : "全画面 (F)";
-    fullButton.setAttribute("aria-label", on ? "全画面をやめる" : "全画面");
+    fullButton.title = `${on ? leaveFull : enterFull} (F)`;
+    fullButton.setAttribute("aria-label", on ? leaveFull : enterFull);
     if (!on && document.fullscreenElement) void document.exitFullscreen();
     wake();
   };
@@ -737,7 +748,7 @@ async function start(replay: Replay, base: string) {
   const watch = $<HTMLSelectElement>("watch");
   const follow = root.querySelector<HTMLButtonElement>("[data-r=follow]");
   const perspective = $<HTMLButtonElement>("perspective");
-  watch.append(new Option("だれかの視点…", ""), ...rows.filter((r) => r.player >= 0).map((r) => new Option(data.players[r.player]!.name, String(r.player))));
+  watch.append(new Option(inLang("だれかの視点…", "View of…", "Vidpunkto de…"), ""), ...rows.filter((r) => r.player >= 0).map((r) => new Option(data.players[r.player]!.name, String(r.player))));
   watch.options[0]!.disabled = true;
   watch.addEventListener("change", () => {
     select(Number(watch.value));
@@ -791,8 +802,8 @@ async function start(replay: Replay, base: string) {
   const { video } = data;
   let shots: readonly Shot[] | undefined = video?.shots;
   const readCuts = async () => {
-    const { shots: list, score }: Cuts = await loadCuts(`${base}${data.no}/`);
-    shots = list;
+    const { shots: loaded, score }: Cuts = await loadCuts(`${base}${data.no}/`);
+    shots = loaded.map((s) => (s.who === undefined ? s : { ...s, who: caption(s.who) }));
     makeScenes(score.finds);
     sound = new Sound(score, data.horns);
     showSound();
@@ -817,8 +828,8 @@ async function start(replay: Replay, base: string) {
       startCuts();
     } catch (error) {
       console.error(error);
-      follow.textContent = "自動カメラ (もう一度)";
-      follow.title = "読み込めませんでした。もう一度押してください";
+      follow.textContent = inLang("自動カメラ (もう一度)", "Auto camera (try again)", "Aŭtomata kamerao (reprovi)");
+      follow.title = inLang("読み込めませんでした。もう一度押してください", "It could not be loaded. Please press again", "Ne eblis ŝargi. Bonvolu premi denove");
     } finally {
       follow.disabled = false;
     }
@@ -846,10 +857,10 @@ async function start(replay: Replay, base: string) {
     stage.classList.add("has-versus");
     $("results").replaceChildren(...makeResults(data, versus, smallFace, (m) => toGame(m.start)));
   }
-  const makeReel = (list: readonly Shot[]) => {
+  const makeReel = (reel: readonly Shot[]) => {
     reelStrip.style.width = `${T * REEL_TICK}px`;
-    cutMarks = list.map(({ a, b, who = "", cast = [] }, i) => {
-      const title = `カット ${i + 1}  ${time(a)}〜${time(b)}  ${who}`;
+    cutMarks = reel.map(({ a, b, who = "", cast = [] }, i) => {
+      const title = `${inLang("カット", "Cut", "Sceno")} ${i + 1}  ${time(a)}〜${time(b)}  ${who}`;
       const cut = el("div", "rp-cut");
       cut.style.left = `${a * REEL_TICK}px`;
       cut.style.width = `${(b - a) * REEL_TICK}px`;
@@ -982,20 +993,21 @@ async function start(replay: Replay, base: string) {
   const exportStatus = $("export-status");
   for (const b of root.querySelectorAll<HTMLButtonElement>("[data-export]")) {
     b.addEventListener("click", async () => {
-      exportStatus.textContent = "書き出し中…";
+      exportStatus.textContent = inLang("書き出し中…", "Exporting…", "Eksportante…");
       await new Promise((r) => setTimeout(r, 30));
       try {
         const { exportGLB } = await import("./glb.ts");
         const radius = Number(b.dataset.export);
-        const blob = await exportGLB(world, camera, data.origin, radius, `第${data.no}回 隠れ鬼 リプレイ`);
+        const blob = await exportGLB(world, camera, data.origin, radius, inLang(`第${data.no}回 隠れ鬼 リプレイ`, `Hide-and-Tag #${data.no} replay`, `Kaŝkaptoludo #${data.no}, reludo`));
         const a = el("a");
         a.href = URL.createObjectURL(blob);
         a.download = `kakure-oni-${data.no}-${radius || "all"}.glb`;
         a.click();
+        const saved = `${a.download} (${decimal(blob.size / 1048576, 1)} MB)`;
         setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-        exportStatus.textContent = `${a.download} (${(blob.size / 1048576).toFixed(1)} MB) を保存しました`;
+        exportStatus.textContent = inLang(`${saved} を保存しました`, `Saved ${saved}`, `Konservita: ${saved}`);
       } catch (error) {
-        exportStatus.textContent = `書き出せませんでした: ${error instanceof Error ? error.message : error}`;
+        exportStatus.textContent = `${inLang("書き出せませんでした", "Could not export", "Ne eblis eksporti")}: ${error instanceof Error ? error.message : error}`;
       }
     });
   }
@@ -1015,14 +1027,15 @@ async function start(replay: Replay, base: string) {
     watch.value = view >= 0 && !chasing ? String(view) : "";
     watch.classList.toggle("is-on", watch.value !== "");
     perspective.hidden = view < 0;
-    perspective.textContent = mode === "fp" ? "3人称にする" : "1人称にする";
+    perspective.textContent = mode === "fp" ? inLang("3人称にする", "Third person", "Tria persono") : inLang("1人称にする", "First person", "Unua persono");
     $("clip-box").hidden = view >= 0 || cuts !== undefined;
     showWho();
   };
   let shownCut = -1;
   const showWho = () => {
     showCast();
-    $("who").textContent = cuts ? (cuts[shownCut]?.who ?? `動画のカメラ${shownCut < 0 ? "" : ` カット ${shownCut + 1}`}`) : fly ? "自由カメラ" : view < 0 ? "全体" : `${players[view]!.info.name}${mode === "fp" ? " の目線" : ""}`;
+    const name = players[view]?.info.name ?? "";
+    $("who").textContent = cuts ? (cuts[shownCut]?.who ?? `${inLang("動画のカメラ", "Video camera", "Filma kamerao")}${shownCut < 0 ? "" : ` ${inLang("カット", "cut", "sceno")} ${shownCut + 1}`}`) : fly ? inLang("自由カメラ", "Free camera", "Libera kamerao") : view < 0 ? inLang("全体", "Overview", "Superrigardo") : mode === "fp" ? inLang(`${name} の目線`, `View of ${name}`, `Vido de ${name}`) : name;
   };
   refresh();
 
@@ -1089,7 +1102,7 @@ async function start(replay: Replay, base: string) {
     }
 
     const missing = current && !current.on;
-    if (ready && missing === message.hidden) say(missing ? "この時間は録画に映っていません" : "");
+    if (ready && missing === message.hidden) say(missing ? inLang("この時間は録画に映っていません", "Not in the recording at this time", "Ne videblas en la registraĵo je ĉi tiu tempo") : "");
     const p = camera.position;
     const [x, y, z] = [Math.floor(p.x + data.origin[0]), Math.floor(p.y + data.origin[1]), Math.floor(p.z + data.origin[2])];
     const coordinate = `X ${x}  Y ${y}  Z ${z}`;
@@ -1108,10 +1121,12 @@ async function start(replay: Replay, base: string) {
       if (!detached) table.style.setProperty("--now", pct(t));
       $("now").textContent = time(t);
       const g = data.games.findLast((e) => t >= e.start) ?? game;
-      $("game").textContent = !g ? "" : t < g.start ? `開始まで ${time(g.start - t)}` : t <= g.end ? `${g.label ?? "開始"}${g.label ? " 開始" : ""}から ${time(t - g.start)}` : "終了後";
+      $("game").textContent = !g ? "" : t < g.start ? inLang(`開始まで ${time(g.start - t)}`, `${time(g.start - t)} to start`, `${time(g.start - t)} ĝis la komenco`)
+        : t <= g.end ? `${g.label ? inLang(`${g.label} `, `${g.label}: `, `${g.label}: `) : ""}${inLang(`開始から ${time(t - g.start)}`, `${time(t - g.start)} since start`, `${time(t - g.start)} post la komenco`)}`
+        : inLang("終了後", "After the game", "Post la ludo");
       const oni = players.filter((e) => e.isOni(t)).map((e) => e.info.name);
       for (const r of rows) r.tr.classList.toggle("is-oni", r.player >= 0 && players[r.player]!.isOni(t));
-      $("oni").textContent = detached || !players.some((e) => e.info.oni.length) ? "" : `いまの鬼: ${oni.join("、") || "なし"}`;
+      $("oni").textContent = detached || !players.some((e) => e.info.oni.length) ? "" : `${inLang("いまの鬼", "Seeker now", "Nun ĉasas")}: ${list(oni) || inLang("なし", "none", "neniu")}`;
       if (versus.length) {
         const now = data.games.findLastIndex((e) => t >= e.start - 40);
         for (const list of [$("results").children, $("jumps").querySelectorAll("button")]) [...list].forEach((e, i) => e.classList.toggle("is-now", i === now));
@@ -1127,7 +1142,7 @@ async function start(replay: Replay, base: string) {
     const wearing = view >= 0 && current?.on ? players[view]!.wornAt("head", t) : -1;
     const isOni = view >= 0 && players[view]!.isOni(t);
     const team = view >= 0 && current?.on ? players[view]!.team(t) : undefined;
-    const hatText = isOni ? "鬼" : team !== undefined ? TEAMS[team].name : wearing >= 0 ? `頭: ${itemName(data.items[wearing]!)}` : "";
+    const hatText = isOni ? inLang("鬼", "Seeker", "Ĉasanto") : team !== undefined ? TEAMS[team].name : wearing >= 0 ? `${inLang("頭", "Head", "Kapo")}: ${itemName(data.items[wearing]!)}` : "";
     if (hat.textContent !== hatText) {
       hat.textContent = hatText;
       hat.hidden = hatText === "";
@@ -1176,13 +1191,13 @@ async function start(replay: Replay, base: string) {
       // スマホでは、アプリを選んで送れるようにする
       if (matchMedia("(pointer: coarse)").matches && "share" in navigator) return await navigator.share({ title: document.title, url });
       await navigator.clipboard.writeText(url);
-      share.textContent = "コピーしました";
+      share.textContent = inLang("コピーしました", "Copied", "Kopiita");
       clearTimeout(shareTimer);
       shareTimer = window.setTimeout(() => { share.textContent = shareText; }, 2000);
     } catch (error) {
       // 送るのをやめただけなら、何もしない
       if (error instanceof DOMException && error.name === "AbortError") return;
-      prompt("このリンクをコピーしてください", url);
+      prompt(inLang("このリンクをコピーしてください", "Please copy this link", "Bonvolu kopii ĉi tiun ligilon"), url);
     }
   });
 
@@ -1207,13 +1222,13 @@ async function start(replay: Replay, base: string) {
     mapTexture.minFilter = THREE.LinearMipmapLinearFilter;
     mapTexture.needsUpdate = true;
   }
-  say("光を計算しています…");
+  say(inLang("光を計算しています…", "Calculating light…", "Kalkulante la lumon…"));
   await new Promise((r) => setTimeout(r, 20));
   world.computeLight();
   world.addFrames(mapTexture);
   world.addPaintings();
   requestAnimationFrame(frame);
-  await world.build(new THREE.Vector3(orbit.x, orbit.y, orbit.z), (r) => say(`世界を組み立てています… ${Math.round(r * 100)}%`));
+  await world.build(new THREE.Vector3(orbit.x, orbit.y, orbit.z), (r) => say(`${inLang("世界を組み立てています…", "Building the world…", "Konstruante la mondon…")} ${Math.round(r * 100)}%`));
   ready = true;
   say("");
   root.dataset.ready = "";
@@ -1221,9 +1236,14 @@ async function start(replay: Replay, base: string) {
 
 try {
   const base = root.dataset.base!;
-  const replay = await loadReplay(`${base}${root.dataset.replay}/`, (bytes) => say(`読み込んでいます… ${(bytes / 1048576).toFixed(1)} MB`));
+  const replay = await loadReplay(`${base}${root.dataset.replay}/`, (bytes) => say(`${inLang("読み込んでいます…", "Loading…", "Ŝargante…")} ${decimal(bytes / 1048576, 1)} MB`));
+  // 録画のデータにある日本語の説明とゲームの名前を、ページの言語にする
+  const words = JSON.parse($("words").textContent!) as Record<string, string>;
+  const { data } = replay;
+  data.note = words[data.note] ?? data.note;
+  for (const game of data.games) if (game.label) game.label = words[game.label] ?? game.label;
   await start(replay, base);
 } catch (error) {
   console.error(error);
-  say(`リプレイを開けませんでした。${error instanceof Error ? error.message : ""}`);
+  say(`${inLang("リプレイを開けませんでした。", "The replay could not be opened. ", "Ne eblis malfermi la reludon. ")}${error instanceof Error ? error.message : ""}`);
 }

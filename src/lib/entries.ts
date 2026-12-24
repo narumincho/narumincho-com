@@ -1,5 +1,6 @@
 import type { CollectionEntry } from "astro:content";
 
+// ページのパスは、どれも日本語のページのもの。ほかの言語のページからは i18n() の path() に通して使う
 export { minecraftAvatar, minecraftBody } from "./minecraft-skins.mjs";
 
 export type Entry = CollectionEntry<"articles">;
@@ -48,6 +49,9 @@ export const CUSTOM_PAGE_IDS: ReadonlySet<string> = new Set([KAKURE_ONI_ID, CHIJ
 
 /** 記事のページの URL */
 export const entryPath = (entry: Entry): string => `/${entry.data.slug}/`;
+
+/** タグのページの URL。タグの名前は、どの言語でも日本語のまま使う */
+export const tagPath = (tag: string): string => `/tags/${encodeURIComponent(tag)}/`;
 
 /** Minecraft のユーザーのページの URL */
 export const minecraftUserPath = (uuid: string): string => `/minecraft/users/${uuid}/`;

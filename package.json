@@ -17,7 +17,8 @@
     "dead-links": "node scripts/dead-links.mjs",
     "minecraft-skins": "node scripts/minecraft-skins.mjs",
     "kakure-oni-games": "node scripts/kakure-oni-games.mjs",
-    "auto-camera": "node scripts/auto-camera.mjs"
+    "auto-camera": "node scripts/auto-camera.mjs",
+    "translations": "node scripts/translations.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",

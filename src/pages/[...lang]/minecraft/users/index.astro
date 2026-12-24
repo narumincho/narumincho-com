@@ -1,0 +1,96 @@
+---
+// Minecraft のユーザーの一覧
+import { getCollection } from "astro:content";
+import { chijoeCount, oniCount } from "../../../../i18n/counts.ts";
+import { i18n, langStaticPaths } from "../../../../i18n/lang.ts";
+import { nameIn } from "../../../../i18n/names.ts";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { minecraftAvatar, minecraftUserPath } from "../../../../lib/entries.ts";
+import "../../../../styles/kakure-oni.css";
+
+export const getStaticPaths = langStaticPaths;
+
+const locale = i18n(Astro.url.pathname);
+const { lang, t, path } = locale;
+const title = t("Minecraft ユーザー", "Minecraft Players", "Minecraft-ludantoj");
+const searchLabel = t("ユーザー名で探す", "Search by player name", "Serĉi laŭ nomo de ludanto");
+const works = await getCollection("chijoe");
+const labyrinthChallenges = await getCollection("giantLabyrinthChallenges");
+const users = (await getCollection("minecraftUsers"))
+  .map((user) => ({
+    user,
+    oni: user.data.kakureOni.length,
+    chijoe: works.filter((w) => w.data.creators.includes(user.data.uuid)).length,
+    labyrinth: labyrinthChallenges.filter((c) => c.data.players.includes(user.data.uuid)),
+  }))
+  .sort((a, b) => b.oni - a.oni || b.chijoe - a.chijoe || a.user.data.name.localeCompare(b.user.data.name));
+---
+
+<BaseLayout
+  title={title}
+  description={t(
+    `隠れ鬼の参加者や地上絵の作者など、記録に登場する Minecraft のユーザー ${users.length} 人`,
+    `${users.length} Minecraft players who appear in the records, such as hide-and-tag players and map art creators`,
+    `${users.length} Minecraft-ludantoj, kiuj aperas en la raportoj, ekzemple partoprenintoj de kaŝkaptoludoj kaj aŭtoroj de mapbildoj`,
+  )}
+>
+  <main class="page-main ko theme-minecraft">
+    <header class="ko-hero">
+      <div class="container">
+        <h1 class="ko-title">{title}</h1>
+        <p class="ko-lead">
+          {t(
+            "隠れ鬼の参加者や地上絵の作者など、この記録に登場する Minecraft のユーザーです。",
+            "Minecraft players who appear in these records, such as hide-and-tag players and map art creators.",
+            "Minecraft-ludantoj, kiuj aperas en ĉi tiuj raportoj, ekzemple partoprenintoj de kaŝkaptoludoj kaj aŭtoroj de mapbildoj.",
+          )}
+        </p>
+      </div>
+    </header>
+
+    <div class="container ko-body">
+      <section aria-label={t("ユーザー一覧", "List of players", "Listo de ludantoj")}>
+        <div class="ko-toolbar">
+          <input type="search" placeholder={searchLabel} aria-label={searchLabel} autocomplete="off" data-search />
+          <p class="ko-result" aria-live="polite"><span data-result-count>{users.length}</span> {t("人", "players", "ludantoj")}</p>
+        </div>
+
+        <ul class="mc-users">
+          {
+            users.map(({ user, oni, chijoe, labyrinth }) => (
+              <li data-name={[user.data.name, ...user.data.formerAccounts.map((a) => a.name), ...user.data.note.map((note) => nameIn(lang, note))].join(" ").toLowerCase()}>
+                <a href={path(minecraftUserPath(user.data.uuid))}>
+                  <img src={minecraftAvatar(user.data.uuid)} alt="" width="40" height="40" loading="lazy" />
+                  <span class="mc-users-name">{user.data.name}</span>
+                  <span class="mc-users-meta">
+                    {oni > 0 && <span>{oniCount(locale, oni)}</span>}
+                    {chijoe > 0 && <span>{chijoeCount(locale, chijoe)}</span>}
+                    {labyrinth.length > 0 && <span>{labyrinth.some((c) => c.data.cleared) ? t("迷宮クリア", "cleared the labyrinth", "sukcesis en la labirinto") : t("迷宮挑戦", "tried the labyrinth", "provis la labirinton")}</span>}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="ko-empty" data-empty hidden>{t("見つかりませんでした。", "No players found.", "Neniu ludanto trovita.")}</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const input = document.querySelector<HTMLInputElement>("[data-search]");
+    const items = [...document.querySelectorAll<HTMLElement>(".mc-users li")];
+    const countEl = document.querySelector<HTMLElement>("[data-result-count]");
+    const emptyEl = document.querySelector<HTMLElement>("[data-empty]");
+    input?.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      for (const item of items) {
+        item.hidden = q !== "" && !(item.dataset.name ?? "").includes(q);
+        if (!item.hidden) shown++;
+      }
+      if (countEl) countEl.textContent = String(shown);
+      if (emptyEl) emptyEl.hidden = shown > 0;
+    });
+  </script>
+</BaseLayout>

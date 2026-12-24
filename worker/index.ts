@@ -107,6 +107,9 @@ const decodePath = (pathname: string): string => {
   }
 };
 
+/** 英語とエスペラント語のページの URL の先頭 (/en, /eo)。日本語のページは空文字 */
+const langPrefix = (pathname: string): string => pathname.match(/^\/(?:en|eo)(?=\/|$)/)?.[0] ?? "";
+
 const resolve = async (url: URL, env: Env): Promise<string | undefined> => {
   const path = decodePath(url.pathname);
   if (ARCHIVE_2018.test(path)) return `/archive/2018${path}`;
@@ -116,14 +119,15 @@ const resolve = async (url: URL, env: Env): Promise<string | undefined> => {
     ...(path.match(NOTION_ID) ?? []).reverse(),
   ].map((id) => id.replace(/-/g, "").toLowerCase());
   if (ids.length === 0) return undefined;
+  const lang = langPrefix(path);
   const map = await loadRedirectMap(env, url.origin);
   for (const id of ids) {
     const target = map[id];
-    if (target) return target;
+    if (target) return `${lang}${target}`;
   }
   // Minecraft の UUID をハイフンなしで書いた URL
-  const uuid = path.match(/^\/minecraft\/users\/([0-9a-f]{32})\/?$/i)?.[1]?.toLowerCase();
-  if (uuid) return `/minecraft/users/${uuid.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5")}/`;
+  const uuid = path.slice(lang.length).match(/^\/minecraft\/users\/([0-9a-f]{32})\/?$/i)?.[1]?.toLowerCase();
+  if (uuid) return `${lang}/minecraft/users/${uuid.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5")}/`;
   return undefined;
 };
 
@@ -163,7 +167,8 @@ const route = async (request: Request, url: URL, env: Env): Promise<Response> =>
   if (target && target !== url.pathname) {
     return Response.redirect(new URL(target, url.origin).toString(), 301);
   }
-  const notFound = await env.ASSETS.fetch(new URL("/404.html", url.origin));
+  const lang = langPrefix(url.pathname);
+  const notFound = await env.ASSETS.fetch(new URL(lang ? `${lang}/404/` : "/404.html", url.origin));
   return new Response(notFound.ok ? notFound.body : "Not Found", {
     status: 404,
     headers: { "content-type": "text/html; charset=utf-8" },

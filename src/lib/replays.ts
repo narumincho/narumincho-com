@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 import type { CollectionEntry } from "astro:content";
+import type { I18n } from "../i18n/lang.ts";
 import type { ReplayData } from "../replay/data.ts";
 
 /** 記事 (隠れ鬼の回) の番号。slug が kakure-oni/<番号> */
@@ -9,10 +10,18 @@ export const replayNumber = (entry: CollectionEntry<"articles">): number | undef
   return no && fs.existsSync(`public/replay/${no}/data.bin`) ? no : undefined;
 };
 
-/** 回の参加者の、録画の中の名前 → アカウントの UUID */
-export const replayAccounts = (no: number): Map<string, string> => {
-  const { rows, players } = JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString()) as ReplayData;
-  return new Map([...rows, ...players].flatMap(({ name, uuid }) => (uuid ? [[name, uuid] as const] : [])));
+const readReplay = (no: number): ReplayData =>
+  JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString()) as ReplayData;
+
+/** リプレイのページを作るのに使う、録画のデータの中身 */
+export const replayInfo = (no: number): { accounts: Map<string, string>; words: string[] } => {
+  const { rows, players, note, games } = readReplay(no);
+  return {
+    /** 回の参加者の、録画の中の名前 → アカウントの UUID */
+    accounts: new Map([...rows, ...players].flatMap(({ name, uuid }) => (uuid ? [[name, uuid] as const] : []))),
+    /** 画面に出す、日本語の説明とゲームの名前 */
+    words: [note, ...games.flatMap(({ label }) => label ?? [])],
+  };
 };
 
 /** 隠れ鬼ではなく、2 チームで得点を争う試合をした回 (闘技場) か */
@@ -30,7 +39,7 @@ export const REPLAY_VIDEOS: Readonly<Record<number, { youtube: string; start: nu
 };
 
 /** 隠れ鬼の回の通し番号。題の「第N回」は、増やし鬼と別に数えていてずれる回があるので、どのページでも # で書く */
-export const oniLabelOf = (no: number): string => `隠れ鬼 #${no}`;
+export const oniLabelOf = (no: number, { t }: I18n): string => `${t("隠れ鬼", "Hide-and-Tag", "Kaŝkaptoludo")} #${no}`;
 
 export const replayPath = (no: number): string => `/kakure-oni/${no}/replay/`;
 

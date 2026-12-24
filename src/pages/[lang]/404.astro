@@ -1,0 +1,9 @@
+---
+// 英語とエスペラント語の 404 ページ (/en/404/, /eo/404/)。どちらを出すかは worker/index.ts で決める
+import NotFound from "../../components/NotFound.astro";
+import { TRANSLATED_LANGS } from "../../i18n/lang.ts";
+
+export const getStaticPaths = () => TRANSLATED_LANGS.map((lang) => ({ params: { lang } }));
+---
+
+<NotFound />

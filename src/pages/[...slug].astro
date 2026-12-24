@@ -1,59 +1,71 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
 import ResponsiveImg from "../components/ResponsiveImg.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import GiantLabyrinthChallenges from "../components/GiantLabyrinthChallenges.astro";
 import LikeButton from "../components/LikeButton.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
 import XPosts from "../components/XPosts.astro";
-import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, KAKURE_ONI_ID, newestFirst, participantsOf, thumbnailOf } from "../lib/entries.ts";
+import { i18n, LANGS, langPath } from "../i18n/lang.ts";
+import { nameIn } from "../i18n/names.ts";
+import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, KAKURE_ONI_ID, newestFirst, participantsOf, tagPath, thumbnailOf } from "../lib/entries.ts";
 import { articleDescription, kakureOniDescription } from "../lib/description.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
-import { formatDate, tagPath } from "../lib/format.ts";
 import { oniLabelOf, replayNumber, replayPath } from "../lib/replays.ts";
+import { getArticles, renderIn } from "../lib/translations.ts";
 import "../styles/article.css";
 
 export async function getStaticPaths() {
-  const all = await getCollection("articles");
-  // 隠れ鬼と地上絵の一覧は専用のページ (src/pages/kakure-oni/, src/pages/chijoe/) で出す
-  /** 隠れ鬼の回 (第1回から順に) */
-  const oniEvents = all.filter((a) => a.data.parent === KAKURE_ONI_ID && a.data.eventDate).sort(newestFirst).reverse();
-  return all.filter((article) => !CUSTOM_PAGE_IDS.has(article.id)).map((article) => {
-    const i = oniEvents.indexOf(article);
-    return {
-      params: { slug: article.data.slug },
-      props: {
-        article,
-        parent: all.find((a) => a.id === article.data.parent),
-        oni: i < 0 ? undefined : { no: i + 1, prev: oniEvents[i - 1], next: oniEvents[i + 1] },
-      },
-    };
-  });
+  const pages = await Promise.all(LANGS.map(async (lang) => {
+    const all = await getArticles(lang);
+    // 隠れ鬼と地上絵の一覧は専用のページ (src/pages/[...lang]/ の kakure-oni/, chijoe/) で出す
+    /** 隠れ鬼の回 (第1回から順に) */
+    const oniEvents = all.filter((a) => a.data.parent === KAKURE_ONI_ID && a.data.eventDate).sort(newestFirst).reverse();
+    return all.filter((article) => !CUSTOM_PAGE_IDS.has(article.id)).map((article) => {
+      const i = oniEvents.indexOf(article);
+      return {
+        // ほかのページの [...lang] と違い、slug の先頭に言語を付ける ([...lang] と [...slug] は並べて置けない)
+        params: { slug: langPath(lang, `/${article.data.slug}`).slice(1) },
+        props: {
+          article,
+          parent: all.find((a) => a.id === article.data.parent),
+          oni: i < 0 ? undefined : { no: i + 1, prev: oniEvents[i - 1], next: oniEvents[i + 1] },
+        },
+      };
+    });
+  }));
+  return pages.flat();
 }
 
 const { article, parent, oni } = Astro.props;
-const { Content } = await render(article);
+const locale = i18n(Astro.url.pathname);
+const { lang, t, path, date } = locale;
+const { Content, untranslated } = await renderIn(lang, article);
 // 隠れ鬼の回なら参加者 (Minecraft ユーザー DB の「隠れ鬼 参加」から)
 const participants = oni ? participantsOf(article, await getCollection("minecraftUsers")) : [];
 const { data } = article;
 const replay = replayNumber(article);
 /** X の投稿へのリンクカードがあるか (あるページだけで埋め込みのスクリプトを読む) */
 const hasXPost = /class="link-card" href="https:\/\/(x|twitter)\.com\/\w+\/status\/\d+/.test(article.body ?? "");
-const kindLabel = { article: "記事", webapp: "Webアプリ", subpage: "ページ" }[data.kind];
-const oniLabel = oni && oniLabelOf(oni.no);
+const kindLabel = {
+  article: t("記事", "Article", "Artikolo"),
+  webapp: t("Webアプリ", "Web app", "Retaplikaĵo"),
+  subpage: t("ページ", "Page", "Paĝo"),
+}[data.kind];
+const oniLabel = oni && oniLabelOf(oni.no, locale);
 const description = oni
-  ? kakureOniDescription(article, { no: oni.no, participants: participants.length, hasReplay: replay !== undefined })
-  : articleDescription(article);
+  ? kakureOniDescription(article, { no: oni.no, participants: participants.length, hasReplay: replay !== undefined }, locale)
+  : articleDescription(article, locale);
 ---
 
-<BaseLayout title={oniLabel ? `${data.title} | ${oniLabel}` : data.title} description={description} image={thumbnailOf(article)}>
+<BaseLayout title={oniLabel ? `${data.title} | ${oniLabel}` : data.title} description={description} image={thumbnailOf(article)} untranslated={untranslated}>
   {data.cover && <div class="article-cover"><ResponsiveImg src={data.cover} sizes="100vw" fetchpriority="high" /></div>}
   <main class="container page-main">
     <article class="article">
       <header class="article-header">
         {
           parent && (
-            <a class="article-parent" href={entryPath(parent)}>
+            <a class="article-parent" href={path(entryPath(parent))}>
               ← {parent.data.icon} {parent.data.title}
             </a>
           )
@@ -68,31 +80,31 @@ const description = oni
         {!oni && (
           <div class="article-meta">
             <span class="article-kind">{kindLabel}</span>
-            {data.tags.map((tag) => <a class="article-tag" href={tagPath(tag)}>{tag}</a>)}
-            <time datetime={data.createdAt.toISOString()}>作成 {formatDate(data.createdAt)}</time>
-            <time datetime={data.updatedAt.toISOString()}>更新 {formatDate(data.updatedAt)}</time>
+            {data.tags.map((tag) => <a class="article-tag" href={path(tagPath(tag))}>{nameIn(lang, tag)}</a>)}
+            <time datetime={data.createdAt.toISOString()}>{t("作成", "Created", "Kreita:")} {date(data.createdAt)}</time>
+            <time datetime={data.updatedAt.toISOString()}>{t("更新", "Updated", "Ĝisdatigita:")} {date(data.updatedAt)}</time>
           </div>
         )}
         {
           data.url && (
             <a href={data.url} target="_blank" rel="noopener noreferrer" class:list={["btn", isDeadLink(data.url) ? ["btn-secondary", DEAD_LINK_CLASS] : "btn-primary"]}>
-              アプリを開く
+              {t("アプリを開く", "Open the app", "Malfermi la aplikaĵon")}
             </a>
           )
         }
-        {replay && <a href={replayPath(replay)} class="btn btn-primary">▶ 3Dリプレイを見る</a>}
+        {replay && <a href={path(replayPath(replay))} class="btn btn-primary">▶ {t("3Dリプレイを見る", "Watch the 3D replay", "Spekti la 3D-reludon")}</a>}
       </header>
 
       {
         participants.length > 0 && (
           <section class="participants" aria-labelledby="participants-title">
-            <h2 id="participants-title">参加者 <span>{participants.length}人</span></h2>
+            <h2 id="participants-title">{t("参加者", "Players", "Ludantoj")} <span>{participants.length}{t("人", "", "")}</span></h2>
             <PlayerHeads users={participants} variant="chips" />
           </section>
         )
       }
 
-      <div class="prose">
+      <div class="prose" lang={untranslated ? "ja" : undefined}>
         <Content />
       </div>
       {hasXPost && <XPosts />}
@@ -102,9 +114,9 @@ const description = oni
       <LikeButton id={article.id} />
 
       {oni && (
-        <nav class="pager" aria-label="前後の回">
-          {oni.prev ? <a href={entryPath(oni.prev)} rel="prev"><span>← #{oni.no - 1}</span>{oni.prev.data.title}</a> : <span></span>}
-          {oni.next ? <a href={entryPath(oni.next)} rel="next"><span>#{oni.no + 1} →</span>{oni.next.data.title}</a> : <span></span>}
+        <nav class="pager" aria-label={t("前後の回", "Previous and next games", "Antaŭa kaj sekva ludoj")}>
+          {oni.prev ? <a href={path(entryPath(oni.prev))} rel="prev"><span>← #{oni.no - 1}</span>{oni.prev.data.title}</a> : <span></span>}
+          {oni.next ? <a href={path(entryPath(oni.next))} rel="next"><span>#{oni.no + 1} →</span>{oni.next.data.title}</a> : <span></span>}
         </nav>
       )}
     </article>

@@ -1,6 +1,8 @@
 // 場所の一覧の「地図」表示。サーバーの地図の画像の上に、場所の印を並べる。地図を開いたときだけ読み込む
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { chijoeCount, oniCount } from "../i18n/counts.ts";
+import { i18n } from "../i18n/lang.ts";
 import { MAP_ORIGIN, serverMapUrl } from "./server-map.ts";
 
 export interface PlacePoint {
@@ -15,6 +17,9 @@ export interface PlacePoint {
   zoom: number;
 }
 
+const locale = i18n(location.pathname);
+const { t } = locale;
+
 /** 地図の画像は拡大率 3 で 1 ブロックが 1 ピクセル。そのとき座標がそのままピクセルになるように 8 で割る */
 const toLatLng = (x: number, z: number) => L.latLng(-z / 8, x / 8);
 
@@ -25,7 +30,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text 
   return e;
 };
 
-const counts = (p: PlacePoint) => [p.oni > 0 && `隠れ鬼 ${p.oni}回`, p.chijoe > 0 && `地上絵 ${p.chijoe}点`].filter(Boolean).join("・");
+const counts = (p: PlacePoint) => [p.oni > 0 && oniCount(locale, p.oni), p.chijoe > 0 && chijoeCount(locale, p.chijoe)].filter(Boolean).join(t("・", ", ", ", "));
 
 const popupOf = (p: PlacePoint) => {
   const root = el("div", "mc-popup");
@@ -38,10 +43,10 @@ const popupOf = (p: PlacePoint) => {
     main.append(img);
   }
   main.append(el("strong", "", p.name));
-  const map = el("a", "mc-popup-map", "🗺️ サーバーの地図で開く");
+  const map = el("a", "mc-popup-map", `🗺️ ${t("サーバーの地図で開く", "Open on the server map", "Malfermi sur la servila mapo")}`);
   map.href = serverMapUrl(p);
   root.append(main);
-  root.append(el("span", "", [counts(p), `座標 ${p.x}, ${p.z}`].filter(Boolean).join(" / ")));
+  root.append(el("span", "", [counts(p), `${t("座標", "Coordinates", "Koordinatoj")} ${p.x}, ${p.z}`].filter(Boolean).join(" / ")));
   root.append(map);
   return root;
 };
@@ -55,7 +60,7 @@ export const createPlacesMap = (container: HTMLElement, points: PlacePoint[]) =>
     maxNativeZoom: 3,
     minZoom: -3,
     maxZoom: 5,
-    attribution: `<a href="${MAP_ORIGIN}">もりのパーティ! の地図</a>`,
+    attribution: `<a href="${MAP_ORIGIN}">${t("もりのパーティ! の地図", "Morino Party! map", "Mapo de Morino Party!")}</a>`,
   }).addTo(map);
   const bounds = L.latLngBounds(points.map((p) => toLatLng(p.x, p.z)));
   // 小さい画面で全体を入れると印がほとんど点になるので、最初は -2 までにして、引けば全体が見えるようにする

@@ -1,5 +1,7 @@
 ---
 // YouTube の動画。プレイヤーは重いので、はじめはサムネイルだけを出し、押したときに読み込んで再生する
+import { i18n } from "../i18n/lang.ts";
+
 interface Props {
   /** 動画の ID */
   id: string;
@@ -7,9 +9,10 @@ interface Props {
 }
 
 const { id, title } = Astro.props;
+const { t } = i18n(Astro.url.pathname);
 ---
 
-<a class="youtube-player" href={`https://www.youtube.com/watch?v=${id}`} data-youtube-player={id} data-title={title} aria-label={`動画を再生: ${title}`}>
+<a class="youtube-player" href={`https://www.youtube.com/watch?v=${id}`} data-youtube-player={id} data-title={title} aria-label={`${t("動画を再生", "Play video", "Ludi la filmeton")}: ${title}`}>
   {/* sddefault はどの動画にもある。上下の黒い帯は、16:9 の枠で切って隠す */}
   <img src={`https://i.ytimg.com/vi/${id}/sddefault.jpg`} alt="" width="640" height="480" decoding="async" />
   <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true">

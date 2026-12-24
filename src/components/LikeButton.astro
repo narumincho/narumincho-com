@@ -1,22 +1,29 @@
 ---
 // 何回でも押せるいいねボタン。数は Worker の /api/likes/<id> (Cloudflare D1) に保存する
+import { i18n } from "../i18n/lang.ts";
+
 interface Props {
   /** 記事のページ ID */
   id: string;
 }
 
 const { id } = Astro.props;
+const { t } = i18n(Astro.url.pathname);
+const hint = t("何回でも押せます", "Press as many times as you like", "Premu kiom ajn da fojoj");
 ---
 
 <div class="like" data-like={id}>
-  <button type="button" class="like-button" aria-label="いいね (何回でも押せます)">
+  <button type="button" class="like-button" aria-label={`${t("いいね", "Like", "Ŝati")} (${hint})`}>
     <span class="like-heart" aria-hidden="true">♥</span>
     <span class="like-count" data-like-count aria-live="polite">…</span>
   </button>
-  <span class="like-hint">何回でも押せます</span>
+  <span class="like-hint">{hint}</span>
 </div>
 
 <script>
+  import { i18n } from "../i18n/lang.ts";
+
+  const { number } = i18n(location.pathname);
   /** 連打をまとめて送るまでの待ち時間 */
   const SEND_DELAY = 800;
   /** Worker が 1 回で受け付ける上限 */
@@ -36,7 +43,7 @@ const { id } = Astro.props;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const render = () => {
-      countEl.textContent = serverCount === undefined ? (pending + sending > 0 ? `+${pending + sending}` : "…") : (serverCount + pending + sending).toLocaleString("ja-JP");
+      countEl.textContent = serverCount === undefined ? (pending + sending > 0 ? `+${pending + sending}` : "…") : number(serverCount + pending + sending);
     };
 
     const send = async () => {

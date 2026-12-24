@@ -1,0 +1,153 @@
+---
+// 同じページの、ほかの言語への切り替え。
+// menu: 上のバーに置く、押すと開く小さいメニュー / inline: トップページの一番上に、言語の名前を並べて出す
+import { i18n, LANG_NAMES, LANGS, switchLang } from "../i18n/lang.ts";
+
+interface Props {
+  variant: "menu" | "inline";
+}
+
+const { variant } = Astro.props;
+const { lang } = i18n(Astro.url.pathname);
+const links = LANGS.map((to) => ({ to, href: switchLang(Astro.url.pathname, to), current: to === lang }));
+---
+
+{
+  variant === "menu" ? (
+    <details class="lang-menu" data-lang-menu>
+      <summary aria-label={`言語 / Language / Lingvo: ${LANG_NAMES[lang]}`}>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.2" />
+          <ellipse cx="12" cy="12" rx="4" ry="9.2" />
+          <path d="M3.4 9h17.2M3.4 15h17.2" />
+        </svg>
+        <span aria-hidden="true">{lang.toUpperCase()}</span>
+      </summary>
+      <ul>
+        {links.map(({ to, href, current }) => (
+          <li><a href={href} hreflang={to} lang={to} aria-current={current ? "true" : undefined} data-lang-link>{LANG_NAMES[to]}</a></li>
+        ))}
+      </ul>
+    </details>
+  ) : (
+    <ul class="lang-inline" aria-label="言語 / Language / Lingvo">
+      {links.map(({ to, href, current }) => (
+        <li><a href={href} hreflang={to} lang={to} aria-current={current ? "true" : undefined} data-lang-link>{LANG_NAMES[to]}</a></li>
+      ))}
+    </ul>
+  )
+}
+
+<script>
+  // 開いているタブや絞り込みは URL の ? の後ろに入っているので、言語を変えても引き継ぐ
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-lang-link]")) {
+    link.addEventListener("click", () => {
+      link.search = location.search;
+    });
+  }
+  // 外を押すか Esc で閉じる
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>("[data-lang-menu]")) {
+    document.addEventListener("pointerdown", (event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+    menu.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      menu.querySelector("summary")!.focus();
+    });
+  }
+</script>
+
+<style>
+  .lang-menu {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .lang-menu summary {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .lang-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .lang-menu summary:hover,
+  .lang-menu[open] summary {
+    background: #ffffff0f;
+    color: var(--text-primary);
+  }
+
+  .lang-menu ul {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    min-width: 132px;
+    padding: 5px;
+    border: 1px solid #ffffff24;
+    border-radius: var(--radius-sm);
+    background: #161e31;
+    box-shadow: var(--shadow-md);
+    list-style: none;
+  }
+
+  .lang-menu li a {
+    display: block;
+    padding: 6px 11px;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+  }
+
+  .lang-menu li a:hover {
+    background: #ffffff0f;
+    color: var(--text-primary);
+  }
+
+  .lang-menu li a[aria-current] {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .lang-inline {
+    display: flex;
+    gap: 14px;
+    margin-left: auto;
+    list-style: none;
+    font-size: 0.78rem;
+  }
+
+  .lang-inline a {
+    color: var(--text-muted);
+  }
+
+  .lang-inline a:hover {
+    color: var(--text-primary);
+  }
+
+  .lang-inline a[aria-current] {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  /* スマホではメニューの場所を空けるため、印だけにする */
+  @media (max-width: 639px) {
+    .lang-menu:lang(ja) summary {
+      padding-inline: 6px;
+    }
+
+    .lang-menu:lang(ja) summary span {
+      display: none;
+    }
+  }
+</style>

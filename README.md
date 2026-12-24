@@ -25,6 +25,7 @@ npm run dead-links  # 記事の外部リンクを調べ、リンク切れを src
 npm run minecraft-skins  # Minecraft のユーザーのスキンを Mojang から取得し、顔と全身の画像を作り直す (ユーザーを足したら実行)
 npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取り出し、うまさランキングの元の src/data/kakure-oni-games.json を作り直す (回を足したら、リプレイを作ったあとに実行)
 npm run auto-camera  # 3D リプレイのデータから、自動カメラのカット割りと、曲や効果音を鳴らす時刻を作り直す (回を足したら、リプレイを作ったあとに npm run auto-camera -- <回> を実行。省くと全部で 2 分ほど)
+npm run translations  # 英語とエスペラント語の訳に、足りないものや、元の記事と形が合わないものがないかを調べる (記事を足したり直したりしたら実行)
 ```
 
 ## コンテンツ
@@ -48,6 +49,16 @@ npm run auto-camera  # 3D リプレイのデータから、自動カメラのカ
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)。`og-top.jpg` はトップページをシェアしたときの画像 (1200×630)
 - `src/data/siteData.ts`: サイト名・アカウントのリンク・トップの注目アイテム・OSS へのコントリビュート
+
+## 英語とエスペラント語
+
+日本語が元で、`public/archive/` のほかのすべてのページに、英語 (`/en/…`) とエスペラント語 (`/eo/…`) の訳がある。`/en` や `/eo` の後ろは日本語のページと同じ (タグの名前も URL では日本語のまま)。訳は Claude Opus 5.6 によるもので、訳したページには、そのことと元のページへのリンクを `src/components/TranslationNote.astro` が載せる。別のモデルで訳し直したら、`src/i18n/lang.ts` の `TRANSLATOR` を変える
+
+- `src/pages/[...lang]/`: 3 つの言語で共通のページ。`src/pages/[...slug].astro` (記事) だけは、`slug` の先頭に言語を付けている
+- `src/i18n/lang.ts`: `i18n(Astro.url.pathname)` (ブラウザでは `location.pathname`) が、そのページの言語の関数を返す。文は `t("日本語", "English", "Esperanto")` のように 3 つ並べて書き、リンクは日本語のページのパスを `path()` に通す。日付と数は `date()` `shortDate()` `number()` `decimal()` `count()`
+- `src/i18n/names.json`: 場所・タグ・動画の題など、`src/data/` や frontmatter にある日本語の名前の訳。元のデータは日本語のままにして、表示するときに `nameIn()` で訳す
+- `src/content/translations/<言語>/<articles か chijoe>/<元のファイル名>.md`: 記事と地上絵の訳。題・説明文・本文だけを書き、ほかは元の記事から取る。本文の中のサイト内のリンクは `/en/…` `/eo/…` にする。訳がまだ無い記事は、日本語の本文に「まだ訳していない」と添えて出す
+- `src/replay/words.ts` と `src/replay/items.ts`: 3D リプレイだけで使う、自動カメラの説明とアイテムの名前の訳。`scripts/replay/director.ts` の説明の書き方を変えたら、`words.ts` の `CAPTIONS` も直す。チャットは当時のまま、日本語で出す
 
 ## 隠れ鬼の 3D リプレイ
 
@@ -76,7 +87,7 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
   - `hide` と `seek` は、`score.ts` が 2 曲を入れ替える間隔 (110 秒) と同じ長さで、1 回でちょうど終わる。`last` は 60 秒ちょうど。`chase` は 3 か所の入り口 (`action.ts` の `CHASE`) から、追いかけのたびに違うところで始まる
   - 角笛は、Minecraft の「沈思」(Ponder) と「歌声」(Sing) を手元で測って、高さ・長さ・音色を合わせたもの。本物の音のファイルは、[Minecraft の利用ガイドライン](https://www.minecraft.net/en-us/usage-guidelines)がゲームのファイルを配り直すことを認めていないので使わない。録画に吹いた角笛が残っていれば、その種類を鳴らす
 - どの時刻にどの曲を流すかは `scripts/replay/score.ts`。角笛は、録画に残っていればその時刻、無ければゲームの開始と終了に鳴らす。発見の音は、5 秒以上見えていなかった人を鬼が画面のまんなかで見て、そのまま近づくかタッチしたときに鳴らす (視線と動きからの推測)。再生は `src/replay/sound.ts`
-- 曲と効果音だけを聴くページは `/kakure-oni/music/` (`src/pages/kakure-oni/music.astro`、動きは `src/replay/music/jukebox.ts`)。曲の題・長さ・小節の数・区切りの名前は `src/replay/music/list.ts` にあり、楽譜もここの長さで作る
+- 曲と効果音だけを聴くページは `/kakure-oni/music/` (`src/pages/[...lang]/kakure-oni/music.astro`、動きは `src/replay/music/jukebox.ts`)。曲の題・長さ・小節の数・区切りの名前は `src/replay/music/list.ts` にあり、楽譜もここの長さで作る
 - 「見せ場」のボタンと再生位置の上の印は、鬼がタッチした時刻 (`src/replay/changes.ts`) と、`camera.bin` に入っている発見の時刻。続いているものは 1 つにまとめる
 - 第38回 (闘技場) は隠れ鬼ではなく、3 人対 3 人で、相手の陣地の穴に飛び込んで得点を争う試合。会場のライトが点いた時刻から試合の時間と得点を、革の上着の色からチームを、ライトが点く直前に穴へ落ちた人から得点した人を、`scripts/replay/arena.mjs` が読み取って `data.bin` の `versus` に入れる。画面の上の得点と結果の一覧は `src/replay/scoreboard.ts`。勝ちが決まったあとに点いたライトは、薄く出して得点には数えない
 - 右下の時間と賞金の表示は `src/replay/board.ts`、額の数え方は `src/replay/prize.ts`。1 秒逃げるごとに 1 増え、違う決まりの回 (第2・16・17回など) は `RULES` に書く。終わりの額は、必ず記録の賞金と同じになる。賞金がない回は、逃げていた秒数を出す

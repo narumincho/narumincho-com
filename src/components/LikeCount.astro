@@ -12,15 +12,19 @@ const { id } = Astro.props;
 <span class="like-total" role="img" data-like-total={id} hidden></span>
 
 <script>
+  import { i18n } from "../i18n/lang.ts";
+
+  const { t, number } = i18n(location.pathname);
+
   const update = async () => {
     const response = await fetch("/api/likes/").catch(() => undefined);
     if (!response?.ok) return;
     const counts = (await response.json()) as Record<string, number>;
     for (const el of document.querySelectorAll<HTMLElement>("[data-like-total]")) {
-      const count = (counts[el.dataset.likeTotal!] ?? 0).toLocaleString("ja-JP");
-      el.textContent = `♥ ${count}`;
-      el.ariaLabel = `いいね ${count}`;
-      el.hidden = count === "0";
+      const count = counts[el.dataset.likeTotal!] ?? 0;
+      el.textContent = `♥ ${number(count)}`;
+      el.ariaLabel = `${t("いいね", "Likes:", "Ŝatoj:")} ${number(count)}`;
+      el.hidden = count === 0;
     }
   };
 

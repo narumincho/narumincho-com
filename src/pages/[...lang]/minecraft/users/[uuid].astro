@@ -1,0 +1,165 @@
+---
+// Minecraft のユーザー 1 人のページ。URL は Minecraft の UUID
+import { getCollection } from "astro:content";
+import GiantLabyrinthChallenges from "../../../../components/GiantLabyrinthChallenges.astro";
+import ResponsiveImg from "../../../../components/ResponsiveImg.astro";
+import { i18n, LANG_PARAMS } from "../../../../i18n/lang.ts";
+import { nameIn } from "../../../../i18n/names.ts";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import {
+  chijoePath,
+  entryPath,
+  KAKURE_ONI_ID,
+  minecraftBody,
+  minecraftUserPath,
+  newestFirst,
+  thumbnailOf,
+  type MinecraftUser,
+} from "../../../../lib/entries.ts";
+import { getArticles, getChijoe } from "../../../../lib/translations.ts";
+import "../../../../styles/article.css";
+import "../../../../styles/kakure-oni.css";
+
+export async function getStaticPaths() {
+  const users = await getCollection("minecraftUsers");
+  return LANG_PARAMS.flatMap((lang) => users.map((user) => ({ params: { lang, uuid: user.data.uuid }, props: { user } })));
+}
+
+interface Props {
+  user: MinecraftUser;
+}
+
+const { user } = Astro.props;
+const { data } = user;
+const { lang, t, path, shortDate } = i18n(Astro.url.pathname);
+const listTitle = t("Minecraft ユーザー", "Minecraft Players", "Minecraft-ludantoj");
+const onNameMc = (name?: string) => name
+  ? t(`${name} を NameMC で見る`, `See ${name} on NameMC`, `Vidi ${name} ĉe NameMC`)
+  : t("NameMC で見る", "See on NameMC", "Vidi ĉe NameMC");
+const articles = await getArticles(lang);
+const events = articles
+  .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
+  .sort(newestFirst);
+const eventNo = new Map(events.map((e, i) => [e.id, events.length - i]));
+const joined = events.filter((e) => data.kakureOni.includes(e.id));
+const works = (await getChijoe(lang))
+  .filter((w) => w.data.creators.includes(data.uuid))
+  .sort((a, b) => b.data.no - a.data.no);
+const userPath = minecraftUserPath(data.uuid);
+const labyrinthChallenges = (await getCollection("giantLabyrinthChallenges")).filter((c) => c.data.players.includes(data.uuid));
+/** 本文でこのユーザーに触れている記事 (隠れ鬼の各回は上に別で出す) */
+const mentioned = articles
+  .filter((a) => a.data.parent !== KAKURE_ONI_ID && a.body?.includes(userPath))
+  .sort(newestFirst);
+---
+
+<BaseLayout
+  title={`${data.name} | ${listTitle}`}
+  description={t(
+    `Minecraft のユーザー ${data.name} の、隠れ鬼の参加記録や地上絵`,
+    `Hide-and-tag games and map art of the Minecraft player ${data.name}`,
+    `Kaŝkaptoludoj kaj mapbildoj de la Minecraft-ludanto ${data.name}`,
+  )}
+>
+  <main class="page-main ko theme-minecraft">
+    <header class="ko-hero">
+      <div class="container mc-user-head">
+        <img class="mc-user-skin" src={minecraftBody(data.uuid)} alt={t(`${data.name} のスキン`, `Skin of ${data.name}`, `Haŭto de ${data.name}`)} width="240" height="576" />
+        <div>
+          <a class="ko-eyebrow" href={path("/minecraft/users/")}>{listTitle}</a>
+          <h1 class="ko-title mc-user-name">{data.name}</h1>
+          {data.note.length > 0 && <p class="ko-lead">{data.note.map((note) => nameIn(lang, note)).join(" / ")}</p>}
+          <dl class="mc-user-ids">
+            <dt>UUID</dt>
+            <dd><code>{data.uuid}</code></dd>
+            <dd><a href={`https://namemc.com/profile/${data.uuid}`} target="_blank" rel="noopener noreferrer">{onNameMc()} ↗</a></dd>
+          </dl>
+          {data.formerAccounts.map((former) => (
+            <div class="mc-user-former">
+              <p>{former.alt ? t("別アカウント", "Another account:", "Alia konto:") : t("旧アカウント", "Former account:", "Antaŭa konto:")} <b>{former.name}</b></p>
+              <dl class="mc-user-ids">
+                <dt>UUID</dt>
+                <dd><code>{former.uuid}</code></dd>
+                <dd><a href={`https://namemc.com/profile/${former.uuid}`} target="_blank" rel="noopener noreferrer">{onNameMc(former.name)} ↗</a></dd>
+              </dl>
+            </div>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <div class="container ko-body">
+      {
+        joined.length > 0 && (
+          <section aria-labelledby="joined-title">
+            <div class="ko-list-head">
+              <h2 id="joined-title">{t("参加した隠れ鬼", "Hide-and-tag games joined", "Partoprenitaj kaŝkaptoludoj")} <span>{joined.length}{t("回", "", "")}</span></h2>
+            </div>
+            <ol class="ko-grid ko-grid-dense">
+              {joined.map((e) => {
+                const src = thumbnailOf(e);
+                return (
+                  <li class="ko-card">
+                    <a href={path(entryPath(e))} class="ko-card-link">
+                      <div class="ko-card-media">
+                        {src ? <ResponsiveImg src={src} sizes="(min-width: 900px) 260px, 50vw" loading="lazy" /> : <div class="ko-card-noimg" aria-hidden="true">🏃</div>}
+                        <span class="ko-card-no">#{eventNo.get(e.id)}</span>
+                      </div>
+                      <div class="ko-card-body">
+                        <time datetime={e.data.eventDate!.toISOString()}>{shortDate(e.data.eventDate!)}</time>
+                        <h3>{e.data.title}</h3>
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        works.length > 0 && (
+          <section aria-labelledby="works-title">
+            <div class="ko-list-head">
+              <h2 id="works-title">{t("作った・売っていた地上絵", "Map art made or sold", "Faritaj aŭ venditaj mapbildoj")} <span>{works.length}{t("点", "", "")}</span></h2>
+            </div>
+            <ol class="ko-grid ko-grid-arts">
+              {works.map((w) => (
+                <li class="ko-card">
+                  <a href={path(chijoePath(w.data.no))} class="ko-card-link">
+                    <div class="ko-card-media ko-card-media-square">
+                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, 33vw" loading="lazy" />}
+                    </div>
+                    <div class="ko-card-body">
+                      <h3>{w.data.title}</h3>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
+      <GiantLabyrinthChallenges playerUuid={data.uuid} />
+
+      {
+        mentioned.length > 0 && (
+          <section aria-labelledby="mentioned-title">
+            <div class="ko-list-head">
+              <h2 id="mentioned-title">{t("登場する記事", "Articles mentioning this player", "Artikoloj menciantaj ĉi tiun ludanton")}</h2>
+            </div>
+            <ul class="mc-mentions">
+              {mentioned.map((a) => (
+                <li><a href={path(entryPath(a))}>{a.data.icon} {a.data.title}</a></li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {joined.length === 0 && works.length === 0 && labyrinthChallenges.length === 0 && mentioned.length === 0 && <p class="ko-empty">{t("このユーザーの記録はまだありません。", "There are no records of this player yet.", "Ankoraŭ ne estas raportoj pri ĉi tiu ludanto.")}</p>}
+    </div>
+  </main>
+</BaseLayout>

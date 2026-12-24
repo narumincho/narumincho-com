@@ -1,5 +1,7 @@
 // 当日の動画 (YouTube) をリプレイと同じ時刻で流す。
 // 流れているあいだは動画の時刻にリプレイを合わせるので、動画の中のボタンで止めたり飛ばしたりしても、リプレイがついていく
+import { t as say } from "./words.ts";
+
 const TPS = 20;
 /** YouTube で選べるいちばん速い再生速度。これより速いときは、止めたまま少しずつ進める */
 const MAX_RATE = 2;
@@ -53,7 +55,7 @@ const loadApi = () =>
     script.src = "https://www.youtube.com/iframe_api";
     script.onerror = () => {
       script.remove();
-      reject(new Error("YouTube に接続できませんでした"));
+      reject(new Error(say("YouTube に接続できませんでした", "Could not connect to YouTube", "Ne eblis konektiĝi al YouTube")));
     };
     document.head.append(script);
   });
@@ -104,7 +106,7 @@ export const createFilm = async (container: HTMLElement, videoId: string, start:
         onStateChange: ({ data }) => onChange(data),
         // 再生できない動画でも先に onReady が来るので、そのあとは onFail で知らせる
         onError: ({ data }) => {
-          const error = new Error(`YouTube の動画を再生できませんでした (${data})`);
+          const error = new Error(`${say("YouTube の動画を再生できませんでした", "Could not play the YouTube video", "Ne eblis ludi la YouTube-filmeton")} (${data})`);
           reject(error);
           onFail(error);
         },

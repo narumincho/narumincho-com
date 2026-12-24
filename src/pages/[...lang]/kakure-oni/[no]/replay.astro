@@ -1,0 +1,255 @@
+---
+// 隠れ鬼の録画 (Flashback) を 3D で再生するページ。データは scripts/replay/ で public/replay/<回>/ に作る
+import { getCollection } from "astro:content";
+import ReplayHelp from "../../../../components/ReplayHelp.astro";
+import TranslationNote from "../../../../components/TranslationNote.astro";
+import { i18n, LANG_PARAMS } from "../../../../i18n/lang.ts";
+import { nameIn } from "../../../../i18n/names.ts";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { entryPath, KAKURE_ONI_ID, minecraftPlacePath, minecraftUserPath, placeByName, thumbnailOf } from "../../../../lib/entries.ts";
+import { hasAutoCamera, isVersus, oniLabelOf, REPLAY_VIDEOS, replayInfo, replayNumber, replayPath } from "../../../../lib/replays.ts";
+import { getArticles } from "../../../../lib/translations.ts";
+import "../../../../styles/replay.css";
+
+export async function getStaticPaths() {
+  const pages = await Promise.all(LANG_PARAMS.map(async (lang) => {
+    const events = (await getArticles(lang ?? "ja"))
+      .filter((e) => e.data.parent === KAKURE_ONI_ID)
+      .flatMap((event) => {
+        const no = replayNumber(event);
+        return no === undefined ? [] : [{ no, event }];
+      })
+      .sort((a, b) => a.no - b.no);
+    return events.map(({ no, event }, i) => ({
+      params: { lang, no: String(no) },
+      props: { no, event, previous: events[i - 1]?.no, next: events[i + 1]?.no },
+    }));
+  }));
+  return pages.flat();
+}
+
+const { no, event, previous, next } = Astro.props;
+const locale = i18n(Astro.url.pathname);
+const { lang, t, path, shortDate } = locale;
+/** 題は開催詳細のページと同じ */
+const oniLabel = oniLabelOf(no, locale);
+const eventPlace = event.data.eventPlace;
+const place = eventPlace && nameIn(lang, eventPlace);
+const placeHref = eventPlace && path(minecraftPlacePath(placeByName(await getCollection("minecraftPlaces"), eventPlace).data.slug));
+const { flashback } = event.data;
+const video = REPLAY_VIDEOS[no];
+const auto = hasAutoCamera(no);
+const versus = isVersus(no);
+const { accounts, words } = replayInfo(no);
+const users = await getCollection("minecraftUsers");
+/** 参加者の名前 → その人のページ */
+const pages: Record<string, string> = {};
+for (const [name, account] of accounts) {
+  const user = users.find(({ data }) => data.uuid === account || data.formerAccounts.some((a) => a.uuid === account));
+  if (user) pages[name] = path(minecraftUserPath(user.data.uuid));
+}
+/** 録画のデータにある日本語の説明とゲームの名前 → このページの言語 */
+const wordsHere = lang === "ja" ? {} : Object.fromEntries(words.map((word) => [word, nameIn(lang, word)]));
+/** 表の色の意味 */
+const kinds = {
+  oni: t("鬼", "Seeker", "Ĉasanto"),
+  touch: t("タッチされていた", "Tagged", "Tuŝita"),
+  green: t("鬼 (賞金は加算)", "Seeker (prize still grows)", "Ĉasanto (la premio kreskas)"),
+  exit: t("参加していない", "Not taking part", "Ne partoprenas"),
+  task: t("タスク", "Task", "Tasko"),
+  red: t("赤チーム", "Red Team", "Ruĝa teamo"),
+  blue: t("青チーム", "Blue Team", "Blua teamo"),
+};
+const firstPerson = t("1人称にする", "First person", "Unua persono");
+---
+
+<BaseLayout
+  title={`${event.data.title} | ${oniLabel}`}
+  description={t(
+    `マイクラ 隠れ鬼 第${no}回${place ? ` (${place})` : ""} の録画を、ブラウザの中で 3D で再生します。参加者それぞれの目線でも見られます。`,
+    `Plays the recording of Minecraft Hide-and-Tag #${no}${place ? ` (${place})` : ""} in 3D in your browser. You can also watch from the view of each player.`,
+    `Ludas la registraĵon de la Minecraft-kaŝkaptoludo #${no}${place ? ` (${place})` : ""} en 3D en via retumilo. Vi povas rigardi ankaŭ el la vidpunkto de ĉiu ludanto.`,
+  )}
+  image={thumbnailOf(event)}
+  noteInPage
+>
+  <main class="rp" data-replay={no} data-base="/replay/">
+    <header class="rp-head">
+      <a href={path(entryPath(event))}>← {t("開催の詳細", "About this game", "Pri ĉi tiu ludo")}</a>
+      <h1><span>{oniLabel}</span> {event.data.title}</h1>
+      <p>
+        {place && <a href={placeHref}>📍 {place}</a>}
+        {event.data.eventDate && <time datetime={event.data.eventDate.toISOString()}>{shortDate(event.data.eventDate)}</time>}
+      </p>
+      <nav aria-label={t("ほかの回", "Other games", "Aliaj ludoj")}>
+        {previous && <a href={path(replayPath(previous))}>‹ #{previous}</a>}
+        {next && <a href={path(replayPath(next))}>#{next} ›</a>}
+      </nav>
+    </header>
+
+    <div class="rp-app">
+      <div class="rp-screen" data-r="screen">
+      <div class="rp-stage" data-r="stage">
+        <canvas data-r="canvas" aria-label={t("リプレイの 3D 表示", "3D view of the replay", "3D-vido de la reludo")}></canvas>
+        <div class="rp-hud">
+          <span class="rp-tag" data-r="who">{t("全体", "Overview", "Superrigardo")}</span>
+          <span class="rp-tag" data-r="hat" hidden></span>
+        </div>
+        <div class="rp-board" data-r="board" aria-hidden="true" hidden>
+          <div class="rp-others"></div>
+          <div class="rp-oval">
+            <svg viewBox="-2 -1 61 20"><path /><path /></svg>
+            <div class="rp-main"></div>
+          </div>
+        </div>
+        <div class="rp-versus" data-r="versus" aria-hidden="true" hidden></div>
+        <div class="rp-news" data-r="news" role="status" hidden></div>
+        <button type="button" class="rp-full" data-r="fullscreen" aria-label={t("全画面", "Full screen", "Tuta ekrano")}>⛶</button>
+        <div class="rp-pad">
+          <div class="rp-stick" data-r="stick" role="application" aria-label={t("自由カメラの移動", "Move the free camera", "Movi la liberan kameraon")}><i></i></div>
+          <div class="rp-updown">
+            <button type="button" data-r="up" aria-label={t("上昇", "Up", "Supren")}>▲</button>
+            <button type="button" data-r="down" aria-label={t("下降", "Down", "Malsupren")}>▼</button>
+          </div>
+        </div>
+        <div class="rp-message" data-r="message" role="status">{t("読み込んでいます…", "Loading…", "Ŝargante…")}</div>
+      </div>
+      <div class="rp-controls" data-r="controls">
+        <div class="rp-reel" data-r="reel" title={t("カットを押すと、その始まりへ移ります", "Press a cut to jump to its start", "Premu scenon por salti al ĝia komenco")} aria-hidden="true" hidden><div data-r="reel-view"><div></div></div></div>
+        <div class="rp-track">
+          <div class="rp-marks" data-r="marks" aria-hidden="true"></div>
+          <input data-r="seek" type="range" min="0" max="1" step="1" value="0" aria-label={t("再生位置", "Playback position", "Loko en la reludo")} />
+        </div>
+        <div class="rp-bar">
+          <button type="button" class="rp-play" data-r="play" title={t("再生と停止 (K)", "Play and pause (K)", "Ludi kaj paŭzi (K)")} aria-keyshortcuts="K">▶ {t("再生", "Play", "Ludi")}</button>
+          <span class="rp-clock"><b data-r="now">0:00</b> / <span data-r="total">0:00</span></span>
+          <span class="rp-group">
+            <button type="button" data-r="back" title={t("10 秒戻る (J)", "Back 10 seconds (J)", "Reen 10 sekundojn (J)")} aria-keyshortcuts="J">−10{t("秒", " s", " s")}</button>
+            <button type="button" data-r="forward" title={t("10 秒進む (L)", "Forward 10 seconds (L)", "Antaŭen 10 sekundojn (L)")} aria-keyshortcuts="L">+10{t("秒", " s", " s")}</button>
+          </span>
+          <span class="rp-group">
+            <button type="button" data-r="previous-scene" title={t("前のタッチや発見の、少し前へ戻る", "Back to just before the previous tag or spotting", "Reen al iom antaŭ la antaŭa tuŝo aŭ trovo")}>‹ {t("見せ場", "Highlight", "Elstaraĵo")}</button>
+            <button type="button" data-r="next-scene" title={t("次のタッチや発見の、少し前へ進む", "Forward to just before the next tag or spotting", "Antaŭen al iom antaŭ la sekva tuŝo aŭ trovo")}>{t("見せ場", "Highlight", "Elstaraĵo")} ›</button>
+          </span>
+          <span class="rp-jumps" data-r="jumps"></span>
+          <span class="rp-group rp-end">
+            <label>
+              <span class="rp-hidden">{t("再生速度", "Speed", "Rapido")}</span>
+              <select data-r="speed">
+                {[0.5, 1, 2, 4, 8, 16].map((s) => <option value={s} selected={s === 1}>{t(`${s}倍`, `${s}×`, `${String(s).replace(".", ",")}×`)}</option>)}
+              </select>
+            </label>
+            {auto && <button type="button" data-r="sound" title={t("曲と効果音を鳴らす・消す (M)", "Turn music and sound effects on or off (M)", "Ŝalti aŭ malŝalti muzikon kaj sonefektojn (M)")} aria-keyshortcuts="M" aria-label={t("音", "Sound", "Sono")} aria-pressed="true">🔊</button>}
+            {auto && <input type="range" class="rp-volume" data-r="volume" min="0" max="100" value="80" aria-label={t("音量", "Volume", "Laŭteco")} />}
+          </span>
+        </div>
+        <div class="rp-bar">
+          <span class="rp-cameras" role="group" aria-label={t("カメラ", "Camera", "Kamerao")}>
+            {auto && <button type="button" data-r="follow" title={t("見せ場に合わせて、カメラを自動で切り替える", "Switches the camera automatically to show the highlights", "Aŭtomate ŝanĝas la kameraon por montri la elstaraĵojn")} aria-pressed="false">{t("自動カメラ", "Auto camera", "Aŭtomata")}</button>}
+            {no === 1 && <button type="button" data-r="follow" title={t("当日の動画と同じところから見る", "Watch from the same position as the video of that day", "Rigardi el la sama loko kiel la filmeto de tiu tago")} aria-pressed="false">{t("動画のカメラ", "Video camera", "Filma kamerao")}</button>}
+            <button type="button" data-r="chase" title={t("いまの鬼を自動で追う", "Follows the current seeker automatically", "Aŭtomate sekvas la nunan ĉasanton")} aria-pressed="false">{t("鬼を追う", "Follow seeker", "Sekvi ĉasanton")}</button>
+            <button type="button" data-r="overview" title={t("会場の全体を上から見る (0)", "See the whole venue from above (0)", "Vidi la tutan lokon desupre (0)")} aria-pressed="true">{t("全体", "Overview", "Superrigardo")}</button>
+            <button type="button" data-r="free" title={t("好きなところへ動かす (W A S D)", "Move anywhere you like (W A S D)", "Movu ĝin kien ajn vi volas (W A S D)")} aria-pressed="false">{t("自由カメラ", "Free camera", "Libera")}</button>
+          </span>
+          <label>
+            <span class="rp-hidden">{t("だれの視点で見るか", "Whose view to watch from", "El kies vidpunkto rigardi")}</span>
+            <select data-r="watch"></select>
+          </label>
+          <button type="button" data-r="perspective" title={t("視点を切り替え (F5)", "Change the view (F5)", "Ŝanĝi la vidpunkton (F5)")} hidden>{firstPerson}</button>
+          <span class="rp-group rp-end">
+            <span class="rp-game-clock" data-r="game"></span>
+            <button type="button" data-r="glow" title={t("壁の向こうの人も枠で見えるようにする (G)", "Show outlines of players even behind walls (G)", "Montri konturojn de ludantoj eĉ malantaŭ muroj (G)")} aria-keyshortcuts="G" aria-pressed="true">{t("発光表示", "Glow", "Brilo")}</button>
+            <button type="button" data-r="share" title={t("いまの時刻とカメラで開くリンクをコピーする", "Copy a link that opens at this time with this camera", "Kopii ligilon, kiu malfermiĝas je ĉi tiu tempo kun ĉi tiu kamerao")}>🔗 {t("リンク", "Link", "Ligilo")}</button>
+          </span>
+        </div>
+      </div>
+      </div>
+
+      <aside class="rp-side">
+        {video && (
+          <div class="rp-film">
+            <div class="rp-film-video" data-r="film" data-youtube={video.youtube} data-start={video.start}></div>
+            <button type="button" data-r="load-film" hidden>{t("動画を再生できませんでした。もう一度", "The video could not be played. Try again", "Ne eblis ludi la filmeton. Reprovi")}</button>
+          </div>
+        )}
+        <h2 id="chat-title">{t("チャット", "Chat", "Babilado")}{lang !== "ja" && <small> {t("", "(as written, mostly in Japanese)", "(kiel skribite, plejparte en la japana)")}</small>}</h2>
+        <ol data-r="chat" lang="ja" aria-labelledby="chat-title"></ol>
+      </aside>
+
+      <section class="rp-table" aria-labelledby="table-title">
+        <div class="rp-table-head">
+          <h2 id="table-title">{versus ? t("試合の結果と参加者", "Match results and players", "Rezultoj kaj ludantoj") : t("参加者と鬼", "Players and seekers", "Ludantoj kaj ĉasantoj")}</h2>
+          <span class="rp-now-oni" data-r="oni"></span>
+          <ul class="rp-legend" aria-label={t("色の意味", "Meaning of the colors", "Signifo de la koloroj")}>
+            {Object.entries(kinds).map(([kind, text]) => <li data-legend={kind} hidden><i class={`rp-${kind}`}></i>{text}</li>)}
+            <li data-legend="mark-touch" hidden><i class="rp-mark-touch"></i>{t("タッチ", "Tag", "Tuŝo")}</li>
+            <li data-legend="mark-find" hidden><i class="rp-mark-find"></i>{t("発見", "Spotted", "Trovo")}</li>
+            {versus && <li><i class="rp-goal"></i>{t("得点", "Goal", "Poento")}</li>}
+            {auto && <li class="rp-watch-legend"><i class="rp-watch"></i>{t("自動カメラが注目", "In focus of the auto camera", "Montrata de la aŭtomata kamerao")}</li>}
+          </ul>
+        </div>
+        <ol class="rp-results" data-r="results" aria-label={t("試合の結果", "Match results", "Rezultoj de la matĉoj")} hidden></ol>
+        <div class="rp-scroll"><table data-r="table"></table></div>
+        <p class="rp-note" data-r="note"></p>
+      </section>
+
+      <div class="rp-more">
+        <label class="rp-clip" data-r="clip-box">
+          <span>{t("建物を切る高さ", "Cut the building at height", "Alteco de la tranĉo tra la konstruaĵo")} <b data-r="clip-value"></b></span>
+          <input data-r="clip" type="range" min="0" max="100" value="100" />
+        </label>
+        <div>
+          {flashback && (
+            <p>
+              <a class="rp-download" href={flashback.url} download>{t("Flashback の録画をダウンロード", "Download the Flashback recording", "Elŝuti la registraĵon de Flashback")} (zip, {flashback.size})</a><br />
+              {t(
+                <>マイクラの Mod <a href="https://modrinth.com/mod/flashback">Flashback</a> で再生できます</>,
+                <>You can play it with the Minecraft mod <a href="https://modrinth.com/mod/flashback">Flashback</a></>,
+                <>Ĝi estas ludebla per la Minecraft-modifo <a href="https://modrinth.com/mod/flashback">Flashback</a></>,
+              )}
+            </p>
+          )}
+          <p><span class="rp-coordinate" data-r="coordinate"></span></p>
+          <p><a data-r="map" href="https://seikatsumain.map.morino.party/">🗺️ {t("いま見ている場所をサーバーの地図で開く", "Open the place you are looking at on the server map", "Malfermi la nun rigardatan lokon sur la servila mapo")}</a></p>
+        </div>
+        <details>
+          <summary>{t("操作のしかた", "How to use", "Kiel uzi")}</summary>
+          <ReplayHelp auto={auto} versus={versus} film={video !== undefined} />
+        </details>
+        <details>
+          <summary>{t("地形を 3D ファイル (.glb) で保存", "Save the terrain as a 3D file (.glb)", "Konservi la terenon kiel 3D-dosieron (.glb)")}</summary>
+          <p>
+            {t(
+              "いまのカメラのまわりの地形を保存します。座標はゲームと同じで、いまのカメラも入ります。",
+              "Saves the terrain around the current camera. The coordinates are the same as in the game, and the current camera is included.",
+              "Konservas la terenon ĉirkaŭ la nuna kamerao. La koordinatoj estas la samaj kiel en la ludo, kaj ankaŭ la nuna kamerao estas inkluzivita.",
+            )}
+          </p>
+          <div class="rp-export">
+            <button type="button" data-export="32">{t("まわり 32 ブロック", "32 blocks around", "32 blokoj ĉirkaŭe")}</button>
+            <button type="button" data-export="64">{t("まわり 64 ブロック", "64 blocks around", "64 blokoj ĉirkaŭe")}</button>
+            <button type="button" data-export="0">{t("全体", "Everything", "Ĉio")}</button>
+          </div>
+          <p data-r="export-status" role="status"></p>
+        </details>
+      </div>
+    </div>
+
+    <script type="application/json" is:inline data-r="users" set:html={JSON.stringify(pages)} />
+    <script type="application/json" is:inline data-r="kinds" set:html={JSON.stringify(kinds)} />
+    <script type="application/json" is:inline data-r="words" set:html={JSON.stringify(wordsHere)} />
+    <p class="rp-legal">
+      {t(
+        "動きや地形は、開催者が Flashback で録画したものから作っています。録画した人から遠くて見えなかったところは再現していません。",
+        "The movements and terrain are made from what the organizer recorded with Flashback. Places too far away for the recorder to see are not reproduced.",
+        "La movoj kaj la tereno estas faritaj el tio, kion la organizanto registris per Flashback. Lokoj tro malproksimaj por esti videblaj al la registranto ne estas reproduktitaj.",
+      )}<br />
+      NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+    </p>
+    <div class="rp-translation"><TranslationNote /></div>
+  </main>
+
+  <script>
+    import "../../../../replay/viewer.ts";
+  </script>
+</BaseLayout>
