@@ -51,12 +51,21 @@ export interface Arrangement {
   parts: [bar: number, name: Localized][];
   /** 曲を始められるところ [小節]。追いかけの曲は、追いかけのたびに違うところから始める */
   starts?: number[];
+  /** 終わりの速さが、始まりの何倍か。書かなければ、ずっと同じ速さ */
+  rush?: number;
 }
-/** 速さ (1 分の拍の数) と小節の数 → 長さ [秒] */
-const length = (bars: number, tempo: number) => (bars * 4 * 60) / tempo;
+/** 速さ (1 分の拍の数) と小節の数 → 長さ [秒]。beats は 1 小節の拍の数 */
+const length = (bars: number, tempo: number, beats = 4) => (bars * beats * 60) / tempo;
+/** 小節の始まりの時刻 [秒]。だんだん速くなる曲では、あとの小節ほど短い */
+export const timeAt = ({ seconds, bars, rush = 1 }: Pick<Arrangement, "seconds" | "bars" | "rush">, bar: number): number => {
+  const x = bar / bars;
+  if (rush === 1) return x * seconds;
+  const lap = Math.floor(x);
+  return (lap + (Math.sqrt(1 + (rush ** 2 - 1) * (x - lap)) - 1) / (rush - 1)) * seconds;
+};
 
 /** 曲の版。どちらにも、6 つの場面の曲がそろっている */
-export type Version = "japanese" | "electronic";
+export type Version = "japanese" | "electronic" | "celtic";
 export const VERSIONS: Record<Version, { title: Localized; about: Localized; tunes: Record<Tune, Arrangement> }> = {
   japanese: {
     title: { ja: "和風", en: "Japanese-style", eo: "Japaneca" },
@@ -209,6 +218,86 @@ export const VERSIONS: Record<Version, { title: Localized; about: Localized; tun
           [8, { ja: "低音と手拍子", en: "Bass and claps", eo: "Baso kaj manfrapoj" }],
           [16, { ja: "ふり返る", en: "Looking back", eo: "Rerigardo" }],
           [24, { ja: "そろって", en: "All together", eo: "Ĉiuj kune" }],
+        ],
+      },
+    },
+  },
+  celtic: {
+    title: { ja: "ケルト", en: "Celtic", eo: "Kelta" },
+    about: { ja: "笛・フィドル・ハープと、バグパイプ", en: "Whistles, fiddle and harp with bagpipes", eo: "Flutoj, fidelo kaj harpo kun sakŝalmo" },
+    tunes: {
+      wait: {
+        about: { ja: "ハープと低い笛の、おだやかなワルツ。主題は長調で、のびのびと上がっていく", en: "A gentle waltz for harp and low whistle. The theme climbs freely in a major key", eo: "Milda valso por harpo kaj malalta fluto. La temo libere supreniras en maĵora tonalo" },
+        seconds: length(48, 104, 3),
+        bars: 48,
+        parts: [
+          [0, { ja: "ハープ", en: "Harp", eo: "Harpo" }],
+          [16, { ja: "低い笛", en: "Low whistle", eo: "Malalta fluto" }],
+          [32, { ja: "そろって", en: "All together", eo: "Ĉiuj kune" }],
+        ],
+      },
+      hide: {
+        about: { ja: "8 分の 9 拍子のスリップジグ。はじいた弦が、つまずきそうな足どりで進む", en: "A slip jig in 9/8. Plucked strings move along with an almost stumbling step", eo: "Glitĵigo en 9/8. Plukitaj kordoj iras per preskaŭ stumblantaj paŝoj" },
+        seconds: 110,
+        bars: 56,
+        parts: [
+          [0, { ja: "出だし", en: "Opening", eo: "Enkonduko" }],
+          [4, { ja: "忍び足", en: "Tiptoe", eo: "Piedpinte" }],
+          [12, { ja: "重なる", en: "Layers", eo: "Tavoloj" }],
+          [20, { ja: "フィドル", en: "Fiddle", eo: "Fidelo" }],
+          [28, { ja: "息をひそめる", en: "Holding breath", eo: "Sen spiro" }],
+          [36, { ja: "忍び足", en: "Tiptoe", eo: "Piedpinte" }],
+          [44, { ja: "笛も", en: "Whistle joins", eo: "Ankaŭ fluto" }],
+          [52, { ja: "結び", en: "Ending", eo: "Fino" }],
+        ],
+      },
+      seek: {
+        about: { ja: "鬼の側から見た曲。バグパイプの行進が、霧の向こうから近づいてくる", en: "The game from the seeker's side. A bagpipe march comes closer through the mist", eo: "La ludo el la vidpunkto de la ĉasanto. Sakŝalma marŝo proksimiĝas tra la nebulo" },
+        seconds: 110,
+        bars: 40,
+        parts: [
+          [0, { ja: "霧", en: "Mist", eo: "Nebulo" }],
+          [4, { ja: "パイプ", en: "Pipes", eo: "Ŝalmoj" }],
+          [12, { ja: "足音", en: "Footsteps", eo: "Paŝoj" }],
+          [20, { ja: "行進", en: "March", eo: "Marŝo" }],
+          [28, { ja: "盛り上がり", en: "Climax", eo: "Kulmino" }],
+          [36, { ja: "遠ざかる", en: "Fading away", eo: "Malproksimiĝo" }],
+        ],
+      },
+      chase: {
+        about: { ja: "フィドルと笛が休みなく駆け回る、速いリールの 3 曲つなぎ", en: "A set of three fast reels, with fiddle and whistle running without a break", eo: "Tri rapidaj riloj unu post alia, kun fidelo kaj fluto kurantaj senĉese" },
+        seconds: length(64, 224),
+        bars: 64,
+        starts: [0, 16, 32, 48],
+        parts: [
+          [0, { ja: "1 曲め", en: "First reel", eo: "Unua rilo" }],
+          [16, { ja: "高く", en: "Going high", eo: "Alten" }],
+          [32, { ja: "2 曲め", en: "Second reel", eo: "Dua rilo" }],
+          [48, { ja: "3 曲め", en: "Third reel", eo: "Tria rilo" }],
+        ],
+      },
+      last: {
+        about: { ja: "だんだん速くなるジグ。終わりは、始まりの 1.5 倍の速さになる。ちょうど 60 秒", en: "A jig that keeps speeding up, ending 1.5 times as fast as it began. Exactly 60 seconds", eo: "Ĵigo, kiu pli kaj pli rapidiĝas kaj finiĝas 1,5-oble pli rapide ol ĝi komenciĝis. Ĝuste 60 sekundoj" },
+        seconds: 60,
+        bars: 64,
+        rush: 1.5,
+        parts: [
+          [0, { ja: "ブズーキ", en: "Bouzouki", eo: "Buzukio" }],
+          [16, { ja: "笛とフィドル", en: "Whistle and fiddle", eo: "Fluto kaj fidelo" }],
+          [32, { ja: "1 音高く", en: "One step higher", eo: "Unu tonon pli alte" }],
+          [48, { ja: "そろって", en: "All together", eo: "Ĉiuj kune" }],
+        ],
+      },
+      after: {
+        about: { ja: "アコーディオンと手拍子の、にぎやかなポルカ。酒場のお祝いのように終わる", en: "A lively polka with accordion and claps, ending like a party at the pub", eo: "Vigla polko kun akordiono kaj manfrapoj, kiu finiĝas kiel festo en drinkejo" },
+        seconds: length(40, 144),
+        bars: 40,
+        parts: [
+          [0, { ja: "アコーディオン", en: "Accordion", eo: "Akordiono" }],
+          [8, { ja: "笛", en: "Whistle", eo: "Fluto" }],
+          [16, { ja: "フィドル", en: "Fiddle", eo: "Fidelo" }],
+          [24, { ja: "調を変えて", en: "New key", eo: "Nova tonalo" }],
+          [32, { ja: "そろって", en: "All together", eo: "Ĉiuj kune" }],
         ],
       },
     },

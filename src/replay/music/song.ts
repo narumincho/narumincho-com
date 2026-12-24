@@ -1,11 +1,13 @@
 // 楽譜の文字を読んで、楽器を鳴らす
 import { midi } from "./harmony.ts";
+import { type Arrangement, timeAt } from "./list.ts";
 import { Mixer } from "./mixer.ts";
 import { electricDrums, electrics } from "./electric.ts";
+import { folk, folkDrums } from "./folk.ts";
 import { drums, hertz, instruments, random, type Wave } from "./synth.ts";
 
-const PLAYERS = { ...instruments, ...electrics };
-const BEATERS = { ...drums, ...electricDrums };
+const PLAYERS = { ...instruments, ...electrics, ...folk };
+const BEATERS = { ...drums, ...electricDrums, ...folkDrums };
 
 /** [強さの段階の数, 同じ高さ・長さ・強さの音を作り分ける数]。作った音は順に使い回す */
 type Detail = readonly [levels: number, variety: number];
@@ -15,6 +17,7 @@ const COARSE: Partial<Record<keyof typeof PLAYERS, Detail>> = {
   pad: [3, 1], choir: [4, 1], strings: [6, 2], cello: [6, 2], tremolo: [4, 2], bell: [4, 1], marimba: [6, 1], timpani: [6, 2],
   // 電子楽器は、同じ音が何度も出るのが持ち味なので、作り分けない。フィルターが開いていくものだけ、段階を細かくする
   epiano: [6, 1], glass: [4, 1], blip: [12, 1], acid: [12, 1], synthbass: [10, 1], sub: [4, 1], reese: [5, 1], glow: [3, 1], supersaw: [6, 1], lead: [6, 1], soft: [5, 1], theremin: [5, 1], chip: [4, 1], beep: [2, 1],
+  accordion: [5, 2], drone: [3, 1],
 };
 interface Part {
   /** 始まる小節 */
@@ -40,17 +43,30 @@ export const repeat = <T>(list: T[], times: number): T[] => Array.from({ length:
 /** 休みの小節 */
 export const rest = (bars: number) => repeat(["-"], bars);
 
-/** 曲を書くための台。長さの単位は拍 */
+/** ^ で付ける飾りの音の長さ [秒] と、もとの音からの高さ [半音]。4 度上なら、どの音に付けても調から外れにくい */
+const GRACE = 0.042;
+const CUT = 5;
+
+/** 曲を書くための台。長さの単位は拍で、何拍子の曲でも、1 小節を 4 とする */
 export class Song {
   readonly #beat: number;
   readonly #swing: number;
   readonly #pair: number;
   readonly #loose: number;
+  readonly #form: Pick<Arrangement, "seconds" | "bars" | "rush">;
+  readonly #pulses: number;
+  readonly #lilt: number;
   readonly #made = new Map<string, Wave>();
   readonly #used = new Map<string, number>();
   readonly mixer: Mixer;
-  /** swing は、grid (拍) おきの裏をどれだけ遅らせるか。loose は、人が弾いたような時刻のばらつき */
-  constructor({ seconds, bars, swing = 0, grid = 0.5, loose = 1 }: { seconds: number; bars: number; swing?: number; grid?: number; loose?: number }) {
+  /**
+   * swing は、grid (拍) おきの裏をどれだけ遅らせるか。loose は、人が弾いたような時刻のばらつき。
+   * pulses は 1 小節の中の大きな拍の数 (8 分の 6 拍子なら 2)、lilt は 3 つに分けた拍のはじめをどれだけ長くするか
+   */
+  constructor({ seconds, bars, rush = 1, swing = 0, grid = 0.5, loose = 1, pulses = 4, lilt = 0 }: Pick<Arrangement, "seconds" | "bars" | "rush"> & { swing?: number; grid?: number; loose?: number; pulses?: number; lilt?: number }) {
+    this.#form = { seconds, bars, rush };
+    this.#pulses = pulses;
+    this.#lilt = lilt;
     this.#beat = seconds / bars / 4;
     this.#swing = swing;
     this.#pair = grid * 2;
@@ -62,7 +78,12 @@ export class Song {
     const n = beat / this.#pair;
     const f = n - Math.floor(n);
     const s = this.#swing;
-    return (Math.floor(n) + (f < 0.5 ? f * (1 + s) : 0.5 * (1 + s) + (f - 0.5) * (1 - s))) * this.#pair * this.#beat;
+    const even = (Math.floor(n) + (f < 0.5 ? f * (1 + s) : 0.5 * (1 + s) + (f - 0.5) * (1 - s))) * this.#pair;
+    if (!this.#lilt && this.#form.rush === 1) return even * this.#beat;
+    const p = (even / 4) * this.#pulses;
+    const g = p - Math.floor(p);
+    const late = this.#lilt * (g < 1 / 3 ? g * 3 : 1 - (g - 1 / 3) * 1.5);
+    return timeAt(this.#form, (p + late) / this.#pulses);
   }
   /** 強さを段階に分けて音を作り、残りは音量で合わせる */
   #add(key: string, [levels, variety]: Detail, power: number, make: (level: number) => Wave, at: number, gain: number, pan: number, wet: number, { duck, echo }: Part) {
@@ -79,15 +100,16 @@ export class Song {
     for (let n = 1; n <= times; n++) this.mixer.add(wave, at + n * beats * this.#beat, size * keep ** n, (n % 2 ? -1 : 1) * Math.max(0.45, Math.abs(pan)) * (pan < 0 ? -1 : 1), wet, duck);
   }
   /**
-   * 音を並べる。小節は 4 拍を等しく分け、_ は前の音を伸ばし、- は休み、+ は重ね、! は強く、, は弱く、~ は前の音からなめらかにつなぐ。
-   * bars は小節ごとの文字、shift は高さのずれ [半音]、wide は重ねた音の左右の広がり、both は同じものを 2 組で弾いて左右に離す幅
+   * 音を並べる。小節を等しく分け、_ は前の音を伸ばし、- は休み、+ は重ね、! は強く、, は弱く、~ は前の音からなめらかにつなぐ。^ は、短い飾りの音を前に付ける。
+   * bars は小節ごとの文字、shift は高さのずれ [半音]、wide は重ねた音の左右の広がり、both は同じものを 2 組で弾いて左右に離す幅、
+   * strum は、重ねた音をかき鳴らすときの弦と弦の間 [秒] (拍の頭は低いほうから、裏は高いほうから)
    */
-  play(instrument: keyof typeof PLAYERS, bars: string[], { from = 0, gain = 0.3, pan = 0, wet = 0.2, power = 0.7, legato = 0.95, shift = 0, wide = 0, both = 0, swell, duck, echo }: Part & { power?: number; legato?: number; shift?: number; wide?: number; both?: number }) {
+  play(instrument: keyof typeof PLAYERS, bars: string[], { from = 0, gain = 0.3, pan = 0, wet = 0.2, power = 0.7, legato = 0.95, shift = 0, wide = 0, both = 0, strum = 0, swell, duck, echo }: Part & { power?: number; legato?: number; shift?: number; wide?: number; both?: number; strum?: number }) {
     const make = PLAYERS[instrument];
     const shape = shapeOf(swell);
     const tokens = bars.flatMap((text, n) => {
       const list = text.split(/\s+/).filter(Boolean);
-      if (![1, 2, 4, 8, 16].includes(list.length)) throw new Error(`${instrument} の ${from + n + 1} 小節目の長さが違います: ${text}`);
+      if (![1, 2, 3, 4, 6, 8, 9, 12, 16, 18].includes(list.length)) throw new Error(`${instrument} の ${from + n + 1} 小節目の長さが違います: ${text}`);
       return list.map((token, i) => ({ token, beat: (n + i / list.length) * 4 }));
     });
     let before: number | undefined;
@@ -102,17 +124,26 @@ export class Song {
       const end = tokens[last]?.beat ?? bars.length * 4;
       const slurred = tokens[last]?.token.startsWith("~");
       const at = this.time(from * 4 + beat);
-      const length = (this.time(from * 4 + end) - at) * (slurred ? 1 : legato);
+      const exact = (this.time(from * 4 + end) - at) * (slurred ? 1 : legato);
+      // だんだん速くなる曲では、1 音ごとに長さが違う。作った音を使い回せるように、0.02 秒きざみにそろえる
+      const length = this.#form.rush === 1 ? exact : Math.max(1, Math.round(exact * 50)) / 50;
       // 拍の頭は少し強く、裏は少し弱く
-      const accent = (token.endsWith("!") ? 1.3 : token.endsWith(",") ? 0.6 : 1) * (beat % 4 === 0 ? 1.05 : beat % 1 === 0 ? 1 : 0.94);
-      const notes = token.replace(/^~/, "").replace(/[!,]$/, "").split("+").map((name) => midi(name) + shift);
+      const pulse = (beat / 4) * this.#pulses;
+      const onPulse = Math.abs(pulse - Math.round(pulse)) < 1e-6;
+      const accent = (token.endsWith("!") ? 1.3 : token.endsWith(",") ? 0.6 : 1) * (beat % 4 === 0 ? 1.05 : onPulse ? 1 : 0.94);
+      const grace = /^~?\^/.test(token) ? Math.min(GRACE, length / 3) : 0;
+      const notes = token.replace(/^~?\^?/, "").replace(/[!,]$/, "").split("+").map((name) => midi(name) + shift);
       const slide = token.startsWith("~") && notes.length === 1 ? before : undefined;
       before = notes[0];
       notes.forEach((note, k) => {
         const place = pan + (notes.length > 1 ? (k / (notes.length - 1) - 0.5) * wide : 0);
         for (const side of both ? [-both, both] : [0]) {
           const strong = Math.min(1, power * accent * shape(beat / (bars.length * 4)) * (0.94 + random() * 0.12));
-          this.#add(`${instrument} ${note} ${slide} ${length.toFixed(3)}`, COARSE[instrument] ?? FINE, strong, (level) => make(hertz(note), length, level, slide === undefined ? undefined : hertz(slide)), at + (random() - 0.5) * 0.008 * this.#loose, both ? gain * 0.7 : gain, Math.max(-1, Math.min(1, place + side)), wet, { duck, echo });
+          const start = at + (random() - 0.5) * 0.008 * this.#loose + (onPulse ? k : notes.length - 1 - k) * strum;
+          const sound = (pitch: number, long: number, from: number | undefined, late: number, loud: number) =>
+            this.#add(`${instrument} ${pitch} ${from} ${long.toFixed(3)}`, COARSE[instrument] ?? FINE, loud, (level) => make(hertz(pitch), long, level, from === undefined ? undefined : hertz(from)), start + late, both ? gain * 0.7 : gain, Math.max(-1, Math.min(1, place + side)), wet, { duck, echo });
+          if (grace) sound(note + CUT, grace, slide, 0, strong * 0.8);
+          sound(note, length - grace, grace ? undefined : slide, grace, strong);
         }
       });
     });

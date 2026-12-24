@@ -90,7 +90,7 @@ export const render = (seconds: number, f: (t: number, i: number) => number): Wa
 // ---------- 音の高さのある楽器
 
 /** 弦をはじく音 (Karplus-Strong)。sustain は響く長さ [秒]、bright は音の硬さ */
-const pluck = ({ sustain, bright, pick, body, mute }: Record<"sustain" | "bright" | "pick" | "body" | "mute", number>): Instrument => (f, length, power) => {
+export const pluck = ({ sustain, bright, pick, body, mute }: Record<"sustain" | "bright" | "pick" | "body" | "mute", number>): Instrument => (f, length, power) => {
   const delay = RATE / f;
   const soft = 0.5;
   const n = Math.floor(delay - soft - 0.2);

@@ -2,7 +2,7 @@
 import { i18n } from "../../i18n/lang.ts";
 import type { Tune } from "../data.ts";
 import { Deck } from "./deck.ts";
-import { EFFECTS, type Piece, TUNE_ORDER, TUNES, type Version, VERSIONS } from "./list.ts";
+import { EFFECTS, type Piece, timeAt, TUNE_ORDER, TUNES, type Version, VERSIONS } from "./list.ts";
 import { Maker } from "./maker.ts";
 import { readSetting, saveSetting } from "./setting.ts";
 import type { Effect } from "./tunes.ts";
@@ -83,7 +83,8 @@ const position = () => {
 };
 
 const draw = () => {
-  const { seconds, parts: marks, bars } = formOf(tune);
+  const form = formOf(tune);
+  const { seconds, parts: marks } = form;
   const at = position();
   const [w, h, ratio] = [wave.clientWidth, wave.clientHeight, devicePixelRatio];
   if (wave.width !== Math.round(w * ratio) || wave.height !== Math.round(h * ratio)) [wave.width, wave.height] = [Math.round(w * ratio), Math.round(h * ratio)];
@@ -105,7 +106,7 @@ const draw = () => {
   }
   pen.fillStyle = "#fff";
   pen.globalAlpha = 0.16;
-  for (const [bar] of marks) if (bar > 0) pen.fillRect((bar / bars) * w, 0, 1, h);
+  for (const [bar] of marks) if (bar > 0) pen.fillRect((timeAt(form, bar) / seconds) * w, 0, 1, h);
   pen.globalAlpha = 0.95;
   pen.fillRect(Math.min(w - 2, (at / seconds) * w), 0, 2, h);
   pen.globalAlpha = 1;
@@ -113,7 +114,7 @@ const draw = () => {
   seek.value = String(at);
   seek.setAttribute("aria-valuetext", `${clock(at)} / ${clock(seconds)}`);
   now.textContent = clock(at);
-  const part = marks.findLastIndex(([bar]) => at >= (bar / bars) * seconds - 0.05);
+  const part = marks.findLastIndex(([bar]) => at >= timeAt(form, bar) - 0.05);
   for (const [i, button] of [...parts.children].entries()) button.setAttribute("aria-current", String(i === part));
 };
 
@@ -169,12 +170,13 @@ const select = (name: Tune) => {
   total.textContent = clock(info.seconds);
   seek.max = String(info.seconds);
   parts.replaceChildren(...info.parts.map(([bar, label], i) => {
+    const [from, to] = [bar, info.parts[i + 1]?.[0] ?? info.bars].map((n) => timeAt(info, n)) as [number, number];
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = label[lang];
-    button.title = `${label[lang]} (${t("", "from ", "de ")}${clock((bar / info.bars) * info.seconds)}${t(" から", "", "")})`;
-    button.style.setProperty("--bars", String((info.parts[i + 1]?.[0] ?? info.bars) - bar));
-    button.addEventListener("click", () => jump((bar / info.bars) * info.seconds));
+    button.title = `${label[lang]} (${t("", "from ", "de ")}${clock(from)}${t(" から", "", "")})`;
+    button.style.setProperty("--long", String(to - from));
+    button.addEventListener("click", () => jump(from));
     return button;
   }));
   making.hidden = maker.ready(pieceOf(name));

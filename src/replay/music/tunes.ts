@@ -1,5 +1,6 @@
-// 和風の版の BGM と、効果音の楽譜。電子音の版は electronic.ts
+// 和風の版の BGM と、効果音の楽譜。ほかの版は electronic.ts と celtic.ts
 import type { Tune } from "../data.ts";
+import { CELTIC } from "./celtic.ts";
 import { ELECTRONIC } from "./electronic.ts";
 import { normalize } from "./loudness.ts";
 import { comp, harmony, line, midi } from "./harmony.ts";
@@ -325,7 +326,7 @@ const goal = () => {
 
 /** 場面ごとの、曲の大きさ [LUFS]。どの版でも同じにする */
 const LEVELS: Record<Tune, number> = { wait: -20, hide: -20, seek: -21, chase: -17, last: -18, after: -19 };
-const MUSIC: Record<Version, Record<Tune, () => Sides>> = { japanese: { wait, hide, seek, chase, last, after }, electronic: ELECTRONIC };
+const MUSIC: Record<Version, Record<Tune, () => Sides>> = { japanese: { wait, hide, seek, chase, last, after }, electronic: ELECTRONIC, celtic: CELTIC };
 /** 効果音の作り方と、大きさ [LUFS] */
 const EFFECTS: Record<Effect, [() => Sides, number]> = { ponder: [ponder, -15], sing: [sing, -15], find: [find, -14], goal: [goal, -16] };
 const partsOf = (name: Piece | Effect): [name: string, compose: () => Sides, lufs: number] => {

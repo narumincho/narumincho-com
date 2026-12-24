@@ -2,7 +2,7 @@
 import { actionOf } from "./action.ts";
 import type { ReplayData, Score, Tune } from "./data.ts";
 import { Deck } from "./music/deck.ts";
-import { type Piece, type Version, VERSIONS } from "./music/list.ts";
+import { type Piece, timeAt, type Version, VERSIONS } from "./music/list.ts";
 import { Maker } from "./music/maker.ts";
 import { readSetting, saveSetting } from "./music/setting.ts";
 import type { Effect } from "./music/tunes.ts";
@@ -124,8 +124,9 @@ export class Sound {
     const now = this.#score.tunes.findLastIndex(([at]) => t >= at);
     const [since, tune] = this.#score.tunes[now] ?? [0, ""];
     // 追いかけのたびに、曲の違うところから始める
-    const { seconds, bars, starts = [0] } = VERSIONS[this.version].tunes.chase;
-    const enter = (at: number, n: number): [Tune, number] => ["chase", at - (starts[n % starts.length]! / bars) * seconds * TPS];
+    const form = VERSIONS[this.version].tunes.chase;
+    const { starts = [0] } = form;
+    const enter = (at: number, n: number): [Tune, number] => ["chase", at - timeAt(form, starts[n % starts.length]!) * TPS];
     if (tune === "chase") return enter(since, this.#score.tunes.slice(0, now).filter(([, name]) => name === "chase").length);
     if (tune !== "hide" && tune !== "seek") return [tune, since];
     let action = this.#score.action;
