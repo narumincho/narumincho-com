@@ -3,7 +3,7 @@
 export const RATE = 44100;
 const TAU = Math.PI * 2;
 /** 揺れや明るさなど、ゆっくり変わるものを計算し直す間隔 [標本] */
-const STEP = 32;
+export const STEP = 32;
 
 export type Wave = Float32Array<ArrayBuffer>;
 export type Sides = [Wave, Wave];
@@ -18,45 +18,45 @@ export const random = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 };
-const noise = () => random() * 2 - 1;
+export const noise = () => random() * 2 - 1;
 
 export const hertz = (note: number) => 440 * 2 ** ((note - 69) / 12);
 
 export const samples = (seconds: number) => Math.max(1, Math.round(seconds * RATE));
-const exp = (t: number, half: number) => 2 ** (-t / half);
+export const exp = (t: number, half: number) => 2 ** (-t / half);
 /** half 秒ごとに半分になる値。呼ぶたびに 1 標本進む */
-const decay = (half: number) => {
+export const decay = (half: number) => {
   const k = exp(1 / RATE, half);
   let v = 1 / k;
   return () => (v *= k);
 };
 /** 立ち上がりと、止めたあとの消え方 */
-const gate = (t: number, length: number, attack: number, release: number) => {
+export const gate = (t: number, length: number, attack: number, release: number) => {
   const up = t < attack ? t / attack : 1;
   if (t < length) return up;
   const rest = 1 - (t - length) / release;
   return rest > 0 ? up * rest * rest : 0;
 };
 
-/** 前の音 from から f へ移るときの、高さの割合。だんだん 1 になる */
-const slide = (f: number, from: number | undefined) => {
+/** 前の音 from から f へ移るときの、高さの割合。だんだん 1 になる。half は、残りの差が半分になるまでの長さ [秒] */
+export const slide = (f: number, from: number | undefined, half = 0.022) => {
   const bend = from ? Math.log2(from / f) : 0;
-  return (t: number) => (bend ? 2 ** (bend * exp(t, 0.022)) : 1);
+  return (t: number) => (bend ? 2 ** (bend * exp(t, half)) : 1);
 };
 
 const SIZE = 4096;
 /** 倍音の強さ (低いほうから) を足し合わせた、1 周分の波形 */
-const cycle = (harmonics: readonly number[]) =>
+export const cycle = (harmonics: readonly number[]) =>
   Float64Array.from({ length: SIZE + 1 }, (_, i) => harmonics.reduce((v, a, k) => v + a * Math.sin((TAU * (k + 1) * i) / SIZE), 0));
 /** 波形の、位相 x (1 周で 1) のところ */
-const look = (table: Float64Array, x: number) => {
+export const look = (table: Float64Array, x: number) => {
   const p = (x - Math.floor(x)) * SIZE;
   const i = p | 0;
   const a = table[i]!;
   return a + (table[i + 1]! - a) * (p - i);
 };
 const SINE = cycle([1]);
-const sine = (x: number) => look(SINE, x);
+export const sine = (x: number) => look(SINE, x);
 
 /** 2 次のフィルター (RBJ)。cutoff は時刻によって変えられる */
 export const biquad = (type: "low" | "high" | "band", cutoff: number, q = 0.707) => {
@@ -81,7 +81,7 @@ export const biquad = (type: "low" | "high" | "band", cutoff: number, q = 0.707)
   };
 };
 
-const render = (seconds: number, f: (t: number, i: number) => number): Wave => {
+export const render = (seconds: number, f: (t: number, i: number) => number): Wave => {
   const out = new Float32Array(samples(seconds));
   for (let i = 0; i < out.length; i++) out[i] = f(i / RATE, i);
   return out;
@@ -133,7 +133,7 @@ const struck = (list: [number, number, number][], size: number): Instrument => (
 };
 
 /** 倍音の強さを決めて鳴らす、息の楽器 */
-const reed = ({ harmonics, breath, attack = 0.04 }: { harmonics: number[]; breath: number; attack?: number }): Instrument => (f, length, power, from) => {
+export const reed = ({ harmonics, breath, attack = 0.04 }: { harmonics: number[]; breath: number; attack?: number }): Instrument => (f, length, power, from) => {
   const air = biquad("band", Math.min(9000, f * 3), 0.8);
   const wave = cycle(harmonics.filter((_, k) => f * (k + 1) < 12000));
   const [bend, scoop] = [slide(f, from), from ? 0 : 0.02];
@@ -176,7 +176,7 @@ const flute: Instrument = (f, length, power, from) => {
 };
 
 /** 少しずつ高さのずれたのこぎり波を重ねて、大勢で弾いているように聞かせる */
-const crowd = (f: number, voices: number, spread: number, from?: number) => {
+export const crowd = (f: number, voices: number, spread: number, from?: number) => {
   const list = Array.from({ length: voices }, (_, i) => ({ f: f * 2 ** ((((i / (voices - 1)) * 2 - 1) * spread) / 1200), rate: 4.6 + random(), at: random() }));
   const phases = Float64Array.from(list, random);
   const speeds = new Float64Array(voices);
@@ -201,7 +201,7 @@ const crowd = (f: number, voices: number, spread: number, from?: number) => {
   };
 };
 /** 弦楽器や金管の合奏。body は胴の響きの強さ、tremolo は弓を細かく返す速さ */
-const ensemble = ({ voices, spread, attack, release, low, high, swell, fall = 0, body = 0, tremolo = 0 }: Record<"voices" | "spread" | "attack" | "release" | "low" | "high" | "swell", number> & { fall?: number; body?: number; tremolo?: number }): Instrument => (f, length, power, from) => {
+export const ensemble = ({ voices, spread, attack, release, low, high, swell, fall = 0, body = 0, tremolo = 0 }: Record<"voices" | "spread" | "attack" | "release" | "low" | "high" | "swell", number> & { fall?: number; body?: number; tremolo?: number }): Instrument => (f, length, power, from) => {
   const saws = crowd(f, voices, spread, from);
   const filter = biquad("low", low, 0.8);
   const thin = biquad("high", f * 0.7, 0.7);
@@ -257,7 +257,7 @@ export const instruments = {
 } satisfies Record<string, Instrument>;
 
 // ---------- 打楽器
-const drum = (f: number, bend: number, half: number, slap: number, click: number): Drum => (power) => {
+export const drum = (f: number, bend: number, half: number, slap: number, click: number): Drum => (power) => {
   const skin = biquad("low", slap, 0.7);
   const [drop, a, b, c] = [decay(0.014), decay(half), decay(half * 0.4), decay(0.018)];
   let phase = 0;
@@ -266,12 +266,12 @@ const drum = (f: number, bend: number, half: number, slap: number, click: number
     return power * Math.min(1, t / 0.0015) * (sine(phase) * a() + 0.35 * sine(phase * 1.59) * b() + skin(noise()) * click * c());
   });
 };
-const dust = (type: "high" | "band", f: number, q: number, attack: number, half: number): Drum => (power) => {
+export const dust = (type: "high" | "band", f: number, q: number, attack: number, half: number): Drum => (power) => {
   const [filter, fall] = [biquad(type, f, q), decay(half)];
   return render(attack + half * 9, (t) => power * filter(noise()) * (t < attack ? t / attack : fall()));
 };
 /** list は [高さ, 大きさ, 響く長さの割合] */
-const tones = (list: [number, number, number?][], half: number): Drum => (power) => {
+export const tones = (list: [number, number, number?][], half: number): Drum => (power) => {
   const parts = list.map(([f, a, h = 1]) => ({ f, a, fall: decay(half * h) }));
   return render(half * 9, (t) => {
     let v = 0;
@@ -279,7 +279,7 @@ const tones = (list: [number, number, number?][], half: number): Drum => (power)
     return power * Math.min(1, t / 0.0008) * v;
   });
 };
-const both = (...list: Drum[]): Drum => (power) => {
+export const both = (...list: Drum[]): Drum => (power) => {
   const waves = list.map((f) => f(power));
   const out = new Float32Array(Math.max(...waves.map((w) => w.length)));
   for (const w of waves) for (let i = 0; i < w.length; i++) out[i]! += w[i]!;

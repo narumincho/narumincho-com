@@ -9,6 +9,7 @@ import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { entryPath, KAKURE_ONI_ID, minecraftPlacePath, minecraftUserPath, placeByName, thumbnailOf } from "../../../../lib/entries.ts";
 import { hasAutoCamera, isVersus, oniLabelOf, REPLAY_VIDEOS, replayInfo, replayNumber, replayPath } from "../../../../lib/replays.ts";
 import { getArticles } from "../../../../lib/translations.ts";
+import { VERSION_ORDER, VERSIONS } from "../../../../replay/music/list.ts";
 import "../../../../styles/replay.css";
 
 export async function getStaticPaths() {
@@ -156,6 +157,14 @@ const firstPerson = t("1人称にする", "First person", "Unua persono");
             <select data-r="watch"></select>
           </label>
           <button type="button" data-r="perspective" title={t("視点を切り替え (F5)", "Change the view (F5)", "Ŝanĝi la vidpunkton (F5)")} hidden>{firstPerson}</button>
+          {auto && (
+            <label class="rp-version">
+              <span class="rp-hidden">{t("曲の版", "Version of the music", "Versio de la muziko")}</span>
+              <select data-r="version" title={t("流れる曲の版を選ぶ", "Choose which version of the music plays", "Elekti, kiu versio de la muziko sonas")}>
+                {VERSION_ORDER.map((name) => <option value={name}>♪ {VERSIONS[name].title[lang]}</option>)}
+              </select>
+            </label>
+          )}
           <span class="rp-group rp-end">
             <span class="rp-game-clock" data-r="game"></span>
             <button type="button" data-r="glow" title={t("壁の向こうの人も枠で見えるようにする (G)", "Show outlines of players even behind walls (G)", "Montri konturojn de ludantoj eĉ malantaŭ muroj (G)")} aria-keyshortcuts="G" aria-pressed="true">{t("発光表示", "Glow", "Brilo")}</button>

@@ -1583,7 +1583,7 @@ a.rp-portrait:is(:hover, :focus-visible) .rp-face {
     gap: 4px;
   }
 
-  .is-full :is(.rp-jumps, .rp-volume, .rp-game-clock) {
+  .is-full :is(.rp-jumps, .rp-volume, .rp-version, .rp-game-clock) {
     display: none;
   }
 

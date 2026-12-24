@@ -44,6 +44,31 @@
   outline-offset: 2px;
 }
 
+/* ---------- 曲の版 ---------- */
+.mu-versions > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mu .mu-versions button {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.mu .mu-versions button[aria-pressed="true"] {
+  border-color: var(--accent-cyan);
+  background: color-mix(in srgb, var(--accent-cyan) 12%, var(--bg-secondary));
+}
+
+.mu-versions span {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
 /* ---------- 選んでいる曲 ---------- */
 .mu-deck {
   display: grid;
