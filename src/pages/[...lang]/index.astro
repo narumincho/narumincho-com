@@ -84,16 +84,9 @@ const featured = siteData.featured.map((item) => {
   };
 });
 
-// イラストの一覧。活動履歴に出ないページなので、ここから見せる
-const illustrations = all.find((e) => e.data.slug === "illustrations");
-const illustrationImages = [...(illustrations?.body ?? "").matchAll(/<div class="gallery-card"><img src="([^"]+)"/g)].map(([, src]) => src!);
-if (!illustrations || illustrationImages.length === 0) throw new Error("イラストの一覧の記事か、その中の画像がありません");
-
 // 活動履歴を、作成日の年ごとに
 const rows = await getActivities(locale);
 const rowsByYear = Map.groupBy(rows, (row) => yearOf(row.date));
-/** 最初から開いておく年の数。ほかの年は折りたたむ */
-const OPEN_YEARS = 3;
 /** 絞り込みの条件。URL の ? の後ろにそのまま入れる */
 const kindFilter = (kind: ActivityKind) => new URLSearchParams({ kind }).toString();
 const tagFilter = (tag: string) => new URLSearchParams({ tag }).toString();
@@ -284,12 +277,12 @@ const filters = [
         </div>
         <div class="year-groups">
           {
-            [...rowsByYear].map(([year, list], i) => (
-              <details class="year-group" data-year-group open={i < OPEN_YEARS}>
-                <summary>
+            [...rowsByYear].map(([year, list]) => (
+              <div class="year-group" data-year-group>
+                <div class="year-head">
                   <h3 class="year-label">{year}</h3>
                   <span><span data-year-count>{list.length}</span>{t(" 件", "", "")}</span>
-                </summary>
+                </div>
                 <ul class="article-rows">
                   {list.map((row) => (
                     <li class:list={["article-row", `is-${row.kind}`]} data-filters={[kindFilter(row.kind), ...row.tags.map(tagFilter)].join("\n")}>
@@ -330,26 +323,10 @@ const filters = [
                     </li>
                   ))}
                 </ul>
-              </details>
+              </div>
             ))
           }
         </div>
-      </div>
-    </section>
-
-    <section class="home-section" id="illustrations" aria-labelledby="illustrations-title">
-      <div class="container">
-        <a class="illust" href={path(entryPath(illustrations))}>
-          <span class="illust-head">
-            <h2 id="illustrations-title">{t("イラスト", "Illustrations", "Ilustraĵoj")}</h2>
-            <span class="illust-more">
-              {t(`全 ${illustrationImages.length} 枚の一覧へ`, `See all ${illustrationImages.length}`, `Vidi ĉiujn ${illustrationImages.length}`)} <span aria-hidden="true">→</span>
-            </span>
-          </span>
-          <span class="illust-images">
-            {illustrationImages.slice(0, 8).map((src) => <ResponsiveImg src={src} sizes="(min-width: 640px) 125px, 25vw" loading="lazy" />)}
-          </span>
-        </a>
       </div>
     </section>
 
@@ -364,9 +341,7 @@ const filters = [
     // 活動履歴を種類かタグで絞り込む。条件は URL の ? の後ろ (?kind=youtube や ?tag=Minecraft) に残すので、絞り込んだまま共有できる
     const filterRow = document.querySelector<HTMLElement>(".tag-filter")!;
     const filterButtons = [...filterRow.querySelectorAll<HTMLButtonElement>("[data-filter]")];
-    const yearGroups = [...document.querySelectorAll<HTMLDetailsElement>("[data-year-group]")];
-    /** 絞り込む前に開いていた年。絞り込みをやめたら元に戻す */
-    let openBefore: Set<HTMLDetailsElement> | undefined;
+    const yearGroups = [...document.querySelectorAll<HTMLElement>("[data-year-group]")];
 
     const show = (filter: string) => {
       for (const button of filterButtons) {
@@ -379,16 +354,11 @@ const filters = [
       for (const row of document.querySelectorAll<HTMLElement>(".article-row")) {
         row.hidden = filter !== "" && !row.dataset.filters!.split("\n").includes(filter);
       }
-      if (filter) openBefore ??= new Set(yearGroups.filter((group) => group.open));
       for (const group of yearGroups) {
         const count = group.querySelectorAll(".article-row:not([hidden])").length;
         group.hidden = count === 0;
-        // 絞り込んでいる間は、当てはまるものを折りたたまずに見せる
-        if (filter) group.open = true;
-        else if (openBefore) group.open = openBefore.has(group);
         group.querySelector("[data-year-count]")!.textContent = String(count);
       }
-      if (!filter) openBefore = undefined;
     };
     const select = (filter: string) => {
       show(filter);
