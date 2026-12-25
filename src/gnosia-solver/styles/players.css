@@ -1,0 +1,311 @@
+/* 参加者 */
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+}
+
+.board-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+  font-size: 0.75rem;
+  color: var(--sub);
+}
+
+.legend li,
+.player-roles li,
+.sheet-roles li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend i,
+.player-roles i,
+.sheet-roles i,
+.chart-tooltip i {
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 3px;
+}
+
+.board-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.players {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.players-card {
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+}
+
+.player {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.player:hover {
+  border-color: var(--line-strong);
+}
+
+.player.is-perspective {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* 冷凍・消滅した人は、生きている人より控えめにする */
+.player.is-out {
+  background: none;
+}
+
+.is-out .donut svg,
+.is-out .role-bar {
+  opacity: 0.6;
+}
+
+.is-out .player-name b {
+  color: var(--sub);
+}
+
+.player-open {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+}
+
+/* 押すところは .player-open が受けるので、上に重なる飾りは通す */
+.player-head,
+.player-side,
+.player-list > .player-name,
+.player-value {
+  pointer-events: none;
+}
+
+.player-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.3rem;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.player-name .chip {
+  margin: 0;
+  font-size: 0.7rem;
+}
+
+.player-buttons {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.player-eye {
+  width: 2rem;
+  height: 2rem;
+}
+
+.player-eye[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.mini-btn {
+  min-height: 1.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--raised);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.mini-btn:hover {
+  background: var(--raised-hover);
+}
+
+.player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 11.5rem;
+  padding: 0.5rem 0.6rem;
+}
+
+/* 右上の目のボタンのぶんを空ける */
+.player-card .player-head {
+  min-height: 1.5rem;
+  padding-right: 1.9rem;
+}
+
+.player-card .player-buttons {
+  position: static;
+}
+
+.player-card .player-eye {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+}
+
+.player-card .mini-btn {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+}
+
+.player-side {
+  min-height: 3.5rem;
+}
+
+.player-roles {
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.player-roles b,
+.sheet-roles b {
+  margin-left: auto;
+  font-family: var(--display);
+}
+
+.player-roles span {
+  color: var(--sub);
+}
+
+.player-roles .player-rest {
+  justify-content: flex-end;
+  color: var(--sub);
+}
+
+/* 人ごとの行の列をそろえて、帯グラフの長さを見比べられるようにする */
+.players-list {
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr) 7.5rem auto;
+  align-content: start;
+  gap: 0.35rem 0.9rem;
+}
+
+.player-list {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 2.875rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.9rem;
+}
+
+.player-list .player-buttons {
+  justify-content: flex-end;
+}
+
+.player-value {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.player-value b {
+  font: 700 1.0625rem/1 var(--display);
+}
+
+/* グラフ */
+
+.player-chart {
+  position: relative;
+  cursor: pointer;
+}
+
+.player-card .player-chart {
+  flex: 1 1 4.5rem;
+  min-height: 4.5rem;
+  max-height: 11rem;
+}
+
+.donut svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.donut-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 7%);
+}
+
+.donut-slice.is-hovered {
+  filter: brightness(1.25);
+}
+
+.donut text {
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.donut .donut-sub {
+  fill: var(--sub);
+  font-size: 6.5px;
+}
+
+.role-bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 1rem;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.role-bar i {
+  flex-basis: 0;
+  min-width: 2px;
+}
+
+.chart-tooltip {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #0a0e17;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  pointer-events: none;
+}

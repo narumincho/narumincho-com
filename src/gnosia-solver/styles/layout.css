@@ -1,0 +1,249 @@
+/* 全体の配置 */
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 1.25rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header > img {
+  border-radius: 8px;
+}
+
+.header-title {
+  margin-right: auto;
+}
+
+.header h1 {
+  font: 700 1.375rem/1.1 var(--display);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.header-title a {
+  font-size: 0.75rem;
+  color: var(--sub);
+  text-decoration: none;
+}
+
+.header-title a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-worlds b {
+  margin-right: 0.2em;
+  font-family: var(--display);
+  font-size: 1rem;
+}
+
+.overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+/* 視点 */
+
+.perspective {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+
+.perspective-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.perspective-field > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.comrades {
+  width: 100%;
+
+  --tone: #ef4458;
+}
+
+.comrades summary {
+  font-size: 0.8125rem;
+  color: var(--sub);
+  cursor: pointer;
+}
+
+.comrades summary b {
+  margin-left: 0.6rem;
+  color: var(--text);
+}
+
+.comrades > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.1rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  font-size: 0.875rem;
+  color: var(--sub);
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: var(--tone);
+  background: color-mix(in oklab, var(--tone) 24%, transparent);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.toggle:disabled {
+  opacity: 0.4;
+}
+
+/* 分かっていること */
+
+.summary {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.summary dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+}
+
+.summary-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.summary dt {
+  font-size: 0.75rem;
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.summary dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.25rem;
+  font-size: 0.875rem;
+}
+
+.summary dd button {
+  padding: 0 0.45rem;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--tone) 24%, transparent);
+  font-weight: 500;
+}
+
+.summary dd button:hover {
+  background: color-mix(in oklab, var(--tone) 45%, transparent);
+}
+
+.summary dd small {
+  margin-left: 0.3rem;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.is-enemy {
+  --tone: #ef4458;
+}
+
+.is-suspect {
+  --tone: #d28e05;
+}
+
+.is-human {
+  --tone: #338ced;
+}
+
+.summary-hint {
+  font-size: 0.8125rem;
+  color: var(--sub);
+}
+
+.summary-broken {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ef4458;
+  border-radius: 8px;
+  background: rgb(239 68 88 / 14%);
+  font-size: 0.875rem;
+}
+
+.summary-broken > div {
+  flex: 1;
+}
+
+.summary-broken p {
+  line-height: 1.5;
+}
+
+.summary-broken > svg {
+  color: var(--danger);
+}
+
+/* 前の時点の推理 */
+
+.past {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: #0d2a40;
+  font-size: 0.875rem;
+}
+
+.past p {
+  flex: 1 1 14rem;
+}
+
+.past strong {
+  margin-right: 0.75rem;
+}

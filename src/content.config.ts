@@ -27,7 +27,7 @@ const articles = defineCollection({
     iconImage: z.string().optional(),
     cover: z.string().optional(),
     tags: z.array(z.string()).default([]),
-    /** Webアプリの URL。このサイトに置いたもの (public/apps/) は / から始まるパス */
+    /** Webアプリの URL。このサイトに置いたもの (/apps/) は / から始まるパス */
     url: z.string().optional(),
     /** 親ページの ID (子ページのみ) */
     parent: z.string().optional(),

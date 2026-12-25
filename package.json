@@ -12,6 +12,7 @@
     "deploy": "npm run build && npm run release",
     "release": "wrangler d1 migrations apply narumincho-com --remote --force && wrangler deploy",
     "check": "astro check",
+    "test": "node --test \"src/**/*.test.ts\"",
     "zenn": "node scripts/zenn.mjs",
     "youtube": "node scripts/youtube.mjs",
     "link-icons": "node scripts/link-icons.mjs",
@@ -25,6 +26,8 @@
     "@astrojs/markdown-satteri": "^0.5.0",
     "astro": "^7.5.2",
     "leaflet": "^1.9.4",
+    "lucide-preact": "^1.96.0",
+    "preact": "^11.3.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

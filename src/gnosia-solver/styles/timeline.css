@@ -1,0 +1,246 @@
+/* 記録 */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.timeline {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.timeline-head h2 {
+  font-size: 1rem;
+}
+
+.timeline-head small {
+  margin-left: 0.6rem;
+}
+
+.timeline-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 0.9rem 0.75rem;
+}
+
+.day h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.6rem 0 0.25rem;
+  background: var(--panel);
+  font-size: 0.8125rem;
+  color: var(--accent);
+}
+
+.day ol {
+  display: grid;
+  gap: 2px;
+}
+
+.event {
+  border-left: 3px solid var(--tone);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 3%);
+  /* 上に残る日付の見出しに隠れないようにする */
+  scroll-margin: 2.5rem 0 0.5rem;
+}
+
+.event-main {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  background: none;
+  font-size: 0.8438rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.event-main > span:nth-child(2) {
+  flex: 1;
+}
+
+.event-main > svg {
+  align-self: center;
+  color: var(--line-strong);
+}
+
+.event-main:hover {
+  background: rgb(255 255 255 / 5%);
+}
+
+.event-main:hover > svg {
+  color: var(--text);
+}
+
+.event-no {
+  min-width: 1.1rem;
+  font-size: 0.6875rem;
+  color: var(--sub);
+  text-align: right;
+}
+
+.event small {
+  margin-left: 0.5rem;
+}
+
+.event.is-open {
+  background: var(--raised);
+}
+
+.event.is-future {
+  opacity: 0.4;
+}
+
+.event.is-inspected {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.event-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0 0.5rem 0.5rem 1.9rem;
+}
+
+.event-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: 0.75rem;
+}
+
+.event-tools button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--raised-hover);
+}
+
+.event-tools button:disabled {
+  opacity: 0.35;
+}
+
+.event-tools .is-danger {
+  color: var(--danger);
+}
+
+.guide {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.guide ol {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.4rem;
+  list-style: decimal;
+  font-size: 0.875rem;
+}
+
+.guide li::marker {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.guide li button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.next {
+  padding: 0.6rem 0.9rem 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.next-title {
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.next-title small {
+  margin-left: 0.6rem;
+}
+
+.next-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.pending {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.pending li,
+.reports li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.pending li > span,
+.reports li > span {
+  flex: 1;
+}
+
+.judge {
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--tone);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--tone) 22%, transparent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.judge:hover,
+.judge[aria-pressed="true"] {
+  background: var(--tone);
+}
+
+.judge-human {
+  --tone: #2a75c7;
+}
+
+.judge-gnosia {
+  --tone: #c9334a;
+}
