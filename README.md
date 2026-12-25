@@ -16,6 +16,7 @@ npm install
 npm run dev      # Astro の開発サーバー
 npm run preview  # ビルドし、ローカルの D1 にテーブルを作って wrangler dev で Workers 上と同じ配信を確認
 npm run deploy   # ビルドして、本番の D1 にテーブルの変更を適用し、Cloudflare Workers にデプロイ (main にマージすれば自動で行われるので、ふだんは使わない)
+npm run test     # GNOSIA SOLVER の推理などのテスト (node:test)
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json に加える
 npm run link-icons  # 記事のリンクカードの先のサイトのアイコンを public/link-icons/ に取得 (カードを足したら実行)
@@ -54,6 +55,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.mjs` の `sitemap` が、ビルドのたびに全ページから作る
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
 - `public/apps/<名前>/`: このサイトに置いた Webアプリ (巨大数バトル、メガミンクスの模様)。元は Claude のアーティファクトで、1 つの HTML でそのまま動く。変えたのは、`<head>` の題と説明文、このサイトへのリンク、公開向けの言い回しだけ。中身は日本語のみ。紹介ページは `src/content/articles/` にあり、frontmatter の `url` に `/apps/<名前>/` を書く
+- `src/gnosia-solver/`: ゲーム『グノーシア』の推理を手伝う Webアプリ GNOSIA SOLVER (Preact)。[narumincho/gnosia-solver](https://github.com/narumincho/gnosia-solver) の `3691d1a` から移し、画面を作り直した。配役を調べるのは `solver/`、入力した内容と元に戻す操作は `state/`、画面は `components/`。ページは `src/pages/apps/gnosia-solver/`、アイコンとマニフェストは `public/apps/gnosia-solver/` にあり、`public/apps/` のアプリと同じように日本語のみで、紹介ページを付けている
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)。`og-top.jpg` はトップページをシェアしたときの画像 (1200×630)
 - `src/data/siteData.ts`: サイト名・アカウントのリンク・トップの注目アイテム・OSS へのコントリビュート
@@ -67,7 +69,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 
 ## 英語とエスペラント語
 
-日本語が元で、`public/archive/` と `public/apps/` のほかのすべてのページに、英語 (`/en/…`) とエスペラント語 (`/eo/…`) の訳がある。`/en` や `/eo` の後ろは日本語のページと同じ (絞り込みの `?tag=` に入るタグの名前も日本語のまま)。訳は Claude Opus 5.6 によるもので、訳したページには、そのことと元のページへのリンクを `src/components/TranslationNote.astro` が載せる。別のモデルで訳し直したら、`src/i18n/lang.ts` の `TRANSLATOR` を変える
+日本語が元で、`public/archive/` と、`/apps/` の Webアプリのほかのすべてのページに、英語 (`/en/…`) とエスペラント語 (`/eo/…`) の訳がある。`/en` や `/eo` の後ろは日本語のページと同じ (絞り込みの `?tag=` に入るタグの名前も日本語のまま)。訳は Claude Opus 5.6 によるもので、訳したページには、そのことと元のページへのリンクを `src/components/TranslationNote.astro` が載せる。別のモデルで訳し直したら、`src/i18n/lang.ts` の `TRANSLATOR` を変える
 
 - `src/pages/[...lang]/`: 3 つの言語で共通のページ。`src/pages/[...slug].astro` (記事) だけは、`slug` の先頭に言語を付けている
 - `src/i18n/lang.ts`: `i18n(Astro.url.pathname)` (ブラウザでは `location.pathname`) が、そのページの言語の関数を返す。文は `t("日本語", "English", "Esperanto")` のように 3 つ並べて書き、リンクは日本語のページのパスを `path()` に通す。日付と数は `date()` `shortDate()` `number()` `decimal()` `count()`

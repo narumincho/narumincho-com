@@ -1,0 +1,521 @@
+/* 重ねる窓 */
+
+.modal {
+  width: min(38rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.modal-wide {
+  width: min(70rem, calc(100% - 2rem));
+}
+
+.modal::backdrop {
+  background: rgb(5 8 15 / 75%);
+}
+
+.modal-box {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem - 2px);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-head h2 {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.modal-body {
+  padding: 1rem 1.25rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal-body > .section-title:first-child,
+.modal-body > section:first-child > .section-title {
+  margin-top: 0;
+}
+
+.modal-body > .note {
+  margin-top: 0.9rem;
+}
+
+.modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (width <= 680px) {
+  .modal {
+    width: 100%;
+    max-height: 88dvh;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .modal-box {
+    max-height: calc(88dvh - 1px);
+  }
+
+  .modal-head {
+    padding-left: 1rem;
+  }
+
+  .modal-body {
+    padding: 0.9rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  }
+
+  .modal-foot {
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal[open] {
+    animation: rise 0.16s ease-out;
+  }
+
+  .toast {
+    animation: rise 0.16s ease-out;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+}
+
+/* 入力 */
+
+.form-lead {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.875rem;
+}
+
+.field > span {
+  color: var(--sub);
+}
+
+.field select {
+  flex: 1;
+  min-height: 2.5rem;
+}
+
+.field-block {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+}
+
+.form-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.form-foot .btn {
+  min-height: 2.75rem;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 3rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.tile:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--raised-hover);
+}
+
+.tile[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #0f4a70;
+}
+
+.tile:disabled {
+  opacity: 0.4;
+}
+
+.reports {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.reports li {
+  font-size: 0.9375rem;
+}
+
+.reports .judge {
+  min-width: 5.5rem;
+  min-height: 2.5rem;
+  font-size: 0.8125rem;
+}
+
+/* 1 人をくわしく見る窓 */
+
+.modal-head .player-name .chip {
+  font-size: 0.75rem;
+}
+
+.sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.sheet-value {
+  flex: 1 1 auto;
+  font-size: 0.9375rem;
+}
+
+.sheet-value b {
+  font: 700 1.25rem/1.2 var(--display);
+}
+
+.sheet-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.15rem 1.25rem;
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+}
+
+/* ゲーム設定 */
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.presets .btn {
+  flex-direction: column;
+  gap: 0;
+  padding-block: 0.5rem;
+  white-space: normal;
+}
+
+.presets small {
+  line-height: 1.4;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  margin-bottom: 0.5rem;
+  padding: 0.2rem 0.3rem 0.2rem 0.75rem;
+  border: 1px solid var(--tone);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--tone) 18%, transparent);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.stepper > span {
+  margin-right: 0.75rem;
+}
+
+.stepper .icon-btn {
+  color: var(--text);
+}
+
+.stepper output {
+  min-width: 2.5rem;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.toggle:not([aria-pressed="true"]) {
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+.comrades .toggle {
+  text-decoration: none;
+}
+
+.check {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  font-size: 0.875rem;
+}
+
+.check small {
+  display: block;
+}
+
+.setup-count {
+  font-size: 0.8125rem;
+  color: var(--sub);
+}
+
+.setup-problem {
+  font-size: 0.8125rem;
+  color: var(--danger);
+}
+
+/* 保存と読み込み */
+
+.samples {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.samples li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.samples li > div {
+  flex: 1;
+}
+
+.samples h3 {
+  font-size: 0.875rem;
+}
+
+.samples p {
+  font-size: 0.8125rem;
+  color: var(--sub);
+}
+
+/* 可能世界 */
+
+.worlds {
+  overflow-x: auto;
+}
+
+.worlds table {
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.worlds th {
+  font-weight: 500;
+  color: var(--sub);
+}
+
+.worlds th[scope="col"] {
+  font-size: 0.6875rem;
+}
+
+.worlds th[scope="row"],
+.worlds thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-right: 0.75rem;
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.worlds td {
+  padding: 1px;
+}
+
+.worlds td span {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.6rem;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--tone) 42%, var(--panel));
+  font-weight: 500;
+}
+
+/* 役職のない人は、役職のある人が目立つように色を付けない */
+.worlds td .is-crew {
+  background: rgb(255 255 255 / 4%);
+  color: var(--sub);
+}
+
+/* 根拠 */
+
+.reasons {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.reasons li {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.reasons small {
+  flex: none;
+  padding-top: 0.1rem;
+}
+
+.pattern-cases {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pattern-case {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.pattern-case-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.pattern-case-worlds {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--sub);
+}
+
+.pattern-case-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-block: 0.4rem;
+}
+
+.pattern-chip {
+  padding: 0 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-size: 0.75rem;
+}
+
+.pattern-chip.is-real {
+  border-color: #338ced;
+  background: rgb(51 140 237 / 18%);
+}
+
+.pattern-chip.is-fake {
+  border-color: #ef4458;
+  background: rgb(239 68 88 / 18%);
+}
+
+.pattern-reasons {
+  padding-left: 1.2rem;
+  list-style: disc;
+  font-size: 0.8125rem;
+}
+
+/* お知らせ */
+
+.toast-area {
+  position: fixed;
+  inset: auto 0 1.25rem;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding: 0 0.75rem;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem 0.3rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #0a0e17;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 55%);
+  font-size: 0.875rem;
+  pointer-events: auto;
+}
+
+.toast-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.25rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.toast-undo:hover {
+  background: var(--raised);
+}
+
+@media (width <= 1100px) {
+  .toast-area {
+    bottom: calc(4.9rem + env(safe-area-inset-bottom));
+  }
+}

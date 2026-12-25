@@ -1,0 +1,350 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0f19;
+  --panel: #121828;
+  --raised: #1b2338;
+  --raised-hover: #243050;
+  --line: #29334d;
+  --line-strong: #4a5a80;
+  --text: #f1f5f9;
+  --sub: #a3b1c6;
+  --accent: #38bdf8;
+  --danger: #ff8fa0;
+  --radius: 10px;
+  --display: "Chakra Petch", "Noto Sans JP", sans-serif;
+
+  /* 名前・札などの、その場の色。toneStyle が決める */
+  --tone: var(--accent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 0%, rgb(56 189 248 / 9%),
+    transparent),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgb(239 68 88 / 7%),
+    transparent),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font: 400 0.9375rem/1.6 "Noto Sans JP", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+}
+
+small {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--sub);
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 部品 */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--raised-hover);
+  border-color: var(--line-strong);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+.btn-small {
+  min-height: 2rem;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.btn-icon {
+  width: 2.5rem;
+  padding: 0;
+}
+
+.btn-primary {
+  background: #0b6ea8;
+  border-color: #2b97d4;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #0d7fc2;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--sub);
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--raised-hover);
+  color: var(--text);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 0.4em;
+  margin-inline: 0.15em;
+  border: 1px solid color-mix(in oklab, var(--tone) 65%, transparent);
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--tone) 24%, transparent);
+  font-size: 0.8em;
+  font-weight: 500;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.status-frozen {
+  color: #8cc4ff;
+}
+
+.status-attacked,
+.status-disappeared {
+  color: var(--danger);
+}
+
+/* 記録するボタン。左の線の色で種類が分かる */
+.action {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--tone) 45%, var(--line));
+  border-left: 4px solid var(--tone);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--tone) 12%, var(--raised));
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.action:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--tone) 28%, var(--raised));
+}
+
+.action:disabled {
+  border-color: var(--line);
+  background: none;
+  color: var(--sub);
+}
+
+.action-more {
+  --tone: var(--line-strong);
+
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+  border-left-width: 1px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 1.875rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 0.8125rem;
+  color: var(--sub);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--raised-hover);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.segmented-wide {
+  display: flex;
+  margin-bottom: 1rem;
+}
+
+.segmented-wide button {
+  flex: 1;
+  min-height: 2.5rem;
+}
+
+select {
+  min-height: 2rem;
+  max-width: 100%;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+}
+
+textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font: 0.8125rem/1.5 ui-monospace, monospace;
+  resize: vertical;
+}
+
+input[type="file"] {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: var(--sub);
+}
+
+input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--accent);
+}
+
+.note,
+.notice {
+  font-size: 0.8125rem;
+  color: var(--sub);
+}
+
+.notice {
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.note-warning {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #b4791f;
+  border-radius: 8px;
+  background: rgb(210 142 5 / 14%);
+  color: var(--text);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.section-title .btn {
+  margin-left: auto;
+}

@@ -1,0 +1,48 @@
+---
+// グノーシアの推理を手伝う Webアプリ。中身は src/gnosia-solver/ にあり、ブラウザの中だけで動く。
+// ほかのアプリ (public/apps/) と同じで、サイトの見出しなどは付けず、日本語だけ
+import "../../../gnosia-solver/styles/app.css";
+
+const title = "GNOSIA SOLVER | グノーシア推理ソルバー";
+const description = "ゲーム『グノーシア』の議論の記録を入れると、ありえる配役を全部調べて、だれがグノーシアなのかの確率を出す非公式の推理ツールです。";
+const url = new URL("/apps/gnosia-solver/", Astro.site).href;
+const image = new URL("/notion/gnosia-solver.webp", Astro.site).href;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0f19" />
+    <link rel="icon" type="image/svg+xml" href="/apps/gnosia-solver/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apps/gnosia-solver/apple-touch-icon.png" />
+    <link rel="manifest" href="/apps/gnosia-solver/manifest.webmanifest" />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content="ナルミンチョの創作記録" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@naru_mincho" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      import "../../../gnosia-solver/main.tsx";
+    </script>
+  </body>
+</html>

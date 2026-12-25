@@ -1,0 +1,292 @@
+/* 狭い画面で、参加者と記録を切り替える */
+
+.panes {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.panes button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  font-size: 0.875rem;
+  color: var(--sub);
+}
+
+.panes button[aria-pressed="true"] {
+  background: var(--raised-hover);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.dock .action {
+  flex: 1;
+  align-items: center;
+  min-height: 3rem;
+}
+
+@media (width <= 1100px) {
+  .app {
+    padding-bottom: 6rem;
+  }
+
+  .app:has(.past) {
+    padding-bottom: 10rem;
+  }
+
+  .board {
+    scroll-margin-top: 4rem;
+  }
+
+  /* 前の時点を見ているあいだは、記録するボタンの代わりに出す */
+  .past {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .app:has(.past) .dock {
+    display: none;
+  }
+
+  .main[data-pane="players"] .side,
+  .main[data-pane="timeline"] .board,
+  .side .next-buttons,
+  .side .next:not(:has(.pending)) {
+    display: none;
+  }
+
+  .day h3 {
+    top: 3.3rem;
+  }
+
+  /* 開いた行が、上の切り替えと下のボタンに隠れないようにする */
+  .event {
+    scroll-margin: 6rem 0 5.5rem;
+  }
+}
+
+@media (width <= 960px) {
+  /* 見た目だけ省いて、読み上げには残す */
+  .header-actions .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (width <= 680px) {
+  .app {
+    gap: 0.6rem;
+    padding-inline: 0.75rem;
+  }
+
+  .header {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.6rem;
+  }
+
+  .header h1 {
+    font-size: 1.2rem;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 0.4rem;
+  }
+
+  .header-actions .btn {
+    padding-inline: 0.7rem;
+  }
+
+  .header-actions .btn-worlds {
+    flex: 1;
+  }
+
+  .btn-github {
+    display: none;
+  }
+
+  .overview {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .perspective,
+  .summary {
+    flex: 1 1 100%;
+  }
+
+  /* 見出しを上に置いて、視点と役職を 1 行に並べる */
+  .perspective {
+    align-items: flex-end;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .perspective-field {
+    flex: 1 1 8rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.1rem;
+  }
+
+  .perspective-field select,
+  .perspective .btn {
+    min-height: 2.5rem;
+  }
+
+  /* 「視点」で選べるので、狭い画面では出さない */
+  .btn-objective {
+    display: none;
+  }
+
+  .past > svg {
+    display: none;
+  }
+
+  .past p {
+    flex-basis: 100%;
+  }
+
+  .past strong {
+    display: block;
+  }
+
+  .past .btn {
+    flex: 1;
+    min-height: 2.75rem;
+  }
+
+  .summary-broken {
+    flex-wrap: wrap;
+  }
+
+  .summary-broken > div {
+    flex: 1 1 14rem;
+  }
+
+  .summary-broken .btn {
+    width: 100%;
+    min-height: 2.5rem;
+  }
+
+  .board-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .players-card {
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  }
+
+  /* 1 行目に名前と確率、2 行目に帯グラフ */
+  .players-list {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .player-list {
+    row-gap: 0.25rem;
+    padding: 0.2rem 0.3rem 0.55rem 0.7rem;
+  }
+
+  .player-list .player-chart {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-right: 0.4rem;
+  }
+
+  .player-list .role-bar {
+    height: 0.75rem;
+  }
+
+  .player-list .player-buttons {
+    gap: 0;
+  }
+}
+
+@media (width <= 380px) {
+  .btn-worlds svg {
+    display: none;
+  }
+}
+
+/* 広い画面: 画面の高さに収めて、参加者と記録をそれぞれの中でスクロールする */
+@media (width > 1100px) {
+  .app {
+    grid-template-rows: auto auto;
+    grid-auto-rows: auto;
+    height: 100dvh;
+    min-height: 640px;
+  }
+
+  .app > .main {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+
+  .app:has(.past) {
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+
+  .app:not(:has(.past)) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .panes,
+  .dock {
+    display: none;
+  }
+
+  .players,
+  .timeline-list {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .players {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .players-card {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: minmax(11.5rem, 1fr);
+  }
+}
+
+@media (width > 1100px) and (width <= 1280px) {
+  .players-card {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
