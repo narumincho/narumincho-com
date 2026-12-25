@@ -13,6 +13,7 @@
     "release": "wrangler d1 migrations apply narumincho-com --remote --force && wrangler deploy",
     "check": "astro check",
     "test": "node --test \"src/**/*.test.ts\"",
+    "app-fonts": "node scripts/app-fonts.mjs",
     "zenn": "node scripts/zenn.mjs",
     "youtube": "node scripts/youtube.mjs",
     "link-icons": "node scripts/link-icons.mjs",

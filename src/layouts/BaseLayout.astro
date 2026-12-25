@@ -47,6 +47,8 @@ const alternates = LANGS.map((to) => ({ lang: to, href: new URL(switchLang(pathn
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {/* srcset の AVIF を表示できない古いブラウザでは、src の元の画像を使う */}
+    <script is:inline>addEventListener("error",({target:t})=>{if(t instanceof HTMLImageElement&&t.srcset)t.removeAttribute("srcset")},true)</script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/icon.png" />

@@ -1,0 +1,7 @@
+/* npm run app-fonts で作ったもの。ライセンスは /fonts/LICENSE.txt */
+@font-face{font-family:"BIZ UDPGothic";font-weight:700;font-display:swap;src:url("/fonts/large-number-battle/biz-udpgothic-700.20d30ef4.woff2") format("woff2")}
+@font-face{font-family:"Klee One";font-weight:400;font-display:swap;src:url("/fonts/large-number-battle/klee-one-400.433bd03f.woff2") format("woff2")}
+@font-face{font-family:"Klee One";font-weight:600;font-display:swap;src:url("/fonts/large-number-battle/klee-one-600.365e5cd8.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:500 800;font-display:swap;src:url("/fonts/large-number-battle/inter-500-800.2b56e2e0.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url("/fonts/large-number-battle/zen-kaku-gothic-new-500.60ffd315.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url("/fonts/large-number-battle/zen-kaku-gothic-new-700.d4f57ae7.woff2") format("woff2")}

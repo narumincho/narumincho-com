@@ -82,7 +82,7 @@ const description = oni
           )
         }
         {data.icon && <div class="article-header-icon">{data.icon}</div>}
-        {data.iconImage && <img class="article-header-icon-image" src={data.iconImage} alt="" />}
+        {data.iconImage && <ResponsiveImg class="article-header-icon-image" src={data.iconImage} sizes="64px" />}
         <h1 class="article-title">
           {oniLabel && <span class="article-title-no">{oniLabel}</span>}
           {data.title}

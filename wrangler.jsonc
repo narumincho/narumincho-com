@@ -10,7 +10,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     // 画像などはログを取らずにそのまま返す (Worker を通さない)
-    "run_worker_first": ["/*", "!/_astro/*", "!/notion/*", "!/thumbs/*", "!/link-icons/*", "!/minecraft-skins/*", "!/assets/*", "!/replay/*", "!/icon.png", "!/robots.txt", "!/sitemap.xml", "!/pagefind/*", "!/rss.xml", "!/en/rss.xml", "!/eo/rss.xml"]
+    "run_worker_first": ["/*", "!/_astro/*", "!/notion/*", "!/thumbs/*", "!/fonts/*", "!/link-icons/*", "!/minecraft-skins/*", "!/assets/*", "!/replay/*", "!/icon.png", "!/robots.txt", "!/sitemap.xml", "!/pagefind/*", "!/rss.xml", "!/en/rss.xml", "!/eo/rss.xml"]
   },
   // いいね数とアクセスログ。database_id を書かなくても、初めての wrangler deploy で D1 が作られる。
   // テーブルは migrations/ にあり、npm run release が、まだのものを本番に適用してからデプロイする (main へのマージでも Workers Builds がこれを実行する)
