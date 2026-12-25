@@ -5,6 +5,7 @@
  * - 静的アセットにあればそれを返し、無ければ昔のサイトや Notion の URL から今のページへ転送する
  *
  * - 2018 年のサイト: /desired_route/window.html → /archive/2018/desired_route/window.html
+ * - タグのページ: /tags/<タグ>/ → トップの活動履歴を、そのタグで絞り込んだもの
  * - Notion: /<タイトル>-<ページID>, /<ページID>, ?p=<ページID>, /articles/<ページID>/ → 今のページ
  *   (ページ ID と URL の対応は astro build で /redirect-map.json に出力する)
  * - いいね: GET /api/likes/<ページID> で数を返し、POST で {"add": n} 足す (D1 に保存)。
@@ -86,6 +87,8 @@ const handleLikes = async (request: Request, url: URL, env: Env): Promise<Respon
   return new Response(null, { status: 405, headers: { allow: "GET, POST" } });
 };
 
+/** 前にあったタグのページ */
+const TAG_PAGE = /^\/tags\/([^/]+)\/?$/;
 const ARCHIVE_2018 = /^\/(?:desired_route|npime|image|script)\/|^\/style\.css$/;
 const NOTION_ID = /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi;
 
@@ -113,13 +116,15 @@ const langPrefix = (pathname: string): string => pathname.match(/^\/(?:en|eo)(?=
 const resolve = async (url: URL, env: Env): Promise<string | undefined> => {
   const path = decodePath(url.pathname);
   if (ARCHIVE_2018.test(path)) return `/archive/2018${path}`;
+  const lang = langPrefix(path);
+  const tag = path.slice(lang.length).match(TAG_PAGE)?.[1];
+  if (tag) return `${lang}/?tag=${encodeURIComponent(tag)}#articles`;
 
   const ids = [
     ...(url.searchParams.get("p")?.match(NOTION_ID) ?? []),
     ...(path.match(NOTION_ID) ?? []).reverse(),
   ].map((id) => id.replace(/-/g, "").toLowerCase());
   if (ids.length === 0) return undefined;
-  const lang = langPrefix(path);
   const map = await loadRedirectMap(env, url.origin);
   for (const id of ids) {
     const target = map[id];

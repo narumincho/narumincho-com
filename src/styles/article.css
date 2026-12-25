@@ -550,3 +550,95 @@ mark[class^="notion-"] {
   image-rendering: pixelated;
   background: #1e293b;
 }
+
+/* 巨大迷宮の「プリズマリンの迷宮」の地図 (src/lib/prismarine-map.mjs) */
+.prismarine-map {
+  /* 狭い画面では、両側の余白を除いた幅に 9 マスが入る大きさにする */
+  --cell: min(34px, calc((100vw - 66px) / 9));
+}
+
+.prismarine-map figcaption {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.prismarine-map figcaption b {
+  display: block;
+}
+
+.prismarine-floors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 32px;
+  margin-top: 12px;
+}
+
+.prose .prismarine-floor table {
+  width: calc(var(--cell) * 9);
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #0f1b2a;
+}
+
+.prismarine-floor caption {
+  padding-bottom: 6px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.prose .prismarine-floor td {
+  height: calc(var(--cell) * 0.8);
+  padding: 0;
+  border: 1px solid #ffffff12;
+  font-size: 0.72rem;
+  line-height: 1;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.prismarine-floor td span {
+  display: block;
+  width: 0;
+  padding-left: 5px;
+}
+
+.prismarine-floor td.is-green { background: #4d7c4666; }
+.prismarine-floor td.is-deep-green { background: #3f9142b3; }
+.prismarine-floor td.is-blue { background: #38bdf833; }
+.prismarine-floor td.is-red { background: #f8717159; }
+.prismarine-floor td.is-outside { background: #64748b66; }
+
+.prismarine-floor td.is-stairs {
+  color: #fde68a;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.prose .prismarine-floor td.wall-top { border-top: 3px solid #7ee0d0; }
+.prose .prismarine-floor td.wall-left { border-left: 3px solid #7ee0d0; }
+.prose .prismarine-floor td.wall-right { border-right: 3px solid #7ee0d0; }
+.prose .prismarine-floor td.wall-bottom { border-bottom: 3px solid #7ee0d0; }
+.prose .prismarine-floor td.dots-right { border-right: 3px dotted #7ee0d0; }
+.prose .prismarine-floor td.dots-bottom { border-bottom: 3px dotted #7ee0d0; }
+
+.prismarine-floor dl {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.prismarine-floor dl div {
+  display: flex;
+  gap: 8px;
+}
+
+.prismarine-floor dt {
+  min-width: 2.6em;
+  font-weight: 700;
+}
+
+.prismarine-floor dd {
+  color: var(--text-secondary);
+}

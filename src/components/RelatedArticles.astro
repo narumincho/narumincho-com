@@ -1,0 +1,116 @@
+---
+// 記事の終わりに出す「次に読む」。選び方は src/lib/related.ts
+import ResponsiveImg from "./ResponsiveImg.astro";
+import { i18n } from "../i18n/lang.ts";
+import { entryPath, thumbnailOf, type Entry } from "../lib/entries.ts";
+
+interface Props {
+  articles: readonly Entry[];
+}
+
+const { articles } = Astro.props;
+const { t, path } = i18n(Astro.url.pathname);
+---
+
+<section class="related" aria-labelledby="related-title">
+  <h2 id="related-title">{t("次に読む", "Read next", "Legu poste")}</h2>
+  <ul>
+    {articles.map((article) => {
+      const image = thumbnailOf(article);
+      return (
+        <li>
+          <a href={path(entryPath(article))}>
+            <span class="related-thumb">
+              {image ? <ResponsiveImg src={image} sizes="(min-width: 640px) 240px, 96px" loading="lazy" /> : <span aria-hidden="true">{article.data.icon ?? "📝"}</span>}
+            </span>
+            <span class="related-title">{article.data.title}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .related {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .related h2 {
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .related ul {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+  }
+
+  .related a {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    height: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  .related a:hover {
+    border-color: #38bdf859;
+    background: var(--bg-card-hover);
+  }
+
+  .related-thumb {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 96px;
+    height: 72px;
+    background: #ffffff0a;
+    font-size: 1.8rem;
+    overflow: hidden;
+  }
+
+  .related-thumb :global(img) {
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+  }
+
+  .related-title {
+    padding: 8px 12px 8px 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 640px) {
+    .related ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .related a {
+      flex-direction: column;
+      gap: 0;
+      align-items: stretch;
+    }
+
+    .related-thumb,
+    .related-thumb :global(img) {
+      width: 100%;
+      height: 130px;
+    }
+
+    .related-title {
+      padding: 10px 12px 12px;
+    }
+  }
+</style>

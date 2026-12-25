@@ -35,9 +35,9 @@ const users = (await getCollection("minecraftUsers"))
   )}
 >
   <main class="page-main ko theme-minecraft">
-    <header class="ko-hero">
+    <header class="ko-hero" data-pagefind-body>
       <div class="container">
-        <h1 class="ko-title">{title}</h1>
+        <h1 class="ko-title" data-pagefind-weight="10">{title}</h1>
         <p class="ko-lead">
           {t(
             "隠れ鬼の参加者や地上絵の作者など、この記録に登場する Minecraft のユーザーです。",

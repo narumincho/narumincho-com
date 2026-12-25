@@ -3,9 +3,12 @@ import { satteri } from "@astrojs/markdown-satteri";
 import { defineConfig } from "astro/config";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as pagefind from "pagefind";
 import { DEAD_LINK_CLASS, isDeadLink } from "./src/lib/dead-links.mjs";
 import { linkIcon } from "./src/lib/link-icons.mjs";
 import { minecraftAvatar } from "./src/lib/minecraft-skins.mjs";
+import { prismarineMap } from "./src/lib/prismarine-map.mjs";
 import { responsiveImage } from "./src/lib/thumbs.mjs";
 
 /**
@@ -142,6 +145,18 @@ const deadLinksPlugin = {
   },
 };
 
+/**
+ * 巨大迷宮のヒントの記事の <div data-prismarine-map="<言語>"></div> を、プリズマリンの迷宮の地図に置き換える
+ * @type {import("satteri").HastPluginDefinition}
+ */
+const prismarineMapPlugin = {
+  name: "prismarine-map",
+  raw(node) {
+    if (!node.value.includes("data-prismarine-map")) return;
+    return { ...node, value: node.value.replace(/<div data-prismarine-map="(\w+)"><\/div>/g, (_, lang) => prismarineMap(lang)) };
+  },
+};
+
 // https://astro.build/config
 /**
  * ビルドした全ページの URL を dist/sitemap.xml に書き出す (public/robots.txt から指している)。
@@ -171,13 +186,42 @@ const sitemap = () => {
   };
 };
 
+/**
+ * サイト内検索 (src/components/SiteSearch.astro) の索引を dist/pagefind/ に作る。
+ * data-pagefind-body を付けたところだけが対象で、<html lang> ごとに索引が分かれる
+ * @returns {import("astro").AstroIntegration}
+ */
+const searchIndex = () => ({
+  name: "search-index",
+  hooks: {
+    "astro:build:done": async ({ dir, logger }) => {
+      /** @param {string[]} errors */
+      const check = (errors) => {
+        if (errors.length > 0) throw new Error(`検索の索引を作れませんでした: ${errors.join(", ")}`);
+      };
+      // リンクカードの、ほかのサイトの説明文では見つからないようにする。日付やボタンなど、結果に出しても役に立たないものも除く
+      const created = await pagefind.createIndex({
+        excludeSelectors: [".link-card-desc", ".link-card-url", ".article-parent", ".article-header-icon", ".article-meta", ".btn", ".ko-eyebrow", ".mc-maps", ".mc-user-links", ".mc-user-ids"],
+      });
+      check(created.errors);
+      const index = created.index;
+      if (!index) throw new Error("検索の索引を作れませんでした");
+      const added = await index.addDirectory({ path: fileURLToPath(dir) });
+      check(added.errors);
+      check((await index.writeFiles({ outputPath: fileURLToPath(new URL("pagefind/", dir)) })).errors);
+      await pagefind.close();
+      logger.info(`${added.page_count} ページ`);
+    },
+  },
+});
+
 export default defineConfig({
   site: "https://narumincho.com",
-  integrations: [sitemap()],
+  integrations: [sitemap(), searchIndex()],
   vite: {
     plugins: [publicHtmlResolve()],
   },
   markdown: {
-    processor: satteri({ hastPlugins: [responsiveImagesPlugin, minecraftUserLinksPlugin, linkCardsPlugin, deadLinksPlugin] }),
+    processor: satteri({ hastPlugins: [responsiveImagesPlugin, minecraftUserLinksPlugin, linkCardsPlugin, deadLinksPlugin, prismarineMapPlugin] }),
   },
 });

@@ -17,6 +17,16 @@ const users = await getCollection("minecraftUsers");
 const challenges = (await getCollection("giantLabyrinthChallenges"))
   .filter((c) => !playerUuid || c.data.players.includes(playerUuid))
   .sort((a, b) => Number(a.id) - Number(b.id));
+/** スクリーンショットのリンクの説明。「narumincho、tai の挑戦のスクリーンショット 2/4」 */
+const screenshotLabel = (players: readonly string[], index: number, total: number): string => {
+  const names = players.flatMap((uuid) => users.find((u) => u.data.uuid === uuid)?.data.name ?? []);
+  const number = `${index + 1}/${total}`;
+  return t(
+    `${names.join("、")} の挑戦のスクリーンショット ${number}`,
+    `Screenshot ${number} of the attempt by ${names.join(", ")}`,
+    `Ekrankopio ${number} de la provo de ${names.join(", ")}`,
+  );
+};
 const clearedCount = challenges.filter((c) => c.data.cleared).length;
 ---
 
@@ -48,9 +58,9 @@ const clearedCount = challenges.filter((c) => c.data.cleared).length;
             </ul>
             {c.data.images.length > 0 && (
               <div class="labyrinth-challenge-images">
-                {c.data.images.map((src) => (
+                {c.data.images.map((src, i) => (
                   <a href={src} target="_blank" rel="noopener">
-                    <ResponsiveImg src={src} sizes="(min-width: 800px) 240px, 45vw" alt="" loading="lazy" />
+                    <ResponsiveImg src={src} sizes="(min-width: 800px) 240px, 45vw" alt={screenshotLabel(c.data.players, i, c.data.images.length)} loading="lazy" />
                   </a>
                 ))}
               </div>

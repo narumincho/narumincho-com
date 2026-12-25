@@ -5,12 +5,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import GiantLabyrinthChallenges from "../components/GiantLabyrinthChallenges.astro";
 import LikeButton from "../components/LikeButton.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
+import RelatedArticles from "../components/RelatedArticles.astro";
 import XPosts from "../components/XPosts.astro";
 import { i18n, LANGS, langPath } from "../i18n/lang.ts";
 import { nameIn } from "../i18n/names.ts";
 import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, KAKURE_ONI_ID, newestFirst, participantsOf, tagPath, thumbnailOf } from "../lib/entries.ts";
 import { articleDescription, kakureOniDescription } from "../lib/description.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
+import { relatedArticles } from "../lib/related.ts";
 import { oniLabelOf, replayNumber, replayPath } from "../lib/replays.ts";
 import { getArticles, renderIn } from "../lib/translations.ts";
 import "../styles/article.css";
@@ -23,6 +25,11 @@ export async function getStaticPaths() {
     const oniEvents = all.filter((a) => a.data.parent === KAKURE_ONI_ID && a.data.eventDate).sort(newestFirst).reverse();
     return all.filter((article) => !CUSTOM_PAGE_IDS.has(article.id)).map((article) => {
       const i = oniEvents.indexOf(article);
+      /** 同じ親の子ページ (隠れ鬼の回のほか)。ハンズオンの章のように、順に読めるようにする */
+      const chapters = i < 0 && article.data.parent
+        ? all.filter((a) => a.data.parent === article.data.parent).sort((a, b) => a.data.order - b.data.order)
+        : [];
+      const chapter = chapters.indexOf(article);
       return {
         // ほかのページの [...lang] と違い、slug の先頭に言語を付ける ([...lang] と [...slug] は並べて置けない)
         params: { slug: langPath(lang, `/${article.data.slug}`).slice(1) },
@@ -30,6 +37,10 @@ export async function getStaticPaths() {
           article,
           parent: all.find((a) => a.id === article.data.parent),
           oni: i < 0 ? undefined : { no: i + 1, prev: oniEvents[i - 1], next: oniEvents[i + 1] },
+          chapter: chapters.length < 2 ? undefined : { prev: chapters[chapter - 1], next: chapters[chapter + 1] },
+          related: i < 0 ? relatedArticles(article, all) : [],
+          /** 活動履歴で絞り込めるタグ (子ページだけに付いているタグでは絞り込めない) */
+          listedTags: new Set(all.filter((a) => a.data.kind !== "subpage").flatMap((a) => a.data.tags)),
         },
       };
     });
@@ -37,7 +48,7 @@ export async function getStaticPaths() {
   return pages.flat();
 }
 
-const { article, parent, oni } = Astro.props;
+const { article, parent, oni, chapter, related, listedTags } = Astro.props;
 const locale = i18n(Astro.url.pathname);
 const { lang, t, path, date } = locale;
 const { Content, untranslated } = await renderIn(lang, article);
@@ -61,7 +72,7 @@ const description = oni
 <BaseLayout title={oniLabel ? `${data.title} | ${oniLabel}` : data.title} description={description} image={thumbnailOf(article)} untranslated={untranslated}>
   {data.cover && <div class="article-cover"><ResponsiveImg src={data.cover} sizes="100vw" fetchpriority="high" /></div>}
   <main class="container page-main">
-    <article class="article">
+    <article class="article" data-pagefind-body>
       <header class="article-header">
         {
           parent && (
@@ -80,7 +91,9 @@ const description = oni
         {!oni && (
           <div class="article-meta">
             <span class="article-kind">{kindLabel}</span>
-            {data.tags.map((tag) => <a class="article-tag" href={path(tagPath(tag))}>{nameIn(lang, tag)}</a>)}
+            {data.tags.map((tag) => listedTags.has(tag)
+              ? <a class="article-tag" href={path(tagPath(tag))}>{nameIn(lang, tag)}</a>
+              : <span class="article-tag">{nameIn(lang, tag)}</span>)}
             <time datetime={data.createdAt.toISOString()}>{t("作成", "Created", "Kreita:")} {date(data.createdAt)}</time>
             <time datetime={data.updatedAt.toISOString()}>{t("更新", "Updated", "Ĝisdatigita:")} {date(data.updatedAt)}</time>
           </div>
@@ -119,6 +132,13 @@ const description = oni
           {oni.next ? <a href={path(entryPath(oni.next))} rel="next"><span>#{oni.no + 1} →</span>{oni.next.data.title}</a> : <span></span>}
         </nav>
       )}
+      {chapter && (
+        <nav class="pager" aria-label={t("前後のページ", "Previous and next pages", "Antaŭa kaj sekva paĝoj")}>
+          {chapter.prev ? <a href={path(entryPath(chapter.prev))} rel="prev"><span>← {t("前", "Previous", "Antaŭa")}</span>{chapter.prev.data.title}</a> : <span></span>}
+          {chapter.next ? <a href={path(entryPath(chapter.next))} rel="next"><span>{t("次", "Next", "Sekva")} →</span>{chapter.next.data.title}</a> : <span></span>}
+        </nav>
+      )}
+      {related.length > 0 && <div data-pagefind-ignore="all"><RelatedArticles articles={related} /></div>}
     </article>
   </main>
 

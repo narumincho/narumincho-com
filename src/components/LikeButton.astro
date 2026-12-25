@@ -12,7 +12,7 @@ const { t } = i18n(Astro.url.pathname);
 const hint = t("何回でも押せます", "Press as many times as you like", "Premu kiom ajn da fojoj");
 ---
 
-<div class="like" data-like={id}>
+<div class="like" data-like={id} data-pagefind-ignore="all">
   <button type="button" class="like-button" aria-label={`${t("いいね", "Like", "Ŝati")} (${hint})`}>
     <span class="like-heart" aria-hidden="true">♥</span>
     <span class="like-count" data-like-count aria-live="polite">…</span>

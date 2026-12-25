@@ -159,45 +159,6 @@ a:hover {
   fill: currentColor;
 }
 
-/* Section Header */
-.section {
-  padding: 40px 0;
-}
-
-.section-header {
-  margin-bottom: 24px;
-}
-
-.section-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.section-icon {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-content: center;
-  background: #38bdf81a;
-  border: 1px solid #38bdf833;
-  border-radius: var(--radius-sm);
-  color: var(--accent-cyan);
-}
-
-.section-title {
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: -0.01em;
-}
-
-.section-desc {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -235,75 +196,12 @@ a:hover {
   color: #ffffff;
 }
 
-/* Notion Articles List */
-.notion-articles-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 24px;
-  backdrop-filter: blur(12px);
-}
-
-.notion-articles-list {
-  list-style: none;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  padding: 0;
-  margin: 0;
-}
-
-@media (min-width: 768px) {
-  .notion-articles-list {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.notion-article-item {
-  background: #ffffff05;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  padding: 12px 16px;
-  transition: all 0.2s ease;
-}
-
-.notion-article-item:has(.notion-article-title:hover) {
-  background: var(--bg-card-hover);
-  border-color: #38bdf84d;
-}
-
-.notion-article-main {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.notion-article-title {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #ffffff;
-  line-height: 1.4;
-}
-
-.notion-article-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-}
-
 .article-tag {
   background: #38bdf81a;
   color: var(--accent-cyan);
   border: 1px solid #38bdf833;
   padding: 1px 8px;
   border-radius: var(--radius-full);
-}
-
-.article-date {
-  color: var(--text-muted);
-  font-family: var(--font-mono);
 }
 
 /* リンク切れのリンク (src/data/dead-links.json にあるもの) */
@@ -417,6 +315,35 @@ footer {
   }
 }
 
+@media (max-width: 389px) {
+  .site-nav-inner:lang(ja) {
+    gap: 2px;
+  }
+}
+
+/* タブレットの幅でも、サイト名とメニューが 1 行に入らないあいだは、アイコンだけにする (英語とエスペラント語はメニューの文字が長い) */
+@media (min-width: 640px) and (max-width: 819px) {
+  .site-nav-home:lang(ja) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 919px) {
+  .site-nav-home:not(:lang(ja)) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* 訳したページの断り書き (src/components/TranslationNote.astro) */
 .translation-note-bar {
   max-width: 1120px;
@@ -448,15 +375,6 @@ footer {
 .page-main {
   flex: 1;
   padding-bottom: 64px;
-}
-
-a.notion-article-title {
-  display: block;
-}
-
-a.notion-article-title:hover {
-  color: var(--accent-cyan);
-  text-decoration: none;
 }
 
 .article-icon {

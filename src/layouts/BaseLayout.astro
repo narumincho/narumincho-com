@@ -1,6 +1,8 @@
 ---
 import LangMenu from "../components/LangMenu.astro";
+import SearchButton from "../components/SearchButton.astro";
 import SiteMenu from "../components/SiteMenu.astro";
+import SiteSearch from "../components/SiteSearch.astro";
 import TranslationNote from "../components/TranslationNote.astro";
 import { siteData } from "../data/siteData.ts";
 import { i18n, LANGS, switchLang } from "../i18n/lang.ts";
@@ -16,20 +18,24 @@ interface Props {
   untranslated?: boolean;
   /** 訳したことの断り書きを、上のバーの下に出さずに、ページの中で出す */
   noteInPage?: boolean;
+  /** サイト内検索の結果に付ける画像。なければ image の縮小画像 */
+  searchImage?: string;
   /** 検索結果に出さないページ (404) */
   noindex?: boolean;
 }
 
 const { pathname } = Astro.url;
 const { lang, t, path } = i18n(pathname);
-const { title, description = siteData.description[lang], image = "/icon.png", untranslated, noteInPage = false, noindex = false } =
+const { title, description = siteData.description[lang], image = "/icon.png", searchImage, untranslated, noteInPage = false, noindex = false } =
   Astro.props;
 const siteTitle = siteData.title[lang];
 const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
 const canonical = new URL(pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 const isTop = pathname === path("/");
-const { width, height } = responsiveImage(image);
+const { width, height, srcset } = responsiveImage(image);
+/** 縮小画像のうち、いちばん小さいもの */
+const searchThumb = searchImage ?? srcset?.split(" ")[0] ?? image;
 /** 横長で十分に大きい画像だけ、X で大きく出す。小さい画像や縦長の画像は、大きく出すと粗くなったり切れたりする */
 const isLargeCard = width !== undefined && height !== undefined && width >= 600 && width >= height * 1.2;
 /** 同じページの、言語ごとの URL */
@@ -64,6 +70,10 @@ const alternates = LANGS.map((to) => ({ lang: to, href: new URL(switchLang(pathn
     {height && <meta property="og:image:height" content={String(height)} />}
     <meta name="twitter:card" content={isLargeCard ? "summary_large_image" : "summary"} />
     <meta name="twitter:site" content="@naru_mincho" />
+    <link rel="alternate" type="application/rss+xml" title={siteTitle} href={path("/rss.xml")} />
+    {/* サイト内検索の結果に出す題と画像。検索の対象にするのは、各ページで data-pagefind-body を付けたところだけ */}
+    {title && <meta name="search:title" content={title} data-pagefind-meta="title[content]" />}
+    {title && <meta name="search:thumb" content={searchThumb} data-pagefind-meta="thumb[content]" />}
   </head>
   <body>
     {
@@ -80,6 +90,7 @@ const alternates = LANGS.map((to) => ({ lang: to, href: new URL(switchLang(pathn
               <span>{siteTitle}</span>
             </a>
             <SiteMenu />
+            <SearchButton />
             <LangMenu variant="menu" />
           </div>
         </nav>
@@ -96,7 +107,9 @@ const alternates = LANGS.map((to) => ({ lang: to, href: new URL(switchLang(pathn
     <footer>
       <div class="container">
         <p>&copy; {t("ナルミンチョ", "Narumincho", "Narumincho")}</p>
+        <p><a href={path("/rss.xml")}>RSS</a></p>
       </div>
     </footer>
+    <SiteSearch />
   </body>
 </html>
