@@ -9,7 +9,7 @@ import RelatedArticles from "../components/RelatedArticles.astro";
 import XPosts from "../components/XPosts.astro";
 import { i18n, LANGS, langPath } from "../i18n/lang.ts";
 import { nameIn } from "../i18n/names.ts";
-import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, KAKURE_ONI_ID, newestFirst, participantsOf, tagPath, thumbnailOf } from "../lib/entries.ts";
+import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, isInSite, KAKURE_ONI_ID, newestFirst, participantsOf, tagPath, thumbnailOf } from "../lib/entries.ts";
 import { articleDescription, kakureOniDescription } from "../lib/description.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.mjs";
 import { relatedArticles } from "../lib/related.ts";
@@ -100,7 +100,11 @@ const description = oni
         )}
         {
           data.url && (
-            <a href={data.url} target="_blank" rel="noopener noreferrer" class:list={["btn", isDeadLink(data.url) ? ["btn-secondary", DEAD_LINK_CLASS] : "btn-primary"]}>
+            <a
+              href={data.url}
+              {...(isInSite(data.url) ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              class:list={["btn", isDeadLink(data.url) ? ["btn-secondary", DEAD_LINK_CLASS] : "btn-primary"]}
+            >
               {t("アプリを開く", "Open the app", "Malfermi la aplikaĵon")}
             </a>
           )

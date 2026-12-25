@@ -12,6 +12,7 @@ import { nameIn } from "../../i18n/names.ts";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
   entryPath,
+  isInSite,
   KAKURE_ONI_ID,
   KAKURE_ONI_PATH,
   newestFirst,
@@ -310,7 +311,11 @@ const filters = [
                       {(row.tags.length > 0 || row.link) && (
                         <span class="article-row-tags">
                           {row.link && (
-                            <a class:list={["article-row-open", isDeadLink(row.link.href) && DEAD_LINK_CLASS]} href={row.link.href} target="_blank" rel="noopener noreferrer">{row.link.label} ↗</a>
+                            <a
+                              class:list={["article-row-open", isDeadLink(row.link.href) && DEAD_LINK_CLASS]}
+                              href={row.link.href}
+                              {...(isInSite(row.link.href) ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                            >{row.link.label} {isInSite(row.link.href) ? "→" : "↗"}</a>
                           )}
                           {row.tags.map((tag) => (
                             <a class="article-tag" href={path(tagPath(tag))}>{nameIn(lang, tag)}</a>

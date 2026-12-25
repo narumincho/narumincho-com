@@ -3,8 +3,8 @@ import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 /**
- * Notion から移植した記事・Webアプリ紹介・子ページ
- * ファイル名は Notion のページ ID。URL は slug で決まる
+ * Notion から移植した記事・Webアプリ紹介・子ページと、移植のあとに書いたもの
+ * ファイル名は Notion のページ ID (Notion に無いものは、同じ形の 16 進数 32 文字)。URL は slug で決まる
  */
 const articles = defineCollection({
   // frontmatter の slug を ID に使わせず、ファイル名 (Notion のページ ID) を ID にする
@@ -27,7 +27,7 @@ const articles = defineCollection({
     iconImage: z.string().optional(),
     cover: z.string().optional(),
     tags: z.array(z.string()).default([]),
-    /** Webアプリの URL */
+    /** Webアプリの URL。このサイトに置いたもの (public/apps/) は / から始まるパス */
     url: z.string().optional(),
     /** 親ページの ID (子ページのみ) */
     parent: z.string().optional(),
@@ -39,7 +39,8 @@ const articles = defineCollection({
     eventPlace: z.string().optional(),
     /** Flashback の録画 (隠れ鬼の各回のみ)。各回に 1 つで、録画していない回は書かない */
     flashback: z.object({ url: z.url(), size: z.string() }).optional(),
-    notionId: z.string(),
+    /** Notion から移植したもののみ */
+    notionId: z.string().optional(),
   }),
 });
 
