@@ -8,7 +8,9 @@ const NOTION_TOP_ID = "22961d0ee2924074a22ce37f405b941a";
 
 export const GET: APIRoute = async () => {
   const map: Record<string, string> = { [NOTION_TOP_ID]: "/" };
-  for (const article of await getCollection("articles")) map[article.data.notionId] = entryPath(article);
+  for (const article of await getCollection("articles")) {
+    if (article.data.notionId) map[article.data.notionId] = entryPath(article);
+  }
   for (const work of await getCollection("chijoe")) map[work.data.notionId] = chijoePath(work.data.no);
   for (const { data } of await getCollection("minecraftUsers")) {
     const path = minecraftUserPath(data.uuid);

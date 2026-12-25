@@ -47,6 +47,9 @@ export const KAKURE_ONI_PATH = "/kakure-oni/";
 /** 専用のページ (src/pages/) で表示する記事 */
 export const CUSTOM_PAGE_IDS: ReadonlySet<string> = new Set([KAKURE_ONI_ID, CHIJOE_ID]);
 
+/** このサイトの中のもの (Webアプリの public/apps/ など) へのリンクか。ほかのサイトは新しいタブで開く */
+export const isInSite = (href: string): boolean => href.startsWith("/");
+
 /** 記事のページの URL */
 export const entryPath = (entry: Entry): string => `/${entry.data.slug}/`;
 

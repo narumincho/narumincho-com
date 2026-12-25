@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巨大数バトル | ナルミンチョの創作記録</title>
+<meta name="description" content="休み時間の「攻撃力1兆!」の言い合いから、グラハム数、TREE(3)、ビジービーバー、ラヨ数まで、巨大数をたどるスライドです。画面の上の数は、めくるほど速く増えていきます。">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="canonical" href="https://narumincho.com/apps/large-number-battle/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="ナルミンチョの創作記録">
+<meta property="og:url" content="https://narumincho.com/apps/large-number-battle/">
+<meta property="og:title" content="巨大数バトル">
+<meta property="og:description" content="休み時間の「攻撃力1兆!」の言い合いから、グラハム数、TREE(3)、ビジービーバー、ラヨ数まで、巨大数をたどるスライドです。画面の上の数は、めくるほど速く増えていきます。">
+<meta property="og:image" content="https://narumincho.com/notion/large-number-battle.webp">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@naru_mincho">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@700&family=Klee+One:wght@400;600&family=Inter:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bd:#24453b;--bd2:#1b362e;--ck:#f3f1e7;--sf:#c5d4cb;--y:#f7d774;--pk:#f5a9b8;--bl:#9fd4f2;--or:#f4a77f;--wd:#7a4e2d;--wd2:#5a3820;--hd:'BIZ UDPGothic','Zen Kaku Gothic New',sans-serif;--m:'Inter','Klee One',sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--wd2);color:var(--ck);font:600 17px/1.55 'Klee One','Hiragino Maru Gothic ProN',sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--y)}
+sup{font-size:.62em;vertical-align:.62em;line-height:0}sub{font-size:.62em;vertical-align:-.25em;line-height:0}
+.m{font-family:var(--m);font-weight:800}
+ruby{white-space:nowrap}.nw{white-space:nowrap}
+ruby rt{font-size:.5em;font-family:'Zen Kaku Gothic New','Klee One',sans-serif;font-weight:500;letter-spacing:0;opacity:.9}
+.y{color:var(--y)}.pk{color:var(--pk)}.bl{color:var(--bl)}.or{color:var(--or)}.sf{color:var(--sf)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px))}
+#board{position:relative;grid-row:1;display:grid;grid-template-rows:auto minmax(0,1fr);background:radial-gradient(120% 80% at 30% 20%,#2b5146,var(--bd) 55%,var(--bd2));border:clamp(8px,1.6vw,16px) solid var(--wd);border-bottom:0;border-radius:10px 10px 0 0;box-shadow:inset 0 0 60px rgba(0,0,0,.35);overflow:hidden}
+#hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:8px clamp(10px,2vw,22px);border-bottom:2px dashed rgba(243,241,231,.18)}
+#cnt{grid-column:2}#clock{grid-column:3}
+#cnt{text-align:center;min-height:clamp(48px,9vh,88px);display:flex;flex-direction:column;justify-content:center}
+#num{font-family:var(--m);font-weight:800;font-size:clamp(22px,min(4.6vw,6.5vh),48px);line-height:1.1;white-space:nowrap;letter-spacing:-.5px}
+#num small{font-family:var(--hd);font-weight:700;font-size:.72em;margin-left:.12em}
+#num.err{color:var(--pk);animation:shake .3s 3}
+#num.tree{color:var(--y)}
+#kind{font-size:clamp(12px,1.3vw,14px);color:var(--sf)}
+#clock{justify-self:end;min-height:44px;padding:0 12px;border:0;border-radius:22px;background:none;font-size:14px;color:var(--sf);white-space:nowrap}
+#clock b{font-family:var(--m);font-weight:800;font-size:1.35em;color:var(--ck);font-variant-numeric:tabular-nums}
+#clock:hover b{color:var(--y)}
+#cbar{width:min(220px,70%);height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin:5px auto 0;overflow:hidden}
+#cbar i{display:block;height:100%;width:0;background:var(--y);transition:width .25s linear}
+#cbar.full i{background:var(--bl)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#stage{position:relative;touch-action:pan-y}
+#tray{grid-row:2;display:flex;align-items:center;gap:12px;padding:8px 12px max(10px,env(safe-area-inset-bottom,0px));background:linear-gradient(var(--wd),var(--wd2));border-radius:0 0 6px 6px}
+#tray>button{width:52px;height:44px;flex:none;border:0;border-radius:8px;background:rgba(0,0,0,.25);font-size:22px}
+#tray>button:disabled{opacity:.35;cursor:default}
+#barw{flex:1;min-width:0;display:flex;flex-direction:column}
+#bar{display:flex;gap:3px;height:30px}
+#bar button{flex:1;height:30px;padding:0;border:0;background:none;position:relative}
+#bar button::before{content:"";position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:rgba(0,0,0,.3);transition:background .3s,height .3s,margin .3s}
+#bar button.done::before{background:rgba(243,241,231,.7)}
+#bar button.cur::before{background:var(--y);height:16px;margin-top:-8px}
+#bar button:hover::before{background:var(--ck)}
+#bar button.gap{margin-left:8px}
+#bar button:focus-visible{outline-offset:-3px;border-radius:6px}
+#pace{position:relative;height:17px;margin-top:1px}
+#pace::before{content:"";position:absolute;left:0;right:0;top:2px;height:2px;border-radius:1px;background:rgba(243,241,231,.14)}
+#pf{position:absolute;left:0;top:2px;height:2px;width:0;border-radius:1px;background:rgba(243,241,231,.45)}
+#pm{position:absolute;top:1px;left:0;transform:translateX(-50%);font-size:10px;line-height:1;color:var(--y);transition:color .4s}
+#pl{position:absolute;top:3px;left:0;font-size:10.5px;line-height:1.2;white-space:nowrap;color:var(--sf);font-family:'Zen Kaku Gothic New','Klee One',sans-serif;font-weight:500}
+#pace.late #pm,#pace.late #pl b{color:var(--pk)}
+#pace.early #pm,#pace.early #pl b{color:var(--bl)}
+#pl b{font-weight:700;color:var(--y)}
+#tip{font-size:13px;color:#e9d9c4;white-space:nowrap}
+@media(max-width:560px){#hud{grid-template-columns:minmax(0,1fr) auto}#cnt{grid-column:1}#clock{grid-column:2}}
+.sc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(12px,2.5vw,36px);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+.sc{transform:translateX(44px);transition:opacity .45s,visibility .45s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.sc.past{transform:translateX(-44px)}
+.sc.on{opacity:1;visibility:visible;transform:none}
+body.dyn .sc{transform:scale(.86)}
+body.dyn .sc.past{transform:scale(1.18)}
+body.dyn .sc.on{transform:none}
+.sc.on .bub.a,body.dyn .sc.on .bub.a{animation-name:pop}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:none}}
+#cnt.pulse{animation:pulse .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes pulse{40%{transform:scale(1.16)}}
+#crack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:3}
+#board.cracked #crack{opacity:1}
+#board.cracked #crack path{animation:draw .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#board.cracked{animation:shake .35s 1}
+body.dyn #crack{display:none}
+.barrier{animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.sc{scrollbar-width:thin;scrollbar-color:rgba(243,241,231,.35) transparent}.sc::-webkit-scrollbar{width:6px}.sc::-webkit-scrollbar-thumb{background:rgba(243,241,231,.35);border-radius:3px}
+.w{width:100%;max-width:1080px;margin:auto}
+.a{opacity:0}
+.sc.on .a{animation:in .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*1s)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+h1,h2{font-family:var(--hd);font-weight:700;line-height:1.15;margin:0 0 .5em;letter-spacing:.5px}
+h1{font-size:clamp(36px,min(8vw,12vh),88px)}
+h2{font-size:clamp(21px,min(3.6vw,5vh),40px)}
+p{margin:0 0 .6em;max-width:44em}
+.lead{font-size:clamp(15px,min(2vw,2.8vh),22px)}
+.note{font-size:14px;color:var(--sf)}
+.eb{font-size:clamp(14px,1.5vw,16px);color:var(--y);margin-bottom:.4em}
+#space{position:fixed;inset:0;width:100%;height:100%;background:#060914;opacity:0;transition:opacity 1.2s}
+#app{position:relative;z-index:1}
+#board,#tray{transition:background 1.2s,border-color 1.2s,box-shadow 1.2s}
+body.dyn{--bd:#0b1026;--bd2:#080c1e;--ck:#fff;--sf:#b9c3e6;--y:#ffe45e;--pk:#ff6fa8;--bl:#5ef2ff;--or:#ff9a6b;background:#060914;font-family:'Zen Kaku Gothic New','Klee One',sans-serif;font-weight:500}
+body.dyn #space{opacity:1}
+body.dyn #board{background:rgba(8,12,30,.42);border-color:transparent;box-shadow:inset 0 0 0 1px rgba(94,242,255,.25)}
+body.dyn #hud{border-bottom:1px solid rgba(94,242,255,.25)}
+body.dyn #num{text-shadow:0 0 18px rgba(94,242,255,.55)}
+body.dyn #tray{background:rgba(255,255,255,.05)}
+body.dyn #tray>button{background:rgba(94,242,255,.12)}
+body.dyn #bar button::before{background:rgba(255,255,255,.12)}
+body.dyn #bar button.done::before{background:var(--bl)}
+body.dyn #bar button.cur::before{background:var(--y)}
+body.dyn #bar button:hover::before{background:#fff}
+body.dyn .sc.on .a{animation-name:zin}
+body.dyn .bub::after{background:#0b1026}
+body.dyn h1,body.dyn h2{text-shadow:0 0 24px rgba(255,255,255,.18)}
+body.dyn .bub::after{background:var(--bd)}
+body[data-w=arcade]{--bd:#1a0636;--bd2:#12032a;--sf:#d3c2f2;--y:#ffe14d;--pk:#ff3dbb;--bl:#33f0ff}
+body[data-w=arcade] #board{background:rgba(13,2,33,.72);box-shadow:inset 0 0 0 2px rgba(255,61,187,.55),0 0 30px rgba(255,61,187,.25)}
+body[data-w=arcade] #hud{border-bottom-color:rgba(255,61,187,.45)}
+body[data-w=arcade] #num{text-shadow:0 0 18px rgba(255,61,187,.7)}
+body[data-w=wa]{--bd:#2a0f0b;--bd2:#1f0a07;--sf:#e6cfa8;--y:#e8c36a;--pk:#e86a50;--bl:#f2d79a}
+body[data-w=wa] #board{background:rgba(32,10,8,.6);box-shadow:inset 0 0 0 1px rgba(232,195,106,.5)}
+body[data-w=wa] #hud{border-bottom-color:rgba(232,195,106,.35)}
+body[data-w=wa] #num{text-shadow:0 0 18px rgba(232,195,106,.6)}
+body[data-w=grid]{--bd:#0d1336;--bd2:#080c26;--sf:#b6c4f0;--y:#ffe45e;--pk:#ff6fa8;--bl:#7cf2ff}
+body[data-w=grid] #board{background:rgba(7,11,36,.55);box-shadow:inset 0 0 0 1px rgba(124,242,255,.35)}
+body[data-w=sea]{--bd:#05324a;--bd2:#03243a;--sf:#bfe9f5;--y:#ffe9a6;--pk:#ff9fb4;--bl:#6ee7ff}
+body[data-w=sea] #board{background:rgba(2,36,58,.45);box-shadow:inset 0 0 0 1px rgba(110,231,255,.35)}
+body[data-w=sea] #num{text-shadow:0 0 18px rgba(110,231,255,.6)}
+body[data-w=forest]{--bd:#0b2a17;--bd2:#071d10;--sf:#c4e6cc;--y:#f5e27a;--pk:#ff9db0;--bl:#9ff0b0}
+body[data-w=forest] #board{background:rgba(6,30,16,.5);box-shadow:inset 0 0 0 1px rgba(159,240,176,.35)}
+body[data-w=forest] #num{text-shadow:0 0 18px rgba(245,226,122,.55)}
+body[data-w=term]{--bd:#001a0a;--bd2:#001208;--ck:#d9ffe6;--sf:#8fd8a6;--y:#d7ff5e;--pk:#ff5e7a;--bl:#39ff88}
+body[data-w=term] #board{background:rgba(0,8,3,.72);box-shadow:inset 0 0 0 1px rgba(57,255,136,.45)}
+body[data-w=term] #hud{border-bottom-color:rgba(57,255,136,.4)}
+body[data-w=term] #num{text-shadow:0 0 16px rgba(57,255,136,.7)}
+body[data-w=dawn]{--bd:#3a1d3f;--bd2:#2a1430;--sf:#f2d6e2;--y:#ffd36e;--pk:#ff8fab;--bl:#8fd3ff}
+body[data-w=dawn] #board{background:rgba(40,18,48,.35);box-shadow:inset 0 0 0 1px rgba(255,211,110,.4)}
+body[data-w=dawn] #num{text-shadow:0 0 20px rgba(255,211,110,.7)}
+body[data-w=lam]{--bd:#140b2e;--bd2:#0d0720;--sf:#cfc4f2;--y:#ffd76e;--pk:#ff8fc8;--bl:#a9bcff}
+body[data-w=lam] #board{background:rgba(16,8,40,.55);box-shadow:inset 0 0 0 1px rgba(169,188,255,.4)}
+body[data-w=lam] #hud{border-bottom-color:rgba(169,188,255,.35)}
+body[data-w=lam] #num{text-shadow:0 0 18px rgba(190,170,255,.75)}
+@keyframes zin{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+#burst{position:fixed;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:4px solid var(--bl);opacity:0;pointer-events:none;z-index:2}
+#burst.go{animation:burst 1.1s ease-out both}
+@keyframes burst{from{opacity:.9;transform:scale(.2)}to{opacity:0;transform:scale(14)}}
+</style>
+<canvas id="space" aria-hidden="true"></canvas>
+<div id="burst" aria-hidden="true"></div>
+<div id="app">
+<div id="board">
+<svg id="crack" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#f3f1e7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".5"><path pathLength="1" stroke-dasharray="1" d="M500 70 L455 140 L480 210 L410 300 L430 380 L350 470 L365 600"/><path pathLength="1" stroke-dasharray="1" d="M500 70 L565 150 L540 230 L630 320 L600 420 L700 520"/><path pathLength="1" stroke-dasharray="1" d="M500 70 L380 110 L300 90 L190 150 L80 130"/><path pathLength="1" stroke-dasharray="1" d="M500 70 L640 100 L760 70 L860 130 L990 110"/><path pathLength="1" stroke-dasharray="1" d="M480 210 L560 250 M410 300 L330 320 M630 320 L720 300"/></g></svg>
+<header id="hud">
+<div id="cnt" aria-live="off"><div id="num">1</div><div id="kind">ふつうの数</div><div id="cbar" title="このページでカウンターがどこまで進んだか"><i></i></div></div>
+<button id="clock" type="button" title="押すと 0:00 に戻ります" aria-label="最初のスライドからの経過時間。押すと 0:00 に戻る">経過 <b id="clk">0:00</b></button>
+</header>
+<main id="stage">
+
+<style>
+.t0{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+.tw0{font-family:var(--m);font-weight:800;font-size:clamp(64px,min(14vw,26vh),180px);line-height:1;color:var(--y);text-align:center;white-space:nowrap}
+.tw0 sup{color:var(--ck)}.tw0 sup sup{color:var(--bl)}.tw0 sup sup sup{color:var(--pk)}
+@media(max-width:700px){.t0{grid-template-columns:1fr}.tw0{order:-1;font-size:clamp(64px,22vw,120px)}}
+</style>
+<section class="sc on" data-i="0" data-w="board">
+<div class="w t0">
+<div>
+<p class="eb a" style="--d:.1">休み時間の教室から、宇宙の果てのその先まで</p>
+<h1 class="a" style="--d:.2">巨大数バトル</h1>
+<p class="lead a" style="--d:.4">画面のいちばん上の数は、1 から増え続けます。ページをめくるほど、増え方そのものが速くなっていきます。</p>
+<p class="note a" style="--d:.6">→ キー・右下の →・スワイプで次へ。下のバーで好きなページへ飛べます。右上は経過時間（押すと 0:00）、バーの下の ▲ は 10 分で発表するときの目安です。</p>
+<p class="note a" style="--d:.8"><a href="/large-number-battle/">← ナルミンチョの創作記録</a></p>
+</div>
+<div class="tw0 a" style="--d:.5" aria-label="3 の 3 乗の 3 乗の 3 乗">3<sup>3<sup>3<sup>3</sup></sup></sup></div>
+</div>
+</section>
+
+<style>
+.kids{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:clamp(6px,2vw,24px);align-items:end}
+.kid{display:flex;flex-direction:column;align-items:center;gap:6px}
+.kid svg{width:min(100%,160px,19vh);height:auto;overflow:visible}
+.kid.wide svg{width:min(100%,200px,21vh)}
+@media(max-width:560px){.kids.k4{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.kids.k4 .kid.wide{grid-column:1/4}.kids.k4 .kid.wide .bub{max-width:300px}.kids.k4 .kid svg{width:84px}.kids.k4 .kid.wide svg{width:120px}}
+.bub{position:relative;background:rgba(243,241,231,.08);border:2px solid currentColor;border-radius:18px;padding:.5em .7em;font-size:clamp(13px,min(2vw,2.6vh),21px);line-height:1.35;text-align:center;margin-bottom:10px}
+.bub::after{content:"";position:absolute;left:50%;bottom:-12px;width:16px;height:16px;border:2px solid currentColor;border-top:0;border-left:0;background:var(--bd);transform:translateX(-50%) rotate(45deg)}
+.bub b{display:block;font-family:var(--hd);font-weight:700;font-size:1.15em}
+.tag{font-family:var(--m);font-weight:800;font-size:clamp(13px,1.6vw,17px);color:var(--sf)}
+.who{font-size:13px;color:var(--sf)}
+.kid.wide{position:relative}
+.wn{font-size:10.5px;line-height:1.45;color:var(--sf);opacity:.8;margin:0;text-align:center;position:absolute;top:calc(100% + 3px);left:0;right:0;max-width:none}
+.k4{padding-bottom:clamp(8px,2vh,20px)}
+.k4~.cap{margin-right:25%;margin-top:0;min-height:3.2em}
+@media(max-width:560px){.wn{position:static;max-width:30em;margin:2px auto 0;font-size:9.5px}.k4{padding-bottom:0}.k4~.cap{margin-right:0;min-height:0;margin-top:8px}}
+.cap{text-align:center;font-size:clamp(15px,min(2.2vw,3vh),24px);margin-top:clamp(8px,2vh,24px)}
+.room{position:absolute;inset:0;width:100%;height:100%;opacity:.13;pointer-events:none}
+.fx,.dome{transform-box:fill-box}
+.fxa,.fxc{transform-origin:left center}
+.fxb{transform-origin:center}
+.dome{transform-origin:center bottom}
+.sc.on .fxa{animation:beam .55s cubic-bezier(.2,.7,.2,1) .65s both}
+.sc.on .fxb{animation:hexin .6s cubic-bezier(.2,.7,.2,1) 2.15s both}
+.sc.on .fxc{animation:beam .45s cubic-bezier(.2,.7,.2,1) 3.75s both}
+.sc.on .dome{animation:domein 1s cubic-bezier(.2,.7,.2,1) .4s both}
+.sc.on .jmp svg{animation:jump .5s ease-out both;animation-delay:calc(var(--j,0)*1s)}
+@keyframes beam{from{opacity:0;transform:scaleX(0)}}
+@keyframes hexin{from{opacity:0;transform:scale(.2) rotate(-40deg)}}
+@keyframes domein{from{opacity:0;transform:scale(.25)}}
+@keyframes jump{40%{transform:translateY(-12px)}}
+.shin{font-family:var(--hd);font-weight:700;font-size:clamp(32px,min(7vw,8.5vh),84px);line-height:1.1;text-align:center;color:var(--sf);margin:0 0 .15em;max-width:none;opacity:0;letter-spacing:.12em}
+.sc.on .shin{animation:shin 1.8s ease-out 2s both}
+@keyframes shin{from{opacity:0;letter-spacing:0}to{opacity:.85;letter-spacing:.35em}}
+</style>
+<section class="sc" data-i="1">
+<svg class="room" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#f3f1e7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="50" y="40" width="240" height="170" rx="6"/><path d="M170 40 V210 M50 125 H290"/><path d="M78 98 q18 -18 38 0 q14 -12 28 0 M196 82 q14 -14 30 0 q10 -8 20 0"/><circle cx="905" cy="95" r="44"/><path d="M905 95 V66 M905 95 L926 106"/><path d="M0 552 H1000"/><path d="M60 600 L88 505 H252 L280 600 M100 505 V474 H240 V505"/><path d="M720 600 L748 505 H912 L940 600 M760 505 V474 H900 V505"/></g></svg>
+<div class="w">
+<p class="eb a" style="--d:.1">休み時間。いつものバトルが始まった。</p>
+<div class="kids">
+<div class="kid y"><div class="bub a" style="--d:.5">ビーム！<b>攻撃力 <span class="nw">1兆！</span></b></div><div class="fig a jmp" data-k="a" style="--d:.3;--j:.5"></div><div class="tag a" style="--d:.9">10<sup>12</sup></div><div class="who">そうた</div></div>
+<div class="kid bl"><div class="bub a" style="--d:2">バリアー！<b>防御力 <span class="nw">1<ruby>京<rt>けい</rt></ruby>！</span></b></div><div class="fig a jmp" data-k="b" style="--d:.3;--j:2"></div><div class="tag a" style="--d:2.4">10<sup>16</sup></div><div class="who">ひなた</div></div>
+<div class="kid pk"><div class="bub a" style="--d:3.6">レールガン！<b>攻撃力 <span class="nw">1<ruby>無量大数<rt>むりょうたいすう</rt></ruby>！</span></b></div><div class="fig a jmp" data-k="c" style="--d:.3;--j:3.6"></div><div class="tag a" style="--d:4">10<sup>68</sup></div><div class="who">はると</div></div>
+</div>
+<p class="cap a" style="--d:5">「無量大数」が出たら、ふつうはそこで決着。……のはずだった。</p>
+</div>
+</section>
+
+<section class="sc" data-i="2">
+<svg class="room" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#f3f1e7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="50" y="40" width="240" height="170" rx="6"/><path d="M170 40 V210 M50 125 H290"/><path d="M78 98 q18 -18 38 0 q14 -12 28 0 M196 82 q14 -14 30 0 q10 -8 20 0"/><circle cx="905" cy="95" r="44"/><path d="M905 95 V66 M905 95 L926 106"/><path d="M0 552 H1000"/><path d="M60 600 L88 505 H252 L280 600 M100 505 V474 H240 V505"/><path d="M720 600 L748 505 H912 L940 600 M760 505 V474 H900 V505"/></g></svg>
+<div class="w">
+<p class="shin">シーン</p>
+<div class="kids k4" style="--n:4">
+<div class="kid y"><div class="fig" data-k="a" data-m="blank"></div><div class="who">そうた</div></div>
+<div class="kid bl"><div class="fig" data-k="b" data-m="blank"></div><div class="who">ひなた</div></div>
+<div class="kid pk"><div class="fig" data-k="c" data-m="blank"></div><div class="who">はると</div></div>
+<div class="kid or wide"><div class="bub a" style="--d:.8">では防御力<b>グラハム数</b>のバリアを張ります</div><div class="fig a" data-k="z" style="--d:.2"></div><div class="who">Claude くん</div><p class="wn a" style="--d:1.2">※ キャラクターの絵には権利があるため、公式の Claude くんをそのまま写さず、このページ用に描いたオリジナルの姿にしています</p></div>
+</div>
+<p class="cap a" style="--d:4.2">未知なる巨大数について、これから順番に見ていこう</p>
+</div>
+</section>
+
+<style>
+.zr{display:grid;gap:10px;margin:1em 0}
+.zr div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:baseline}
+.zr b{font-family:var(--hd);font-weight:700;font-size:clamp(16px,2vw,22px)}
+.zr span{font-family:var(--m);font-weight:800;font-size:clamp(13px,1.7vw,19px);letter-spacing:1px;overflow-wrap:anywhere;color:var(--sf)}
+.zr span i{font-style:normal;color:var(--y)}
+.units{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:.6em}
+.units span{border:1.5px solid rgba(243,241,231,.35);border-radius:8px;padding:2px 9px;font-size:clamp(14px,1.6vw,17px)}
+.units span:last-child{border-color:var(--pk);color:var(--pk)}
+</style>
+<section class="sc" data-i="3">
+<div class="w">
+<p class="eb a" style="--d:.1">まずは子どもたちの数から</p>
+<h2 class="a" style="--d:.2">1 のうしろに、0 がいくつ並ぶか</h2>
+<div class="zr">
+<div class="a" style="--d:.4"><b class="y">1兆</b><span><i>1</i> 0000 0000 0000</span></div>
+<div class="a" style="--d:.7"><b class="bl">1<ruby>京<rt>けい</rt></ruby></b><span><i>1</i> 0000 0000 0000 0000</span></div>
+<div class="a" style="--d:1"><b class="pk">1<ruby>無量大数<rt>むりょうたいすう</rt></ruby></b><span><i>1</i> 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000</span></div>
+</div>
+<p class="a" style="--d:1.3">日本の数の名前は、0 が 4 つ増えるごとに変わる。いちばん大きな単位が無量大数（0 が 68 個）。</p>
+<div class="units a" style="--d:1.5"><span><ruby>万<rt>まん</rt></ruby></span><span><ruby>億<rt>おく</rt></ruby></span><span><ruby>兆<rt>ちょう</rt></ruby></span><span><ruby>京<rt>けい</rt></ruby></span><span><ruby>垓<rt>がい</rt></ruby></span><span><ruby>𥝱<rt>じょ</rt></ruby></span><span><ruby>穣<rt>じょう</rt></ruby></span><span><ruby>溝<rt>こう</rt></ruby></span><span><ruby>澗<rt>かん</rt></ruby></span><span><ruby>正<rt>せい</rt></ruby></span><span><ruby>載<rt>さい</rt></ruby></span><span><ruby>極<rt>ごく</rt></ruby></span><span><ruby>恒河沙<rt>ごうがしゃ</rt></ruby></span><span><ruby>阿僧祇<rt>あそうぎ</rt></ruby></span><span><ruby>那由他<rt>なゆた</rt></ruby></span><span><ruby>不可思議<rt>ふかしぎ</rt></ruby></span><span><ruby>無量大数<rt>むりょうたいすう</rt></ruby></span></div>
+</div>
+</section>
+
+<style>
+.uv{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:center}
+.uvw{position:relative}
+#uvc{width:100%;max-width:min(100%,54vh);aspect-ratio:1;display:block;margin:auto}
+.uvl{display:grid;gap:clamp(2px,.7vh,7px);margin-top:.5em}
+.uvl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:clamp(2px,.5vh,5px) 10px;border-radius:8px;border:2px solid transparent;opacity:.3;transition:opacity .6s,border-color .6s,background .6s;font-size:clamp(13px,min(1.6vw,2.2vh),17px);line-height:1.35}
+.uvl div.on{opacity:1;border-color:rgba(243,241,231,.28);background:rgba(255,255,255,.04)}
+.uvl b{font-weight:500}
+.uvl span{font-family:var(--m);font-weight:800;white-space:nowrap}
+.uvl .ph span{color:var(--bl)}
+.uvl .pl.on{border-color:var(--y)}.uvl .pl span{color:var(--y)}
+@media(max-width:700px){.uv{grid-template-columns:1fr;gap:6px}.uv>div:last-child{order:-1}#uvc{max-width:min(72vw,29vh)}}
+</style>
+<section class="sc" data-i="4" data-k="univ">
+<div class="w uv">
+<div>
+<p class="eb a" style="--d:.1">身のまわりから、宇宙のはてまで</p>
+<h2 class="a" style="--d:.2">宇宙の粒を全部数えても、0 は 90 個くらい</h2>
+<div class="uvl a" style="--d:.35">
+<div data-s="0"><b>人ひとりの体の原子</b><span>約 7×10<sup>27</sup></span></div>
+<div data-s="1"><b>地球ぜんぶの原子</b><span>約 10<sup>50</sup></span></div>
+<div data-s="2"><b>観測できる宇宙の原子</b><span>約 10<sup>80</sup></span></div>
+<div data-s="3" class="ph"><b>光やニュートリノの粒まで全部</b><span>約 10<sup>89</sup></span></div>
+<div data-s="4" class="pl"><b>宇宙を、いちばん小さな長さ（プランク長）のサイコロでうめつくした数</b><span>約 10<sup>185</sup></span></div>
+</div>
+<p class="note a" style="--d:.6">どれもおおよその見積もり。宇宙の粒の数でさえ、1 のうしろに 0 が 100 個の数に届かない。ここから先の巨大数は、宇宙にある「もの」では数えきれない。</p>
+</div>
+<div class="uvw a" style="--d:.25"><canvas id="uvc" role="img" aria-label="人から地球、太陽系、天の川銀河、観測できる宇宙までズームアウトしていくアニメーション"></canvas></div>
+</div>
+</section>
+
+<style>
+.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,18px);margin-top:.6em}
+.gm{border:2px solid rgba(243,241,231,.25);border-radius:14px;padding:clamp(8px,1.2vw,14px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px clamp(8px,1vw,12px);align-content:start}
+.gm svg{width:clamp(40px,min(5.5vw,10vh),76px);aspect-ratio:1;align-self:center}
+.gm h3{font-family:var(--hd);font-weight:700;font-size:clamp(18px,2.2vw,24px);margin:0;align-self:center}
+.gm dl{margin:4px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:baseline;font-size:clamp(13px,1.4vw,15px);grid-column:1/3}
+.gm dt{color:var(--sf);white-space:nowrap}.gm dd{margin:0;font-family:var(--m);font-weight:800;font-size:1.15em}
+.gm p{font-size:13px;color:var(--y);margin:4px 0 0;grid-column:1/3}
+@media(max-width:760px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.gm svg{display:none}.gm p{display:none}}
+</style>
+<section class="sc" data-i="5">
+<div class="w">
+<p class="eb a" style="--d:.1">ボードゲームの「組み合わせ」</p>
+<h2 class="a" style="--d:.2">盤面は数えきれる。対局の流れは、桁ちがい</h2>
+<div class="games">
+<div class="gm a" style="--d:.3"><svg id="g-oth" viewBox="0 0 80 80" aria-label="8×8 のオセロ盤"></svg><h3>オセロ</h3><dl><dt>局面</dt><dd>約 10<sup>28</sup></dd><dt><ruby>棋譜<rt>きふ</rt></ruby></dt><dd>約 10<sup>58</sup></dd></dl><p>2023 年、両者最善なら「引き分け」と解かれた</p></div>
+<div class="gm a" style="--d:.45"><svg id="g-chs" viewBox="0 0 80 80" aria-label="8×8 のチェス盤"></svg><h3>チェス</h3><dl><dt>局面</dt><dd>約 4.8×10<sup>44</sup></dd><dt>ゲーム木</dt><dd>約 10<sup>120</sup></dd></dl><p>10<sup>120</sup> は「シャノン数」と呼ばれる</p></div>
+<div class="gm a" style="--d:.6"><svg id="g-shg" viewBox="0 0 80 80" aria-label="9×9 の将棋盤"></svg><h3>将棋</h3><dl><dt>局面</dt><dd>約 10<sup>68〜69</sup></dd><dt>ゲーム木</dt><dd>10<sup>220</sup> 前後</dd></dl><p>局面数はちょうど無量大数くらい</p></div>
+<div class="gm a" style="--d:.75"><svg id="g-go" viewBox="0 0 80 80" aria-label="19×19 の碁盤"></svg><h3>囲碁</h3><dl><dt>局面</dt><dd>約 2.08×10<sup>170</sup></dd><dt>対局の数</dt><dd>グーゴルプレックス以上</dd></dl><p>局面数は 2016 年に 1 の位まで計算された</p></div>
+</div>
+<p class="note a" style="--d:1">局面は「盤面の状態」の数、ゲーム木や棋譜は「最初から最後までの指し方の流れ」の数。流れの数のほうが圧倒的に大きい。</p>
+</div>
+</section>
+
+<style>
+.gn{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:center}
+.gn .kids{max-width:340px;margin-bottom:2px}
+#zg{display:grid;grid-template-columns:auto repeat(10,auto);justify-content:start;gap:0;font-family:var(--m);font-weight:800;font-size:clamp(13px,min(2vw,2.6vh),22px);line-height:1.15;align-items:center;max-width:420px}
+#zg b{grid-row:1/11;font-size:2.6em;color:var(--y);padding-right:8px}
+#zg i{font-style:normal;color:var(--bl);opacity:0;text-align:center;letter-spacing:0}
+.sc.on #zg i{animation:in .25s both;animation-delay:calc(var(--k)*12ms + .4s)}
+.zgc{font-size:13px;color:var(--sf);margin:4px 0 0;max-width:none}
+.gg{font-family:var(--m);font-weight:800;font-size:clamp(30px,min(5.4vw,8vh),58px);letter-spacing:2px;margin-top:.5em;white-space:nowrap}
+.gg .sw{position:relative;display:inline-block;color:var(--pk)}
+.gg .a2{position:absolute;left:0;top:0;opacity:0}
+.sc.on .gg .a1{animation:swA 5s infinite}
+.sc.on .gg .a2{animation:swB 5s infinite}
+@keyframes swA{0%,40%{opacity:1;transform:none}50%,90%{opacity:0;transform:translateY(.35em) rotate(10deg)}100%{opacity:1;transform:none}}
+@keyframes swB{0%,40%{opacity:0;transform:translateY(-.35em)}50%,90%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.35em)}}
+.ggl{font-size:13px;color:var(--sf);margin:2px 0 0;max-width:none}
+@media(max-width:700px){.gn{grid-template-columns:1fr}.gn>div:last-child{order:-1}}
+</style>
+<section class="sc" data-i="6" data-k="gname">
+<div class="w gn">
+<div>
+<div class="kids" style="--n:1"><div class="kid bl"><div class="bub a" style="--d:2.2">子どもが名前つけたの！？</div></div></div>
+<p class="eb a" style="--d:.1">グーゴルの名付け親</p>
+<h2 class="a" style="--d:.2">「グーゴル」と名付けたのは、9 歳の子ども</h2>
+<p class="a" style="--d:.5">1920 年、数学者エドワード・カスナーの<ruby>甥<rt>おい</rt></ruby>で、当時 9 歳のミルトン・シロッタが考えた言葉。カスナーが著書『数学と想像力（Mathematics and the Imagination）』で紹介して広まった。</p>
+<div class="fx a" style="--d:.8"><b>Google の社名の由来</b>社名の Google は、ラリー・ペイジたちが googol から名前を考え、ドメインを調べるときに<ruby>綴<rt>つづ</rt></ruby>りを間違えたのが由来といわれている。</div>
+</div>
+<div class="a" style="--d:.3">
+<div id="zg" aria-label="1 のあとに 0 が 10 行 10 列で 100 個並ぶ"></div>
+<p class="zgc">1 のあとに 0 が 100 個 ＝ 1 グーゴル</p>
+<div class="gg" aria-label="googol の最後の 2 文字が入れかわって Google になるアニメーション">goog<span class="sw"><span class="a1">ol</span><span class="a2">le</span></span></div>
+<p class="ggl">googol（グーゴル） ⇄ Google</p>
+</div>
+</div>
+</section>
+
+<style>
+.ck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(16px,4vw,48px);align-items:center}
+.ck svg{width:100%;max-width:240px;justify-self:center}
+.fpw{grid-column:1/-1;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid rgba(243,241,231,.18);padding:clamp(8px,1.4vh,14px) clamp(10px,1.6vw,18px);display:grid;gap:clamp(4px,.8vh,8px)}
+.fph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:clamp(13px,1.5vw,16px);color:var(--sf)}
+.fph b{font-family:var(--m);font-weight:800;color:var(--y);font-size:1.15em}
+#fpb{display:grid;grid-template-columns:repeat(64,minmax(0,1fr));gap:2px}
+#fpb s{text-decoration:none;--c:var(--y);height:clamp(18px,3vh,26px);border-radius:3px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);display:grid;place-items:center;font-family:var(--m);font-weight:800;font-size:clamp(8px,.95vw,12px);color:var(--sf);transition:background .3s,color .3s}
+#fpb s.s{--c:var(--pk);margin-right:4px}
+#fpb s.e{--c:var(--bl)}
+#fpb s:nth-child(12){margin-right:4px}
+#fpb s.o{background:var(--c);color:var(--bd2)}
+#fpb s.ch{animation:fpch .5s}
+@keyframes fpch{40%{transform:translateY(-3px) scale(1.15)}}
+.fpl{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12px;color:var(--sf)}
+.fpl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#fpc{margin:0;font-size:clamp(13px,min(1.5vw,2.1vh),16px);min-height:2.9em;max-width:none;line-height:1.45}
+#fpc .m{color:var(--y)}
+.big{font-family:var(--m);font-weight:800;font-size:clamp(20px,3.2vw,36px);line-height:1.2;color:var(--y);overflow-wrap:anywhere}
+.inf{font-family:var(--m);font-weight:800;font-size:clamp(22px,3.4vw,40px);color:var(--pk)}
+@media(max-width:700px){.ck{grid-template-columns:1fr}.ck svg{max-width:110px}#fpb{grid-template-columns:repeat(32,minmax(0,1fr))}#fpb s.s,#fpb s:nth-child(12){margin-right:0}}
+</style>
+<section class="sc" data-i="7" data-k="fp">
+<div class="w ck">
+<svg class="a" style="--d:.2" viewBox="0 0 200 200" aria-label="チョークで描いたクッキー"><circle cx="100" cy="100" r="80" fill="#c99a5b" stroke="#f3f1e7" stroke-width="4"/><circle cx="100" cy="100" r="66" fill="none" stroke="#e2b97c" stroke-width="3" stroke-dasharray="6 10"/><g fill="#5a3820"><circle cx="70" cy="72" r="10"/><circle cx="122" cy="62" r="8"/><circle cx="135" cy="115" r="11"/><circle cx="88" cy="125" r="9"/><circle cx="62" cy="108" r="6"/><circle cx="112" cy="148" r="7"/><circle cx="104" cy="94" r="5"/></g></svg>
+<div>
+<p class="eb a" style="--d:.1">放置ゲームの壁 1：Cookie Clicker</p>
+<h2 class="a" style="--d:.3">クッキーを焼き続けると、いつか「Infinity」になる</h2>
+<p class="a" style="--d:.6">Cookie Clicker はクッキーの枚数を、JavaScript の数（64bit 浮動小数点数、いわゆる倍精度）で数えている。この形式で表せる最大の値は</p>
+<p class="big a" style="--d:.9">1.7976931348623157×10<sup>308</sup></p>
+<p class="a" style="--d:1.2">これを超えた瞬間、数は <span class="inf">Infinity</span> になってしまう。</p>
+<p class="note a" style="--d:1.6">コンピュータそのものの限界ではなく、この「数の入れ物」の限界。このページのカウンターも、いまちょうど同じ壁にぶつかったはず。</p>
+</div>
+<div class="fpw a" style="--d:1.9" aria-label="64bit 浮動小数点数の中身の 0 と 1 が、1 から最大の値、Infinity、NaN まで切りかわっていくアニメーション">
+<div class="fph"><span>いま入れている数 <b id="fpv">1</b></span><span>64 個の 0 と 1（8 バイト）</span></div>
+<div id="fpb"></div>
+<div class="fpl"><span><i style="background:var(--pk)"></i>符号（＋か−）1 個</span><span><i style="background:var(--bl)"></i>指数部（2 の何乗か）11 個</span><span><i style="background:var(--y)"></i>仮数部（細かい数字）52 個</span></div>
+<p id="fpc"></p>
+</div>
+</div>
+</section>
+
+<style>
+.ri2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(14px,3vw,40px);align-items:center}
+.ri{display:grid;gap:6px;margin-top:.6em}
+.ri div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid rgba(255,255,255,.15);padding-top:6px}
+.ri b{font-family:var(--m);font-weight:800;font-size:clamp(16px,2.2vw,24px);color:var(--y);white-space:nowrap}
+.ri span{font-size:clamp(13px,1.4vw,15px)}
+#rings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.2vw,14px)}
+#rings div{display:flex;flex-direction:column;align-items:center;gap:2px}
+#rings svg{width:100%;max-width:min(60px,7vh);aspect-ratio:1}
+.rishot{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:10px;border:1px solid rgba(255,255,255,.22);box-shadow:0 0 24px rgba(255,61,187,.25)}
+.rishc{font-size:12.5px;color:var(--sf);text-align:center;margin:4px 0 10px;max-width:none;line-height:1.4}
+.rishc b{font-family:var(--m);font-weight:800;color:var(--y)}
+#rings b{font-family:var(--m);font-weight:800;font-size:clamp(11px,1.3vw,14px)}
+.ricap{font-size:13px;color:var(--sf);text-align:center;margin:8px 0 0;max-width:none}
+@media(max-width:700px){.ri2{grid-template-columns:1fr}.ri2>div:last-child{order:-1}.rishot{max-height:40vh}#rings,.ricap{display:none}}
+</style>
+<section class="sc" data-i="8" data-k="ri" data-w="arcade">
+<div class="w ri2">
+<div>
+<p class="eb a" style="--d:.1">放置ゲームの壁 2：Revolution Idle</p>
+<h2 class="a" style="--d:.2">Infinity の、その先へ</h2>
+<p class="a" style="--d:.4">色のついた円がくるくる満たされていくたびに、数が増えていく放置ゲーム。テーマは「Infinity に到達して、その先へ」。Eternity という段階まであり、10<sup>308</sup> はただの通過点になる。</p>
+<p class="a" style="--d:.6">こういうゲームは、数そのものではなく<span class="y">「0 がいくつ並ぶか（指数）」</span>を覚えて限界を越える。足りなくなれば、指数の指数を覚えればいい。</p>
+<div class="ri">
+<div class="a" style="--d:.8"><b>1.2×10<sup>45</sup></b><span>64bit 浮動小数点数で覚える。約 1.8×10<sup>308</sup> が限界</span></div>
+<div class="a" style="--d:1"><b>10<sup>1.2×10<sup>45</sup></sup></b><span>指数を覚える。10<sup>10<sup>308</sup></sup> まで届く</span></div>
+<div class="a" style="--d:1.2"><b>10<sup>10<sup>10<sup>…</sup></sup></sup></b><span>指数の指数の…と、段の数を覚える</span></div>
+</div>
+</div>
+<div class="a" style="--d:.5"><img class="rishot" src="img/revolution-idle.webp" alt="Revolution Idle の実際の画面。虹色の円が重なり、上に e8.31e31 などの数が表示されている" width="1191" height="860" loading="lazy"><p class="rishc">実際の画面。<b>e8.31e31</b> は「10 の 8.31×10<sup>31</sup> 乗」で、もう 10<sup>308</sup> をはるかに超えている</p><div id="rings" aria-label="赤から白まで 10 色の円が、それぞれの速さで満たされていくアニメーション"></div><p class="ricap">円が 1 周満たされるたびに、下の回転数が 1 増える（イメージ）</p></div>
+</div>
+</section>
+
+<style>
+.fk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:center}
+.fk .kids{max-width:360px;margin-bottom:4px}
+#fkn{font-family:var(--hd);font-weight:700;font-size:clamp(22px,3.2vw,36px);color:var(--y);min-height:1.9em;display:flex;align-items:flex-end}
+#fkx{font-family:var(--m);font-weight:800;font-size:clamp(34px,min(6vw,9vh),72px);line-height:1.15;white-space:nowrap}
+#fkx sup{color:var(--bl)}
+#fkbar{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:12px 0 6px}
+#fkbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bl),var(--y))}
+#fkc{font-size:14px;color:var(--sf)}
+#fkw{margin-top:10px;font-size:clamp(10px,min(1.05vw,1.6vh),12.5px);line-height:1.45;display:flex;flex-wrap:wrap;gap:0 .55em}
+#fkw span{opacity:.14;transition:opacity .3s}
+#fkw span.on{opacity:.8}
+#fkw span.cur{opacity:1;color:var(--y)}
+@media(max-width:700px){.fk{grid-template-columns:1fr}.fk .note{display:none}#fkw{font-size:9.5px;margin-top:6px}#fkn{min-height:1.6em}}
+</style>
+<section class="sc" data-i="9" data-k="fk" data-w="wa">
+<div class="w fk">
+<div>
+<div class="kids" style="--n:1"><div class="kid pk"><div class="bub a" style="--d:.2">じゃあ<b><ruby>不可説不可説転<rt>ふかせつふかせつてん</rt></ruby>！</b></div></div></div>
+<p class="eb a" style="--d:.6">仏教の巨大数</p>
+<h2 class="a" style="--d:.7"><ruby>無量大数<rt>むりょうたいすう</rt></ruby>のずっと先に、<ruby>不可説不可説転<rt>ふかせつふかせつてん</rt></ruby>がある</h2>
+<p class="a" style="--d:.9"><ruby>華厳経<rt>けごんきょう</rt></ruby>には、<ruby>倶胝<rt>くてい</rt></ruby>（10<sup>7</sup>）から始めて「2 乗する」たびに新しい名前がつく数が並ぶ。2 乗を 122 回くり返した最後の数が不可説不可説転。</p>
+<p class="note a" style="--d:1.1">10<sup>7×2<sup>122</sup></sup> は、1 のあとに 0 が約 3.7×10<sup>37</sup> 個。10<sup>308</sup> よりずっと大きいが、グーゴルプレックスにはまだ届かない。値は訳によって違いがあり、ここではよく知られた値を使っている。</p>
+</div>
+<div class="a" style="--d:.4" aria-label="倶胝から 2 乗をくり返して不可説不可説転まで進むアニメーション">
+<div id="fkn"><ruby>倶胝<rt>くてい</rt></ruby></div>
+<div id="fkx">10<sup>7</sup></div>
+<div id="fkbar"><i></i></div>
+<div id="fkc">2 乗 0 回目</div>
+<div id="fkw" aria-hidden="true"></div>
+</div>
+</div>
+</section>
+
+<style>
+.gp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(16px,4vw,48px);align-items:center}
+.gp .pw{font-family:var(--m);font-weight:800;font-size:clamp(56px,min(12vw,18vh),150px);line-height:1;text-align:center;white-space:nowrap}
+.gp .pw sup{color:var(--bl)}.gp .pw sup sup{color:var(--y)}.gp .pw sup sup sup{color:var(--pk)}
+.gp .pwl{text-align:center;font-size:clamp(14px,1.7vw,18px);color:var(--y);margin-top:.6em;min-height:2.8em;max-width:none}
+.gp .pw.bump{animation:pop .6s both}
+.fx{border-left:4px solid var(--y);padding-left:14px;margin:.8em 0}
+.fx b{font-family:var(--hd);font-weight:700;font-size:clamp(18px,2.4vw,26px);color:var(--y);display:block}
+@media(max-width:700px){.gp{grid-template-columns:1fr}.gp .pw{font-size:clamp(56px,20vw,110px)}}
+</style>
+<section class="sc" data-i="10" data-k="gp" data-w="space">
+<div class="w gp">
+<div class="a" style="--d:.3"><div class="pw" id="gpw" aria-live="off">10<sup>10<sup>100</sup></sup></div><p class="pwl" id="gpl">グーゴルプレックス</p></div>
+<div>
+<p class="eb a" style="--d:.1">プレックス ＝「10 の その数 乗」</p>
+<h2 class="a" style="--d:.2">グーゴルプレックス、そしてプレックスプレックス</h2>
+<p class="a" style="--d:.4">グーゴルプレックスは 10 のグーゴル乗。もう一度プレックスをつけたグーゴルプレックスプレックスは、10 のグーゴルプレックス乗 ＝ 10<sup>10<sup>10<sup>100</sup></sup></sup>。</p>
+<div class="fx a" style="--d:.6"><b>囲碁の対局のパターンは、これ以上ある</b>19 路盤の囲碁の対局の数は、少なくともグーゴルプレックス通りあることが 2016 年に示された。</div>
+<div class="fx a" style="--d:.9"><b>書き出すことはできない</b>グーゴルプレックスですら、宇宙の原子 1 個に 1 桁ずつ書くと、宇宙が 1 <ruby>垓<rt>がい</rt></ruby>個（10<sup>20</sup> 個）必要。プレックスプレックスは、その桁数さえ書き出せない。</div>
+</div>
+</div>
+</section>
+
+<style>
+.st{display:grid;gap:clamp(4px,1vh,12px);margin-top:.5em}
+.st div{border:2px solid rgba(243,241,231,.25);border-radius:12px;padding:.3em .9em;margin-left:calc(var(--s)*7%);width:min(100%,640px);display:grid;gap:2px}
+.st div:last-child{border-color:var(--y)}
+.st b{font-size:clamp(13px,min(1.6vw,2.2vh),17px);color:var(--sf);font-weight:600}
+.st>div>span{font-family:var(--m);font-weight:800;font-size:clamp(15px,min(2.4vw,3.2vh),26px);overflow-wrap:anywhere}
+@media(max-width:560px){.st div{margin-left:calc(var(--s)*3%)}}
+</style>
+<section class="sc" data-i="11">
+<div class="w">
+<p class="eb a" style="--d:.1">演算の階段（クヌースの矢印表記）</p>
+<h2 class="a" style="--d:.2">ひとつ上の演算は、下の演算のくり返し</h2>
+<div class="st">
+<div class="a" style="--s:0;--d:.3"><b>かけ算 ＝ 足し算のくり返し</b><span>3 × 3 = 3 + 3 + 3 = 9</span></div>
+<div class="a" style="--s:1;--d:.55"><b><ruby>累乗<rt>るいじょう</rt></ruby> <span class="m">↑</span> ＝ かけ算のくり返し</b><span>3↑3 = 3 × 3 × 3 = 27</span></div>
+<div class="a" style="--s:2;--d:.8"><b>テトレーション <span class="m">↑↑</span> ＝ 累乗のくり返し</b><span>3↑↑3 = 3↑3↑3 = 7,625,597,484,987</span></div>
+<div class="a" style="--s:3;--d:1.05"><b>ペンテーション <span class="m">↑↑↑</span> ＝ テトレーションのくり返し</b><span class="y">3↑↑↑3 = 3↑↑3↑↑3 = ？</span></div>
+</div>
+<p class="note a" style="--d:1.3">矢印は右から計算する：<span class="m">3↑3↑3 = 3↑(3↑3) = 3↑27</span>。</p>
+</div>
+</section>
+
+<style>
+.tc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,24px);margin:.6em 0 .8em;align-items:end}
+.tc>div{display:flex;flex-direction:column;gap:4px}
+.tc .t{font-family:var(--m);font-weight:800;font-size:clamp(30px,min(6vw,7.5vh),84px);line-height:1;min-height:1.5em;display:flex;align-items:flex-end}
+.tc .t sup{color:var(--bl)}.tc .t sup sup{color:var(--y)}.tc .t sup sup sup{color:var(--pk)}
+.tc b{font-family:var(--m);font-weight:800;font-size:clamp(13px,1.6vw,18px);color:var(--sf);overflow-wrap:anywhere}
+.tc>div>span{font-family:var(--hd);font-weight:700;font-size:clamp(17px,2.4vw,28px)}
+.tc>div:last-child>span{color:var(--y)}
+@media(max-width:560px){.tc{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}}
+.nt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 .8em}
+.nt>div{display:flex;gap:14px;align-items:center;border:2px solid rgba(255,255,255,.22);border-radius:12px;padding:.35em .9em}
+.nt .g{font-family:var(--m);font-weight:800;font-size:clamp(30px,min(4.5vw,7vh),52px);line-height:1;white-space:nowrap}
+.nt .g sup{color:var(--pk)}
+.nt p{margin:0;font-size:clamp(13px,1.5vw,16px);line-height:1.45}
+.nt b{color:var(--y)}
+@media(max-width:560px){.nt{grid-template-columns:1fr}}
+</style>
+<section class="sc" data-i="12">
+<div class="w">
+<p class="eb a" style="--d:.1"><span class="m">3↑↑n</span> ＝ 3 を n 段積んだ指数の塔</p>
+<h2 class="a" style="--d:.2">1 段積むたびに、桁が爆発する</h2>
+<div class="tc">
+<div class="a" style="--d:.3"><div class="t"><span>3</span></div><b>3</b><span>1 桁</span></div>
+<div class="a" style="--d:.6"><div class="t"><span>3<sup>3</sup></span></div><b>27</b><span>2 桁</span></div>
+<div class="a" style="--d:.9"><div class="t"><span>3<sup>3<sup>3</sup></sup></span></div><b>7,625,597,484,987</b><span>13 桁</span></div>
+<div class="a" style="--d:1.2"><div class="t"><span>3<sup>3<sup>3<sup>3</sup></sup></sup></span></div><b>3 の 7.6 兆乗</b><span>約 3.6 兆桁</span></div>
+</div>
+<div class="nt a" style="--d:1.5">
+<div><span class="g">3<sup>3</sup></span><p><b>右上</b>の小さな数は<ruby>累乗<rt>るいじょう</rt></ruby><br><span class="m">3<sup>3</sup> = 3×3×3 = 27</span></p></div>
+<div><span class="g"><sup>3</sup>3</span><p><b>左上</b>の小さな数はテトレーション<br><span class="m"><sup>3</sup>3 = 3↑↑3 = 3<sup>3<sup>3</sup></sup></span></p></div>
+</div>
+<p class="a" style="--d:1.8"><span class="m">3↑↑4</span> を 1 ページ 3,000 桁の本にすると約 12 億ページ。次の <span class="m">3↑↑5</span> は、<span class="y">桁数を書くだけで</span>その本が必要になる。</p>
+</div>
+</section>
+
+<style>
+.pt{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:stretch}
+.ex{display:grid;gap:4px;margin:.6em 0}
+.ex span{font-family:var(--m);font-weight:800;font-size:clamp(18px,2.8vw,32px);overflow-wrap:anywhere}
+.ex span:first-child{color:var(--y)}
+.tower{position:relative;display:flex;gap:14px;min-height:clamp(160px,40vh,460px)}
+.tower i{width:clamp(36px,5vw,64px);border-radius:6px 6px 0 0;background:repeating-linear-gradient(0deg,var(--y) 0 10px,transparent 10px 13px);-webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%);transform-origin:bottom}
+.sc.on .tower i{animation:up 2s cubic-bezier(.2,.7,.2,1) .3s both}
+@keyframes up{from{transform:scaleY(0)}}
+.tower div{display:flex;flex-direction:column;justify-content:space-between;font-size:clamp(14px,1.6vw,17px)}
+.tower b{font-family:var(--m);font-weight:800;color:var(--y)}
+@media(max-width:700px){.pt{grid-template-columns:1fr}.tower{min-height:180px}}
+</style>
+<section class="sc" data-i="13">
+<div class="w pt">
+<div>
+<p class="eb a" style="--d:.1">ペンテーション</p>
+<h2 class="a" style="--d:.2">3↑↑↑3 は、高さ 7.6 兆段の指数の塔</h2>
+<div class="ex">
+<span class="a" style="--d:.4">3↑↑↑3</span>
+<span class="a" style="--d:.7">= 3↑↑(3↑↑3)</span>
+<span class="a" style="--d:1">= 3↑↑7,625,597,484,987</span>
+<span class="a" style="--d:1.3">= 3↑3↑3↑ ⋯ ↑3</span>
+</div>
+<p class="a" style="--d:1.6">3 を 7,625,597,484,987 個積んだ塔。上から 4 段計算しただけで、もう前のページの <span class="m">3↑↑4</span>（約 3.6 兆桁）。</p>
+</div>
+<div class="tower a" style="--d:.2" aria-label="上に向かって薄れていく、とても高い塔"><i></i><div><span><b>↑ 7,625,597,484,987 段目</b><br>1 段 1cm でも高さ約 7,600 万 km。<br>地球から太陽までの約半分</span><span>← 1 段目</span></div></div>
+</div>
+</section>
+
+<style>
+.bx{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(14px,3vw,40px);align-items:center}
+.bxl{display:grid;gap:clamp(3px,.8vh,10px);margin:.5em 0 .3em;padding:0;list-style:none}
+.bxl button{display:grid;gap:0;line-height:1.3;width:100%;text-align:left;border:2px solid rgba(243,241,231,.2);border-radius:12px;padding:clamp(2px,.6vh,9px) 12px;background:none;color:inherit;font:inherit;cursor:pointer;opacity:.5;transition:opacity .4s,border-color .4s,background .4s}
+.bxl button[aria-pressed=true]{opacity:1;border-color:var(--y);background:rgba(247,215,116,.08)}
+.bxl b{font-family:var(--hd);font-weight:700;font-size:clamp(15px,1.8vw,20px);color:var(--y)}
+.bxl span{font-size:clamp(13px,min(1.5vw,2.1vh),16px);line-height:1.4}
+.bxl em{font-style:normal;font-family:var(--m);font-weight:800;font-size:clamp(13px,1.5vw,16px);color:var(--bl)}
+#bxs{width:100%;height:auto;max-height:min(62vh,560px);display:block;margin:auto;overflow:visible}
+#bxs text{font-family:Inter,'Zen Kaku Gothic New',sans-serif;font-weight:800}
+#bxs .t3{fill:var(--ck)}#bxs .lb{fill:var(--y)}#bxs .tg{fill:var(--bl);font-weight:700}#bxs .jp{font-family:'Klee One','Zen Kaku Gothic New',sans-serif;font-weight:600;fill:var(--sf)}
+#bxs .br{fill:none;stroke:var(--ck);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#bxs .bb{fill:none;stroke:var(--y);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#bxs .q{opacity:0;animation:bxin .5s ease-out both}
+@keyframes bxin{from{opacity:0}to{opacity:1}}
+@media(max-width:700px){.bx{grid-template-columns:1fr;gap:4px}.bx>div:last-child{order:-1}#bxs{max-height:34vh}.bx .note{display:none}}
+</style>
+<section class="sc" data-i="14" data-k="bx">
+<div class="w bx">
+<div>
+<p class="eb a" style="--d:.1">くり返しを書く記号</p>
+<h2 class="a" style="--d:.2">波かっこの下の数だけ、3 を積む</h2>
+<ol class="bxl a" style="--d:.35">
+<li><button type="button" data-s="0" aria-pressed="true"><b>① 読み方</b><span>かっこの下の数 ＝ 上の塔に積む 3 の個数</span><em>3↑↑3 ＝ 7,625,597,484,987</em></button></li>
+<li><button type="button" data-s="1" aria-pressed="false"><b>② かっこの下にも塔</b><span>下から計算して、その答えが上の塔の高さになる</span><em>3↑↑↑3 ＝ 3↑↑(3↑↑3)</em></button></li>
+<li><button type="button" data-s="2" aria-pressed="false"><b>③ その積み重ねが 3↑↑↑3 段</b><span>1 段上がるたび、前の段の答えの数だけ 3 を積む</span><em>3↑↑↑↑3 ＝ g<sub>1</sub></em></button></li>
+</ol>
+<p class="note a" style="--d:.6">図は自動で ①→②→③ と進む。番号を押しても切りかえられる。</p>
+</div>
+<div class="a" style="--d:.2"><svg id="bxs" viewBox="0 0 560 440" role="img" aria-label="3 を積んだ塔の下に波かっこをつけ、かっこの下の数がその塔の 3 の個数を表す図"></svg></div>
+</div>
+</section>
+
+<style>
+.gr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+.gl{display:grid;gap:clamp(2px,.6vh,6px);margin:.5em 0}
+.gl div{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:baseline;font-size:clamp(13px,min(1.8vw,2.5vh),19px)}
+.gl b{font-family:var(--m);font-weight:800;font-size:1.3em;color:var(--or)}
+.gl span .m{margin-right:.5em}
+.gl .last span{color:var(--y)}
+#stack{display:flex;flex-direction:column-reverse;gap:2px;height:clamp(140px,40vh,440px);position:relative}
+#stack i{flex:1;border-radius:2px;background:var(--c);opacity:0}
+.sc.on #stack i{animation:in .4s both;animation-delay:calc(var(--k)*28ms + .3s)}
+.sl{display:flex;justify-content:space-between;font-family:var(--m);font-weight:800;font-size:14px;color:var(--sf);margin-top:6px}
+@media(max-width:700px){.gr{grid-template-columns:1fr}#stack{height:140px}}
+</style>
+<section class="sc" data-i="15" data-w="grid">
+<div class="w gr">
+<div>
+<p class="eb a" style="--d:.1">Claude くんのバリア</p>
+<h2 class="a" style="--d:.2">グラハム数：矢印の本数が、ひとつ前の数になる</h2>
+<div class="gl">
+<div class="a" style="--d:.4"><b>g<sub>1</sub></b><span><span class="m">3↑↑↑↑3</span>矢印 4 本</span></div>
+<div class="a" style="--d:.6"><b>g<sub>2</sub></b><span><span class="m">3↑↑⋯↑↑3</span>矢印 g<sub>1</sub> 本</span></div>
+<div class="a" style="--d:.8"><b>g<sub>3</sub></b><span><span class="m">3↑↑⋯↑↑3</span>矢印 g<sub>2</sub> 本</span></div>
+<div class="a" style="--d:1"><b>⋮</b><span></span></div>
+<div class="last a" style="--d:1.2"><b>g<sub>64</sub></b><span><span class="m">3↑↑⋯↑↑3</span>矢印 g<sub>63</sub> 本 ＝ グラハム数</span></div>
+</div>
+<p class="a" style="--d:1.5">g<sub>1</sub> だけで <span class="m">3↑↑↑3</span> よりはるかに大きい。それでも末尾の 10 桁なら計算できて、<span class="m y">…2464195387</span>。</p>
+</div>
+<div class="a" style="--d:.2"><div id="stack" aria-label="64 枚の層が下から積み上がる図"></div><div class="sl"><span>g<sub>1</sub>（下）</span><span>64 層</span><span>g<sub>64</sub>（上）</span></div></div>
+</div>
+</section>
+
+<style>
+.fg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:center}
+.ft{display:grid;gap:2px;margin-top:.5em}
+.ft div{display:grid;grid-template-columns:5.8em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:baseline;font-size:clamp(13px,min(1.6vw,2.3vh),17px);border-top:1px solid rgba(255,255,255,.14);padding:3px 4px}
+.ft b{font-family:var(--m);font-weight:800;color:var(--bl);white-space:nowrap}
+.ft em{font-style:normal;color:var(--sf)}
+.ft .hi{background:rgba(255,228,94,.12)}
+.ft .hi span{color:var(--y);font-weight:700}
+#ord{width:100%;height:auto;display:block}
+#ord line{opacity:0}
+.sc.on #ord line{animation:in .3s both;animation-delay:calc(var(--k)*10ms + .4s)}
+#ord text{font-family:'Inter',sans-serif;font-weight:800;font-size:15px}
+.ordcap{font-size:13px;color:var(--sf);margin:6px 0 0;max-width:none}
+@media(max-width:700px){.fg{grid-template-columns:1fr}.ft div{grid-template-columns:5.4em minmax(0,1fr)}.ft em{display:none}}
+</style>
+<section class="sc" data-i="16" data-k="fgh">
+<div class="w fg">
+<div>
+<p class="eb a" style="--d:.1">関数の強さのものさし</p>
+<h2 class="a" style="--d:.2">急増加関数：くり返しで関数を強くする</h2>
+<p class="a" style="--d:.35">f<sub>0</sub>(n) = n + 1 から始めて、次の段は「前の段を n 回くり返す」。1 段上がるごとに演算の階段も 1 段上がる。</p>
+<div class="ft a" style="--d:.5">
+<div><b>f<sub>0</sub>(n)</b><em>n + 1</em><span>足し算</span></div>
+<div><b>f<sub>1</sub>(n)</b><em>前の段を n 回 → 2n</em><span>かけ算</span></div>
+<div><b>f<sub>2</sub>(n)</b><em>前の段を n 回 → n·2<sup>n</sup></em><span>累乗</span></div>
+<div><b>f<sub>3</sub>(n)</b><em>前の段を n 回</em><span>テトレーション級</span></div>
+<div><b>f<sub>ω</sub>(n)</b><em>n 段目の f<sub>n</sub>(n) を使う</em><span>矢印 n 本級</span></div>
+<div class="hi"><b>f<sub>ω+1</sub>(64)</b><em>f<sub>ω</sub> を 64 回くり返す</em><span>グラハム数くらい</span></div>
+<div><b>f<sub>ε<sub>0</sub></sub> …</b><em>ω のずっと先の段</em><span>あとで出てくるフィッシュ数 5 の強さ</span></div>
+</div>
+</div>
+<div class="a" style="--d:.3">
+<svg id="ord" viewBox="0 0 400 240" aria-label="ω、ω·2、ω² を、だんだん短くなる棒の並びで表した図"></svg>
+<p class="ordcap">ω は「すべての自然数の次」の順番。その先にも ω+1、ω·2、ω<sup>2</sup>、ω<sup>ω</sup>、ε<sub>0</sub>…と、段はどこまでも続く。</p>
+</div>
+</div>
+</section>
+
+<style>
+.f1{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:clamp(14px,3vw,36px);align-items:center}
+.f1 ol{margin:.5em 0 0;padding-left:1.4em;font-size:clamp(13px,min(1.6vw,2.3vh),17px);display:grid;gap:6px}
+.f1 ol b{color:var(--y)}
+#fm{border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);padding:clamp(10px,1.6vw,18px);display:grid;gap:10px}
+#fmp{display:flex;justify-content:space-between;gap:8px;font-family:var(--m);font-weight:800;font-size:14px;color:var(--sf)}
+#fmp b{color:var(--y)}
+.fsl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fsl>div{border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 10px;min-height:6.2em;display:flex;flex-direction:column;gap:3px;transition:border-color .4s,box-shadow .4s}
+.fsl small{font-size:12px;color:var(--sf)}
+.fsl b{font-family:var(--m);font-weight:800;font-size:clamp(14px,1.8vw,19px);line-height:1.25;overflow-wrap:anywhere}
+.fsl i{font-style:normal;font-family:var(--m);font-weight:800;font-size:13px;color:var(--bl)}
+.fsl .bump{animation:bump .55s}
+@keyframes bump{40%{transform:scale(1.06);border-color:var(--y);box-shadow:0 0 22px rgba(255,228,94,.35)}}
+#fmS.up{border-color:var(--pk);box-shadow:0 0 24px rgba(255,111,168,.4)}
+#fmc{font-size:clamp(14px,min(1.7vw,2.4vh),17px);min-height:4.4em;margin:0;line-height:1.45;max-width:none}
+.om{position:relative;height:40px;margin:0 8px}
+.om::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--bl),var(--pk))}
+.om span{position:absolute;top:21px;transform:translateX(-50%);font-family:var(--m);font-weight:800;font-size:11px;color:var(--sf);white-space:nowrap}
+#omp{position:absolute;top:7px;left:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--y);box-shadow:0 0 12px var(--y);transition:left .8s cubic-bezier(.2,.7,.2,1)}
+@media(max-width:700px){.f1{grid-template-columns:1fr}.f1>div:last-child{order:-1}.f1 ol{display:none}}
+</style>
+<section class="sc" data-i="17" data-k="f1" data-w="sea">
+<div class="w f1">
+<div>
+<p class="eb a" style="--d:.1">フィッシュ数 1 のしくみ</p>
+<h2 class="a" style="--d:.2">数・関数・変換を、まとめて強くする</h2>
+<ol class="a" style="--d:.4">
+<li><b>S 変換</b>：関数 f を土台にしてアッカーマン関数 g を作り、数 m を g(m) にする。関数の強さが ω 段ぶん上がる</li>
+<li><b>SS 変換</b>：S を f(m) 回くり返し、その「くり返した S」を新しい S にする。変換そのものが強くなる</li>
+<li>[m, f, S] = [3, x+1, S] から SS を <b>63 回</b>。最後に残った m がフィッシュ数 1</li>
+</ol>
+</div>
+<div class="a" style="--d:.3"><div id="fm" aria-label="数 m、関数 f、変換 S の 3 つが、S 変換と SS 変換で強くなっていくアニメーション">
+<div id="fmp"><span>SS <b id="fmk">0</b> / 63 回目</span><span id="fms"></span></div>
+<div class="fsl"><div id="fmM"><small>数 m</small><b id="fmm">3</b></div><div id="fmF"><small>関数 f</small><b id="fmf">x + 1</b><i id="fma">f₀ 級</i></div><div id="fmS"><small>変換 S</small><b id="fmx">S</b><i id="fmy">1 回で +ω</i></div></div>
+<div class="om" aria-hidden="true"><span style="left:0%">f₀</span><span style="left:22%">ω</span><span style="left:38%">ω·2</span><span style="left:50%">ω·3</span><span style="left:59%">ω·4</span><span style="left:100%">ω²</span><i id="omp"></i></div>
+<p id="fmc">スタート：[m, f, S] = [3, x+1, S]</p>
+</div></div>
+</div>
+</section>
+
+<style>
+.fs{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:center}
+.fl{display:grid;gap:2px;margin-top:.5em}
+.fl div{display:grid;grid-template-columns:2.4em 3.6em minmax(0,1fr);gap:8px;align-items:baseline;font-size:clamp(13px,min(1.6vw,2.3vh),17px);border-top:1px solid rgba(255,255,255,.14);padding-top:2px}
+.fl b{font-family:var(--m);font-weight:800;color:var(--bl)}
+.fl i{font-style:normal;color:var(--sf);font-family:var(--m);font-weight:500;font-size:.85em}
+.fl .x b,.fl .x span{color:var(--pk)}
+#pond{position:relative;height:clamp(150px,40vh,380px);border-radius:16px;background:linear-gradient(rgba(94,242,255,.1),rgba(94,242,255,.02));overflow:hidden}
+.lane{position:absolute;left:0;width:100%;top:var(--t);animation:swim var(--s) linear infinite;animation-delay:var(--dl)}
+.lane div{display:inline-flex;align-items:center;gap:4px;width:var(--w)}
+.lane svg{width:100%;height:auto;transform:scaleX(-1)}
+.lane span{font-family:var(--m);font-weight:800;font-size:13px;color:var(--sf)}
+@keyframes swim{from{transform:translateX(-30%)}to{transform:translateX(105%)}}
+@media(max-width:700px){.fs{grid-template-columns:1fr}.fs>div:last-child{order:-1}#pond{height:120px}}
+</style>
+<section class="sc" data-i="18" data-k="fish">
+<div class="w fs">
+<div>
+<p class="eb a" style="--d:.1">日本生まれの巨大数</p>
+<h2 class="a" style="--d:.2">フィッシュ数：巨大数スレッド生まれの魚たち</h2>
+<p class="a" style="--d:.4">2002 年にネットの巨大数スレッドで、ふぃっしゅ氏が考えた数。関数を作り変える「<ruby>写像<rt>しゃぞう</rt></ruby>」をくり返して、グラハム数を軽々と超える。全部で 7 つあり、計算できない F<sub>4</sub> と F<sub>7</sub> は、あとのビジービーバーとラヨ数のページで登場する。</p>
+<div class="fl a" style="--d:.6">
+<div><b>F<sub>1</sub></b><i>2002</i><span>f<sub>ω<sup>2</sup>+1</sub>(63) くらい</span></div>
+<div><b>F<sub>2</sub></b><i>2002</i><span>f<sub>ω<sup>3</sup></sub>(63) くらい</span></div>
+<div><b>F<sub>3</sub></b><i>2002</i><span>f<sub>ω<sup>ω+1</sup>·63+1</sub>(63) くらい</span></div>
+
+<div><b>F<sub>5</sub></b><i>2003</i><span>f<sub>ε<sub>0</sub>+1</sub>(63) くらい</span></div>
+<div><b>F<sub>6</sub></b><i>2007</i><span>f<sub>φ<sub>2</sub>(0)+1</sub>(63) くらい</span></div>
+
+</div>
+<p class="note a" style="--d:.8">f<sub>α</sub> は急増加関数で、グラハム数は f<sub>ω+1</sub>(64) くらい。F<sub>1</sub> の時点で、もうはるかに上。ω や ε<sub>0</sub> は「無限の先の順番」で、大きいほど強い。</p>
+</div>
+<div class="a" style="--d:.3"><div id="pond" aria-label="大きさのちがう 5 匹の魚が泳いでいる">
+<div class="lane" style="--t:6%;--s:9s;--dl:-1s"><div style="--w:60px"><svg viewBox="0 0 60 30"><path d="M8 15 Q24 2 44 15 Q24 28 8 15Z M44 15 L58 6 L58 24Z" fill="#5ef2ff"/><circle cx="16" cy="13" r="2" fill="#060914"/></svg><span>F₁</span></div></div>
+<div class="lane" style="--t:24%;--s:11s;--dl:-6s"><div style="--w:72px"><svg viewBox="0 0 60 30"><path d="M8 15 Q24 2 44 15 Q24 28 8 15Z M44 15 L58 6 L58 24Z" fill="#7ee8ff"/><circle cx="16" cy="13" r="2" fill="#060914"/></svg><span>F₂</span></div></div>
+<div class="lane" style="--t:42%;--s:13s;--dl:-3s"><div style="--w:86px"><svg viewBox="0 0 60 30"><path d="M8 15 Q24 2 44 15 Q24 28 8 15Z M44 15 L58 6 L58 24Z" fill="#a6f0d8"/><circle cx="16" cy="13" r="2" fill="#060914"/></svg><span>F₃</span></div></div>
+
+<div class="lane" style="--t:60%;--s:17s;--dl:-2s"><div style="--w:110px"><svg viewBox="0 0 60 30"><path d="M8 15 Q24 2 44 15 Q24 28 8 15Z M44 15 L58 6 L58 24Z" fill="#ffe45e"/><circle cx="16" cy="13" r="2" fill="#060914"/></svg><span>F₅</span></div></div>
+<div class="lane" style="--t:78%;--s:19s;--dl:-12s"><div style="--w:126px"><svg viewBox="0 0 60 30"><path d="M8 15 Q24 2 44 15 Q24 28 8 15Z M44 15 L58 6 L58 24Z" fill="#ffb35e"/><circle cx="16" cy="13" r="2" fill="#060914"/></svg><span>F₆</span></div></div>
+
+</div><p class="note" style="margin-top:6px;text-align:center;max-width:none">計算できない F<sub>4</sub> と F<sub>7</sub> は、この池にはいない（あとで登場）</p></div>
+</div>
+</section>
+
+<style>
+.tr{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(14px,3vw,36px);align-items:center}
+.tr .kids{margin-bottom:.4em}
+.tn{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;margin:.5em 0}
+.tn div{border:2px solid rgba(255,255,255,.22);border-radius:12px;padding:.3em .7em}
+.tn div:last-child{border-color:var(--y)}
+.tn b{display:block;font-family:var(--m);font-weight:800;font-size:clamp(12px,1.4vw,15px);color:var(--sf)}
+.tn span{font-family:var(--m);font-weight:800;font-size:clamp(22px,min(3.6vw,5vh),40px)}
+.tn div:last-child span{font-family:var(--hd);font-weight:700;font-size:clamp(14px,1.8vw,20px);color:var(--y)}
+.tr ol{margin:.3em 0 0;padding-left:1.3em;font-size:clamp(13px,min(1.5vw,2.2vh),16px)}
+#tg{border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);padding:clamp(10px,1.6vw,18px);display:grid;gap:8px}
+#tgc{font-size:clamp(14px,min(1.7vw,2.4vh),18px);min-height:2.9em;line-height:1.45;margin:0}
+#tgs{display:flex;align-items:flex-end;gap:clamp(8px,1.4vw,16px);min-height:clamp(110px,22vh,180px);overflow:hidden}
+#tgs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;animation:in .45s both}
+#tgs figcaption{font-size:12px;color:var(--sf);white-space:nowrap}
+#tgs .bad svg{opacity:.45}
+#tgs .bad figcaption{color:var(--pk);font-weight:700}
+#tgn{font-family:var(--m);font-weight:800;color:var(--y);font-size:clamp(15px,2vw,22px);min-height:1.4em}
+#tgl{display:flex;gap:12px;font-size:12px;color:var(--sf)}
+#tgl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+@media(max-width:760px){.tr{grid-template-columns:1fr}}
+</style>
+<section class="sc" data-i="19" data-k="tree" data-w="forest">
+<div class="w tr">
+<div>
+<div class="kids" style="--n:2">
+<div class="kid pk"><div class="bub a" style="--d:.2">じゃあ<b>TREE(3) ビーム！</b></div></div>
+<div class="kid or"><div class="bub a" style="--d:1">……それはグラハム数よりはるかに大きいです</div></div>
+</div>
+<p class="eb a" style="--d:1.4">逆転！ TREE 数列は 3 項目でいきなり爆発する</p>
+<div class="tn a" style="--d:1.5"><div><b>TREE(1)</b><span>1</span></div><div><b>TREE(2)</b><span>3</span></div><div><b>TREE(3)</b><span>グラハム数がかすむ</span></div></div>
+<ol class="a" style="--d:1.7"><li>色つきの点でできた「木」を、1 本ずつ並べていく</li><li>i 本目の木の点は i 個まで</li><li>前に出た木を「含む」木を出したら終わり</li></ol>
+<p class="note a" style="--d:1.9">「含む」は、枝をたどった先の色とつながり方が同じ形で入っていること。必ずどこかで終わること（クラスカルの木定理）は分かっていて、最長で並べられる本数が TREE(色の数)。</p>
+</div>
+<div class="a" style="--d:.5"><div id="tg" aria-label="木を並べるゲームを、2 色と 3 色で実演するアニメーション"><p id="tgc">2 色（赤・青）でやってみよう。</p><div id="tgs"></div><div id="tgn"></div><div id="tgl"><span><i style="background:#ff6b6b"></i>赤</span><span><i style="background:#5ec8ff"></i>青</span><span><i style="background:#ffe45e"></i>黄</span></div></div></div>
+</div>
+</section>
+
+<style>
+.bb{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
+.bbp{display:grid;gap:clamp(2px,.6vh,7px);margin:.45em 0;padding:0;list-style:none}
+.bbp li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:6px;font-size:clamp(13px,min(1.5vw,2.15vh),16px);line-height:1.45}
+.bbp b{color:var(--y);font-family:var(--hd);font-weight:700}
+.bbp strong{color:var(--y);font-weight:700}
+.bv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:.45em 0 0}
+.bv div{border:1.5px solid rgba(243,241,231,.2);border-radius:10px;padding:2px 8px;display:grid;line-height:1.3;align-content:start}
+.bv b{font-family:var(--m);font-weight:800;color:var(--bl);font-size:12px}
+.bv span{font-family:var(--m);font-weight:800;font-size:clamp(14px,1.6vw,18px);overflow-wrap:anywhere}
+.bv small{font-size:11px;color:var(--sf)}
+.bv .hot{border-color:var(--y)}.bv .hot span{color:var(--y)}
+#tm{background:var(--bd2);border-radius:14px;padding:clamp(8px,1.4vh,14px);display:grid;gap:clamp(5px,1vh,10px)}
+#rt{width:100%;border-collapse:collapse;font-size:clamp(13px,1.5vw,16px);text-align:center}
+#rt th{font-weight:600;color:var(--sf);font-size:11px;padding:0 2px 2px;line-height:1.2}
+#rt td{padding:clamp(1px,.35vh,4px) 3px;border-top:1px solid rgba(243,241,231,.12);font-family:var(--m);font-weight:800;transition:background .25s,color .25s}
+#rt tr.on td{background:rgba(247,215,116,.2);color:var(--y)}
+#rt td.h{color:var(--pk)}
+#tape{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;position:relative}
+#tape s{text-decoration:none;aspect-ratio:1/1;border-radius:6px;background:rgba(243,241,231,.08);display:grid;place-items:center;font-family:var(--m);font-weight:800;font-size:clamp(14px,2vw,22px);color:var(--sf);transition:background .3s}
+#tape s.o{background:var(--bl);color:var(--bd2)}
+#hd{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;color:var(--y);text-align:center;font-size:16px;line-height:1;margin-top:-4px}
+#tms{display:flex;justify-content:space-between;font-size:15px}
+#tms b{color:var(--y)}
+#tmm{font-size:13px;color:var(--sf);text-align:center;min-height:1.4em}
+#tmm b{color:var(--y)}
+@media(max-width:760px){.bb{grid-template-columns:1fr;gap:6px}.bb>div:last-child{order:-1}.bb .note{display:none}.bbp li{font-size:12.5px;line-height:1.4}.bv small{display:none}#tape s{font-size:14px}}
+.hl{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:center}
+.hl h2{font-size:clamp(24px,min(3.4vw,5.2vh),44px)}
+.hls{display:grid;gap:clamp(3px,.7vh,8px);margin:.45em 0;padding:0;list-style:none}
+.hls li{display:grid;grid-template-columns:1.5em minmax(0,1fr);gap:4px;font-size:clamp(13px,min(1.45vw,2.1vh),16px);line-height:1.5;opacity:.4;transition:opacity .5s}
+.hls li.on{opacity:1}
+.hls b{color:var(--y);font-family:var(--hd);font-weight:700}
+.hls strong{color:var(--y);font-weight:700}
+#lanes{display:grid;gap:clamp(3px,.6vh,6px)}
+.ln{display:grid;grid-template-columns:3.6em minmax(0,1fr) 7.8em;gap:0 8px;align-items:center;border:1.5px solid rgba(243,241,231,.15);border-radius:10px;padding:clamp(0px,.25vh,4px) 10px;font-size:13px;line-height:1.35;transition:border-color .4s}
+.ln b{font-weight:600;color:var(--sf)}
+.ln i{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:2px}
+.ln s{text-decoration:none;height:8px;border-radius:2px;background:rgba(243,241,231,.1)}
+.ln s.o{background:var(--bl)}
+.ln s.hd{box-shadow:0 0 0 2px var(--y)}
+.ln span{font-family:var(--m);font-weight:800;text-align:right;white-space:nowrap;font-size:13px}
+.ln em{grid-column:2/4;font-style:normal;font-size:12px;color:var(--sf);line-height:1.2}
+.ln.h{border-color:rgba(159,212,242,.55)}.ln.h em{color:var(--bl)}.ln.h s.hd{box-shadow:none}
+.ln.l{border-color:rgba(245,169,184,.5)}.ln.l em{color:var(--pk)}
+.ln.q{border-color:var(--y)}.ln.q em{color:var(--y);animation:hlb 1s steps(2) infinite}.ln.q span{color:var(--y)}
+@keyframes hlb{50%{opacity:.35}}
+#loop{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 8px;align-items:center;margin-top:clamp(6px,1.4vh,14px);opacity:0;transition:opacity .8s}
+#loop.on{opacity:1}
+#loop .lb{border:2px solid var(--y);border-radius:10px;padding:4px 6px;text-align:center;font-size:13px;line-height:1.35}
+#loop .la{display:grid;gap:2px;font-size:11.5px;color:var(--sf);text-align:center;line-height:1.3}
+#loop .la b{color:var(--y);font-size:16px}
+.lx{grid-column:1/4;text-align:center;color:var(--pk);font-size:13px;margin:2px 0 0;line-height:1.4}
+@media(max-width:760px){.hl{grid-template-columns:1fr;gap:6px}.hl>div:last-child{order:-1}.hl .note{display:none}.hls li{font-size:12.5px}.hls li:not(.on){display:none}.hl h2{font-size:22px}#lanes{grid-template-columns:1fr 1fr}.ln{grid-template-columns:minmax(0,1fr) auto;padding:2px 8px}.ln i{display:none}.ln em{grid-column:1/3;font-size:11px}#loop .lb{font-size:12px}}
+</style>
+<style>
+.ld{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:center}
+.ld .kids{max-width:340px;margin-bottom:2px}
+.ldp{display:grid;gap:clamp(2px,.6vh,7px);margin:.45em 0;padding:0;list-style:none}
+.ldp li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:6px;font-size:clamp(13px,min(1.5vw,2.15vh),16px);line-height:1.45}
+.ldp b{color:var(--y);font-family:var(--hd);font-weight:700}
+.ldp strong{color:var(--y);font-weight:700}
+#ld{border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(169,188,255,.35);padding:clamp(8px,1.4vh,14px);display:grid;gap:clamp(6px,1vh,10px)}
+#ldh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sf);font-family:ui-monospace,Menlo,monospace}
+#ldm{font-family:ui-monospace,Menlo,monospace;font-size:clamp(12px,1.4vw,15px);color:var(--ck);background:rgba(255,255,255,.05);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
+#ldm span{transition:color .3s,text-shadow .3s}
+#ldm span.on{color:var(--y);text-shadow:0 0 10px rgba(255,215,110,.7)}
+#ldm b{color:var(--bl)}
+#lds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#lds s{text-decoration:none;position:relative;border:1.5px solid rgba(169,188,255,.35);border-radius:8px;text-align:center;font-family:var(--m);font-weight:800;font-size:clamp(14px,1.8vw,19px);padding:2px 0;color:var(--sf);transition:background .3s,color .3s,box-shadow .3s,border-color .3s}
+#lds s.o{background:rgba(169,188,255,.18);color:var(--ck)}
+#lds s.cur{border-color:var(--y);color:var(--y);box-shadow:0 0 14px rgba(255,215,110,.45)}
+#lds s+s::before{content:"→";position:absolute;left:-6px;top:50%;transform:translate(-50%,-50%);font-size:10px;color:var(--sf)}
+#ldf{height:clamp(84px,16vh,140px);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-family:ui-monospace,Menlo,monospace;font-size:clamp(11px,1.2vw,13px);line-height:1.5;color:var(--bl);-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}
+#ldf div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:in .3s both}
+#ldn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--sf)}
+#ldn b{font-family:var(--m);font-weight:800;color:var(--y)}
+#ldc{font-size:clamp(13px,min(1.6vw,2.3vh),16px);min-height:2.9em;line-height:1.45;margin:0;max-width:none}
+@media(max-width:760px){.ld{grid-template-columns:1fr;gap:6px}.ld>div:last-child{order:-1}.ld .kids,.ld .note,#ldh{display:none}.ldp li{font-size:12.5px;line-height:1.4}#ldf{height:56px}#lds{gap:8px}}
+</style>
+<section class="sc" data-i="20" data-k="loader" data-w="lam">
+<div class="w ld">
+<div>
+<div class="kids" style="--n:1"><div class="kid y"><div class="bub a" style="--d:.2">じゃあ<b>プログラムで勝負！</b></div></div></div>
+<p class="eb a" style="--d:.6">計算できる数の中では最大級</p>
+<h2 class="a" style="--d:.7">ローダー数：512 文字のプログラムが出す数</h2>
+<p class="a" style="--d:.9">2001〜2002 年のコンテスト「Bignum Bakeoff」は、C 言語 512 文字以内のプログラムで、いちばん大きな数を出した人が勝ち。1 位になったラルフ・ローダーのプログラムが出す数が、ローダー数 D<sup>5</sup>(99)。</p>
+<ul class="ldp a" style="--d:1.1">
+<li><b>しくみ</b><span>「型」を使って証明を書く論理（<strong>構成の計算</strong>）で、書ける証明を片っぱしから集めて数を作る関数 D。これを 99 に <strong>5 回</strong>かける。</span></li>
+<li><b>強さ</b><span>D(99) だけで 2↑↑30,419 より大きいとされる。D<sup>5</sup>(99) は <strong>TREE(3) よりはるかに大きい</strong>と考えられている（きちんとした証明はまだない）。</span></li>
+<li><b>限界</b><span>手順どおりに必ず終わる「計算できる数」。だから次のビジービーバーには、状態 1015 個でもう追い抜かれることが示されている。</span></li>
+</ul>
+<p class="note a" style="--d:1.3">定義がはっきりした「計算できる数」の中では、最大級として知られている。</p>
+</div>
+<div class="a" style="--d:.4"><div id="ld" aria-label="プログラムの D が内側から 1 つずつ光り、証明を集める関数 D を 99 に 5 回かけていくアニメーション">
+<div id="ldh"><span>loader.c</span><span>512 文字以内</span></div>
+<div id="ldm">main(){return <span>D(</span><span>D(</span><span>D(</span><span>D(</span><span>D(</span><b>99</b>)))));}</div>
+<div id="lds" aria-hidden="true"><s>99</s><s>D</s><s>D</s><s>D</s><s>D</s><s>D</s></div>
+<div id="ldf" aria-hidden="true"></div>
+<div id="ldn"><span>集めた証明 <b id="ldp">0</b> 個</span><span>いまの数 <b id="ldv">99</b></span></div>
+<p id="ldc"></p>
+</div></div>
+</div>
+</section>
+
+<section class="sc" data-i="21" data-k="bb" data-w="term">
+<div class="w bb">
+<div>
+<p class="eb a" style="--d:.1">いちばん働き者のビーバーを探すゲーム</p>
+<h2 class="a" style="--d:.2">ビジービーバー BB(n)</h2>
+<ul class="bbp a" style="--d:.35">
+<li><b>機械</b><span>マス目のテープの上を、ヘッドが<strong>ルール表</strong>どおりに 1 マスずつ動く（チューリングマシン）。</span></li>
+<li><b>ルール</b><span>今の<strong>状態</strong>（A や B）と読んだ数字（0 か 1）で、書く数字・動く向き・次の状態が決まる。状態が n 個なら、ルールは 2n 行。</span></li>
+<li><b>競争</b><span>状態 n 個のルール表を全部試し、<strong>最後に止まる</strong>機械の中で、いちばん長く動いた歩数が BB(n)。止まらない機械は失格。</span></li>
+</ul>
+<div class="bv a" style="--d:.6">
+<div><b>BB(1)</b><span>1</span></div>
+<div><b>BB(2)</b><span>6</span></div>
+<div><b>BB(3)</b><span>21</span></div>
+<div><b>BB(4)</b><span>107</span></div>
+<div><b>BB(5)</b><span>47,176,870</span><small>2024 年に確定</small></div>
+<div class="hot"><b>BB(6)</b><span>&gt; 2↑↑↑5</span><small>2025 年に分かった下限</small></div>
+</div>
+</div>
+<div class="a" style="--d:.4">
+<div id="tm" aria-label="状態 2 個のチューリングマシンが、ルール表どおりに 6 歩動いて止まるアニメーション">
+<div id="tms"><span>状態 <b id="tq">A</b></span><span>歩数 <b id="tn">0</b></span></div>
+<table id="rt"><thead><tr><th>今の状態</th><th>読んだ数字</th><th>書く</th><th>動く</th><th>次の状態</th></tr></thead><tbody>
+<tr data-r="A0"><td>A</td><td>0</td><td>1</td><td>→</td><td>B</td></tr>
+<tr data-r="A1"><td>A</td><td>1</td><td>1</td><td>←</td><td>B</td></tr>
+<tr data-r="B0"><td>B</td><td>0</td><td>1</td><td>←</td><td>A</td></tr>
+<tr data-r="B1"><td>B</td><td>1</td><td>1</td><td>→</td><td class="h">停止</td></tr>
+</tbody></table>
+<div id="tape"></div><div id="hd"></div>
+<div id="tmm"></div>
+</div>
+<p class="note" style="margin-top:6px">状態 2 個でいちばん長く動いて止まる機械。▲ のマスを読み、光っている行のルールで 1 歩進む。</p>
+</div>
+</div>
+</section>
+
+<section class="sc" data-i="22" data-k="halt">
+<div class="w hl">
+<div>
+<p class="eb a" style="--d:.1">「計算できない」ってどういうこと？</p>
+<h2 class="a" style="--d:.2">止まるかは、待っても分からない</h2>
+<ol class="hls a" style="--d:.35">
+<li><b>①</b><span><strong>計算できる</strong> ＝ 答えを出す手順（プログラム）があること。グラハム数も TREE(3) もローダー数も、時間さえあれば手順どおりに求まる。</span></li>
+<li><b>②</b><span>BB(n) を出すには、止まる機械を全部見分ける必要がある。でも動き続ける機械が「いつか止まる」のか「永遠に止まらない」のかは、待っても分からない。</span></li>
+<li><b>③</b><span>もし BB(n) を出すプログラムがあれば、「BB(n) 歩を過ぎても動いている機械は、もう止まらない」と判定できてしまう。でも、どんな機械でも止まるかを見分ける手順は作れないと、<strong>1936 年にチューリングが証明</strong>している。だから BB(n) を出すプログラムもない。</span></li>
+</ol>
+<p class="note a" style="--d:.6">値そのものは 1 つに決まっている。出す手順がないだけ。BB(5) も 1 億 8 千万台あまりの機械を 1 台ずつ判定して、2024 年にやっと確定した。フィッシュ数 4（2002 年）も、この「止まるか分かる」機械（オラクル）を使って作った、計算できない数。</p>
+</div>
+<div class="a" style="--d:.3">
+<div id="lanes" aria-label="6 台の機械が同時に動き、止まるもの、くり返して止まらないもの、いつまでも分からないものに分かれるアニメーション"></div>
+<div id="loop"><div class="lb">BB(n) が<br>分かる</div><div class="la"><span>BB(n) 歩だけ待てばいい</span><b>⇄</b><span>全部見分ければ最長が分かる</span></div><div class="lb">止まるかどうか<br>見分けられる</div><p class="lx">✕ でも「止まるか見分ける手順」は存在しない（チューリング、1936）<br>→ だから BB(n) を出す手順もない</p></div>
+</div>
+</div>
+</section>
+
+<style>
+.ry{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:center}
+.rydef{border-left:4px solid var(--y);padding-left:14px;margin:.6em 0;font-size:clamp(14px,min(1.7vw,2.4vh),18px)}
+.rydef b{display:block;font-family:var(--m);font-weight:800;color:var(--y);font-size:1.3em}
+#rb{background:radial-gradient(120% 80% at 30% 20%,#2b5146,#24453b 55%,#1b362e);border:8px solid #7a4e2d;border-radius:10px;padding:14px;color:#f3f1e7}
+#rbt{font-family:'Inter','Klee One',sans-serif;font-weight:500;font-size:clamp(15px,1.9vw,20px);line-height:1.5;height:6em;overflow:hidden;overflow-wrap:anywhere;letter-spacing:1px}
+#rbc{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#c5d4cb;margin-top:8px;flex-wrap:wrap;font-family:'Klee One',sans-serif}
+#rbc b{font-family:'Inter',sans-serif;color:#f7d774}
+@media(max-width:700px){.ry{grid-template-columns:1fr}}
+</style>
+<section class="sc" data-i="23" data-k="rayo" data-w="board">
+<div class="w ry">
+<div>
+<p class="eb a" style="--d:.1">最後の一撃</p>
+<h2 class="a" style="--d:.2">ラヨ数：言葉で書ける数の、さらに上</h2>
+<p class="a" style="--d:.4">2007 年、MIT で哲学者のラヨとエルガが、黒板に交互に大きな数を書き合う「巨大数決闘」を行った。まるで休み時間のバトル。最後にラヨが書いて勝ったのが、この数。</p>
+<div class="rydef a" style="--d:.6"><b>Rayo(10<sup>100</sup>)</b>集合論の式をグーゴル個以下の記号で書いて表せる、どんな数よりも大きい最小の数</div>
+<p class="note a" style="--d:.8">ビジービーバーと同じく、どんなプログラムでも計算できない。フィッシュ数 7 は、このラヨ数の仕組みをさらに拡張した数。</p>
+</div>
+<div class="a" style="--d:.4">
+<div id="rb" aria-label="黒板に論理式の記号が書き足されていく。グーゴル個のうち、ほんのわずかしか使えていない"><div id="rbt"></div><div id="rbc"><span>書いた記号 <b id="rbn">0</b> 個</span><span>グーゴル個のうち <b id="rbp">0 %</b></span></div></div>
+<p class="note" style="margin-top:6px;max-width:none">いくら書き足しても、グーゴル個にはまったく届かない（イメージ）</p>
+</div>
+</div>
+</section>
+
+<style>
+.end{text-align:center}
+.end h1{font-size:clamp(36px,7vw,80px);margin:.3em 0 .2em}
+.end .kids{max-width:760px;margin:0 auto}
+#again{margin-top:1em;min-height:48px;padding:0 22px;border:2px solid var(--ck);border-radius:24px;background:none;font-size:17px}
+</style>
+<section class="sc" data-i="24" data-w="dawn">
+<div class="w end">
+<div class="kids" style="--n:3">
+<div class="kid y"><div class="bub a" style="--d:.3">ラヨ数<b>＋1！</b></div></div>
+<div class="kid pk"><div class="bub a" style="--d:1">じゃあラヨ数<b>×2！</b></div></div>
+<div class="kid or"><div class="bub a" style="--d:1.8">巨大数決闘では、それは反則です。それに、まだ有限です</div></div>
+</div>
+<h1 class="a" style="--d:2.4">それでも、ぜんぶ有限。</h1>
+<p class="lead a" style="--d:3;margin:auto">ほとんどすべての自然数は、ここに出てきたどの数よりも大きい。</p>
+<button id="again" class="a" style="--d:3.4" type="button">もう一度、1 から</button>
+<p class="note a" style="--d:3.8;margin:1em auto 0"><a href="/large-number-battle/">← ナルミンチョの創作記録</a></p>
+</div>
+</section>
+
+</main>
+</div>
+<nav id="tray" aria-label="ページ送り">
+<button id="prev" type="button" aria-label="前のページ">←</button>
+<div id="barw"><div id="bar" role="group" aria-label="ページ一覧（押すとそのページへ）"></div><div id="pace" aria-hidden="true"><i id="pf"></i><b id="pm">▲</b><span id="pl">10分の目安</span></div></div>
+<button id="next" type="button" aria-label="次のページ">→</button>
+</nav>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const sc=[...document.querySelectorAll('.sc')];
+const N=sc.length;
+const sup=(a,b)=>a+'<sup>'+b+'</sup>';
+const gsub=n=>'g<sub>'+n+'</sub>';
+// R: the counter's "rank". f = floor, c = target, r = approach rate, m = min speed, k = creep after target
+const S=[
+ {f:0,c:1,r:.06,m:.01,k:.004},
+ {f:1,c:2.27,r:.3,m:.05,k:.001},
+ {f:2.26,c:2.27,r:.5,m:.001,k:.0005},
+ {f:2.263,c:2.275,r:.3,m:.001,k:.0005},
+ {f:2.27,c:2.27,r:.2,m:.004,k:0,univ:1},
+ {f:2.30,c:2.37,r:.25,m:.004,k:.0005},
+ {f:2.37,c:2.38,r:.3,m:.002,k:.0003},
+ {f:2.38,c:2.45,r:.6,m:.01,k:0,inf:1},
+ {f:2.40,c:3,r:.25,m:.02,k:.002},
+ {f:3,c:3.197,r:.3,m:.02,k:.001},
+ {f:3.2,c:3.35,r:.3,m:.02,k:.002},
+ {f:3.35,c:4.3,r:.25,m:.03,k:.003},
+ {f:4.3,c:6,r:.25,m:.05,k:.005},
+ {f:6,c:15.002,r:.35,m:.2,k:.01},
+ {f:15.05,c:24.05,r:.3,m:.25,k:.002},
+ {f:24.1,c:167,r:.3,m:3,k:.02},
+ {f:1070,c:1070,r:1,m:0,k:0,fgh:1},
+ {f:1070,c:1070,r:1,m:0,k:0,f1:1},
+ {f:1070,c:1070,r:1,m:0,k:0,fish:1},
+ {f:1070,c:1070,r:1,m:0,k:0,tree:1},
+ {f:1070,c:1070,r:1,m:0,k:0,loader:1},
+ {f:1070,c:1070,r:1,m:0,k:0,bb:1},
+ {f:1070,c:1070,r:1,m:0,k:0,bb:1},
+ {f:1070,c:1070,r:1,m:0,k:0,rayo:1},
+ {f:1070,c:1070,r:1,m:0,k:0,end:1}
+];
+const U=['','万','億','兆','京','垓','𥝱','穣','溝','澗','正','載','極','恒河沙','阿僧祇','那由他','不可思議','無量大数'];
+const INF=2.396;
+function tet(s){return s<1?Math.pow(10,s):Math.pow(10,tet(s-1))}
+function L(k,x){if(x<=1)return 0;if(x<=10)return Math.log10(x);if(k===1)return Math.log10(x);return 1+L(k,L(k-1,x))}
+const x0=[];x0[3]=1+L(3,6e9);for(let k=4;k<=12;k++)x0[k]=1+L(k,x0[k-1]*1e9);
+const com=n=>Math.floor(n).toLocaleString('en-US');
+function small(x){
+ if(x<10)return x.toFixed(2);
+ if(x<100)return x.toFixed(1);
+ if(x<1e6)return com(x);
+ const e=Math.floor(Math.log10(x));return (x/Math.pow(10,e)).toFixed(2)+'×'+sup('10',e);
+}
+function plain(v){
+ if(v<1e4)return com(v);
+ const e=Math.floor(Math.log10(v));
+ if(e<72){const u=Math.min(17,Math.floor(e/4)),m=v/Math.pow(10,4*u);return (m<10?m.toFixed(2):m<100?m.toFixed(1):com(m))+'<small>'+U[u]+'</small>'}
+ return (v/Math.pow(10,e)).toFixed(2)+'×'+sup('10',e);
+}
+const arr=k=>k<=6?'↑'.repeat(k):'↑'+sup('',k);
+function fmt(R){
+ if(R<INF)return[plain(tet(R)),R<1.602?'ふつうの数':R<2.2696?'日本の数の単位':'指数表記'];
+ if(R<2.4)return['Infinity','64bit 浮動小数点数の限界'];
+ if(R<3)return[sup('10',small(tet(R-1))),'指数で覚えて Infinity の先へ'];
+ if(R<4){const f=R-3;return[sup('10',sup('10',small(tet(1+f)))),'指数の指数'];}
+ if(R<6)return['10↑↑'+R.toFixed(2),'指数の塔（テトレーション）'];
+ if(R<15)return['10↑↑'+small(6*Math.pow(10,R-6)),'指数の塔（テトレーション）'];
+ if(R<105){const k=3+Math.floor((R-15)/9),q=R-15-9*(k-3);return['10'+arr(k)+small(x0[k]*Math.pow(10,q)),'クヌースの矢印表記'];}
+ if(R<167)return[gsub(Math.floor(2+R-105)),'グラハム数への道'];
+ if(R<200){const n=Math.floor(64+2*(R-167));return[gsub(n),n===64?'グラハム数！':'グラハム数のその先'];}
+ if(R<1070)return[gsub(small(130*Math.pow(10,(R-200)/3))),'グラハム数のその先'];
+ return[gsub(gsub(64)),'グラハム数番目の g'];
+}
+let rw=null,R=0,R0=0,cur=0,last=performance.now(),shown='',gl=0,fishT=0,fghT=0,prS=-1;
+const num=$('#num'),kind=$('#kind'),cnt=$('#cnt'),board=$('#board'),cbar=$('#cbar'),cbi=$('#cbar i');let pulseAt=0,cracked=false;
+const glitch=['BB(?)','計算できません','？？？','ERROR'];
+function draw(t){
+ const dt=Math.min(.1,(t-last)/1000);last=t;
+ const s=S[cur];
+ if(rw!==null){R-=Math.max((R-rw)*7,.4)*dt;if(R<=rw){R=rw;rw=null}}
+ else{
+ if(R<s.f)R+=Math.max((s.f-R)*3,.05)*dt,R=Math.min(R,s.f);
+ else if(R<s.c)R=Math.min(s.c,R+Math.max((s.c-R)*s.r,s.m)*dt);
+ else R+=s.k*dt;
+ if(s.inf&&R>INF)R=INF+.001;
+ if(s.univ)R=Math.max(R,uvRank());
+ }
+ let h,k,cls='';
+ if(s.bb){gl+=dt;h=glitch[Math.floor(gl/.6)%glitch.length];k='計算不能';cls='err'}
+ else if(s.end){h='Rayo(10<sup>100</sup>)+1';k='＋1 しても有限';cls='tree'}
+ else if(s.rayo){h='Rayo(10<sup>100</sup>)';k='ラヨ数（計算できない）';cls='tree'}
+ else if(s.fgh&&R>=1069.9){fghT+=dt;const L=['f<sub>ω+2</sub>(64)','f<sub>ω·2</sub>(64)','f<sub>ω<sup>2</sup></sub>(64)'];h=L[Math.min(2,Math.floor(fghT/2.5))];k='急増加関数';cls='tree'}
+ else if(s.tree&&R>=1069.9){h='TREE(3)';k='TREE 数列';cls='tree'}
+ else if(s.loader&&R>=1069.9){const q=Math.max(1,ldK);h=q===1?'D(99)':'D'+sup('',q)+'(99)';k=q===5?'ローダー数（計算できる）':'ローダー数への道';cls='tree'}
+ else if(s.f1&&R>=1069.9){h='F<sub>1</sub>';k='フィッシュ数 1';cls='tree'}
+ else if(s.fish&&R>=1069.9){fishT+=dt;const f=[1,2,3,5,6][Math.min(4,Math.floor(fishT/2.2))];h='F<sub>'+f+'</sub>';k='フィッシュ数 '+f;cls='tree'}
+ else{[h,k]=fmt(R);if(h==='Infinity')cls='err'}
+ const key=h+k+cls;
+ if(key!==shown){shown=key;num.innerHTML=h;num.className=cls;if(k!==kind.textContent){kind.textContent=k;if(t-pulseAt>700){pulseAt=t;cnt.classList.remove('pulse');void cnt.offsetWidth;cnt.classList.add('pulse')}}}
+ if(h==='Infinity'&&!cracked&&s.inf&&rw===null){cracked=true;board.classList.add('cracked')}
+ let pr;
+ if(s.univ)pr=uvT/13;
+ else if(s.bb||s.rayo||s.end)pr=1;
+ else if(s.c<=s.f){pr=R>=s.f-.1?1:(s.f>R0?(R-R0)/(s.f-R0):1);if(s.fish&&R>=s.f-.1)pr=Math.min(1,fishT/8.8);if(s.loader&&R>=s.f-.1)pr=Math.min(1,ldT/10.6);if(s.fgh&&R>=s.f-.1)pr=Math.min(1,fghT/5)}
+ else{const e=s.inf?INF:s.c;pr=(R-s.f)/(e-s.f)}
+ pr=Math.max(0,Math.min(1,pr));
+ const pq=Math.round(pr*200);
+ if(pq!==prS){prS=pq;cbi.style.width=(pq/2)+'%';cbar.classList.toggle('full',pq>=199)}
+ clockTick(t);paceTick(t,dt);
+ const sk=sc[cur].dataset.k;
+ if(sk==='ri')rings(dt);else if(sk==='univ')uv(dt);else if(sk==='halt')hl(dt);else if(sk==='bx')bxTick(dt);else if(sk==='fk')fk(dt);else if(sk==='tree')tg(dt);else if(sk==='rayo')ry(dt);else if(sk==='f1')f1(dt);else if(sk==='fp')fpTick(dt);else if(sk==='loader')ld(dt);
+ world(dt);
+ if(sk==='gp')gpTick(dt);
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+function go(i){
+ i=Math.max(0,Math.min(N-1,i));
+ const back=i<cur;
+ if(i!==cur){sc[cur].classList.remove('on');cur=i;sc[cur].classList.add('on')}
+ // going back: the counter winds down to where this page starts, then grows again
+ if(back){const t=i?Math.min(S[i-1].c,S[i].f):0;rw=t<R?t:null;gl=0;fishT=0;fghT=0}
+ R0=rw??R;
+ sc.forEach((e,j)=>e.classList.toggle('past',j<cur));
+ if(cracked&&!S[cur].inf){cracked=false;board.classList.remove('cracked')}
+ segs.forEach((b,i)=>{b.classList.toggle('done',i<cur);b.classList.toggle('cur',i===cur);b.setAttribute('aria-current',i===cur?'page':'false')});
+ $('#prev').disabled=cur===0;$('#next').disabled=cur===N-1;
+ const k=sc[cur].dataset.k;
+ tmStop();if(k==='bb')tmStart();if(k==='fk')fkReset();if(k==='tree')tgReset();if(k==='fish')fishT=0;if(k==='fgh')fghT=0;if(k==='rayo')ryReset();if(k==='f1')fmReset();if(k==='loader')ldReset();if(k==='fp')fpReset();
+ if(k==='gp')gpReset();if(k==='halt')hlReset();if(k==='bx')bxReset();if(k==='univ')uvReset();
+ if(WD[cur]!==curW){
+  curW=WD[cur];dyn=curW!=='board';document.body.dataset.w=curW;document.body.classList.toggle('dyn',dyn);
+  gT=0;if(dyn)initWorld();
+  const b=$('#burst');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');boost=1.6;
+ }else if(dyn)boost=Math.max(boost,.6);
+}
+$('#prev').onclick=e=>{e.stopPropagation();go(cur-1)};
+$('#next').onclick=e=>{e.stopPropagation();go(cur+1)};
+$('#again').onclick=e=>{e.stopPropagation();R=0;R0=0;gl=0;t0=performance.now();go(0)};
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+ else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+ else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+});
+let px=null,py=0;
+const st=$('#stage');
+st.addEventListener('pointerdown',e=>{px=e.pointerType==='touch'?e.clientX:null;py=e.clientY});
+st.addEventListener('pointerup',e=>{
+ if(px===null)return;const dx=e.clientX-px,dy=e.clientY-py;px=null;
+ if(String(getSelection()).trim())return;
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));
+});
+
+// elapsed time since the first slide (press to reset)
+let t0=performance.now(),clkS='';
+const clk=$('#clk');
+function clockTick(t){const sec=Math.max(0,Math.floor((t-t0)/1000)),v=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(v!==clkS){clkS=v;clk.textContent=v}}
+$('#clock').onclick=()=>{t0=performance.now()};
+
+// figures
+const C={a:'#f7d774',b:'#9fd4f2',c:'#f5a9b8',z:'#f4a77f'};
+function kid(k,mood){
+ const ck='#f3f1e7',sk='#f6e7cf',bd='#1d3a31';
+ if(k==='z'){
+  const c=C.z;
+  return`<svg viewBox="0 0 220 220" aria-label="Claude くん。大きなバリアのドームを張っている"><g class="dome"><path d="M6 206 A104 168 0 0 1 214 206Z" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-width="3"/><path d="M34 206 A76 124 0 0 1 186 206" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="2"/><path d="M62 206 A48 80 0 0 1 158 206" fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="2"/><path d="M110 40 V206 M26 150 Q110 120 194 150 M50 100 Q110 80 170 100" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="2"/><path class="barrier" d="M-2 206 A112 178 0 0 1 222 206" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="7 6"/><text x="110" y="74" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="24" fill="${c}">g₆₄</text></g><ellipse cx="110" cy="208" rx="46" ry="6" fill="rgba(0,0,0,.25)"/><path d="M90 196 l-5 12 M130 196 l5 12" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M74 198 Q62 156 84 132 Q110 108 136 132 Q158 156 146 198Z" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><path d="M110 118 q-9 -15 5 -24" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M93 156 q6 -7 12 0 M115 156 q6 -7 12 0" fill="none" stroke="${ck}" stroke-width="3" stroke-linecap="round"/><path d="M100 170 Q110 178 120 170" fill="none" stroke="${ck}" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="166" r="4" fill="#f5a9b8" opacity=".7"/><circle cx="130" cy="166" r="4" fill="#f5a9b8" opacity=".7"/><path d="M144 158 Q164 140 170 116" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="171" cy="111" r="6" fill="${c}"/><path d="M178 96 l4 8 l8 4 l-8 4 l-4 8 l-4 -8 l-8 -4 l8 -4z" fill="${ck}"/></svg>`;
+ }
+ const c=C[k],shout=mood!=='blank';
+ const hair=k==='a'?`<path d="M45 54 L45 32 L54 40 L57 22 L66 35 L72 17 L78 33 L87 22 L89 40 L97 33 L95 56 Q70 40 45 54Z" fill="${c}"/>`
+  :k==='b'?`<path d="M45 62 Q41 29 70 27 Q99 29 95 62 L95 74 L88 74 Q90 47 70 44 Q50 47 52 74 L45 74Z" fill="${c}"/><circle cx="101" cy="42" r="9" fill="${c}"/><path d="M94 42 H100" stroke="${bd}" stroke-width="2"/>`
+  :`<path d="M45 50 Q47 25 70 25 Q93 25 95 50Z" fill="${c}"/><path d="M90 47 Q110 45 118 51 L94 53Z" fill="${c}"/><circle cx="70" cy="26" r="3" fill="${ck}"/>`;
+ const face=shout?`<path d="M56 50 L65 54 M84 50 L75 54" stroke="${bd}" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="62" cy="59" rx="2.6" ry="3.4" fill="${bd}"/><ellipse cx="78" cy="59" rx="2.6" ry="3.4" fill="${bd}"/><path d="M62 67 Q70 80 78 67Z" fill="#8a2f3c"/>`
+  :`<path d="M58 59 H66 M74 59 H82 M65 69 H75" stroke="${bd}" stroke-width="2.6" stroke-linecap="round"/><path d="M104 44 Q99 53 104 57 Q109 53 104 44Z" fill="#9fd4f2"/>`;
+ let arms,fx='';
+ if(!shout)arms=`<path d="M52 96 L43 130 M88 96 L97 130" stroke="${ck}" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="133" r="5" fill="${sk}"/><circle cx="98" cy="133" r="5" fill="${sk}"/>`;
+ else if(k==='a'){arms=`<path d="M88 96 L120 92 M86 106 L120 101" stroke="${ck}" stroke-width="5" stroke-linecap="round"/><circle cx="123" cy="92" r="5" fill="${sk}"/><circle cx="123" cy="101" r="5" fill="${sk}"/>`;
+  fx=`<g class="fx fxa"><rect x="126" y="82" width="180" height="28" rx="14" fill="${c}" opacity=".25"/><rect x="126" y="89" width="180" height="14" rx="7" fill="${c}" opacity=".75"/><rect x="126" y="94" width="180" height="4" rx="2" fill="#fff"/><path d="M126 78 l5 14 l14 4 l-14 4 l-5 14 l-5 -14 l-14 -4 l14 -4z" fill="#fff"/></g>`}
+ else if(k==='b'){arms=`<path d="M88 96 L108 68 M52 96 L36 68" stroke="${ck}" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="64" r="5" fill="${sk}"/><circle cx="34" cy="64" r="5" fill="${sk}"/>`;
+  fx=`<g class="fx fxb"><polygon points="174,131 134,154 94,131 94,85 134,62 174,85" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-width="3"/><polygon points="158,122 134,136 110,122 110,94 134,80 158,94" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="4 4"/><path d="M134 62 V154 M94 85 L174 131 M94 131 L174 85" stroke="${c}" stroke-opacity=".35" stroke-width="1.5"/></g>`}
+ else{arms=`<path d="M88 100 L112 108 M52 100 L96 112" stroke="${ck}" stroke-width="5" stroke-linecap="round"/>`;
+  fx=`<rect x="84" y="96" width="28" height="26" rx="5" fill="${bd}" stroke="${c}" stroke-width="3"/><rect x="110" y="98" width="70" height="6" rx="2" fill="${c}"/><rect x="110" y="114" width="70" height="6" rx="2" fill="${c}"/><circle cx="114" cy="111" r="5" fill="${sk}"/><g class="fx fxc"><path d="M116 109 l8 -5 l8 7 l8 -7 l8 7 l8 -7 l8 7 l8 -5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="190" cy="109" r="11" fill="#fff" opacity=".85"/><path d="M190 90 V82 M207 109 H216 M202 96 l7 -6 M202 122 l7 6" stroke="${c}" stroke-width="3" stroke-linecap="round"/></g>`}
+ return`<svg viewBox="0 0 160 200" aria-label="チョークで描いた子ども"><ellipse cx="70" cy="192" rx="36" ry="6" fill="rgba(0,0,0,.25)"/><path d="M61 150 L57 182 M79 150 L83 182" stroke="${ck}" stroke-width="5" stroke-linecap="round"/><ellipse cx="54" cy="185" rx="9" ry="5" fill="${c}"/><ellipse cx="86" cy="185" rx="9" ry="5" fill="${c}"/><path d="M50 130 H90 L88 152 H73 L70 142 L67 152 H52Z" fill="${bd}" stroke="${ck}" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 90 Q70 82 90 90 L92 133 L48 133Z" fill="${c}" fill-opacity=".35" stroke="${ck}" stroke-width="3" stroke-linejoin="round"/>${arms}<circle cx="70" cy="57" r="24" fill="${sk}" stroke="${ck}" stroke-width="3"/>${hair}${face}${fx}</svg>`;
+}
+document.querySelectorAll('.fig').forEach(el=>el.innerHTML=kid(el.dataset.k,el.dataset.m));
+
+// boards
+const ns='http://www.w3.org/2000/svg';
+function grid(n,lines){let s='';for(let i=0;i<=n;i++){const p=4+i*72/n;s+=`<line x1="${p}" y1="4" x2="${p}" y2="76"/><line x1="4" y1="${p}" x2="76" y2="${p}"/>`}return`<rect x="4" y="4" width="72" height="72" fill="${lines}"/><g stroke="#f3f1e7" stroke-width="${n>10?.5:1}" opacity=".8">${s}</g>`}
+$('#g-oth').innerHTML=grid(8,'#2f6b4f')+[[3,3,'#f3f1e7'],[4,4,'#f3f1e7'],[3,4,'#1b1b1b'],[4,3,'#1b1b1b']].map(([x,y,c])=>`<circle cx="${4+9*x+4.5}" cy="${4+9*y+4.5}" r="3.6" fill="${c}"/>`).join('');
+let ch='';for(let y=0;y<8;y++)for(let x=0;x<8;x++)if((x+y)%2)ch+=`<rect x="${4+9*x}" y="${4+9*y}" width="9" height="9" fill="#1b362e"/>`;
+$('#g-chs').innerHTML=`<rect x="4" y="4" width="72" height="72" fill="#c5d4cb"/>${ch}`;
+$('#g-shg').innerHTML=grid(9,'#c99a5b');
+$('#g-go').innerHTML=grid(18,'#d8b26e')+[[3,3],[15,3],[3,15],[15,15],[9,9]].map(([x,y])=>`<circle cx="${4+4*x}" cy="${4+4*y}" r="1.2" fill="#1b1b1b"/>`).join('');
+
+// graham stack
+const sk=$('#stack');
+sk.innerHTML=Array.from({length:64},(_,i)=>{const t=i/63;const c=`hsl(${28+170*t} ${70-10*t}% ${74-6*t}%)`;return`<i style="--k:${i};--c:${c}"></i>`}).join('');
+
+// busy beaver 2-state machine
+const tape=$('#tape'),hd=$('#hd');
+tape.innerHTML='<s>0</s>'.repeat(9);hd.innerHTML='<span></span>'.repeat(9);
+const cells=[...tape.children],hs=[...hd.children];
+const RU={A0:[1,1,'B'],A1:[1,-1,'B'],B0:[1,-1,'A'],B1:[1,1,'停止']};
+let T,P,Q,n,tmT=0;
+const rtR=[...document.querySelectorAll('#rt tbody tr')],tmm=$('#tmm');
+function tmDraw(){cells.forEach((c,i)=>{const v=T[i-4]||0;c.textContent=v;c.className=v?'o':''});hs.forEach((h,i)=>h.textContent=i===P+4?'▲':'');$('#tq').textContent=Q;$('#tn').textContent=n;
+ const key=Q==='停止'?'':Q+(T[P]||0);rtR.forEach(r=>r.classList.toggle('on',r.dataset.r===key));
+ tmm.innerHTML=Q==='停止'?'<b>停止！ 6 歩 ＝ BB(2)</b>　1 が 4 個残った':'状態 '+Q+' で '+(T[P]||0)+' を読んだ → 光っている行を使う'}
+function tmReset(){T={};P=0;Q='A';n=0;tmDraw()}
+function tmStep(){
+ if(Q==='停止'){tmT=setTimeout(()=>{tmReset();tmT=setTimeout(tmStep,900)},2600);return}
+ const r=RU[Q+(T[P]||0)];T[P]=r[0];P+=r[1];Q=r[2];n++;tmDraw();tmT=setTimeout(tmStep,900);
+}
+function tmStart(){tmStop();tmReset();tmT=setTimeout(tmStep,1000)}
+function tmStop(){clearTimeout(tmT)}
+tmReset();
+
+// background worlds: board (no canvas), arcade, wa, space, grid, sea, forest, term, dawn
+let lw='board';
+const WD=sc.map(e=>lw=e.dataset.w||lw);
+const SP0=WD.indexOf('space');
+let curW='board',dyn=false,boost=0,gT=0,WP=[];
+const cv=$('#space'),cx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0;
+function rsz(){const r=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);if(dyn)initWorld()}
+addEventListener('resize',rsz);rsz();
+const nw=z=>({x:Math.random()*2-1,y:Math.random()*2-1,z:z,h:Math.random()<.25?(Math.random()<.5?188:330):0});
+const stars=Array.from({length:240},()=>nw(Math.random()*.95+.05));
+const rr=(a,b)=>a+Math.random()*(b-a);
+const CF=['#ffd36e','#ff8fab','#8fd3ff','#b6f09c','#ffffff'];
+const LG=['λ','Π','∀','→','⊢',':','*','□'];
+function initWorld(){
+ WP=[];cx.clearRect(0,0,W,H);
+ const n=Math.round(Math.min(1,W*H/9e5)*90)+30;
+ if(curW==='wa')for(let i=0;i<n;i++)WP.push({x:rr(0,W),y:rr(0,H),v:rr(10,32),r:rr(.8,2.4),a:rr(.25,.8),p:rr(0,6)});
+ if(curW==='sea')for(let i=0;i<n;i++)WP.push({x:rr(0,W),y:rr(0,H),v:rr(18,60),r:rr(2,9),a:rr(.2,.55),p:rr(0,6)});
+ if(curW==='forest'){for(let i=0;i<n*.6;i++)WP.push({t:0,x:rr(0,W),y:rr(0,H),v:rr(14,34),r:rr(5,10),a:rr(0,6),s:rr(-1.5,1.5),c:Math.random()<.5?'#3fa35b':'#c9b23a'});for(let i=0;i<24;i++)WP.push({t:1,x:rr(0,W),y:rr(H*.3,H),p:rr(0,6),q:rr(.4,1)})}
+ if(curW==='term'){const c=Math.ceil(W/18);for(let i=0;i<c;i++)WP.push({x:i*18,y:rr(-H,H),v:rr(60,200)})}
+ if(curW==='lam')for(let i=0;i<n*.7;i++)WP.push({x:rr(0,W),y:rr(0,H),v:rr(8,26),g:LG[i%LG.length],z:rr(12,30),a:rr(.08,.3),p:rr(0,6)});
+ if(curW==='dawn')for(let i=0;i<n;i++)WP.push({x:rr(0,W),y:rr(-H,H),v:rr(30,80),a:rr(0,6),s:rr(-3,3),w:rr(5,9),c:CF[i%CF.length]});
+}
+function world(dt){
+ if(!dyn)return;
+ if(!RM)gT+=dt;else dt=0;
+ const w=curW;
+ if(w==='space'){
+  const sp=RM?0:.1+.045*Math.max(0,cur-SP0)+boost;
+  cx.fillStyle='rgba(6,9,20,.32)';cx.fillRect(0,0,W,H);
+  const f=Math.max(W,H)*.32,ox=W/2,oy=H/2;
+  for(const s of stars){
+   const pz=s.z;s.z-=sp*dt;
+   if(s.z<=.03){Object.assign(s,nw(1));continue}
+   const x1=ox+s.x/pz*f,y1=oy+s.y/pz*f,x2=ox+s.x/s.z*f,y2=oy+s.y/s.z*f;
+   if(x2<-20||x2>W+20||y2<-20||y2>H+20){Object.assign(s,nw(1));continue}
+   const a=Math.min(1,(1-s.z)*1.3);
+   cx.strokeStyle=s.h?`hsla(${s.h},100%,72%,${a})`:`rgba(255,255,255,${a})`;
+   cx.lineWidth=Math.max(.7,(1-s.z)*2.6);
+   cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2+.5,y2+.5);cx.stroke();
+  }
+ }else if(w==='arcade'){
+  const hz=H*.6,R=Math.min(W,H)*.24;
+  cx.fillStyle='#0d0221';cx.fillRect(0,0,W,H);
+  const g=cx.createLinearGradient(0,hz-R,0,hz);g.addColorStop(0,'#ffe14d');g.addColorStop(1,'#ff3dbb');
+  cx.fillStyle=g;cx.beginPath();cx.arc(W/2,hz,R,Math.PI,0);cx.fill();
+  cx.fillStyle='#0d0221';for(let i=1;i<7;i++){cx.fillRect(W/2-R,hz-i*i*R/50-2,R*2,1+i*.9)}
+  cx.fillStyle='#14042e';cx.fillRect(0,hz,W,H-hz);
+  cx.strokeStyle='rgba(255,61,187,.75)';cx.lineWidth=1.4;
+  for(let i=-16;i<=16;i++){cx.beginPath();cx.moveTo(W/2+i*W*.02,hz);cx.lineTo(W/2+i*W*.22,H);cx.stroke()}
+  const ph=(gT*.6)%1;
+  for(let k=0;k<16;k++){const z=(k+ph)/16,y=hz+(H-hz)*z*z;cx.globalAlpha=Math.min(1,z*1.6);cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+  cx.globalAlpha=1;
+ }else if(w==='wa'){
+  cx.fillStyle='#1a0a08';cx.fillRect(0,0,W,H);
+  cx.save();cx.translate(W*.75,H*.5);cx.rotate(gT*.04);cx.lineWidth=1.2;
+  for(let r=50,j=0;r<Math.max(W,H)*.7;r+=44,j++){cx.strokeStyle=`rgba(232,195,106,${Math.max(.04,.22-j*.016)})`;cx.setLineDash([3,8+j*2]);cx.beginPath();cx.arc(0,0,r,0,6.2832);cx.stroke()}
+  cx.restore();cx.setLineDash([]);
+  for(const p of WP){p.y-=p.v*dt;p.x+=Math.sin(gT+p.p)*.25;if(p.y<-10){p.y=H+10;p.x=rr(0,W)}cx.fillStyle=`rgba(255,196,110,${p.a})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.2832);cx.fill()}
+ }else if(w==='grid'){
+  cx.fillStyle='#070b24';cx.fillRect(0,0,W,H);
+  const t=(gT*.12)%1,s0=26*Math.pow(10,t),ox=W/2,oy=H/2;
+  for(const [sp,al] of [[s0,.05+.2*t],[s0*10,.25]]){
+   cx.strokeStyle=`rgba(124,242,255,${al})`;cx.lineWidth=1;cx.beginPath();
+   for(let x=ox%sp;x<W;x+=sp){cx.moveTo(x,0);cx.lineTo(x,H)}
+   for(let y=oy%sp;y<H;y+=sp){cx.moveTo(0,y);cx.lineTo(W,y)}
+   cx.stroke();
+  }
+  cx.fillStyle='rgba(124,242,255,.12)';cx.font=`${Math.round(s0*2.2)}px Inter,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('↑',ox,oy);
+ }else if(w==='sea'){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b4f73');g.addColorStop(1,'#021a2b');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  for(let i=0;i<5;i++){const x=W*(.12+i*.19)+Math.sin(gT*.3+i)*30;cx.fillStyle='rgba(180,240,255,.05)';cx.beginPath();cx.moveTo(x-24,0);cx.lineTo(x+24,0);cx.lineTo(x+140,H);cx.lineTo(x-50,H);cx.fill()}
+  cx.lineWidth=1.3;
+  for(const p of WP){p.y-=p.v*dt;p.x+=Math.sin(gT*2+p.p)*.4;if(p.y<-20){p.y=H+20;p.x=rr(0,W)}cx.strokeStyle=`rgba(210,248,255,${p.a})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.2832);cx.stroke()}
+ }else if(w==='forest'){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f3320');g.addColorStop(1,'#03100a');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  for(const p of WP){
+   if(p.t){const a=.25+.75*Math.max(0,Math.sin(gT*p.q+p.p));const x=p.x+Math.sin(gT*.4+p.p)*20,y=p.y+Math.cos(gT*.3+p.p)*14;cx.fillStyle=`rgba(245,226,122,${a*.18})`;cx.beginPath();cx.arc(x,y,9,0,6.2832);cx.fill();cx.fillStyle=`rgba(255,244,170,${a})`;cx.beginPath();cx.arc(x,y,2,0,6.2832);cx.fill();continue}
+   p.y+=p.v*dt;p.x+=Math.sin(gT+p.a)*.6;p.a+=p.s*dt;if(p.y>H+20){p.y=-20;p.x=rr(0,W)}
+   cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.globalAlpha=.55;cx.beginPath();cx.ellipse(0,0,p.r,p.r*.45,0,0,6.2832);cx.fill();cx.restore();cx.globalAlpha=1;
+  }
+ }else if(w==='term'){
+  cx.fillStyle='rgba(0,0,0,.2)';cx.fillRect(0,0,W,H);
+  cx.font='16px ui-monospace,Menlo,monospace';cx.textAlign='left';cx.textBaseline='top';
+  for(const p of WP){p.y+=p.v*dt;if(p.y>H){p.y=rr(-200,0);p.v=rr(60,200)}cx.fillStyle=Math.random()<.04?'#d7ff5e':'rgba(57,255,136,.8)';cx.fillText(Math.random()<.5?'0':'1',p.x,p.y)}
+ }else if(w==='dawn'){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b1030');g.addColorStop(.6,'#5a2a5a');g.addColorStop(1,'#f08a5d');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  const R=Math.min(W,H)*.16,sy=H+R*.3-Math.min(gT*10,H*.28);
+  const sg=cx.createRadialGradient(W/2,sy,R*.2,W/2,sy,R*2.4);sg.addColorStop(0,'rgba(255,226,140,.9)');sg.addColorStop(.4,'rgba(255,170,100,.35)');sg.addColorStop(1,'rgba(255,170,100,0)');
+  cx.fillStyle=sg;cx.fillRect(0,0,W,H);cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(W/2,sy,R,0,6.2832);cx.fill();
+  for(const p of WP){p.y+=p.v*dt;p.x+=Math.sin(gT+p.a)*.5;p.a+=p.s*dt;if(p.y>H+10){p.y=rr(-60,-10);p.x=rr(0,W)}cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.globalAlpha=.85;cx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);cx.restore()}
+  cx.globalAlpha=1;
+ }else if(w==='lam'){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0f3a');g.addColorStop(1,'#060312');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.textAlign='center';cx.textBaseline='middle';
+  for(const p of WP){p.y-=p.v*dt;p.x+=Math.sin(gT*.5+p.p)*.3;if(p.y<-40){p.y=H+40;p.x=rr(0,W)}cx.font=`${p.z|0}px "Times New Roman",serif`;cx.fillStyle=`rgba(190,170,255,${p.a})`;cx.fillText(p.g,p.x,p.y)}
+ }
+ boost*=Math.pow(.25,dt);
+}
+
+// Revolution Idle style rings
+const RC=['#ff4d4d','#ff944d','#ffd24d','#9be15d','#4de0b5','#4dc3ff','#6b8cff','#b07cff','#ff7cd6','#f5f5f5'];
+$('#rings').innerHTML=RC.map((c,i)=>`<div><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle id="rp${i}" cx="30" cy="30" r="24" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 30 30)"/></svg><b id="rn${i}">0</b></div>`).join('');
+const rp=RC.map((_,i)=>$('#rp'+i)),rn=RC.map((_,i)=>$('#rn'+i));
+const rv=RC.map(()=>0),rk=RC.map(()=>0);let rT=0;
+function rings(dt){
+ rT+=dt;
+ for(let i=0;i<10;i++){
+  rv[i]+=1.7/Math.pow(1.5,i)*(1+rT*.06)*dt;
+  if(rv[i]>=1){rk[i]+=Math.floor(rv[i]);rv[i]%=1;rn[i].textContent=rk[i]<1e6?com(rk[i]):rk[i].toExponential(1)}
+  rp[i].setAttribute('stroke-dashoffset',(150.8*(1-rv[i])).toFixed(1));
+ }
+}
+
+// powers-of-ten zoom: you -> Earth -> solar system -> Milky Way -> observable universe
+const uvc=$('#uvc'),uvx=uvc.getContext('2d'),uvRows=[...document.querySelectorAll('.uvl div')];
+let uvT=0,uvPx=0,uvRow=-1,uvE0=76;
+const eR=e=>2+Math.log10(Math.log10(e));
+function uvRank(){const P=[[0,uvE0],[10.4,80],[11.7,89],[13,185]];let e=185;for(let i=0;i<3;i++){const a=P[i],b=P[i+1];if(uvT<=b[0]){const f=cl0((uvT-a[0])/(b[0]-a[0]));e=a[1]*Math.pow(b[1]/a[1],i?f:f*f);break}}return eR(Math.max(e,11))+(uvT>13?(uvT-13)*.0003:0)}
+const cl0=x=>Math.max(0,Math.min(1,x));
+const UVK=[[0,.45],[1.6,.45],[3.6,7.45],[4.8,7.45],[5.9,13.3],[6.6,13.3],[7.9,21.35],[8.6,21.35],[10.2,27.15]];
+const UVR=[.2,3.7,10.4,11.7,13];
+const uez=x=>x<.5?2*x*x:1-2*(1-x)*(1-x),ucl=x=>Math.max(0,Math.min(1,x));
+function uvZ(t){for(let i=0;i<UVK.length-1;i++){const a=UVK[i],b=UVK[i+1];if(t<=b[0])return a[1]+(b[1]-a[1])*uez(ucl((t-a[0])/(b[0]-a[0])))}return UVK[UVK.length-1][1]}
+let uvSeed=7;const uR=()=>(uvSeed=(uvSeed*16807)%2147483647)/2147483647;
+const uRE=6.371e6,uSUN=[1.2e11,9e10],uGAL=[uSUN[0]-2.1e20,uSUN[1]-1.6e20],uRG=4.7e20,uRU=4.4e26;
+const uvArm=[];for(let a=0;a<2;a++)for(let i=0;i<170;i++){const t=i/170,th=a*Math.PI+t*3.6*Math.PI/1.6,r=.08+.92*t,j=(uR()-.5)*.13*(.4+t);uvArm.push([Math.cos(th)*r+j,Math.sin(th)*r*.62+j*.6,uR()])}
+const uvWeb=[];{const nd=[];for(let i=0;i<46;i++){const a=uR()*Math.PI*2,r=Math.sqrt(uR())*.95;nd.push([Math.cos(a)*r,Math.sin(a)*r])}
+ for(const n of nd){const m=nd.map(o=>[Math.hypot(o[0]-n[0],o[1]-n[1]),o]).sort((a,b)=>a[0]-b[0]).slice(1,3);
+  for(const[,o]of m)for(let k=0;k<14;k++){const t=uR();uvWeb.push([n[0]+(o[0]-n[0])*t+(uR()-.5)*.04,n[1]+(o[1]-n[1])*t+(uR()-.5)*.04,uR()])}
+  for(let k=0;k<10;k++)uvWeb.push([n[0]+(uR()-.5)*.07,n[1]+(uR()-.5)*.07,uR()])}}
+const uvStars=[];for(let i=0;i<320;i++){const a=uR()*Math.PI*2,r=Math.pow(10,15.9+uR()*4.6);uvStars.push([uSUN[0]+Math.cos(a)*r,uSUN[1]+Math.sin(a)*r*.7,uR()])}
+const uvGals=[];for(let i=0;i<240;i++){const a=uR()*Math.PI*2,r=Math.pow(10,22.3+uR()*4.3);uvGals.push([Math.cos(a)*r,Math.sin(a)*r,uR()])}
+const uvDots=[];for(let i=0;i<520;i++){const a=uR()*Math.PI*2,r=Math.sqrt(uR())*.97;uvDots.push([Math.cos(a)*r,Math.sin(a)*r])}
+function uvSize(){const r=uvc.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d);if(w&&w!==uvPx){uvPx=w;uvc.width=uvc.height=w}}
+function uvReset(){uvT=0;const r0=rw??R;uvE0=Math.min(80,r0>=2?tet(r0-1):11);uvRow=-1;uvRows.forEach(e=>e.classList.remove('on'));uvPx=0;uvSize();uvDraw()}
+function uv(dt){uvT+=dt;uvSize();let r=-1;UVR.forEach((t,i)=>{if(uvT>=t)r=i});if(r!==uvRow){uvRow=r;uvRows.forEach((e,i)=>e.classList.toggle('on',i<=r))}uvDraw()}
+const uCH='rgba(243,241,231,',ufade=(px,lo,hi)=>ucl(Math.min((px-lo)/lo,(hi-px)/(hi*.5))*1);
+function uvDraw(){
+ const W=uvPx;if(!W)return;const c=uvx,d=W/400;c.clearRect(0,0,W,W);
+ const z=uvZ(uvT),V=Math.pow(10,z),k=W/V,cx=W/2,cy=W/2;
+ const s1=ucl((z-.45)/1.2),s2=ucl((z-2)/4.6);
+ const camY=.85*(1-s1)-Math.min(uRE,.5*V*s2);
+ const X=x=>cx+x*k,Y=y=>cy-(y-camY)*k;
+ c.lineCap='round';c.lineJoin='round';c.textAlign='center';c.font=`${13*d}px "Klee One","Zen Kaku Gothic New",sans-serif`;
+ const ulab=(t,x,y,a)=>{if(a<=0)return;c.fillStyle=uCH+(.9*a)+')';c.fillText(t,x,y)};
+ // universe: cosmic web + outline
+ const ru=uRU*k;
+ if(ru>W*.04){const a=ucl((ru-W*.04)/(W*.25));c.fillStyle='rgba(140,190,255,'+(.55*a)+')';
+  for(const p of uvWeb){const x=X(p[0]*uRU),y=Y(p[1]*uRU);if(x>-4&&x<W+4&&y>-4&&y<W+4)c.fillRect(x,y,(1+p[2])*d,(1+p[2])*d)}
+  if(ru<W*2){c.strokeStyle=uCH+(.5*a)+')';c.lineWidth=2*d;c.beginPath();c.arc(X(0),Y(0),ru,0,7);c.stroke();ulab('観測できる宇宙',X(0),Y(0)-ru-8*d,a*ufade(ru,W*.08,W*1.2))}}
+ // particles and Planck grid at the end
+ if(uvT>UVR[2]-.3&&ru>W*.1){const n1=Math.floor(160*ucl((uvT-UVR[2]+.3)/1)),n2=Math.floor(360*ucl((uvT-UVR[3])/1.2));
+  c.fillStyle='rgba(255,228,94,.85)';for(let i=0;i<n1;i++){const p=uvDots[i];c.fillRect(X(p[0]*uRU)-d,Y(p[1]*uRU)-d,2*d,2*d)}
+  c.fillStyle='rgba(94,200,255,.8)';for(let i=0;i<n2;i++){const p=uvDots[160+i];c.beginPath();c.arc(X(p[0]*uRU),Y(p[1]*uRU),1.3*d,0,7);c.fill()}
+  const g=ucl((uvT-UVR[4])/1.4);if(g>0){c.save();c.beginPath();c.arc(X(0),Y(0),ru,0,7);c.clip();c.strokeStyle='rgba(255,228,94,'+(.32*g)+')';c.lineWidth=1*d;const st=ru/22;c.beginPath();
+   for(let q=-22;q<=22;q++){c.moveTo(X(0)+q*st,Y(0)-ru);c.lineTo(X(0)+q*st,Y(0)+ru);c.moveTo(X(0)-ru,Y(0)+q*st);c.lineTo(X(0)+ru,Y(0)+q*st)}c.stroke();c.restore();
+   ulab('本当のサイコロは、この 1 マスの約 1/10⁶⁰',cx,Y(0)+ru+20*d,g)}}
+ // nearby stars and far galaxies
+ for(const[L,lo,hi,col]of[[uvStars,1e16,6e20,'255,250,235'],[uvGals,1e22,3e27,'190,215,255']]){if(V<lo||V>hi)continue;const a=ucl(Math.min(Math.log10(V/lo)/1.2,Math.log10(hi/V)/1.2));c.fillStyle='rgba('+col+','+(.75*a)+')';
+  for(const p of L){const x=X(p[0]),y=Y(p[1]);if(x>-3&&x<W+3&&y>-3&&y<W+3)c.fillRect(x,y,(1+p[2]*1.3)*d,(1+p[2]*1.3)*d)}}
+ // Milky Way
+ const rg=uRG*k;
+ if(rg>1.5*d&&rg<W*6){const a=ucl(Math.min((rg-1.5*d)/(W*.03),(W*6-rg)/(W*3))),gx=X(uGAL[0]),gy=Y(uGAL[1]);
+  const gr=c.createRadialGradient(gx,gy,0,gx,gy,rg*.35);gr.addColorStop(0,'rgba(255,240,200,'+(.7*a)+')');gr.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=gr;c.beginPath();c.arc(gx,gy,rg*.35,0,7);c.fill();
+  c.fillStyle=uCH+(.75*a)+')';for(const p of uvArm){const x=gx+p[0]*rg,y=gy+p[1]*rg;if(x>-3&&x<W+3&&y>-3&&y<W+3)c.fillRect(x,y,(1+p[2]*1.4)*d,(1+p[2]*1.4)*d)}
+  ulab('天の川銀河',gx,gy+rg*.62+18*d,a*ufade(rg,W*.06,W*.9));
+  const ha=a*ufade(rg,W*.08,W*.7);if(ha>0){c.strokeStyle='rgba(255,228,94,'+ha+')';c.lineWidth=2*d;c.beginPath();c.arc(X(uSUN[0]),Y(uSUN[1]),5*d,0,7);c.stroke();c.fillStyle='rgba(255,228,94,'+ha+')';c.fillText('ここ',X(uSUN[0])+20*d,Y(uSUN[1])-8*d)}}
+ // solar system
+ const uorb=[1.496e11,7.78e11,4.5e12];const rn=uorb[2]*k;
+ if(rn>2*d&&rn<W*600){const a=ucl(Math.min((rn-2*d)/(W*.05),(W*600-rn)/(W*300))),sx=X(uSUN[0]),sy=Y(uSUN[1]);
+  c.lineWidth=1.5*d;for(const o of uorb){const r=o*k;if(r<W*60){c.strokeStyle=uCH+(.45*a)+')';c.beginPath();c.arc(sx,sy,r,0,7);c.stroke()}}
+  c.fillStyle='rgba(255,210,90,'+a+')';c.beginPath();c.arc(sx,sy,Math.max(3*d,7e8*k),0,7);c.fill();
+  ulab('太陽系',sx,sy-rn-8*d,a*ufade(rn,W*.08,W*.9))}
+ // Moon
+ const rm=3.844e8*k;
+ if(rm>4*d&&rm<W*3){const a=ucl(Math.min((rm-4*d)/(W*.04),(W*3-rm)/W)),ex=X(0),ey=Y(-uRE);c.strokeStyle=uCH+(.35*a)+')';c.lineWidth=1.2*d;c.setLineDash([4*d,5*d]);c.beginPath();c.arc(ex,ey,rm,0,7);c.stroke();c.setLineDash([]);
+  const mx=ex+rm*Math.cos(-.7),my=ey+rm*Math.sin(-.7);c.fillStyle=uCH+(.85*a)+')';c.beginPath();c.arc(mx,my,Math.max(2.5*d,1.737e6*k),0,7);c.fill();ulab('月',mx,my-10*d,a*ufade(rm,W*.08,W*1.2))}
+ // Earth
+ const re0=uRE*k,re=Math.max(re0,V<3e13?2.2*d:0);
+ if(re>1.5*d){const a=re0>1.5*d?Math.max(ucl((re0-1.5*d)/(W*.02)),.9*ucl(Math.log10(3e13/V)/1.5)):.9*ucl(Math.log10(3e13/V)/1.5),ex=X(0),ey=Y(-uRE);
+  if(re<W*60){c.fillStyle='rgba(80,140,200,'+(.35*a)+')';c.strokeStyle=uCH+(.8*a)+')';c.lineWidth=2.5*d;c.beginPath();c.arc(ex,ey,re,0,7);c.fill();c.stroke();
+   if(re>W*.05){c.fillStyle='rgba(120,190,110,'+(.45*a)+')';for(const[u,v,w]of[[-.35,.25,.32],[.3,.1,.25],[.05,-.45,.22],[-.4,-.35,.15]]){c.beginPath();c.ellipse(ex+u*re,ey-v*re,w*re,w*re*.7,u,0,7);c.fill()}}
+   ulab('地球',ex,ey+re+18*d,a*ufade(re,W*.06,W*.9))}
+  else{const gy=Y(0);c.fillStyle='rgba(80,140,200,.18)';c.fillRect(0,gy,W,W-gy);c.strokeStyle=uCH+'.85)';c.lineWidth=3*d;c.beginPath();c.moveTo(0,gy);c.lineTo(W,gy);c.stroke()}}
+ // you
+ const hp=1.7*k;
+ if(hp>2*d){const a=ucl((hp-2*d)/(W*.05)),u=k,x0=X(0),y0=Y(0);c.strokeStyle=uCH+a+')';c.lineWidth=Math.max(1.5*d,.05*u);
+  c.beginPath();c.arc(x0,Y(1.52),.15*u,0,7);c.moveTo(x0,Y(1.37));c.lineTo(x0,Y(.85));c.moveTo(x0-.32*u,Y(1.05));c.lineTo(x0,Y(1.25));c.lineTo(x0+.32*u,Y(1.45));c.moveTo(x0-.22*u,y0);c.lineTo(x0,Y(.85));c.lineTo(x0+.22*u,y0);c.stroke();
+  ulab('あなた',x0+(hp<W*.3?0:.62*u),Y(hp<W*.3?1.9:1.2),a*ufade(hp,W*.04,W*1.1))}
+ c.save();c.globalCompositeOperation='destination-in';const vg=c.createRadialGradient(cx,cy,W*.37,cx,cy,W*.5);vg.addColorStop(0,'#000');vg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=vg;c.fillRect(0,0,W,W);c.restore();
+}
+addEventListener('resize',()=>{if(sc[cur].dataset.k==='univ'){uvSize();uvDraw()}});
+
+// brace notation: a tower of 3s with an underbrace; the number under the brace is how many 3s the tower has
+const bxs=$('#bxs'),bxB=[...document.querySelectorAll('.bxl button')];
+let bxS=-1,bxT=0,bxAuto=true;
+const BXT=[0,6,12.5];
+function bxTower(chars,s){const P=[];let x=0,y=0;chars.forEach((c,i)=>{const z=i===0?s:i===1?.6*s:.36*s;if(i>0){const q=P[i-1].z;x+=(i===1?.6:.62)*q;y-=(i===1?.42:.4)*q}P.push({c,x,y,z})});const L=P[P.length-1];return{P,w:L.x+.62*L.z,top:L.y-.74*L.z,s}}
+function bxDraw(t,x,b){let o='';for(const p of t.P){if(p.c==='…'){const r=Math.max(1.6,.1*p.z);for(let j=0;j<3;j++)o+=`<circle class="t3" style="fill:var(--ck)" cx="${(x+p.x+.12*p.z+j*.22*p.z).toFixed(1)}" cy="${(b+p.y-.3*p.z-j*.15*p.z).toFixed(1)}" r="${r.toFixed(1)}"/>`}else o+=`<text class="t3" x="${(x+p.x).toFixed(1)}" y="${(b+p.y).toFixed(1)}" font-size="${p.z.toFixed(1)}">${p.c}</text>`}return o}
+function bxBrace(x0,x1,y,h){const m=(x0+x1)/2,r=h/2;return`<path class="br" d="M${x0.toFixed(1)},${y.toFixed(1)} q0,${r} ${r},${r} H${(m-r).toFixed(1)} q${r},0 ${r},${r} q0,-${r} ${r},-${r} H${(x1-r).toFixed(1)} q${r},0 ${r},-${r}"/>`}
+function bxVBrace(x,y0,y1,w){const m=(y0+y1)/2,r=w/2;return`<path class="bb" d="M${x},${y0.toFixed(1)} q${r},0 ${r},${r} V${(m-r).toFixed(1)} q0,${r} ${r},${r} q-${r},0 -${r},${r} V${(y1-r).toFixed(1)} q0,${r} -${r},${r}"/>`}
+const bxN=(n,dots)=>{const a=Array(n).fill('3');if(dots)a.splice(Math.floor(n/2),0,'…');return a};
+// layers top-down; returns svg with bottom-up appearance, plus geometry
+function bxStack(L,cx,y0,d0,dd,tag){
+ let y=y0,o=[],geo=[];
+ L.forEach((l,i)=>{let g='',b,mid=cx,w,h=Math.max(10,(l.s||30)*.3);
+  if(l.dots){w=l.w;const x0=cx-w/2;for(let j=0;j<3;j++)g+=`<circle style="fill:var(--ck)" cx="${cx}" cy="${(y+6+j*11).toFixed(1)}" r="2.4"/>`;b=y+28;geo.push({b:y+22,x1:cx+8});if(i<L.length-1){g+=bxBrace(x0,x0+w,b+6,h);y=b+6+h+8}}
+  else{const t=bxTower(l.c,l.s);w=t.w;const x=cx-w/2;b=y-t.top;g+=bxDraw(t,x,b);geo.push({b,x1:x+w});if(i<L.length-1){const yb=b+.2*l.s;g+=bxBrace(x-3,x+w+3,yb,h);y=yb+h+8}else y=b+.2*l.s}
+  o.push(g)});
+ const n=L.length;let svg='';o.forEach((g,i)=>{svg+=`<g class="q" style="animation-delay:${(d0+(n-1-i)*dd).toFixed(2)}s">${g}</g>`});
+ return{svg,geo,top:y0,bottom:y}
+}
+function bxRender(st){
+ let o='';const q=(d,inner)=>`<g class="q" style="animation-delay:${d}s">${inner}</g>`;
+ if(st===0){
+  const t=bxTower(bxN(3),96),x=280-t.w/2,b=236;
+  o+=q(.1,bxDraw(t,x,b));
+  o+=q(.9,bxBrace(x-4,x+t.w+4,b+20,18)+`<text class="lb" x="280" y="${b+84}" font-size="44" text-anchor="middle">3</text>`);
+  o+=q(1.5,`<text class="jp" x="312" y="${b+76}" font-size="17">← 上の塔の 3 の個数</text>`);
+  o+=q(2.3,`<text class="tg" x="280" y="368" font-size="24" text-anchor="middle">3↑↑3 ＝ 3^(3^3) ＝ 7,625,597,484,987</text>`);
+  o+=q(2.3,`<text class="jp" x="280" y="402" font-size="15" text-anchor="middle">（指数の塔は上から計算する）</text>`);
+ }else if(st===1){
+  const bS=bxStack([{c:bxN(11,1),s:62},{c:bxN(3),s:50},{c:['3'],s:40}],210,40,.1,1.1);o+=bS.svg;
+  const tx=372,bG=bS.geo;
+  o+=q(.5,`<text class="tg" x="${tx}" y="${bG[2].b.toFixed(1)}" font-size="17">3</text>`);
+  o+=q(1.6,`<text class="tg" x="${tx}" y="${bG[1].b.toFixed(1)}" font-size="17">＝ 7,625,597,484,987</text><text class="jp" x="${tx}" y="${(bG[1].b+22).toFixed(1)}" font-size="13">→ 上の塔の 3 の個数</text>`);
+  o+=q(2.7,`<text class="tg" x="${tx}" y="${bG[0].b.toFixed(1)}" font-size="17">＝ 3↑↑↑3</text><text class="jp" x="${tx}" y="${(bG[0].b+22).toFixed(1)}" font-size="13">3 が 7.6 兆個の塔</text>`);
+  o+=q(3.2,`<path d="M30,${(bS.bottom-6).toFixed(1)} V60" stroke="var(--bl)" stroke-width="2.5" fill="none" marker-end="url(#bxa)"/><text class="jp" x="40" y="${((bS.bottom+60)/2).toFixed(1)}" font-size="14" transform="rotate(-90 40 ${((bS.bottom+60)/2).toFixed(1)})" text-anchor="middle" dy="-14">下から計算</text>`);
+ }else{
+  const bS=bxStack([{c:bxN(13,1),s:44},{dots:1,w:120,s:30},{c:bxN(9,1),s:38},{c:bxN(3),s:34},{c:['3'],s:28}],150,18,.1,.6);o+=bS.svg;
+  o+=q(3.3,bxVBrace(292,22,bS.bottom,22));
+  const bM=bxStack([{c:bxN(9,1),s:34},{c:bxN(3),s:28},{c:['3'],s:22}],418,140,3.8,.45);o+=bM.svg;
+  o+=q(3.8,`<text class="jp" x="418" y="112" font-size="15" text-anchor="middle">この段数が</text>`);
+  o+=q(4.9,`<text class="tg" x="418" y="${(bM.bottom+30).toFixed(1)}" font-size="18" text-anchor="middle">＝ 3↑↑↑3 段</text>`);
+  o+=q(5.8,`<text class="lb" x="280" y="432" font-size="26" text-anchor="middle">全部で 3↑↑↑↑3 ＝ g₁</text>`);
+ }
+ bxs.innerHTML='<defs><marker id="bxa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--bl)"/></marker></defs>'+o;
+}
+function bxSet(st){if(st===bxS)return;bxS=st;bxB.forEach((b,i)=>b.setAttribute('aria-pressed',i===st));bxRender(st)}
+function bxReset(){bxT=0;bxAuto=true;bxS=-1;bxSet(0)}
+function bxTick(dt){if(!bxAuto)return;bxT+=dt;let st=0;BXT.forEach((t,i)=>{if(bxT>=t)st=i});bxSet(st)}
+bxB.forEach((b,i)=>b.onclick=e=>{e.stopPropagation();bxAuto=false;bxS=-1;bxSet(i)});
+
+// "uncomputable": six machines run at once; some halt, one loops, one never settles
+const HL=[{n:'機械 A',halt:9,t:1.1},{n:'機械 B',halt:40,t:1.9},{n:'機械 C',loop:1,t:3.2},{n:'機械 D',halt:300,t:3.8},{n:'機械 E',halt:8000000,t:8.2},{n:'機械 F',never:1}];
+const hlE=$('#lanes');hlE.innerHTML=HL.map(l=>`<div class="ln"><b>${l.n}</b><i>${'<s></s>'.repeat(14)}</i><span>0 歩</span><em>動いている…</em></div>`).join('');
+const hlR=[...hlE.children].map(e=>({e,cells:[...e.querySelectorAll('s')],ct:e.querySelector('span'),st:e.querySelector('em'),lc:'',state:''}));
+const hlLi=[...document.querySelectorAll('.hls li')],hlLoop=$('#loop');
+let hlT=0,hlU=0;
+const HLS={r:'動いている…',h:'止まった ✓',l:'止まらない ∞（同じ動きをくり返している）',q:'止まる？ 止まらない？ いくら待っても分からない'};
+function hlFmt(x){x=Math.floor(x);if(x<1e8)return x.toLocaleString('en-US');const e=Math.floor(Math.log10(x));return (x/Math.pow(10,e)).toFixed(1)+'×10<sup>'+e+'</sup>'}
+function hlReset(){hlT=0;hlU=1;hlR.forEach(r=>{r.state='';r.lc=''});hlLoop.classList.remove('on');hlUpd()}
+function hl(dt){hlT+=dt;hlU+=dt;if(hlU<.07)return;hlU=0;hlUpd()}
+function hlUpd(){
+ const t=Math.max(0,hlT-.5);
+ HL.forEach((l,i)=>{const r=hlR[i];let s,st;
+  if(l.halt){st=t>=l.t?'h':'r';s=st==='h'?l.halt:Math.max(1,Math.pow(l.halt,t/l.t))}
+  else if(l.loop){s=1+t*37;st=t>=l.t?'l':'r'}
+  else{s=Math.pow(10,1+t*1.15);st=t>=8.8?'q':'r'}
+  if(st!==r.state){r.state=st;r.e.className='ln '+st;r.st.textContent=HLS[st]}
+  if(st==='h'&&r.lc==='done')return;
+  const ct=hlFmt(s)+' 歩';if(ct!==r.lc){r.ct.innerHTML=ct;r.lc=st==='h'?'done':ct}
+  const k=Math.floor(s),hp=st==='l'?k%6:(k*5+i*3)%14;
+  r.cells.forEach((c,j)=>{const on=st==='l'?((j+k)%6<3&&j<8):(((k>>1)+j*(i+3)+j*j*7)%5<2);c.className=(on?'o':'')+(j===hp?' hd':'')});
+ });
+ const si=t<2.6?0:t<9?1:2;hlLi.forEach((e,i)=>e.classList.toggle('on',i===si));
+ hlLoop.classList.toggle('on',t>=9.4);
+}
+
+// 10-minute pace guide under the page bar: ▲ shows where a 10-minute talk would be now
+const PA=[1.4,10.1,5.4,3.4,14.5,9.8,3.5,3,12,10,9,12.2,12.5,10.8,18.8,12.9,9.7,26,9,24.5,12,6.4,10.7,6,4.2];
+const PT=600,PL=sc.map((e,i)=>(PA[i]??8)+10),PK=PT/PL.reduce((a,b)=>a+b,0),PC=[0];PL.forEach((d,i)=>PC.push(PC[i]+d*PK));
+const pace=$('#pace'),pm=$('#pm'),pf=$('#pf'),pl=$('#pl');let paU=0,paS='';
+const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+function paceTick(t,dt){paU+=dt;if(paU<.25)return;paU=0;
+ const e=(t-t0)/1000;let j=PC.findIndex((c,i)=>i<N&&e<PC[i+1]);if(j<0)j=N-1;
+ const f=Math.max(0,Math.min(1,(e-PC[j])/(PC[j+1]-PC[j])));
+ const pr=pace.getBoundingClientRect(),br=segs[j].getBoundingClientRect(),x=br.left-pr.left+f*br.width;
+ let st,cls;
+ if(e>=PT&&cur<N-1){st='<b>'+mmss(e-PC[cur+1])+' 遅れ</b>（10分を過ぎた）';cls='late'}
+ else if(cur<j){st='<b>'+mmss(e-PC[cur+1])+' 遅れ</b>';cls='late'}
+ else if(cur>j){st='<b>'+mmss(PC[cur]-e)+' 早い</b>';cls='early'}
+ else{st='<b>予定どおり</b>';cls=''}
+ const key=Math.round(x)+st+cls;if(key===paS)return;paS=key;
+ pm.style.left=x+'px';pf.style.width=x+'px';pace.className=cls;
+ pl.innerHTML='10分の目安 '+st;
+ const w=pl.offsetWidth,W=pr.width;let lx=x+9;if(lx+w>W)lx=x-9-w;pl.style.left=Math.max(0,lx)+'px';
+}
+
+// 不可説不可説転: square 122 times starting from 倶胝 = 10^7
+// all 123 names from 華厳経 阿僧祇品, 倶胝 (n=0) to 不可説不可説転 (n=122), each the square of the one before
+const fkN='倶胝|くてい 阿庾多|あゆた 那由他|なゆた 頻波羅|びんばら 矜羯羅|こんがら 阿伽羅|あから 最勝|さいしょう 摩婆羅|まばら 阿婆羅|あばら 多婆羅|たばら 界分|かいぶん 普摩|ふま 禰摩|ねま 阿婆鈐|あばけん 弥伽婆|みかば 毘攞伽|びらか 毘伽婆|びかば 僧羯邏摩|そうがらま 毘薩羅|びさら 毘贍婆|びせんば 毘盛伽|びじょうが 毘素陀|びすだ 毘婆訶|びばか 毘薄底|びばてい 毘佉擔|びきゃたん 称量|しょうりょう 一持|いちじ 異路|いろ 顛倒|てんどう 三末耶|さんまや 毘睹羅|びとら 奚婆羅|けいばら 伺察|しさつ 周広|しゅうこう 高出|こうしゅつ 最妙|さいみょう 泥羅婆|ないらば 訶理婆|かりば 一動|いちどう 訶理蒲|かりぼ 訶理三|かりさん 奚魯伽|けいろか 達攞歩陀|たつらほだ 訶魯那|かろな 摩魯陀|まろだ 懺慕陀|ざんぼだ 瑿攞陀|えいらだ 摩魯摩|まろま 調伏|ちょうぶく 離憍慢|りきょうまん 不動|ふどう 極量|ごくりょう 阿麼怛羅|あまたら 勃麼怛羅|ぼまたら 伽麼怛羅|がまたら 那麼怛羅|なまたら 奚麼怛羅|けいまたら 鞞麼怛羅|べいまたら 鉢羅麼怛羅|はらまたら 尸婆麼怛羅|しばまたら 翳羅|えいら 薜羅|べいら 諦羅|たいら 偈羅|げら 窣歩羅|そほら 泥羅|ないら 計羅|けいら 細羅|さいら 睥羅|へいら 謎羅|めいら 娑攞荼|しゃらだ 謎魯陀|めいろだ 契魯陀|けいろだ 摩睹羅|まとら 娑母羅|しゃもら 阿野娑|あやしゃ 迦麼羅|かまら 摩伽婆|まかば 阿怛羅|あたら 醯魯耶|けいろや 薜魯婆|べいろば 羯羅波|からは 訶婆婆|かばば 毘婆羅|びばら 那婆羅|なばら 摩攞羅|まらら 娑婆羅|しゃばら 迷攞普|めいらふ 者麼羅|しゃまら 駄麼羅|だまら 鉢攞麼陀|はらまだ 毘迦摩|びかま 烏波跋多|うはばた 演説|えんぜつ 無尽|むじん 出生|しゅっしょう 無我|むが 阿畔多|あばんた 青蓮華|しょうれんげ 鉢頭摩|はどま 僧祇|そうぎ 趣|しゅ 至|し 阿僧祇|あそうぎ 阿僧祇転|あそうぎてん 無量|むりょう 無量転|むりょうてん 無辺|むへん 無辺転|むへんてん 無等|むとう 無等転|むとうてん 不可数|ふかすう 不可数転|ふかすうてん 不可称|ふかしょう 不可称転|ふかしょうてん 不可思|ふかし 不可思転|ふかしてん 不可量|ふかりょう 不可量転|ふかりょうてん 不可説|ふかせつ 不可説転|ふかせつてん 不可説不可説|ふかせつふかせつ 不可説不可説転|ふかせつふかせつてん'.split(' ').map(x=>x.split('|'));
+const fkW=$('#fkw');fkW.innerHTML=fkN.map(x=>'<span>'+x[0]+'</span>').join('');
+const fkWs=[...fkW.children];
+let fkK=0,fkA=0,fkS='';
+function fkShow(){
+ const key=fkK+'';if(key===fkS)return;fkS=key;
+ $('#fkx').innerHTML='10'+sup('',small(7*Math.pow(2,fkK)));
+ $('#fkn').innerHTML='<ruby>'+fkN[fkK][0]+'<rt>'+fkN[fkK][1]+'</rt></ruby>';
+ fkWs.forEach((e,j)=>{e.classList.toggle('on',j<=fkK);e.classList.toggle('cur',j===fkK)});
+ $('#fkc').textContent='2 乗 '+fkK+' 回目'+(fkK===122?'（ここで終わり）':'');
+ $('#fkbar i').style.width=(fkK/122*100)+'%';
+}
+function fkReset(){fkK=0;fkA=-1;fkS='';fkShow()}
+function fk(dt){
+ if(fkK>=122)return;
+ fkA+=dt;let iv=Math.max(.035,.55*Math.pow(.9,fkK));
+ while(fkA>=iv&&fkK<122){fkA-=iv;fkK++;iv=Math.max(.035,.55*Math.pow(.9,fkK))}
+ fkShow();
+}
+
+// TREE game demo
+const TC={r:'#ff6b6b',b:'#5ec8ff',y:'#ffe45e'};
+const wd=t=>t[1].length?t[1].reduce((a,c)=>a+wd(c),0):1;
+const dp=t=>1+(t[1].length?Math.max(...t[1].map(dp)):0);
+function svgT(t,z){
+ const u=22*z,v=26*z,r=7*z,w=wd(t)*u,h=(dp(t)-1)*v+2*r+4;let e='',n='';
+ (function pl(t,x0,y){const x=x0+wd(t)*u/2;let c0=x0;for(const c of t[1]){const cw=wd(c)*u;e+=`<line x1="${x}" y1="${y}" x2="${c0+cw/2}" y2="${y+v}" stroke="#c9d2f0" stroke-width="${2*z}"/>`;pl(c,c0,y+v);c0+=cw}n+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${TC[t[0]]}"/>`})(t,0,r+2);
+ return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${e}${n}</svg>`;
+}
+const T1=['r',[]],T2=['b',[['b',[]]]];
+const TL=[
+ [0,'cap','2 色（赤・青）でやってみよう。i 本目の木の点は i 個まで。'],
+ [1.2,'add',T1,'1 本目','1 本目：点は 1 個まで。赤を 1 個置く。'],
+ [3.6,'add',T2,'2 本目','2 本目：赤を使うと 1 本目（赤 1 個）を含んでしまう。だから青だけで。'],
+ [6.4,'add',['b',[]],'3 本目','3 本目：青–青を含まないように、青 1 個だけ。'],
+ [9.2,'bad',['b',[['r',[]]]],'4 本目 ✕','4 本目：どんな木を置いても、赤 1 個か青 1 個を含んでしまう。終了！ TREE(2) = 3'],
+ [13.4,'clear','色を 1 つ増やして 3 色（＋黄）にすると……'],
+ [14.4,'add',T1,'1'],[15.1,'add',T2,'2'],[15.8,'add',['y',[['y',[['y',[]]]]]],'3'],[16.6,'add',['y',[['y',[]],['y',[]]]],'4'],
+ [17.6,'cap','このあと、とてつもなく長く続く（ここから先はイメージ）。'],
+ [18.2,'stream'],
+ [24.5,'end','最長で TREE(3) 本。グラハム数本目になっても、まだ終わらない。'],
+ [30,'loop']
+];
+const SN=['5 本目','10 本目','100 本目','1 万本目','1 無量大数本目','グーゴル本目','グーゴルプレックス本目','3↑↑↑3 本目','グラハム数本目','……まだ終わらない'];
+const tgs=$('#tgs'),tgc=$('#tgc'),tgn=$('#tgn');
+let tT=0,tI=0,tS=false,tA=0,tB=0,tN=0;
+function fig(t,lab,bad,z){const f=document.createElement('figure');if(bad)f.className='bad';f.innerHTML=svgT(t,z||1.35)+`<figcaption>${lab}</figcaption>`;tgs.appendChild(f);while(tgs.children.length>11)tgs.firstChild.remove()}
+function rnd(){const cs='rby',nd=[[cs[Math.random()*3|0],[]]];const k=Math.random()*5|0;for(let i=0;i<k;i++){const c=[cs[Math.random()*3|0],[]];nd[Math.random()*nd.length|0][1].push(c);nd.push(c)}return nd[0]}
+function tgReset(){tT=0;tI=0;tS=false;tA=0;tB=0;tN=0;tgs.innerHTML='';tgn.textContent='';tgc.textContent=TL[0][2]}
+function tg(dt){
+ tT+=dt;
+ while(tI<TL.length&&TL[tI][0]<=tT){
+  const e=TL[tI++],ty=e[1];
+  if(ty==='cap')tgc.textContent=e[2];
+  else if(ty==='add'){fig(e[2],e[3]);if(e[4])tgc.textContent=e[4]}
+  else if(ty==='bad'){fig(e[2],e[3],1);tgc.textContent=e[4]}
+  else if(ty==='clear'){tgs.innerHTML='';tgc.textContent=e[2]}
+  else if(ty==='stream'){tS=true}
+  else if(ty==='end'){tS=false;tgc.textContent=e[2]}
+  else if(ty==='loop'){tgReset();return}
+ }
+ if(tS){
+  tA+=dt;tB+=dt;
+  if(tA>.14){tA=0;fig(rnd(),'',0,.8)}
+  if(tB>.6&&tN<SN.length){tB=0;tgn.textContent=SN[tN++]}
+ }
+}
+
+// ordinal sticks: ω, ω·2, ω²
+{
+ let ol='',ok=0;
+ const seq=(x0,x1,y,h,n,c)=>{for(let i=0;i<n;i++){const x=x0+(x1-x0)*(1-Math.pow(.8,i)),hh=h*Math.pow(.9,i);ol+=`<line x1="${x.toFixed(1)}" y1="${y}" x2="${x.toFixed(1)}" y2="${(y-hh).toFixed(1)}" stroke="${c}" stroke-width="${Math.max(.6,3*Math.pow(.9,i)).toFixed(2)}" style="--k:${ok++}"/>`}};
+ seq(16,384,70,40,26,'#5ef2ff');
+ seq(16,200,148,40,20,'#ffe45e');seq(200,384,148,40,20,'#ffe45e');
+ for(let j=0;j<9;j++)seq(16+368*(1-Math.pow(.62,j)),16+368*(1-Math.pow(.62,j+1)),226,40*Math.pow(.9,j),10,'#ff6fa8');
+ $('#ord').innerHTML=ol+'<text x="16" y="20" fill="#5ef2ff">0, 1, 2, 3, … → ω</text><text x="16" y="98" fill="#ffe45e">ω, ω+1, ω+2, … → ω·2</text><text x="16" y="176" fill="#ff6fa8">ω, ω·2, ω·3, … → ω²</text>';
+}
+
+// Rayo: symbols written on a chalkboard, never close to a googol
+const RT=['∃','∀','∈','¬','∧','∨','(',')','=','x₁','x₂','x₃','x₄','↔'];
+let ryT=0,ryA=0,ryN=0,ryS='';
+function ryShow(){
+ $('#rbt').textContent=ryS;$('#rbn').textContent=com(ryN);
+ if(!ryN){$('#rbp').textContent='0 %';return}
+ const e=Math.floor(Math.log10(ryN))-98,m=ryN/Math.pow(10,e+98);
+ $('#rbp').innerHTML=m.toFixed(1)+'×10'+sup('',e)+' %';
+}
+function ryReset(){ryT=0;ryA=0;ryN=0;ryS='';ryShow()}
+function ry(dt){
+ ryT+=dt;if(ryT<.8)return;
+ ryA+=dt*(5+ryT*ryT*6);
+ const n=Math.floor(ryA);if(!n)return;
+ ryA-=n;ryN+=n;
+ for(let i=0;i<Math.min(n,12);i++)ryS+=RT[Math.random()*RT.length|0];
+ ryS=ryS.slice(-260);ryShow();
+}
+
+// Fish number 1: the S map and the SS map
+const FM=[
+ [0,{m:'3',f:'x + 1',a:'f<sub>0</sub> 級',x:'S',y:'1 回で +ω',k:0,s:'',p:0,c:'スタート：[m, f, S] = [3, x+1, S]。数・関数・変換の 3 つを、まとめて育てていく。'}],
+ [1.8,{s:'S を 4 回',c:'SS 1 回目：f(m) = f(3) = 4。だから S を 4 回くり返す。'}],
+ [3.6,{k:1,s:'S 1 / 4',m:'61',f:'A(x, x)',a:'f<sub>ω</sub> 級',p:22,c:'S：x+1 を土台にアッカーマン関数 A を作る。数は A(3, 3) = 61 になる。',b:'MF'}],
+ [6.6,{s:'S 2 / 4',m:'g(61)',f:'A を土台にしたアッカーマン関数',a:'f<sub>ω·2</sub> 級',p:38,c:'もう一度 S。関数の強さがさらに +ω。数はこの時点で、もうグラハム数をはるかに超えている。',b:'MF'}],
+ [9.4,{s:'S 3 / 4',m:'さらに巨大',f:'その上に、さらに作る',a:'f<sub>ω·3</sub> 級',p:50,c:'S 3 回目。土台の関数が強いほど、できあがる関数も強い。',b:'MF'}],
+ [10.8,{s:'S 4 / 4',a:'f<sub>ω·4</sub> 級',p:59,c:'S 4 回目。',b:'MF'}],
+ [12.4,{x:'S<sup>4</sup>',y:'1 回で +ω·4',s:'S を強化',c:'ここが SS の本番：いま使った「S を 4 回」を、まるごと新しい S にする。変換そのものが強くなった。',b:'S',up:1}],
+ [16.2,{k:2,s:'新しい S を f(m) 回',m:'表しきれない',f:'表しきれない',a:'f<sub>ω·(巨大)</sub> 級',x:'(S<sup>4</sup>)<sup>f(m)</sup>',y:'1 回で +ω·(巨大)',p:70,c:'SS 2 回目：強くなった S を、今の f(m) 回（とてつもない回数）くり返す。そして S もまた強くなる。',b:'MFS'}],
+ [20,{run:1,s:'',c:'これを 63 回目までくり返す……'}],
+ [25.5,{run:0,k:63,m:'F<sub>1</sub>',a:'ω² の少し手前',p:95,s:'完成',c:'63 回で完成。最後に残った m がフィッシュ数 1（F<sub>1</sub>）。関数の強さは ω² の手前でも、それを 63 回くり返したので、数の大きさは f<sub>ω²+1</sub>(63) くらいと見積もられている。',b:'MFS'}],
+ [32,{loop:1}]
+];
+let fT=0,fI=0,fRun=false,fRA=0,fK=2;
+const fmEl={M:$('#fmM'),F:$('#fmF'),S:$('#fmS')};
+function bump(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function fmSet(o){
+ if(o.m!=null)$('#fmm').innerHTML=o.m;
+ if(o.f!=null)$('#fmf').innerHTML=o.f;
+ if(o.a!=null)$('#fma').innerHTML=o.a;
+ if(o.x!=null)$('#fmx').innerHTML=o.x;
+ if(o.y!=null)$('#fmy').innerHTML=o.y;
+ if(o.k!=null)$('#fmk').textContent=o.k;
+ if(o.s!=null)$('#fms').textContent=o.s;
+ if(o.p!=null)$('#omp').style.left=o.p+'%';
+ if(o.c!=null)$('#fmc').innerHTML=o.c;
+ if(o.b)for(const c of o.b)bump(fmEl[c]);
+ if(o.up)fmEl.S.classList.add('up');
+}
+function fmReset(){fT=0;fI=0;fRun=false;fRA=0;fK=2;fmEl.S.classList.remove('up');fmSet(FM[0][1])}
+function f1(dt){
+ fT+=dt;
+ while(fI<FM.length&&FM[fI][0]<=fT){const o=FM[fI++][1];if(o.loop){fmReset();return}if('run' in o)fRun=!!o.run;fmSet(o)}
+ if(fRun&&fK<62){fRA+=dt;const iv=Math.max(.06,.45*Math.pow(.86,fK-2));if(fRA>=iv){fRA=0;fK++;$('#fmk').textContent=fK;$('#omp').style.left=(70+24*(fK-2)/60)+'%'}}
+}
+
+// Loader's number: D collects proofs of the calculus of constructions; applied five times to 99
+const LDJ=['⊢ * : □','α:* ⊢ α→α : *','⊢ λα:*. λx:α. x : Πα:*. α→α','⊢ Πα:*. α→α : *','x:α ⊢ x : α','⊢ λf:α→α. λx:α. f (f x) : (α→α)→α→α','⊢ Πα:*. (α→α)→α→α : *','β:*, y:β ⊢ y : β','⊢ λα:*. λf:α→α. f : Πα:*. (α→α)→α→α','⊢ Πα:*. Πβ:*. α→β→α : *'];
+const LDC=['スタート：99。D は「型」の論理で書ける証明を集めて、大きな数を作る関数。','D(99)：99 から決まる長さまでの証明を全部集める。もう 2↑↑30,419 より大きいとされる。','D<sup>2</sup>(99)：その数をもう一度 D に入れる。集める証明の長さも、とてつもなく長くなる。','D<sup>3</sup>(99)：もう一度。','D<sup>4</sup>(99)：さらにもう一度。','D<sup>5</sup>(99) ＝ ローダー数。とんでもなく大きいけれど、手順どおりに計算できる数。'];
+const ldF=$('#ldf'),ldS=[...document.querySelectorAll('#lds s')],ldM=[...document.querySelectorAll('#ldm span')];
+let ldT=0,ldK=-1,ldA=0,ldP=0;
+function ldSet(k){if(k===ldK)return;ldK=k;ldS.forEach((e,i)=>{e.classList.toggle('o',i<=k);e.classList.toggle('cur',i===k)});ldM.forEach((e,i)=>e.classList.toggle('on',4-i<k));$('#ldv').innerHTML=k===0?'99':k===1?'&gt; 2↑↑30,419':'D'+sup('',k)+'(99)';$('#ldc').innerHTML=LDC[k]}
+function ldReset(){ldT=0;ldA=0;ldP=0;ldK=-1;ldF.innerHTML='';ldSet(0);$('#ldp').textContent='0'}
+function ld(dt){
+ ldT+=dt;if(ldT>18){ldReset();return}
+ ldSet(ldT<1?0:Math.min(5,1+Math.floor((ldT-1)/2.4)));
+ ldA+=dt;const iv=Math.max(.06,.55/Math.pow(1.8,ldK));
+ if(ldA>=iv){ldA=0;const d=document.createElement('div');d.textContent=LDJ[Math.random()*LDJ.length|0];ldF.appendChild(d);while(ldF.children.length>7)ldF.firstChild.remove()}
+ ldP+=dt*Math.pow(10,.5+ldK*2.2);
+ $('#ldp').innerHTML=ldK>=2?'数えきれない':ldP<1e6?com(ldP):small(ldP);
+}
+
+// 64-bit float: the real bits of each number, from 1 up to the largest value and then Infinity
+const FP=[[1,'1'],[1000,'1,000'],[1e100,'10<sup>100</sup>（グーゴル）'],[1e300,'10<sup>300</sup>'],[Number.MAX_VALUE,'1.797…×10<sup>308</sup>（最大）'],[Infinity,'Infinity'],[NaN,'NaN（数ではない）']];
+const fpb=$('#fpb');fpb.innerHTML=Array.from({length:64},(_,i)=>`<s class="${i?i<12?'e':'f':'s'}">0</s>`).join('');
+const fpC=[...fpb.children],fpDV=new DataView(new ArrayBuffer(8));
+let fpT=0,fpI=-1;
+function fpBits(v){fpDV.setFloat64(0,v);let b='';for(let i=0;i<8;i++)b+=fpDV.getUint8(i).toString(2).padStart(8,'0');return b}
+function fpShow(i){
+ if(i===fpI)return;fpI=i;const[v,l]=FP[i],b=fpBits(v);
+ fpC.forEach((c,j)=>{const o=b[j]==='1',was=c.classList.contains('o');c.textContent=b[j];c.classList.toggle('o',o);if(o!==was){c.classList.remove('ch');void c.offsetWidth;c.classList.add('ch')}});
+ $('#fpv').innerHTML=l;$('#fpv').className=v===Infinity||v!==v?'inf':'';
+ const e=parseInt(b.slice(1,12),2);let t;
+ if(e===2047&&v!==v)t='指数部が全部 1 で、仮数部が 0 でない。この形は <span class="inf">NaN</span>（Not a Number）。「0 ÷ 0」や「Infinity − Infinity」のように、答えのない計算の結果になる。ここに並んでいるのは JavaScript の NaN の一例で、ビットの並びは環境によって変わる（x86 で 0 ÷ 0 を計算すると符号が 1 になる）。';
+ else if(e===2047)t='指数部が全部 1、仮数部が全部 0。この形は <span class="inf">Infinity</span> と決められていて、もう数としては入らない。';
+ else{const m=(Math.floor((1+parseInt(b.slice(12),2)/2**52)*1e4)/1e4).toFixed(4);t='<span class="m">'+m+'… × 2<sup>'+(e-1023)+'</sup></span>　指数部の '+e+' から 1023 を引いた数が「2 の何乗か」。'+(e===2046?'2046 が使える最大で、全部 1 の 2047 は Infinity 用に取ってある。':'')}
+ $('#fpc').innerHTML=t;
+}
+function fpReset(){fpT=0;fpI=-1;fpShow(0)}
+function fpTick(dt){fpT=(fpT+dt)%15;fpShow(Math.min(6,Math.floor(fpT/(fpT<9?1.8:2.7)+(fpT<9?0:5-9/2.7))))}
+
+// googol -> googolplex -> googolplexplex, and the googol zeros
+const GP=[['10'+sup('','100'),'グーゴル'],['10'+sup('',sup('10','100')),'＋プレックス → グーゴルプレックス（10 のグーゴル乗）'],['10'+sup('',sup('10',sup('10','100'))),'＋プレックス → グーゴルプレックスプレックス（10 のグーゴルプレックス乗）']];
+let gpT=0,gpS=-1;
+function gpShow(i){if(i===gpS)return;gpS=i;const e=$('#gpw');e.innerHTML=GP[i][0];$('#gpl').textContent=GP[i][1];e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function gpReset(){gpT=0;gpS=-1;gpShow(0)}
+function gpTick(dt){gpT=(gpT+dt)%9;gpShow(gpT<1.6?0:gpT<4.2?1:2)}
+$('#zg').innerHTML='<b>1</b>'+Array.from({length:100},(_,i)=>`<i style="--k:${i}">0</i>`).join('');
+
+// segmented page indicator: one button per page
+const bar=$('#bar');
+bar.innerHTML=sc.map((e,i)=>`<button type="button" data-g="${i}"${i&&WD[i]!==WD[i-1]?' class="gap"':''}></button>`).join('');
+const segs=[...bar.children];
+segs.forEach((b,i)=>{const h=sc[i].querySelector('h1,h2')||sc[i].querySelector('.eb,.cap,.shin');const t=(i+1)+' / '+N+'：'+(h?h.textContent.replace(/\s+/g,' ').trim().slice(0,40):'');b.title=t;b.setAttribute('aria-label',t)});
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();go(+b.dataset.g)}});
+go(0);
+}
+</script>
+</body>
+</html>
