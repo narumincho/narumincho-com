@@ -1,7 +1,9 @@
 import { ArrowUpDown, Globe, Redo2, Settings, Undo2 } from "lucide-preact";
 import type { GameStore } from "../state/store.ts";
+import { LANG_NAMES, langPath, LANGS } from "../../i18n/lang.ts";
 import { formatWithSpaces } from "../utils/format.ts";
 import { GitHubIcon } from "./icons/GitHubIcon.tsx";
+import { lang, path, t } from "../i18n.ts";
 
 /** このアプリのソースコード */
 const SOURCE_URL =
@@ -28,7 +30,25 @@ export function Header(
       />
       <div className="header-title">
         <h1>GNOSIA SOLVER</h1>
-        <a href="/gnosia-solver/">← ナルミンチョの創作記録</a>
+        <nav>
+          <a href={path("/gnosia-solver/")}>
+            ← {t(
+              "ナルミンチョの創作記録",
+              "Narumincho's Creations",
+              "Kreaĵoj de Narumincho",
+            )}
+          </a>
+          {LANGS.filter((to) => to !== lang).map((to) => (
+            <a
+              key={to}
+              href={langPath(to, "/apps/gnosia-solver/")}
+              lang={to}
+              hreflang={to}
+            >
+              {LANG_NAMES[to]}
+            </a>
+          ))}
+        </nav>
       </div>
 
       <div className="header-actions">
@@ -37,8 +57,10 @@ export function Header(
           className="btn btn-icon"
           disabled={undoLabel === undefined}
           onClick={store.undo}
-          title={undoLabel ? `元に戻す: ${undoLabel} (Ctrl+Z)` : "元に戻す"}
-          aria-label="元に戻す"
+          title={undoLabel
+            ? `${t("元に戻す", "Undo", "Malfari")}: ${undoLabel} (Ctrl+Z)`
+            : t("元に戻す", "Undo", "Malfari")}
+          aria-label={t("元に戻す", "Undo", "Malfari")}
         >
           <Undo2 size={17} />
         </button>
@@ -47,8 +69,10 @@ export function Header(
           className="btn btn-icon"
           disabled={redoLabel === undefined}
           onClick={store.redo}
-          title={redoLabel ? `やり直す: ${redoLabel} (Ctrl+Y)` : "やり直す"}
-          aria-label="やり直す"
+          title={redoLabel
+            ? `${t("やり直す", "Redo", "Refari")}: ${redoLabel} (Ctrl+Y)`
+            : t("やり直す", "Redo", "Refari")}
+          aria-label={t("やり直す", "Redo", "Refari")}
         >
           <Redo2 size={17} />
         </button>
@@ -56,39 +80,62 @@ export function Header(
           type="button"
           className="btn btn-worlds"
           onClick={onOpenWorlds}
-          title="記録どおりになる配役の一覧を見る"
+          title={t(
+            "記録どおりになる配役の一覧を見る",
+            "See the role assignments that fit the record",
+            "Vidi la disdonojn de roloj, kiuj kongruas kun la registro",
+          )}
         >
           <Globe size={16} />
-          <span className="btn-label">可能世界</span>
+          <span className="btn-label">
+            {t("可能世界", "Possible worlds", "Eblaj mondoj")}
+          </span>
           <span>
-            <b>{formatWithSpaces(solverResult.totalPossibleWorlds)}</b>通り
+            <b>{formatWithSpaces(solverResult.totalPossibleWorlds)}</b>
+            {t("通り", "", "")}
           </span>
         </button>
         <button
           type="button"
           className="btn"
           onClick={onOpenSaveLoad}
-          aria-label="保存と読み込み"
+          aria-label={t(
+            "保存と読み込み",
+            "Save and load",
+            "Konservi kaj ŝargi",
+          )}
         >
           <ArrowUpDown size={16} />
-          <span className="btn-label">保存と読み込み</span>
+          <span className="btn-label">
+            {t("保存と読み込み", "Save and load", "Konservi kaj ŝargi")}
+          </span>
         </button>
         <button
           type="button"
           className="btn"
           onClick={onOpenSetup}
-          aria-label="ゲーム設定"
+          aria-label={t("ゲーム設定", "Game settings", "Agordoj de la ludo")}
         >
           <Settings size={16} />
-          <span className="btn-label">ゲーム設定</span>
+          <span className="btn-label">
+            {t("ゲーム設定", "Game settings", "Agordoj")}
+          </span>
         </button>
         <a
           href={SOURCE_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-icon btn-github"
-          title="ソースコード (GitHub)"
-          aria-label="ソースコード (GitHub)"
+          title={t(
+            "ソースコード (GitHub)",
+            "Source code (GitHub)",
+            "Fontkodo (GitHub)",
+          )}
+          aria-label={t(
+            "ソースコード (GitHub)",
+            "Source code (GitHub)",
+            "Fontkodo (GitHub)",
+          )}
         >
           <GitHubIcon size={17} />
         </a>

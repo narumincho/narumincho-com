@@ -1,8 +1,8 @@
 import type { GameEvent, NewGameEvent } from "../types.ts";
-import { ROLE_DEFINITIONS } from "../types.ts";
 import type { AddOptions } from "../state/actions.ts";
 import { claimedRolesOf, statusesOf } from "../state/session.ts";
 import type { GameStore } from "../state/store.ts";
+import { claimLabel } from "../utils/labels.ts";
 import { ClaimForm } from "./event_forms/ClaimForm.tsx";
 import { DoctorReportForm } from "./event_forms/DoctorReportForm.tsx";
 import { InvestigationForm } from "./event_forms/InvestigationForm.tsx";
@@ -12,6 +12,7 @@ import { SecretForm } from "./event_forms/SecretForm.tsx";
 import { VoteForm } from "./event_forms/VoteForm.tsx";
 import { addContextOf } from "./timeline/NextInputs.tsx";
 import { Modal } from "./ui/Modal.tsx";
+import { t } from "../i18n.ts";
 
 /** 新しく記録するか、前の記録を直すか */
 export type FormTarget =
@@ -22,22 +23,32 @@ function titleOf({ type, claimedRole, witnessId }: AddOptions): string {
   switch (type) {
     case "CO":
       return claimedRole
-        ? `${ROLE_DEFINITIONS[claimedRole].name}CO`
-        : "名乗り出 (CO)";
+        ? claimLabel(claimedRole)
+        : t("名乗り出 (CO)", "Role claim", "Deklaro de rolo");
     case "INVESTIGATION":
-      return "エンジニアの調査";
+      return t(
+        "エンジニアの調査",
+        "Engineer’s investigation",
+        "Esploro de Inĝeniero",
+      );
     case "DOCTOR_REPORT":
-      return "ドクターの報告";
+      return t("ドクターの報告", "Doctor’s report", "Raporto de Doktoro");
     case "DEFINITE_LIE":
-      return !witnessId || witnessId === "player" ? "嘘に気づいた" : "嘘の共有";
+      return !witnessId || witnessId === "player"
+        ? t("嘘に気づいた", "Noticed a lie", "Rimarkita mensogo")
+        : t("嘘の共有", "Shared lie", "Dividita mensogo");
     case "VOTE":
-      return "投票の結果";
+      return t("投票の結果", "Vote result", "Rezulto de voĉdono");
     case "GNOSIA_ATTACK":
-      return "グノーシアの襲撃";
+      return t("グノーシアの襲撃", "Gnosia attack", "Atako de Gnosia");
     case "GUARDIAN_GUARD":
-      return "守護天使の護衛";
+      return t(
+        "守護天使の護衛",
+        "Guardian Angel’s protection",
+        "Protekto de Gardanĝelo",
+      );
     default:
-      return "夜の消滅";
+      return t("夜の消滅", "Disappearance in the night", "Nokta malapero");
   }
 }
 
@@ -87,7 +98,14 @@ export function AddEventModal(
     onSubmit: (next: NewGameEvent) =>
       event
         ? onUpdate({ ...next, id: event.id, day: event.day } as GameEvent)
-        : onAdd(next, `${title}を記録しました`),
+        : onAdd(
+          next,
+          t(
+            `${title}を記録しました`,
+            `Recorded: ${title}`,
+            `Registris: ${title}`,
+          ),
+        ),
   };
   const editing = <T extends GameEvent["type"]>(type: T) =>
     event?.type === type
@@ -133,7 +151,9 @@ export function AddEventModal(
     <Modal
       open
       onClose={onClose}
-      title={event ? `${title}を直す` : title}
+      title={event
+        ? t(`${title}を直す`, `Edit: ${title}`, `Ŝanĝi: ${title}`)
+        : title}
     >
       {form()}
     </Modal>

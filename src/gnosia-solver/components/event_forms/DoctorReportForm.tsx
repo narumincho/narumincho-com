@@ -8,6 +8,7 @@ import {
   ReportTiles,
   SaveButton,
 } from "./common.tsx";
+import { t } from "../../i18n.ts";
 
 /** ドクターの診察の報告 */
 export function DoctorReportForm(
@@ -40,9 +41,9 @@ export function DoctorReportForm(
       player,
       status: "FROZEN" as const,
       note: known.has(player.id)
-        ? "報告ずみ"
+        ? t("報告ずみ", "Already reported", "Jam raportita")
         : i === 0
-        ? "いちばん新しい冷凍"
+        ? t("いちばん新しい冷凍", "Most recent cold sleep", "Laste frostigita")
         : undefined,
     }));
 
@@ -52,21 +53,47 @@ export function DoctorReportForm(
   return (
     <>
       <PlayerSelect
-        label="報告したドクター"
+        label={t(
+          "報告したドクター",
+          "Doctor who reported",
+          "Raportinta Doktoro",
+        )}
         players={including(candidates, players, reporterId)}
         value={reporterId}
         onChange={setReporterId}
       />
       {sameDay && (
         <p className="note note-warning" role="alert">
-          {nameOf(reporterId)}は、この日にもう{nameOf(
-            sameDay.targetId,
-          )}の診察を報告しています。1日に診察できるのは1人だけです。
+          {t(
+            `${nameOf(reporterId)}は、この日にもう${
+              nameOf(sameDay.targetId)
+            }の診察を報告しています。1日に診察できるのは1人だけです。`,
+            `${nameOf(reporterId)} has already reported on ${
+              nameOf(sameDay.targetId)
+            } this day. Only one person can be examined per day.`,
+            `${nameOf(reporterId)} jam raportis pri ${
+              nameOf(sameDay.targetId)
+            } en ĉi tiu tago. Oni povas ekzameni nur unu personon tage.`,
+          )}
         </p>
       )}
-      <p className="form-lead">診察した人の、結果のほうを押してください</p>
+      <p className="form-lead">
+        {t(
+          "診察した人の、結果のほうを押してください",
+          "Press the result next to the person examined",
+          "Premu la rezulton apud la ekzamenita persono",
+        )}
+      </p>
       {targets.length === 0
-        ? <p className="notice">まだだれも冷凍されていません</p>
+        ? (
+          <p className="notice">
+            {t(
+              "まだだれも冷凍されていません",
+              "No one is in cold sleep yet",
+              "Ankoraŭ neniu estas frostigita",
+            )}
+          </p>
+        )
         : (
           <ReportTiles
             targets={targets}

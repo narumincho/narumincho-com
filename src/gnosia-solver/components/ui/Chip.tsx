@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import type { Tone } from "../../state/actions.ts";
 import { type Role, ROLE_DEFINITIONS } from "../../types.ts";
+import { t } from "../../i18n.ts";
 
 /** 出来事の種類の色 */
 const TONE_COLORS: Readonly<Record<Exclude<Tone, Role>, string>> = {
@@ -43,8 +44,19 @@ export function ClaimChip(
 ) {
   const { name, shortName } = ROLE_DEFINITIONS[role];
   return (
-    <Chip tone={role} title={`${name}だと名乗り出た (CO)`}>
-      {short ? shortName : name}CO
+    <Chip
+      tone={role}
+      title={t(
+        `${name}だと名乗り出た (CO)`,
+        `Claimed to be ${name}`,
+        `Deklaris sin ${name}`,
+      )}
+    >
+      {t(
+        `${short ? shortName : name}CO`,
+        `${short ? shortName : name}?`,
+        `${short ? shortName : name}?`,
+      )}
     </Chip>
   );
 }

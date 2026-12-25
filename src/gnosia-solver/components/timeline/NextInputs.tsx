@@ -12,7 +12,9 @@ import {
 import type { NewGameEvent } from "../../types.ts";
 import { claimedRolesOf, statusesOf } from "../../state/session.ts";
 import type { GameStore } from "../../state/store.ts";
+import { judgementLabel } from "../../utils/labels.ts";
 import { toneStyle } from "../ui/Chip.tsx";
+import { t } from "../../i18n.ts";
 
 /** 入力の案内に要る、最新の時点の状況 (前の時点を見ているときも、記録は最後に足す) */
 export function addContextOf(store: GameStore): AddContext {
@@ -70,14 +72,25 @@ export function NextInputs(
   return (
     <div className="next">
       <p className="next-title">
-        次の記録<small>{phaseLabel(phase, store.currentDay)}</small>
+        {t("次の記録", "Record next", "Sekva registraĵo")}
+        <small>{phaseLabel(phase, store.currentDay)}</small>
       </p>
       {(pending.engineers.length > 0 || pending.doctors.length > 0) && (
         <ul className="pending">
           {pending.engineers.map((p) => (
             <li key={`engineer-${p.id}`}>
               <span>
-                <b>{p.name}</b>の調査の結果は？
+                {t(
+                  <>
+                    <b>{p.name}</b>の調査の結果は？
+                  </>,
+                  <>
+                    What did <b>{p.name}</b>’s investigation show?
+                  </>,
+                  <>
+                    Kion montris la esploro de <b>{p.name}</b>?
+                  </>,
+                )}
               </span>
               <button
                 type="button"
@@ -85,17 +98,27 @@ export function NextInputs(
                 onClick={() =>
                   onOpenForm({ type: "INVESTIGATION", playerId: p.id })}
               >
-                入力
+                {t("入力", "Enter", "Enigi")}
               </button>
             </li>
           ))}
           {lastFrozen && pending.doctors.map((p) => (
             <li key={`doctor-${p.id}`}>
               <span>
-                <b>{p.name}</b>の診察で、{lastFrozen.name}は？
+                {t(
+                  <>
+                    <b>{p.name}</b>の診察で、{lastFrozen.name}は？
+                  </>,
+                  <>
+                    What did <b>{p.name}</b> find {lastFrozen.name} to be?
+                  </>,
+                  <>
+                    Kio estas {lastFrozen.name} laŭ <b>{p.name}</b>?
+                  </>,
+                )}
               </span>
               {(["HUMAN", "GNOSIA"] as const).map((result) => {
-                const label = result === "HUMAN" ? "人間" : "グノーシア";
+                const label = judgementLabel(result);
                 return (
                   <button
                     key={result}
@@ -109,7 +132,11 @@ export function NextInputs(
                           targetId: lastFrozen.id,
                           result,
                         },
-                        `${p.name}の診察を記録しました (${lastFrozen.name}は${label})`,
+                        t(
+                          `${p.name}の診察を記録しました (${lastFrozen.name}は${label})`,
+                          `Recorded ${p.name}’s examination (${lastFrozen.name}: ${label})`,
+                          `Registris la ekzamenon de ${p.name} (${lastFrozen.name}: ${label})`,
+                        ),
                       )}
                   >
                     {label}
@@ -139,7 +166,7 @@ export function NextInputs(
           onClick={onOpenAll}
         >
           <Plus size={15} />
-          ほか
+          {t("ほか", "More", "Aliaj")}
         </button>
       </div>
     </div>
@@ -156,14 +183,24 @@ export function AllInputs(
     readonly keys: ReadonlyArray<string>;
   }> = [
     {
-      title: "名乗り出 (CO)",
+      title: t("名乗り出 (CO)", "Role claims", "Deklaroj de roloj"),
       keys: ["engineer-co", "doctor-co", "guard-duty-co"],
     },
-    { title: "報告", keys: ["investigation", "doctor-report"] },
-    { title: "嘘", keys: ["lie", "share-lie"] },
-    { title: "投票と夜", keys: ["vote", "disappearance"] },
     {
-      title: "本人しか知らないこと",
+      title: t("報告", "Reports", "Raportoj"),
+      keys: ["investigation", "doctor-report"],
+    },
+    { title: t("嘘", "Lies", "Mensogoj"), keys: ["lie", "share-lie"] },
+    {
+      title: t("投票と夜", "Votes and nights", "Voĉdonoj kaj noktoj"),
+      keys: ["vote", "disappearance"],
+    },
+    {
+      title: t(
+        "本人しか知らないこと",
+        "What only they know",
+        "Kion nur ili mem scias",
+      ),
       keys: ["gnosia-attack", "guard"],
     },
   ];

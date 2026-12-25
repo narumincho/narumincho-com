@@ -1,3 +1,4 @@
 /* npm run app-fonts で作ったもの。ライセンスは /fonts/LICENSE.txt */
-@font-face{font-family:"Zen Kaku Gothic New";font-weight:400;font-display:swap;src:url("/fonts/megaminx/zen-kaku-gothic-new-400.bf0c7887.woff2") format("woff2")}
-@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url("/fonts/megaminx/zen-kaku-gothic-new-700.36571fdc.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:400;font-display:swap;src:url("/fonts/megaminx/zen-kaku-gothic-new-400.2fd2c510.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url("/fonts/megaminx/zen-kaku-gothic-new-700.24ff8a13.woff2") format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400 700;font-display:swap;src:url("/fonts/megaminx/source-sans-3-400-700.496a35bd.woff2") format("woff2")}

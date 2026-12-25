@@ -10,6 +10,7 @@ import { eventsLostBy } from "../state/session.ts";
 import type { GameStore } from "../state/store.ts";
 import { toneStyle } from "./ui/Chip.tsx";
 import { Modal } from "./ui/Modal.tsx";
+import { t } from "../i18n.ts";
 
 type Roles = GameSettings["roles"];
 
@@ -23,8 +24,12 @@ const PRESETS: ReadonlyArray<{
   readonly roles: Roles;
 }> = [
   {
-    name: "15人",
-    note: "グノーシア3・全部の役職",
+    name: t("15人", "15 people", "15 personoj"),
+    note: t(
+      "グノーシア3・全部の役職",
+      "3 Gnosia, all roles",
+      "3 Gnosia, ĉiuj roloj",
+    ),
     players: 15,
     roles: {
       gnosiaCount: 3,
@@ -37,8 +42,8 @@ const PRESETS: ReadonlyArray<{
     },
   },
   {
-    name: "12人",
-    note: "グノーシア2・バグなし",
+    name: t("12人", "12 people", "12 personoj"),
+    note: t("グノーシア2・バグなし", "2 Gnosia, no Bug", "2 Gnosia, sen Cimo"),
     players: 12,
     roles: {
       gnosiaCount: 2,
@@ -51,8 +56,12 @@ const PRESETS: ReadonlyArray<{
     },
   },
   {
-    name: "8人",
-    note: "グノーシア2・エンジニア・守護天使",
+    name: t("8人", "8 people", "8 personoj"),
+    note: t(
+      "グノーシア2・エンジニア・守護天使",
+      "2 Gnosia, Engineer, Guardian Angel",
+      "2 Gnosia, Inĝeniero, Gardanĝelo",
+    ),
     players: 8,
     roles: {
       gnosiaCount: 2,
@@ -111,9 +120,17 @@ function GameSetup({ store, onClose, onSave }: GameSetupModalProps) {
   const crewCount = ids.size - specialCount;
   const lostCount = eventsLostBy(store.events, ids).length;
   const problem = crewCount < 0
-    ? `役職が${-crewCount}人分多すぎます。参加者を増やすか、役職を減らしてください。`
+    ? t(
+      `役職が${-crewCount}人分多すぎます。参加者を増やすか、役職を減らしてください。`,
+      `There are too many roles, by ${-crewCount}. Add participants or remove roles.`,
+      `Estas tro da roloj, je ${-crewCount}. Aldonu partoprenantojn aŭ forigu rolojn.`,
+    )
     : ids.size < MIN_PLAYERS
-    ? `参加者は${MIN_PLAYERS}人以上にしてください。`
+    ? t(
+      `参加者は${MIN_PLAYERS}人以上にしてください。`,
+      `Choose at least ${MIN_PLAYERS} participants.`,
+      `Elektu almenaŭ ${MIN_PLAYERS} partoprenantojn.`,
+    )
     : undefined;
 
   const setGnosia = (gnosiaCount: number) =>
@@ -128,7 +145,7 @@ function GameSetup({ store, onClose, onSave }: GameSetupModalProps) {
     <Modal
       open
       onClose={onClose}
-      title="ゲーム設定"
+      title={t("ゲーム設定", "Game settings", "Agordoj de la ludo")}
       footer={
         <>
           <p
@@ -136,7 +153,11 @@ function GameSetup({ store, onClose, onSave }: GameSetupModalProps) {
             role="status"
           >
             {problem ??
-              `参加者 ${ids.size}人 = 役職 ${specialCount}人 + 乗員 ${crewCount}人`}
+              t(
+                `参加者 ${ids.size}人 = 役職 ${specialCount}人 + 乗員 ${crewCount}人`,
+                `${ids.size} participants = ${specialCount} with roles + ${crewCount} Crew Members`,
+                `${ids.size} partoprenantoj = ${specialCount} kun roloj + ${crewCount} Ŝipanoj`,
+              )}
           </p>
           <button
             type="button"
@@ -151,12 +172,14 @@ function GameSetup({ store, onClose, onSave }: GameSetupModalProps) {
                 allowHiddenRoles,
               })}
           >
-            決定
+            {t("決定", "OK", "Bone")}
           </button>
         </>
       }
     >
-      <h3 className="section-title">よくある組み合わせ</h3>
+      <h3 className="section-title">
+        {t("よくある組み合わせ", "Common setups", "Oftaj kombinoj")}
+      </h3>
       <div className="presets">
         {PRESETS.map((preset) => (
           <button
@@ -178,23 +201,37 @@ function GameSetup({ store, onClose, onSave }: GameSetupModalProps) {
         ))}
       </div>
 
-      <h3 className="section-title">役職</h3>
+      <h3 className="section-title">{t("役職", "Roles", "Roloj")}</h3>
       <div className="stepper" style={toneStyle("GNOSIA")}>
-        <span>グノーシア</span>
+        <span>{ROLE_DEFINITIONS.GNOSIA.name}</span>
         <button
           type="button"
           className="icon-btn"
-          aria-label="グノーシアを1人減らす"
+          aria-label={t(
+            "グノーシアを1人減らす",
+            "One Gnosia fewer",
+            "Unu Gnosia malpli",
+          )}
           disabled={roles.gnosiaCount <= 1}
           onClick={() => setGnosia(roles.gnosiaCount - 1)}
         >
           <Minus size={18} />
         </button>
-        <output>{roles.gnosiaCount}人</output>
+        <output>
+          {t(
+            `${roles.gnosiaCount}人`,
+            `${roles.gnosiaCount}`,
+            `${roles.gnosiaCount}`,
+          )}
+        </output>
         <button
           type="button"
           className="icon-btn"
-          aria-label="グノーシアを1人増やす"
+          aria-label={t(
+            "グノーシアを1人増やす",
+            "One Gnosia more",
+            "Unu Gnosia pli",
+          )}
           disabled={roles.gnosiaCount >= MAX_GNOSIA}
           onClick={() => setGnosia(roles.gnosiaCount + 1)}
         >
@@ -213,7 +250,11 @@ function GameSetup({ store, onClose, onSave }: GameSetupModalProps) {
             onClick={() => setRoles({ ...roles, [key]: !roles[key] })}
           >
             {ROLE_DEFINITIONS[role].name}
-            {count > 1 && <small>{count}人</small>}
+            {count > 1 && (
+              <small>
+                {t(`${count}人`, `${count} people`, `${count} personoj`)}
+              </small>
+            )}
           </button>
         ))}
       </div>
@@ -224,21 +265,30 @@ function GameSetup({ store, onClose, onSave }: GameSetupModalProps) {
           onChange={(e) => setAllowHiddenRoles(e.currentTarget.checked)}
         />
         <span>
-          本物のエンジニアやドクターが、名乗り出ないこともある
+          {t(
+            "本物のエンジニアやドクターが、名乗り出ないこともある",
+            "The real Engineer or Doctor may stay silent",
+            "La vera Inĝeniero aŭ Doktoro povas ne deklari sin",
+          )}
           <small>
-            外しておくと、だれかが名乗り出たら、その中に本物がいると考えます。
+            {t(
+              "外しておくと、だれかが名乗り出たら、その中に本物がいると考えます。",
+              "When unchecked, once anyone claims the role, one of the claims is taken to be real.",
+              "Se ne elektita, tuj kiam iu deklaras la rolon, oni supozas, ke unu el la deklaroj estas vera.",
+            )}
           </small>
         </span>
       </label>
 
       <h3 className="section-title">
-        参加者 <small>{ids.size}人</small>
+        {t("参加者", "Participants", "Partoprenantoj")}{" "}
+        <small>{t(`${ids.size}人`, `${ids.size}`, `${ids.size}`)}</small>
         <button
           type="button"
           className="btn btn-small"
           onClick={() => setIds(new Set(DEFAULT_CHARACTERS.map((c) => c.id)))}
         >
-          全員
+          {t("全員", "Everyone", "Ĉiuj")}
         </button>
       </h3>
       <div className="toggles">
@@ -256,8 +306,11 @@ function GameSetup({ store, onClose, onSave }: GameSetupModalProps) {
       </div>
       {lostCount > 0 && (
         <p className="note note-warning">
-          外した人が出てくる記録が{lostCount}件あります。決定すると、その記録も消えます
-          (元に戻せます)。
+          {t(
+            `外した人が出てくる記録が${lostCount}件あります。決定すると、その記録も消えます (元に戻せます)。`,
+            `Entries involving the people you removed: ${lostCount}. They will be deleted too when you press OK (you can undo this).`,
+            `Registraĵoj pri la forigitaj personoj: ${lostCount}. Ankaŭ ili estos forigitaj, kiam vi premos Bone (vi povas malfari tion).`,
+          )}
         </p>
       )}
     </Modal>

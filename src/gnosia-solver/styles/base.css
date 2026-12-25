@@ -55,6 +55,11 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 日本語のフォントには、エスペラント語の ĉ などが無い */
+body:lang(eo) {
+  font-family: "Source Sans 3", "Noto Sans JP", system-ui, sans-serif;
+}
+
 button,
 select,
 input,

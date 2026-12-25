@@ -8,6 +8,10 @@
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
 <link rel="canonical" href="https://narumincho.com/apps/megaminx/">
+<link rel="alternate" hreflang="ja" href="https://narumincho.com/apps/megaminx/">
+<link rel="alternate" hreflang="en" href="https://narumincho.com/en/apps/megaminx/">
+<link rel="alternate" hreflang="eo" href="https://narumincho.com/eo/apps/megaminx/">
+<link rel="alternate" hreflang="x-default" href="https://narumincho.com/apps/megaminx/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:site_name" content="ナルミンチョの創作記録">
@@ -26,6 +30,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+/* 日本語のフォントには、エスペラント語の ĉ などが無い */
+body:lang(eo){font-family:"Source Sans 3","Zen Kaku Gothic New",system-ui,sans-serif}
 h1{font-size:clamp(20px,3vw,26px);line-height:1.1;margin:0}
 a{color:inherit}
 .stage{background:var(--stage);color:#ececef}
@@ -183,7 +189,7 @@ button.danger{background:#8a2a2a!important;border-color:#b04444!important;color:
 <body>
 <div class="stage">
 <div class="wrap">
-<div class="top"><h1>メガミンクスの模様</h1><p><a href="/megaminx/">← ナルミンチョの創作記録</a></p></div>
+<div class="top"><h1>メガミンクスの模様</h1><p><a href="/megaminx/">← ナルミンチョの創作記録</a> <span class="langs"><a href="/en/apps/megaminx/" lang="en" hreflang="en">English</a> <a href="/eo/apps/megaminx/" lang="eo" hreflang="eo">Esperanto</a></span></p></div>
 <div class="main">
 <div class="pick"><select id="selA" hidden aria-hidden="true" tabindex="-1"></select><select id="selB" hidden aria-hidden="true" tabindex="-1"></select><div class="pkf"><span class="pkl">最初の模様</span><button type="button" class="pkb" id="pkA" aria-haspopup="dialog"><img alt=""><span class="pkn"></span></button></div><span class="arr" aria-hidden="true">→</span><div class="pkf"><span class="pkl">最後の模様</span><button type="button" class="pkb" id="pkB" aria-haspopup="dialog"><img alt=""><span class="pkn"></span></button></div></div>
 <div class="leftPh" id="leftPh" hidden></div>

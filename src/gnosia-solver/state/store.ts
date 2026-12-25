@@ -17,6 +17,7 @@ import {
   toSessionData,
   withSettings,
 } from "./session.ts";
+import { t } from "../i18n.ts";
 
 export function useGameStore() {
   // 前に入力した内容を、はじめの値として読む
@@ -82,9 +83,16 @@ export function useGameStore() {
       ),
 
     changeSettings: (next: GameSettings) =>
-      change("ゲーム設定の変更", (s) => withSettings(s, next)),
+      change(
+        t(
+          "ゲーム設定の変更",
+          "change the game settings",
+          "ŝanĝo de la agordoj",
+        ),
+        (s) => withSettings(s, next),
+      ),
     addEvent: (event: NewGameEvent) =>
-      change("記録の追加", (s) => ({
+      change(t("記録の追加", "add an entry", "aldono de registraĵo"), (s) => ({
         ...s,
         events: recalculateDays([
           ...s.events,
@@ -93,20 +101,23 @@ export function useGameStore() {
         ]),
       })),
     updateEvent: (event: GameEvent) =>
-      change("記録の変更", (s) => ({
+      change(t("記録の変更", "edit an entry", "ŝanĝo de registraĵo"), (s) => ({
         ...s,
         events: recalculateDays(
           s.events.map((e) => e.id === event.id ? event : e),
         ),
       })),
     removeEvent: (id: string) =>
-      change("記録の削除", (s) => ({
-        ...s,
-        events: recalculateDays(s.events.filter((e) => e.id !== id)),
-      })),
+      change(
+        t("記録の削除", "delete an entry", "forigo de registraĵo"),
+        (s) => ({
+          ...s,
+          events: recalculateDays(s.events.filter((e) => e.id !== id)),
+        }),
+      ),
     /** from 番目を to 番目へ動かす */
     moveEvent: (from: number, to: number) =>
-      change("並べ替え", (s) => {
+      change(t("並べ替え", "reorder", "reordigo"), (s) => {
         const moved = s.events[from];
         if (!moved || from === to || to < 0 || to >= s.events.length) return s;
         const rest = s.events.filter((_, i) => i !== from);
@@ -117,13 +128,16 @@ export function useGameStore() {
       }),
     /** 設定だけを残して、次のゲームを始める */
     reset: () =>
-      change("リセット", (s) => ({ ...EMPTY_SESSION, settings: s.settings })),
+      change(
+        t("リセット", "reset", "rekomenco"),
+        (s) => ({ ...EMPTY_SESSION, settings: s.settings }),
+      ),
     exportSession: () => toSessionData(session),
     /** 読めなかったときは、理由を返す */
     importSession: (data: unknown): string | undefined => {
       const result = readSessionData(data);
       if (!result.ok) return result.error;
-      change("読み込み", () => result.session);
+      change(t("読み込み", "load", "ŝargo"), () => result.session);
       return undefined;
     },
 

@@ -1,11 +1,23 @@
 import { type SampleSession, SETTINGS_15P_3G } from "./common.ts";
+import { t } from "../../i18n.ts";
 
 export const FULL_MATCH_3_SESSION: SampleSession = {
   id: "full-match-3",
-  title: "実戦プレイ 3 (守護天使視点・15人・3G・Day 1〜5)",
-  badge: "守護天使実戦",
-  description:
+  title: t(
+    "実戦プレイ 3 (守護天使視点・15人・3G・Day 1〜5)",
+    "Real game 3 (as the Guardian Angel, 15 people, 3 Gnosia, Days 1–5)",
+    "Vera ludo 3 (kiel la Gardanĝelo, 15 personoj, 3 Gnosia, Tagoj 1–5)",
+  ),
+  badge: t(
+    "守護天使実戦",
+    "Real game, Guardian Angel",
+    "Vera ludo, Gardanĝelo",
+  ),
+  description: t(
     "自分が守護天使視点。エンジニアCO・ドクターCO各3人の大乱戦の中、留守番（ジナ・コメット）への2夜連続護衛成功、嘘看破・密告の蓄積によりDay 5で可能世界が15通りにまで絞り込まれる実戦データです。",
+    "You are the Guardian Angel. Amid three Engineer claims and three Doctor claims, you protect the Guard Duty pair, Gina and Comet, two nights in a row, and as lies come to light, only 15 possible worlds remain on Day 5.",
+    "Vi estas la Gardanĝelo. Inter tri deklaroj de Inĝeniero kaj tri de Doktoro, vi sukcese protektas du noktojn sinsekve la Deĵorantojn, Gina kaj Comet, kaj dum mensogoj malkaŝiĝas, restas nur 15 eblaj mondoj en la Tago 5.",
+  ),
   data: {
     version: 1,
     exportedAt: "2026-09-14T20:04:04.996Z",

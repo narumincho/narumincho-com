@@ -9,6 +9,7 @@ import {
   ReportTiles,
   SaveButton,
 } from "./common.tsx";
+import { t } from "../../i18n.ts";
 
 /** エンジニアの調査の報告 */
 export function InvestigationForm(
@@ -47,7 +48,11 @@ export function InvestigationForm(
     if (player.id === reporterId || known.has(player.id)) return [];
     if (status === "ALIVE") return [{ player, status }];
     return lastNight.has(player.id)
-      ? [{ player, status, note: "昨夜に消滅" }]
+      ? [{
+        player,
+        status,
+        note: t("昨夜に消滅", "Disappeared last night", "Malaperis lastnokte"),
+      }]
       : [];
   });
 
@@ -62,21 +67,47 @@ export function InvestigationForm(
   return (
     <>
       <PlayerSelect
-        label="報告したエンジニア"
+        label={t(
+          "報告したエンジニア",
+          "Engineer who reported",
+          "Raportinta Inĝeniero",
+        )}
         players={including(candidates, players, reporterId)}
         value={reporterId}
         onChange={setReporterId}
       />
       {sameDay && (
         <p className="note note-warning" role="alert">
-          {nameOf(reporterId)}は、この日にもう{nameOf(
-            sameDay.targetId,
-          )}の調査を報告しています。1晩に調べられるのは1人だけです。
+          {t(
+            `${nameOf(reporterId)}は、この日にもう${
+              nameOf(sameDay.targetId)
+            }の調査を報告しています。1晩に調べられるのは1人だけです。`,
+            `${nameOf(reporterId)} has already reported on ${
+              nameOf(sameDay.targetId)
+            } this day. Only one person can be investigated per night.`,
+            `${nameOf(reporterId)} jam raportis pri ${
+              nameOf(sameDay.targetId)
+            } en ĉi tiu tago. Oni povas esplori nur unu personon nokte.`,
+          )}
         </p>
       )}
-      <p className="form-lead">調べた人の、結果のほうを押してください</p>
+      <p className="form-lead">
+        {t(
+          "調べた人の、結果のほうを押してください",
+          "Press the result next to the person investigated",
+          "Premu la rezulton apud la esplorita persono",
+        )}
+      </p>
       {targets.length === 0
-        ? <p className="notice">調べられる人がいません</p>
+        ? (
+          <p className="notice">
+            {t(
+              "調べられる人がいません",
+              "No one can be investigated",
+              "Neniu estas esplorebla",
+            )}
+          </p>
+        )
         : (
           <ReportTiles
             targets={targets}

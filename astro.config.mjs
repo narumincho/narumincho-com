@@ -161,7 +161,7 @@ const prismarineMapPlugin = {
 
 // https://astro.build/config
 /**
- * ビルドした全ページの URL を dist/sitemap.xml に書き出す (public/robots.txt から指している)。
+ * ビルドした全ページと、public/apps/ のアプリの URL を dist/sitemap.xml に書き出す (public/robots.txt から指している)。
  * public/ に置いた過去のサイトは含めない
  * @returns {import("astro").AstroIntegration}
  */
@@ -175,8 +175,8 @@ const sitemap = () => {
         site = config.site;
       },
       "astro:build:done": ({ dir, pages, logger }) => {
-        const urls = pages
-          .map(({ pathname }) => pathname)
+        const apps = fs.readdirSync("public/apps").filter((name) => fs.existsSync(`public/apps/${name}/index.html`));
+        const urls = [...pages.map(({ pathname }) => pathname), ...apps.map((name) => `apps/${name}/`)]
           .filter((pathname) => !/^(?:(?:en|eo)\/)?404\/?$/.test(pathname))
           .sort()
           .map((pathname) => new URL(pathname, site).href.replaceAll("&", "&amp;"));

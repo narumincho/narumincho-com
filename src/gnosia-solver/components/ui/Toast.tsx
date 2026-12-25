@@ -1,5 +1,6 @@
 import { useEffect } from "preact/hooks";
 import { Undo2, X } from "lucide-preact";
+import { t } from "../../i18n.ts";
 
 export type ToastMessage = {
   readonly text: string;
@@ -29,14 +30,18 @@ export function Toast({ message, onUndo, onClose }: {
           {message.canUndo && (
             <button type="button" className="toast-undo" onClick={onUndo}>
               <Undo2 size={15} />
-              元に戻す
+              {t("元に戻す", "Undo", "Malfari")}
             </button>
           )}
           <button
             type="button"
             className="icon-btn"
             onClick={onClose}
-            aria-label="お知らせを閉じる"
+            aria-label={t(
+              "お知らせを閉じる",
+              "Close this message",
+              "Fermi la mesaĝon",
+            )}
           >
             <X size={16} />
           </button>

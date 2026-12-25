@@ -8,10 +8,12 @@ import {
   type GuardianGuardEvent,
   type InvestigationEvent,
   type Role,
+  ROLE_DEFINITIONS,
   type RoleAssignment,
   type SolverPattern,
   type SolverResult,
 } from "../types.ts";
+import { t } from "../i18n.ts";
 
 export const ALL_ROLES: ReadonlyArray<Role> = [
   "CREW",
@@ -255,16 +257,30 @@ export class GnosiaSolver {
       // 入力自体の矛盾は視点に関係なく破綻とする
       if (!this.settings.roles.hasGuardianAngel) {
         return contradiction(
-          "守護天使が存在しない設定ですが、守護天使の行動が記録されています。",
+          t(
+            "守護天使が存在しない設定ですが、守護天使の行動が記録されています。",
+            "There is no Guardian Angel in these settings, but an action by one is recorded.",
+            "En ĉi tiuj agordoj ne estas Gardanĝelo, sed ties ago estas registrita.",
+          ),
         );
       }
       if (guardEvents.some((ev) => getGuarderId(ev) === ev.targetId)) {
-        return contradiction("守護天使は自分自身を護衛できません。");
+        return contradiction(
+          t(
+            "守護天使は自分自身を護衛できません。",
+            "The Guardian Angel cannot protect themselves.",
+            "La Gardanĝelo ne povas protekti sin mem.",
+          ),
+        );
       }
       const guarders = new Set(guardEvents.map(getGuarderId));
       if (guarders.size > 1) {
         return contradiction(
-          "守護天使は1人だけですが、複数の人物の護衛が記録されています。",
+          t(
+            "守護天使は1人だけですが、複数の人物の護衛が記録されています。",
+            "There is only one Guardian Angel, but protection by several people is recorded.",
+            "Estas nur unu Gardanĝelo, sed protekto de pluraj personoj estas registrita.",
+          ),
         );
       }
     }
@@ -273,7 +289,13 @@ export class GnosiaSolver {
       (ev): ev is GnosiaAttackEvent => ev.type === "GNOSIA_ATTACK",
     );
     if (attackEvents.some((ev) => getAttackerId(ev) === ev.targetId)) {
-      return contradiction("グノーシアは自分自身を襲撃できません。");
+      return contradiction(
+        t(
+          "グノーシアは自分自身を襲撃できません。",
+          "A Gnosia cannot attack themselves.",
+          "Gnosia ne povas ataki sin mem.",
+        ),
+      );
     }
     const isAttackerSide = (attackerId: string) =>
       options.perspectivePlayerId === attackerId ||
@@ -342,8 +364,11 @@ export class GnosiaSolver {
         enemyProbabilities: {},
         definiteRoles: {},
         hasContradiction: true,
-        contradictionReason:
+        contradictionReason: t(
           "役職の合計人数が参加プレイヤー数を超過しています。",
+          "There are more roles than participants.",
+          "Estas pli da roloj ol partoprenantoj.",
+        ),
         sampleWorlds: [],
       };
     }
@@ -383,8 +408,17 @@ export class GnosiaSolver {
             enemyProbabilities: {},
             definiteRoles: {},
             hasContradiction: true,
-            contradictionReason:
-              `視点プレイヤーの役職「${options.perspectiveRole}」は現在のゲーム設定で無効です。`,
+            contradictionReason: t(
+              `視点プレイヤーの役職「${
+                ROLE_DEFINITIONS[options.perspectiveRole].name
+              }」は現在のゲーム設定で無効です。`,
+              `The role chosen for the point of view, ${
+                ROLE_DEFINITIONS[options.perspectiveRole].name
+              }, is not in these settings.`,
+              `La rolo elektita por la vidpunkto, ${
+                ROLE_DEFINITIONS[options.perspectiveRole].name
+              }, ne estas en ĉi tiuj agordoj.`,
+            ),
             sampleWorlds: [],
           };
         }
@@ -406,6 +440,7 @@ export class GnosiaSolver {
         const cCandidates = candidateRoles.get(cid);
         if (cCandidates) {
           if (!cCandidates.has("GNOSIA")) {
+            const comradeName = players.find((p) => p.id === cid)?.name || cid;
             return {
               totalPossibleWorlds: 0,
               roleProbabilities: {},
@@ -413,9 +448,11 @@ export class GnosiaSolver {
               enemyProbabilities: {},
               definiteRoles: {},
               hasContradiction: true,
-              contradictionReason: `仲間グノーシアに指定された「${
-                players.find((p) => p.id === cid)?.name || cid
-              }」は過去のイベントから非グノーシア確定しているため破綻します。`,
+              contradictionReason: t(
+                `仲間グノーシアに指定された「${comradeName}」は過去のイベントから非グノーシア確定しているため破綻します。`,
+                `${comradeName} was chosen as a fellow Gnosia, but the record shows that they are not Gnosia.`,
+                `${comradeName} estis elektita kiel kunulo Gnosia, sed la registro montras, ke tiu ne estas Gnosia.`,
+              ),
               sampleWorlds: [],
             };
           }
@@ -623,8 +660,11 @@ export class GnosiaSolver {
           enemyProbabilities: {},
           definiteRoles: {},
           hasContradiction: true,
-          contradictionReason:
+          contradictionReason: t(
             "守護天使が存在しない設定ですが、守護天使の行動が記録されています。",
+            "There is no Guardian Angel in these settings, but an action by one is recorded.",
+            "En ĉi tiuj agordoj ne estas Gardanĝelo, sed ties ago estas registrita.",
+          ),
           sampleWorlds: [],
         };
       }
@@ -688,7 +728,11 @@ export class GnosiaSolver {
             enemyProbabilities: {},
             definiteRoles: {},
             hasContradiction: true,
-            contradictionReason: "守護天使は自分自身を守ることはできません。",
+            contradictionReason: t(
+              "守護天使は自分自身を守ることはできません。",
+              "The Guardian Angel cannot protect themselves.",
+              "La Gardanĝelo ne povas protekti sin mem.",
+            ),
             sampleWorlds: [],
           };
         }
@@ -719,8 +763,11 @@ export class GnosiaSolver {
         enemyProbabilities: {},
         definiteRoles: {},
         hasContradiction: true,
-        contradictionReason:
+        contradictionReason: t(
           "守護天使もバグも存在しない設定のため、夜間に犠牲者が出ない（平和）状況は発生し得ません。",
+          "There is neither a Guardian Angel nor a Bug in these settings, so a night without a victim cannot happen.",
+          "En ĉi tiuj agordoj estas nek Gardanĝelo nek Cimo, do nokto sen viktimo ne povas okazi.",
+        ),
         sampleWorlds: [],
       };
     }
@@ -734,8 +781,11 @@ export class GnosiaSolver {
         enemyProbabilities: {},
         definiteRoles: {},
         hasContradiction: true,
-        contradictionReason:
+        contradictionReason: t(
           "バグが存在しない設定のため、一晩に2人が消滅することはあり得ません。",
+          "There is no Bug in these settings, so two people cannot disappear in one night.",
+          "En ĉi tiuj agordoj ne estas Cimo, do du personoj ne povas malaperi en unu nokto.",
+        ),
         sampleWorlds: [],
       };
     }
@@ -763,8 +813,11 @@ export class GnosiaSolver {
                 enemyProbabilities: {},
                 definiteRoles: {},
                 hasContradiction: true,
-                contradictionReason:
+                contradictionReason: t(
                   "襲撃対象と異なる人物が消滅しましたが、バグが存在しない設定です。",
+                  "Someone other than the attacked person disappeared, but there is no Bug in these settings.",
+                  "Malaperis iu alia ol la atakito, sed en ĉi tiuj agordoj ne estas Cimo.",
+                ),
                 sampleWorlds: [],
               };
             }
@@ -776,8 +829,11 @@ export class GnosiaSolver {
                 enemyProbabilities: {},
                 definiteRoles: {},
                 hasContradiction: true,
-                contradictionReason:
+                contradictionReason: t(
                   "襲撃対象が生き残りましたが、守護天使が存在しない設定です。",
+                  "The attacked person survived, but there is no Guardian Angel in these settings.",
+                  "La atakito postvivis, sed en ĉi tiuj agordoj ne estas Gardanĝelo.",
+                ),
                 sampleWorlds: [],
               };
             }
@@ -805,8 +861,11 @@ export class GnosiaSolver {
                 enemyProbabilities: {},
                 definiteRoles: {},
                 hasContradiction: true,
-                contradictionReason:
+                contradictionReason: t(
                   "2人消滅しましたが、どちらもグノーシアの襲撃対象ではありません。",
+                  "Two people disappeared, but neither was the one the Gnosia attacked.",
+                  "Malaperis du personoj, sed neniu el ili estis la atakito de Gnosia.",
+                ),
                 sampleWorlds: [],
               };
             }
@@ -838,7 +897,11 @@ export class GnosiaSolver {
               enemyProbabilities: {},
               definiteRoles: {},
               hasContradiction: true,
-              contradictionReason: "守護天使は自分自身を守ることはできません。",
+              contradictionReason: t(
+                "守護天使は自分自身を守ることはできません。",
+                "The Guardian Angel cannot protect themselves.",
+                "La Gardanĝelo ne povas protekti sin mem.",
+              ),
               sampleWorlds: [],
             };
           }
@@ -980,8 +1043,11 @@ export class GnosiaSolver {
                 enemyProbabilities: {},
                 definiteRoles: {},
                 hasContradiction: true,
-                contradictionReason:
+                contradictionReason: t(
                   "守護天使が護衛した乗員が消滅しましたが、バグまたはエンジニアが存在しない設定のため矛盾しています。",
+                  "The person protected by the Guardian Angel disappeared, but that is impossible because these settings have no Bug or no Engineer.",
+                  "La protektito de la Gardanĝelo malaperis, sed tio ne eblas, ĉar en ĉi tiuj agordoj mankas Cimo aŭ Inĝeniero.",
+                ),
                 sampleWorlds: [],
               };
             }
@@ -997,8 +1063,11 @@ export class GnosiaSolver {
                   enemyProbabilities: {},
                   definiteRoles: {},
                   hasContradiction: true,
-                  contradictionReason:
+                  contradictionReason: t(
                     "守護天使が護衛した乗員が消滅したためバグ確定ですが、他の確定情報と矛盾しています。",
+                    "The person protected by the Guardian Angel disappeared, so they must be the Bug, but that contradicts other certain facts.",
+                    "La protektito de la Gardanĝelo malaperis, do tiu devas esti la Cimo, sed tio kontraŭas aliajn certajn faktojn.",
+                  ),
                   sampleWorlds: [],
                 };
               }
@@ -1049,6 +1118,9 @@ export class GnosiaSolver {
     for (const pid of playerIds) {
       const count = candidateRoles.get(pid)?.size ?? 0;
       if (count === 0) {
+        const playerName = this.settings.players.find((p) =>
+          p.id === pid
+        )?.name ?? pid;
         return {
           totalPossibleWorlds: 0,
           roleProbabilities: {},
@@ -1056,8 +1128,11 @@ export class GnosiaSolver {
           enemyProbabilities: {},
           definiteRoles: {},
           hasContradiction: true,
-          contradictionReason:
-            `プレイヤー「${pid}」の割り当て可能な役職候補が存在しません。`,
+          contradictionReason: t(
+            `プレイヤー「${playerName}」の割り当て可能な役職候補が存在しません。`,
+            `No role is possible for ${playerName}.`,
+            `Neniu rolo eblas por ${playerName}.`,
+          ),
           sampleWorlds: [],
         };
       }

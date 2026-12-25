@@ -5,7 +5,7 @@ description: "Pri paĝo, kie vi povas turni en 3D la dekduedran enigmon Megaminx
 
 <figure><img src="/notion/megaminx.webp" alt="3D-vido de Megaminx kun la desegno &quot;12 steloj&quot; kaj ĝiaj movoj" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
-Paĝo, kie vi povas turni Megaminx en 3D. Megaminx estas parenco de la kubo de Rubik en la formo de regula dekduedro. La teksto de la paĝo estas en la japana.
+Paĝo, kie vi povas turni Megaminx en 3D. Megaminx estas parenco de la kubo de Rubik en la formo de regula dekduedro.
 
 ## Vidi la desegnojn
 

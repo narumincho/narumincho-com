@@ -1,0 +1,60 @@
+---
+// グノーシアの推理を手伝う Webアプリ。中身は src/gnosia-solver/ にあり、ブラウザの中だけで動く。
+// ほかのアプリ (public/apps/) と同じで、サイトの見出しなどは付けない
+import { siteData } from "../../../../data/siteData.ts";
+import { i18n, LANGS, langPath, langStaticPaths } from "../../../../i18n/lang.ts";
+import "../../../../gnosia-solver/styles/app.css";
+
+export const getStaticPaths = langStaticPaths;
+
+const APP_PATH = "/apps/gnosia-solver/";
+const { lang, t, path } = i18n(Astro.url.pathname);
+const title = t(
+  "GNOSIA SOLVER | グノーシア推理ソルバー",
+  "GNOSIA SOLVER | Deduction tool for Gnosia",
+  "GNOSIA SOLVER | Rezonilo por Gnosia",
+);
+const description = t(
+  "ゲーム『グノーシア』の議論の記録を入れると、ありえる配役を全部調べて、だれがグノーシアなのかの確率を出す非公式の推理ツールです。",
+  "An unofficial deduction tool for the game Gnosia. Record the discussion, and it checks every possible role assignment to show how likely each person is to be Gnosia.",
+  "Neoficiala rezonilo por la ludo Gnosia. Registru la diskuton, kaj ĝi kontrolas ĉiujn eblajn disdonojn de roloj por montri, kiom probable ĉiu estas Gnosia.",
+);
+const absolute = (to: string) => new URL(to, Astro.site).href;
+const url = absolute(path(APP_PATH));
+const image = absolute("/notion/gnosia-solver.webp");
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0f19" />
+    <link rel="icon" type="image/svg+xml" href="/apps/gnosia-solver/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apps/gnosia-solver/apple-touch-icon.png" />
+    <link rel="manifest" href={path(`${APP_PATH}manifest.webmanifest`)} />
+    <link rel="canonical" href={url} />
+    {LANGS.map((to) => <link rel="alternate" hreflang={to} href={absolute(langPath(to, APP_PATH))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(APP_PATH)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={t("ja_JP", "en_US", "eo_EO")} />
+    <meta property="og:site_name" content={siteData.title[lang]} />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@naru_mincho" />
+    <link rel="stylesheet" href="/fonts/gnosia-solver.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      import "../../../../gnosia-solver/main.tsx";
+    </script>
+  </body>
+</html>

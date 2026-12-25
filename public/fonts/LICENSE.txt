@@ -5,6 +5,7 @@ Chakra Petch: Copyright 2018 The Chakra Petch Project Authors (https://github.co
 Inter: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 Klee One: Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
 Noto Sans JP: (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Source Sans 3: © 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’
 Zen Kaku Gothic New: Copyright 2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

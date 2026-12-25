@@ -11,6 +11,7 @@ import type { Tone } from "../../state/actions.ts";
 import type { GameEvent } from "../../types.ts";
 import { toneStyle } from "../ui/Chip.tsx";
 import { EventDescription } from "./EventDescription.tsx";
+import { t } from "../../i18n.ts";
 
 function toneOf(event: GameEvent): Tone {
   switch (event.type) {
@@ -109,25 +110,33 @@ export function EventRow({
           {event.type !== "DAY_CHANGE" && (
             <button type="button" onClick={onEdit}>
               <Pencil size={14} />
-              直す
+              {t("直す", "Edit", "Ŝanĝi")}
             </button>
           )}
           {!isLast && (
             <button type="button" onClick={onInspect}>
               <History size={14} />
-              このときの推理
+              {t(
+                "このときの推理",
+                "Reasoning at this point",
+                "Rezonado ĉi-momente",
+              )}
             </button>
           )}
           <button type="button" className="is-danger" onClick={onRemove}>
             <Trash2 size={14} />
-            消す
+            {t("消す", "Delete", "Forigi")}
           </button>
           <button
             type="button"
             disabled={index === 0}
             onClick={() => onMove(index, index - 1)}
-            aria-label="1つ前へ動かす"
-            title="1つ前へ動かす"
+            aria-label={t(
+              "1つ前へ動かす",
+              "Move one earlier",
+              "Movi unu antaŭen",
+            )}
+            title={t("1つ前へ動かす", "Move one earlier", "Movi unu antaŭen")}
           >
             <ArrowUp size={14} />
           </button>
@@ -135,8 +144,16 @@ export function EventRow({
             type="button"
             disabled={isLast}
             onClick={() => onMove(index, index + 1)}
-            aria-label="1つ後ろへ動かす"
-            title="1つ後ろへ動かす"
+            aria-label={t(
+              "1つ後ろへ動かす",
+              "Move one later",
+              "Movi unu malantaŭen",
+            )}
+            title={t(
+              "1つ後ろへ動かす",
+              "Move one later",
+              "Movi unu malantaŭen",
+            )}
           >
             <ArrowDown size={14} />
           </button>

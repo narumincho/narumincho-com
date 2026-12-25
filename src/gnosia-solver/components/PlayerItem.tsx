@@ -9,6 +9,8 @@ import { type Conclusion, getConclusion } from "../solver/explain.ts";
 import {
   conclusionLabel,
   formatPercent,
+  reasonTitle,
+  shortConclusionLabel,
   statusLabel,
 } from "../utils/labels.ts";
 import { roleSlices } from "../utils/slices.ts";
@@ -16,6 +18,7 @@ import { RoleBar } from "./RoleBar.tsx";
 import { RoleDonut } from "./RoleDonut.tsx";
 import { ClaimChip } from "./ui/Chip.tsx";
 import { StatusIcon } from "./ui/StatusIcon.tsx";
+import { t } from "../i18n.ts";
 
 /** 人の並べ方。card は円グラフのカード、list は帯グラフの行 */
 export type Layout = "card" | "list";
@@ -63,9 +66,16 @@ export function PlayerItem({
       ? conclusionLabel(conclusion)
       : enemy === undefined
       ? undefined
-      : `敵の確率 ${formatPercent(enemy)}`,
-  ].filter(Boolean).join("、");
+      : `${
+        t("敵の確率", "Chance of being an enemy", "Probablo esti malamiko")
+      } ${formatPercent(enemy)}`,
+  ].filter(Boolean).join(t("、", ", ", ", "));
 
+  const lookAsLabel = t(
+    `${player.name}の目で見る`,
+    `See through ${player.name}’s eyes`,
+    `Vidi per la okuloj de ${player.name}`,
+  );
   const nameRow = (
     <span className="player-name">
       <b>{player.name}</b>
@@ -87,7 +97,11 @@ export function PlayerItem({
         type="button"
         className="player-open"
         onClick={() => onOpen(player.id)}
-        aria-label={`${summary}。くわしく見る・記録する`}
+        aria-label={t(
+          `${summary}。くわしく見る・記録する`,
+          `${summary}. See details and record`,
+          `${summary}. Vidi detalojn kaj registri`,
+        )}
       />
       {layout === "card"
         ? (
@@ -113,7 +127,11 @@ export function PlayerItem({
                   ))}
                   {likely.length > TOP && (
                     <li className="player-rest">
-                      ほか{likely.length - TOP}役職
+                      {t(
+                        `ほか${likely.length - TOP}役職`,
+                        `${likely.length - TOP} more`,
+                        `${likely.length - TOP} pliaj`,
+                      )}
                     </li>
                   )}
                 </ul>
@@ -129,12 +147,12 @@ export function PlayerItem({
             </div>
             <span className="player-value">
               {conclusion
-                ? conclusionLabel(conclusion).replace("で確定", "")
+                ? shortConclusionLabel(conclusion)
                 : enemy === undefined
                 ? "-"
                 : (
                   <>
-                    敵 <b>{formatPercent(enemy)}</b>
+                    {t("敵", "Enemy", "Malamiko")} <b>{formatPercent(enemy)}</b>
                   </>
                 )}
             </span>
@@ -146,9 +164,9 @@ export function PlayerItem({
             type="button"
             className="mini-btn"
             onClick={() => onExplain(player.id, conclusion)}
-            title={`${player.name}が${conclusionLabel(conclusion)}している根拠`}
+            title={reasonTitle(player.name, conclusion)}
           >
-            根拠
+            {t("根拠", "Why", "Kial")}
           </button>
         )}
         <button
@@ -156,10 +174,16 @@ export function PlayerItem({
           className="icon-btn player-eye"
           aria-pressed={isPerspective}
           onClick={() => onLookAs(isPerspective ? "objective" : player.id)}
-          title={isPerspective ? "全体から見る" : `${player.name}の目で見る`}
+          title={isPerspective
+            ? t("全体から見る", "Back to everyone", "Reen al ĉiuj")
+            : lookAsLabel}
           aria-label={isPerspective
-            ? `${player.name}の目で見るのをやめる`
-            : `${player.name}の目で見る`}
+            ? t(
+              `${player.name}の目で見るのをやめる`,
+              `Stop seeing through ${player.name}’s eyes`,
+              `Ĉesi vidi per la okuloj de ${player.name}`,
+            )
+            : lookAsLabel}
         >
           <Eye size={16} />
         </button>

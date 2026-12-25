@@ -7,6 +7,7 @@ import {
 } from "../types.ts";
 import { ALL_ROLES, GnosiaSolver, type SolverOptions } from "./solver.ts";
 import type { Conclusion } from "./explain.ts";
+import { t } from "../i18n.ts";
 
 const EPSILON = 1e-9;
 
@@ -177,7 +178,7 @@ function buildReasons(
   conclusion: Conclusion,
   nameOf: (id: string) => string,
 ): ReadonlyArray<string> {
-  const t = nameOf(target);
+  const who = nameOf(target);
   const isSure = (id: string, role: Role) =>
     stats.prob(id, role) >= 1 - EPSILON;
   const realEngineerJudges = (judgement: "HUMAN" | "GNOSIA") =>
@@ -212,57 +213,119 @@ function buildReasons(
       else if (pr > EPSILON) maybe.push(nameOf(p.id));
     }
     if (sure.length >= count) {
-      return `${name}枠 (${count}人) は ${sure.join("・")} で埋まっている`;
+      const list = sure.join(t("・", ", ", ", "));
+      return t(
+        `${name}枠 (${count}人) は ${list} で埋まっている`,
+        `all ${name} slots (${count}) are taken by ${list}`,
+        `ĉiuj lokoj por ${name} (${count}) estas okupitaj de ${list}`,
+      );
     }
     if (maybe.length > 0 && maybe.length <= 4) {
       const rest = count - sure.length;
-      return `${name}枠 (${count}人) は ${
-        sure.length > 0 ? `${sure.join("・")} と ` : ""
-      }${maybe.join("・")} のうち${rest}人 で埋まっている`;
+      const list = maybe.join(t("・", ", ", ", "));
+      const fixed = sure.join(t("・", ", ", ", "));
+      return t(
+        `${name}枠 (${count}人) は ${
+          fixed && `${fixed} と `
+        }${list} のうち${rest}人 で埋まっている`,
+        `all ${name} slots (${count}) are taken by ${
+          fixed && `${fixed} and `
+        }${rest} of ${list}`,
+        `ĉiuj lokoj por ${name} (${count}) estas okupitaj de ${
+          fixed && `${fixed} kaj `
+        }${rest} el ${list}`,
+      );
     }
     return undefined;
   };
+
+  const slotReason = (slot: string, name: string): string =>
+    t(
+      `${slot} → ${who} は${name}ではない`,
+      `${slot.charAt(0).toUpperCase()}${slot.slice(1)} → ${who} is not ${name}`,
+      `${slot.charAt(0).toUpperCase()}${
+        slot.slice(1)
+      } → ${who} ne estas ${name}`,
+    );
 
   /** 対象がその敵役職ではない理由 */
   const notRole = (role: Role): string => {
     const name = ROLE_DEFINITIONS[role].name;
     if (role === "GNOSIA") {
       for (const e of realEngineerJudges("HUMAN")) {
-        return `本物のエンジニア ${
-          nameOf(e)
-        } が ${t} を人間と判定 → グノーシアではない`;
+        return t(
+          `本物のエンジニア ${
+            nameOf(e)
+          } が ${who} を人間と判定 → グノーシアではない`,
+          `The real Engineer, ${nameOf(e)}, found ${who} human → not Gnosia`,
+          `La vera Inĝeniero, ${
+            nameOf(e)
+          }, trovis, ke ${who} estas homo → ne Gnosia`,
+        );
       }
       for (const d of realDoctorJudges("HUMAN")) {
-        return `本物のドクター ${
-          nameOf(d)
-        } が ${t} を人間と判定 → グノーシアではない`;
+        return t(
+          `本物のドクター ${
+            nameOf(d)
+          } が ${who} を人間と判定 → グノーシアではない`,
+          `The real Doctor, ${nameOf(d)}, found ${who} human → not Gnosia`,
+          `La vera Doktoro, ${
+            nameOf(d)
+          }, trovis, ke ${who} estas homo → ne Gnosia`,
+        );
       }
-      if (disappeared) return `${t} は消滅した → グノーシアではない`;
+      if (disappeared) {
+        return t(
+          `${who} は消滅した → グノーシアではない`,
+          `${who} disappeared → not Gnosia`,
+          `${who} malaperis → ne Gnosia`,
+        );
+      }
     }
     const slot = slotFilled(role);
-    if (slot) return `${slot} → ${t} は${name}ではない`;
-    return `このパターンの他の制約から ${t} は${name}ではない`;
+    if (slot) return slotReason(slot, name);
+    return t(
+      `このパターンの他の制約から ${who} は${name}ではない`,
+      `From the other constraints of this case, ${who} is not ${name}`,
+      `Pro la aliaj limigoj de ĉi tiu kazo, ${who} ne estas ${name}`,
+    );
   };
 
   const claimed = claims.get(target);
   const realCOReason = (): string | undefined => {
     if (claimed === undefined || !isSure(target, claimed)) return undefined;
-    return `このパターンでは ${t} が本物の${ROLE_DEFINITIONS[claimed].name}`;
+    const { name } = ROLE_DEFINITIONS[claimed];
+    return t(
+      `このパターンでは ${who} が本物の${name}`,
+      `In this case, ${who} is the real ${name}`,
+      `En ĉi tiu kazo, ${who} estas vera ${name}`,
+    );
   };
   const fakeCOReason = (): string | undefined => {
     if (claimed === undefined || stats.prob(target, claimed) > EPSILON) {
       return undefined;
     }
-    return `${t} は${
-      ROLE_DEFINITIONS[claimed].name
-    }COしているが偽物 → 嘘のCOをするのは敵陣営だけ`;
+    const { name } = ROLE_DEFINITIONS[claimed];
+    return t(
+      `${who} は${name}COしているが偽物 → 嘘のCOをするのは敵陣営だけ`,
+      `${who} claimed ${name} but is fake → only enemies make false claims`,
+      `${who} deklaris sin ${name}, sed estas falsa → nur malamikoj faras falsajn deklarojn`,
+    );
   };
   const blackReasons = (): ReadonlyArray<string> => [
     ...realEngineerJudges("GNOSIA").map((e) =>
-      `本物のエンジニア ${nameOf(e)} が ${t} をグノーシアと判定`
+      t(
+        `本物のエンジニア ${nameOf(e)} が ${who} をグノーシアと判定`,
+        `The real Engineer, ${nameOf(e)}, found ${who} to be Gnosia`,
+        `La vera Inĝeniero, ${nameOf(e)}, trovis, ke ${who} estas Gnosia`,
+      )
     ),
     ...realDoctorJudges("GNOSIA").map((d) =>
-      `本物のドクター ${nameOf(d)} が ${t} をグノーシアと判定`
+      t(
+        `本物のドクター ${nameOf(d)} が ${who} をグノーシアと判定`,
+        `The real Doctor, ${nameOf(d)}, found ${who} to be Gnosia`,
+        `La vera Doktoro, ${nameOf(d)}, trovis, ke ${who} estas Gnosia`,
+      )
     ),
   ];
   const enemyRoles: ReadonlyArray<Role> = ["GNOSIA", "AC_FOLLOWER", "BUG"];
@@ -279,9 +342,11 @@ function buildReasons(
       const reasons = [...blackReasons()];
       const fake = fakeCOReason();
       if (fake) reasons.push(fake);
-      return reasons.length > 0
-        ? reasons
-        : [`このパターンの他の制約から ${t} は敵陣営`];
+      return reasons.length > 0 ? reasons : [t(
+        `このパターンの他の制約から ${who} は敵陣営`,
+        `From the other constraints of this case, ${who} is an enemy`,
+        `Pro la aliaj limigoj de ĉi tiu kazo, ${who} estas malamiko`,
+      )];
     }
     case "ROLE": {
       const role = conclusion.role;
@@ -295,9 +360,11 @@ function buildReasons(
             if (roleCount(settings, r) > 0) reasons.push(notRole(r));
           }
         }
-        return reasons.length > 0
-          ? reasons
-          : [`このパターンの他の制約から ${t} はグノーシア`];
+        return reasons.length > 0 ? reasons : [t(
+          `このパターンの他の制約から ${who} はグノーシア`,
+          `From the other constraints of this case, ${who} is Gnosia`,
+          `Pro la aliaj limigoj de ĉi tiu kazo, ${who} estas Gnosia`,
+        )];
       }
       if (role === "AC_FOLLOWER" || role === "BUG") {
         const reasons: Array<string> = [];
@@ -311,20 +378,36 @@ function buildReasons(
         const coCount = [...claims.values()].filter((r) => r === role).length;
         if (role === "GUARD_DUTY") {
           return [
-            `${name}になれるのは${name}COした人だけ → ${name}枠 (${
-              roleCount(settings, role)
-            }人) はCOした${coCount}人で埋まる`,
+            t(
+              `${name}になれるのは${name}COした人だけ → ${name}枠 (${
+                roleCount(settings, role)
+              }人) はCOした${coCount}人で埋まる`,
+              `Only those who claimed ${name} can have it → the ${coCount} claimants take all ${name} slots (${
+                roleCount(settings, role)
+              })`,
+              `Nur tiuj, kiuj deklaris sin ${name}, povas esti tio → la ${coCount} deklarintoj okupas ĉiujn lokojn (${
+                roleCount(settings, role)
+              })`,
+            ),
           ];
         }
         if (
           !settings.allowHiddenRoles && coCount <= roleCount(settings, role)
         ) {
           return [
-            `${name}をCOしたのは ${t} だけで、潜伏なしの設定なので本物`,
+            t(
+              `${name}をCOしたのは ${who} だけで、潜伏なしの設定なので本物`,
+              `Only ${who} claimed ${name}, and in these settings the real one never stays silent, so the claim is real`,
+              `Nur ${who} deklaris sin ${name}, kaj laŭ ĉi tiuj agordoj la vera ĉiam deklaras sin, do la deklaro estas vera`,
+            ),
           ];
         }
         return [
-          `${t} は${name}COしている → 敵陣営でなければ本物`,
+          t(
+            `${who} は${name}COしている → 敵陣営でなければ本物`,
+            `${who} claimed ${name} → the claim is real unless they are an enemy`,
+            `${who} deklaris sin ${name} → la deklaro estas vera, se tiu ne estas malamiko`,
+          ),
           ...enemyRoles.filter((r) => roleCount(settings, r) > 0).map(notRole),
         ];
       }
@@ -336,11 +419,15 @@ function buildReasons(
           r !== role && r !== "CREW" && !enemyRoles.includes(r)
         )).flatMap((r) => {
           const s = slotFilled(r);
-          return s ? [`${s} → ${t} は${ROLE_DEFINITIONS[r].name}ではない`] : [];
+          return s ? [slotReason(s, ROLE_DEFINITIONS[r].name)] : [];
         });
       reasons.push(...others);
       if (reasons.length === 0) {
-        reasons.push(`このパターンの他の制約から ${t} は${name}`);
+        reasons.push(t(
+          `このパターンの他の制約から ${who} は${name}`,
+          `From the other constraints of this case, ${who} is ${name}`,
+          `Pro la aliaj limigoj de ĉi tiu kazo, ${who} estas ${name}`,
+        ));
       }
       return reasons;
     }

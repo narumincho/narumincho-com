@@ -1,11 +1,19 @@
 import { type SampleSession, SETTINGS_15P_4G } from "./common.ts";
+import { t } from "../../i18n.ts";
 
 export const FULL_MATCH_1_SESSION: SampleSession = {
   id: "full-match-1",
-  title: "実戦フルプレイ 1 (15人・4G・Day 1〜6 完走)",
-  badge: "実戦完走",
-  description:
+  title: t(
+    "実戦フルプレイ 1 (15人・4G・Day 1〜6 完走)",
+    "Real game 1 (15 people, 4 Gnosia, Days 1–6, complete)",
+    "Vera ludo 1 (15 personoj, 4 Gnosia, Tagoj 1–6, kompleta)",
+  ),
+  badge: t("実戦完走", "Complete game", "Kompleta ludo"),
+  description: t(
     "自分がエンジニアCO。ラキオ・沙明との3つ巴エンジニア戦、確定留守番、ドクター対立、嘘看破を経てDay 6で4人のグノーシアを完全特定する実戦データです。",
+    "You claim Engineer. After a three-way Engineer dispute with Raqio and Sha-Ming, confirmed Guard Duty, rival Doctors and lies seen through, all four Gnosia are identified on Day 6.",
+    "Vi deklaras vin Inĝeniero. Post triopa disputo pri la Inĝeniero kun Raqio kaj Sha-Ming, konfirmitaj Deĵorantoj, rivalaj Doktoroj kaj rimarkitaj mensogoj, ĉiuj kvar Gnosia estas identigitaj en la Tago 6.",
+  ),
   data: {
     version: 1,
     exportedAt: "2026-09-14T00:00:00.000Z",
@@ -44,7 +52,11 @@ export const FULL_MATCH_1_SESSION: SampleSession = {
       {
         day: 1,
         type: "NO_ATTACK",
-        note: "夜間の犠牲者なし (天使護衛成功 または バグ襲撃)",
+        note: t(
+          "夜間の犠牲者なし (天使護衛成功 または バグ襲撃)",
+          "No victim in the night (protected by the Guardian Angel, or the Bug was attacked)",
+          "Neniu viktimo nokte (protektis la Gardanĝelo, aŭ la Cimo estis atakita)",
+        ),
         id: "e401c396-32dd-44da-af91-619bc81e45b4",
       },
       {

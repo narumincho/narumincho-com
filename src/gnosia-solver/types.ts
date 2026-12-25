@@ -1,3 +1,5 @@
+import { t } from "./i18n.ts";
+
 // 役職の定義
 export type Role =
   | "CREW" // 乗員 (人間陣営)
@@ -22,67 +24,99 @@ export type RoleInfo = {
 export const ROLE_DEFINITIONS: Record<Role, RoleInfo> = {
   CREW: {
     id: "CREW",
-    name: "乗員",
-    shortName: "乗",
+    name: t("乗員", "Crew Member", "Ŝipano"),
+    shortName: t("乗", "Cr", "Ŝi"),
     side: "HUMAN",
     color: "#64748b",
-    description: "能力を持たない一般乗員。人間陣営。",
+    description: t(
+      "能力を持たない一般乗員。人間陣営。",
+      "A crew member with no special ability. On the human side.",
+      "Ŝipano sen speciala kapablo. Sur la homa flanko.",
+    ),
   },
   GNOSIA: {
     id: "GNOSIA",
-    name: "グノーシア",
-    shortName: "グ",
+    name: t("グノーシア", "Gnosia", "Gnosia"),
+    shortName: t("グ", "Gn", "Gn"),
     side: "GNOSIA",
     color: "#ef4458",
-    description: "人間を消滅させる敵。嘘をつくことができる。",
+    description: t(
+      "人間を消滅させる敵。嘘をつくことができる。",
+      "The enemy, who makes humans disappear. Can lie.",
+      "La malamiko, kiu malaperigas homojn. Povas mensogi.",
+    ),
   },
   ENGINEER: {
     id: "ENGINEER",
-    name: "エンジニア",
-    shortName: "エ",
+    name: t("エンジニア", "Engineer", "Inĝeniero"),
+    shortName: t("エ", "En", "In"),
     side: "HUMAN",
     color: "#338ced",
-    description: "毎晩1人を調査し、人間かグノーシアかを判別できる。",
+    description: t(
+      "毎晩1人を調査し、人間かグノーシアかを判別できる。",
+      "Investigates one person each night and learns whether they are human or Gnosia.",
+      "Ĉiunokte esploras unu personon kaj ekscias, ĉu tiu estas homo aŭ Gnosia.",
+    ),
   },
   DOCTOR: {
     id: "DOCTOR",
-    name: "ドクター",
-    shortName: "ド",
+    name: t("ドクター", "Doctor", "Doktoro"),
+    shortName: t("ド", "Dr", "Dr"),
     side: "HUMAN",
     color: "#9887ef",
-    description: "冷凍された人物が人間かグノーシアかを判別できる。",
+    description: t(
+      "冷凍された人物が人間かグノーシアかを判別できる。",
+      "Learns whether a person put into cold sleep was human or Gnosia.",
+      "Ekscias, ĉu frostigita persono estis homo aŭ Gnosia.",
+    ),
   },
   GUARDIAN_ANGEL: {
     id: "GUARDIAN_ANGEL",
-    name: "守護天使",
-    shortName: "守",
+    name: t("守護天使", "Guardian Angel", "Gardanĝelo"),
+    shortName: t("守", "GA", "GA"),
     side: "HUMAN",
     color: "#d28e05",
-    description: "毎晩1人を襲撃から守る。COはできない。",
+    description: t(
+      "毎晩1人を襲撃から守る。COはできない。",
+      "Protects one person from attack each night. Cannot claim the role.",
+      "Ĉiunokte protektas unu personon kontraŭ atako. Ne povas deklari sian rolon.",
+    ),
   },
   GUARD_DUTY: {
     id: "GUARD_DUTY",
-    name: "留守番",
-    shortName: "留",
+    name: t("留守番", "Guard Duty", "Deĵoranto"),
+    shortName: t("留", "GD", "De"),
     side: "HUMAN",
     color: "#0aac23",
-    description: "必ず2人で名乗り出る。絶対に人間であることが確定する。",
+    description: t(
+      "必ず2人で名乗り出る。絶対に人間であることが確定する。",
+      "Always two people, who claim the role together. They are certain to be human.",
+      "Ĉiam du personoj, kiuj deklaras la rolon kune. Ili certe estas homoj.",
+    ),
   },
   AC_FOLLOWER: {
     id: "AC_FOLLOWER",
-    name: "AC主義者",
+    name: t("AC主義者", "AC Follower", "AC-ano"),
     shortName: "AC",
     side: "GNOSIA",
     color: "#e76624",
-    description: "グノーシアの勝利を望む人間。誰がグノーシアかは知らない。",
+    description: t(
+      "グノーシアの勝利を望む人間。誰がグノーシアかは知らない。",
+      "A human who wants the Gnosia to win. Does not know who the Gnosia are.",
+      "Homo, kiu deziras la venkon de Gnosia. Ne scias, kiu estas Gnosia.",
+    ),
   },
   BUG: {
     id: "BUG",
-    name: "バグ",
-    shortName: "バ",
+    name: t("バグ", "Bug", "Cimo"),
+    shortName: t("バ", "Bug", "Ci"),
     side: "BUG",
     color: "#00a5a8",
-    description: "単独生存勝利を目指す。襲撃耐性あり、調査されると消滅する。",
+    description: t(
+      "単独生存勝利を目指す。襲撃耐性あり、調査されると消滅する。",
+      "Wins alone by surviving. Immune to attack, but disappears when investigated.",
+      "Venkas sola, se ĝi postvivas. Atakoj ne efikas, sed ĝi malaperas, kiam oni esploras ĝin.",
+    ),
   },
 };
 
@@ -111,23 +145,43 @@ export type CharacterPreset = {
   defaultIncluded: boolean;
 };
 
-export const DEFAULT_CHARACTERS: ReadonlyArray<CharacterPreset> = [
-  { id: "player", name: "主人公", defaultIncluded: true },
-  { id: "setsu", name: "セツ", defaultIncluded: true },
-  { id: "gina", name: "ジナ", defaultIncluded: true },
-  { id: "sq", name: "SQ", defaultIncluded: true },
-  { id: "raqio", name: "ラキオ", defaultIncluded: true },
-  { id: "stella", name: "ステラ", defaultIncluded: true },
-  { id: "shigemichi", name: "しげみち", defaultIncluded: true },
-  { id: "chipie", name: "シピ", defaultIncluded: true },
-  { id: "comet", name: "コメット", defaultIncluded: true },
-  { id: "jonas", name: "ジョナス", defaultIncluded: true },
-  { id: "kukrushka", name: "ククルシカ", defaultIncluded: true },
-  { id: "otome", name: "オトメ", defaultIncluded: true },
-  { id: "remnan", name: "レムナン", defaultIncluded: true },
-  { id: "sha_ming", name: "沙明", defaultIncluded: true },
-  { id: "yuriko", name: "夕里子", defaultIncluded: true },
+/** 参加者の名前。英語は英語版のゲームのつづりで、エスペラント語でも同じつづりを使う */
+const CHARACTER_NAMES: ReadonlyArray<
+  readonly [id: string, ja: string, en: string, eo?: string]
+> = [
+  ["player", "主人公", "Protagonist", "Ĉefrolulo"],
+  ["setsu", "セツ", "Setsu"],
+  ["gina", "ジナ", "Gina"],
+  ["sq", "SQ", "SQ"],
+  ["raqio", "ラキオ", "Raqio"],
+  ["stella", "ステラ", "Stella"],
+  ["shigemichi", "しげみち", "Shigemichi"],
+  ["chipie", "シピ", "Chipie"],
+  ["comet", "コメット", "Comet"],
+  ["jonas", "ジョナス", "Jonas"],
+  ["kukrushka", "ククルシカ", "Kukrushka"],
+  ["otome", "オトメ", "Otome"],
+  ["remnan", "レムナン", "Remnan"],
+  ["sha_ming", "沙明", "Sha-Ming"],
+  ["yuriko", "夕里子", "Yuriko"],
 ];
+
+export const DEFAULT_CHARACTERS: ReadonlyArray<CharacterPreset> =
+  CHARACTER_NAMES.map(([id, ja, en, eo = en]) => ({
+    id,
+    name: t(ja, en, eo),
+    defaultIncluded: true,
+  }));
+
+/** 別の言語で保存した記録でも、いまの言語の名前で出す。自分で付けた名前はそのまま */
+export function localizedName(
+  { id, name }: { readonly id: string; readonly name: string },
+): string {
+  const names = CHARACTER_NAMES.find((names) => names[0] === id);
+  return names?.slice(1).includes(name)
+    ? DEFAULT_CHARACTERS.find((c) => c.id === id)?.name ?? name
+    : name;
+}
 
 // ゲーム設定
 export type GameSettings = {

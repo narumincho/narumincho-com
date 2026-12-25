@@ -1,12 +1,20 @@
 import { type SampleSession, SETTINGS_15P_3G } from "./common.ts";
+import { t } from "../../i18n.ts";
 
 export const SCENARIO_SESSIONS: ReadonlyArray<SampleSession> = [
   {
     id: "note-puzzle",
-    title: "note例題 (エンジニアとドクターの対応・嘘つき5人特定)",
-    badge: "論理パズル",
-    description:
+    title: t(
+      "note例題 (エンジニアとドクターの対応・嘘つき5人特定)",
+      "Puzzle from note (matching Engineers and Doctors, finding the 5 liars)",
+      "Enigmo el note (parigi Inĝenierojn kaj Doktorojn, trovi la 5 mensogantojn)",
+    ),
+    badge: t("論理パズル", "Logic puzzle", "Logika enigmo"),
+    description: t(
       "15人・3G設定。ククルシカ・レムナンがエンジニアCO、ジョナス・夕里子がドクターCO。調査とドクター報告の矛盾から、嘘をついている5人の敵対役職を特定する典型的な推論パズルです。",
+      "15 people, 3 Gnosia. Kukrushka and Remnan claim Engineer, and Jonas and Yuriko claim Doctor. A typical deduction puzzle: find the five lying enemies from the contradictions between the reports.",
+      "15 personoj, 3 Gnosia. Kukrushka kaj Remnan deklaras sin Inĝeniero, kaj Jonas kaj Yuriko Doktoro. Tipa rezona enigmo: trovu la kvin mensogantajn malamikojn per la kontraŭdiroj inter la raportoj.",
+    ),
     data: {
       version: 1,
       exportedAt: "2026-09-14T00:00:00.000Z",
@@ -82,10 +90,17 @@ export const SCENARIO_SESSIONS: ReadonlyArray<SampleSession> = [
   },
   {
     id: "guardian-guard-success",
-    title: "守護天使護衛成功 (守護天使視点・平和発生で白確定)",
-    badge: "守護天使",
-    description:
+    title: t(
+      "守護天使護衛成功 (守護天使視点・平和発生で白確定)",
+      "Successful protection (as the Guardian Angel; a quiet night proves someone human)",
+      "Sukcesa protekto (kiel la Gardanĝelo; trankvila nokto pruvas, ke iu ne estas Gnosia)",
+    ),
+    badge: t("守護天使", "Guardian Angel", "Gardanĝelo"),
+    description: t(
       "自分が守護天使。Day 1 でジナを護衛して夜間に犠牲者ゼロ（平和）が発生。ジナの白（非グノーシア）が確定し、続くドクター報告と護衛によってグノーシアを追い詰めるセッションです。",
+      "You are the Guardian Angel. You protect Gina on Day 1, and no one disappears that night. That proves Gina is not Gnosia, and the Doctor’s reports and your protection then corner the Gnosia.",
+      "Vi estas la Gardanĝelo. En la Tago 1 vi protektas Gina, kaj neniu malaperas tiunokte. Tio pruvas, ke Gina ne estas Gnosia, kaj poste la raportoj de la Doktoro kaj via protekto helpas trovi la Gnosia.",
+    ),
     data: {
       version: 1,
       exportedAt: "2026-09-14T00:00:00.000Z",
@@ -168,10 +183,17 @@ export const SCENARIO_SESSIONS: ReadonlyArray<SampleSession> = [
   },
   {
     id: "guardian-guard-bug-kill",
-    title: "守護天使護衛対象の消滅 (バグ蒸発特定)",
-    badge: "守護天使・バグ",
-    description:
+    title: t(
+      "守護天使護衛対象の消滅 (バグ蒸発特定)",
+      "The protected person disappears (finding the Bug)",
+      "La protektito malaperas (trovi la Cimon)",
+    ),
+    badge: t("守護天使・バグ", "Guardian Angel, Bug", "Gardanĝelo, Cimo"),
+    description: t(
       "自分が守護天使。Day 1 でジナを護衛したものの翌朝ジナが消滅。護衛されているため襲撃死はあり得ず、真エンジニアによる調査蒸発＝ジナがバグ100%確定と即座に特定されるセッションです。",
+      "You are the Guardian Angel. You protect Gina on Day 1, but Gina is gone the next morning. An attack could not have done that, so the real Engineer must have investigated Gina, who is certainly the Bug.",
+      "Vi estas la Gardanĝelo. En la Tago 1 vi protektas Gina, sed la sekvan matenon Gina mankas. Atako ne povis kaŭzi tion, do la vera Inĝeniero esploris Gina, kiu certe estas la Cimo.",
+    ),
     data: {
       version: 1,
       exportedAt: "2026-09-14T00:00:00.000Z",
@@ -228,10 +250,17 @@ export const SCENARIO_SESSIONS: ReadonlyArray<SampleSession> = [
   },
   {
     id: "gnosia-comrades-perspective",
-    title: "仲間グノーシア視点 (15人・3G・仲間指定)",
-    badge: "グノーシア視点",
-    description:
+    title: t(
+      "仲間グノーシア視点 (15人・3G・仲間指定)",
+      "As a Gnosia with known allies (15 people, 3 Gnosia)",
+      "Kiel Gnosia kun konataj kunuloj (15 personoj, 3 Gnosia)",
+    ),
+    badge: t("グノーシア視点", "As Gnosia", "Kiel Gnosia"),
+    description: t(
       "自分がグノーシア。沙明としげみちを仲間グノーシアとして把握している状況。自分と仲間がグノーシア100%固定となり、味方視点での推理や襲撃計画を立てるセッションです。",
+      "You are Gnosia, and you know that Sha-Ming and Shigemichi are your fellow Gnosia. The three of you are fixed at 100% Gnosia, so you can reason from your side and plan attacks.",
+      "Vi estas Gnosia, kaj vi scias, ke Sha-Ming kaj Shigemichi estas viaj kunuloj. Vi tri estas fiksitaj kiel 100% Gnosia, do vi povas rezoni de via flanko kaj plani atakojn.",
+    ),
     data: {
       version: 1,
       exportedAt: "2026-09-14T00:00:00.000Z",
@@ -267,10 +296,17 @@ export const SCENARIO_SESSIONS: ReadonlyArray<SampleSession> = [
   },
   {
     id: "double-disappearance-bug",
-    title: "一晩に2人消滅 (襲撃死 ＋ バグ蒸発死)",
-    badge: "2人消滅",
-    description:
+    title: t(
+      "一晩に2人消滅 (襲撃死 ＋ バグ蒸発死)",
+      "Two disappear in one night (an attack and the Bug)",
+      "Du malaperas en unu nokto (atako kaj la Cimo)",
+    ),
+    badge: t("2人消滅", "Two disappear", "Du malaperas"),
+    description: t(
       "自分がグノーシア。Day 3 に襲撃対象（沙明）と共にセツが同時消滅。セツがバグ蒸発死として特定される15人フル配役のセッションです。",
+      "You are Gnosia. On Day 3, Setsu disappears together with the person you attacked, Sha-Ming, which shows that Setsu was the Bug. 15 people with all roles.",
+      "Vi estas Gnosia. En la Tago 3 Setsu malaperas kune kun via atakito, Sha-Ming, kio montras, ke Setsu estis la Cimo. 15 personoj kun ĉiuj roloj.",
+    ),
     data: {
       version: 1,
       exportedAt: "2026-09-14T00:00:00.000Z",
