@@ -42,7 +42,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.mjs` の `SKIPPED`
 - `src/data/giant-labyrinth-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
-- `src/data/prismarine-labyrinth.json`: プリズマリンの迷宮の地図 (0F〜3F)。Google スプレッドシートから写したもので、マスごとに文字・色・壁 (`right` と `bottom`、いちばん上の壁は `top`) がある。記事に `<div data-prismarine-map="ja"></div>` と書いたところへ、`src/lib/prismarine-map.mjs` が HTML の表にして入れる
+- `src/data/prismarine-labyrinth.json`: プリズマリンの迷宮の地図 (0F〜3F)。壁の元は Google スプレッドシートで、階段・エメラルド・滝などの位置と、壁の細かい違いは、隠れ鬼 #12 の 3D リプレイのブロックに合わせてある。書き方は `src/lib/prismarine-map.mjs` の先頭にあり、記事に `<div data-prismarine-map="ja"></div>` と書いたところへ、これが地図を描いて入れる
 - `src/data/zenn-articles.json`: Zenn の記事 (トップの一覧に zenn.dev へのリンクとして並べる)
 - `src/data/youtube-videos.json`: YouTube の動画 (トップの一覧に YouTube へのリンクとして並べる)。隠れ鬼の動画を 3D リプレイと同じ時刻で流すには、`src/lib/replays.ts` の `REPLAY_VIDEOS` に足す
 - `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`、一覧用に全部の数を返す `/api/likes/`) もここで受ける

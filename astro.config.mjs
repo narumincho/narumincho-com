@@ -1,6 +1,7 @@
 // @ts-check
 import { satteri } from "@astrojs/markdown-satteri";
 import { defineConfig } from "astro/config";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -150,7 +151,8 @@ const deadLinksPlugin = {
  * @type {import("satteri").HastPluginDefinition}
  */
 const prismarineMapPlugin = {
-  name: "prismarine-map",
+  // Astro は変わっていない記事の HTML を使い回すが、プラグインの名前が変われば作り直すので、地図の中身から決める
+  name: `prismarine-map-${createHash("sha256").update(prismarineMap("ja")).digest("hex").slice(0, 8)}`,
   raw(node) {
     if (!node.value.includes("data-prismarine-map")) return;
     return { ...node, value: node.value.replace(/<div data-prismarine-map="(\w+)"><\/div>/g, (_, lang) => prismarineMap(lang)) };
