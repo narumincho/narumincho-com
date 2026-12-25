@@ -176,7 +176,8 @@ const route = async (request: Request, url: URL, env: Env): Promise<Response> =>
   const notFound = await env.ASSETS.fetch(new URL(lang ? `${lang}/404/` : "/404.html", url.origin));
   return new Response(notFound.ok ? notFound.body : "Not Found", {
     status: 404,
-    headers: { "content-type": "text/html; charset=utf-8" },
+    // /_astro/ と /fonts/ のファイルは、公開の直後だけ無いことがあるので、無かったことをブラウザに覚えさせない
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
   });
 };
 
