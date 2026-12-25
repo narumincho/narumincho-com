@@ -5,7 +5,7 @@ description: "About a page where you can turn a Megaminx, a 12-sided puzzle, in 
 
 <figure><img src="/notion/megaminx.webp" alt="3D view of a Megaminx in the &quot;12 Stars&quot; pattern, with its moves" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
-A page where you can turn a Megaminx in 3D. The Megaminx is a relative of the Rubik's Cube in the shape of a regular dodecahedron. The text of the page is in Japanese.
+A page where you can turn a Megaminx in 3D. The Megaminx is a relative of the Rubik's Cube in the shape of a regular dodecahedron.
 
 ## See the patterns
 

@@ -1,0 +1,1227 @@
+# public/apps/large-number-battle/index.html の訳。書き方は src/lib/app-pages.ts を見る。
+# JavaScript の '…' の中で使う文の ' は \' と書く (’ は、日本語のフォントでは幅が広い)
+# 日本語の数の名前 (無量大数など) は、漢字を残して、ローマ字の読みを付ける
+
+ja: <title>巨大数バトル |
+en: <title>Large Number Battle |
+eo: <title>Batalo de grandegaj nombroj |
+
+ja: 休み時間の「攻撃力1兆!」の言い合いから、グラハム数、TREE(3)、ビジービーバー、ラヨ数まで、巨大数をたどるスライドです。画面の上の数は、めくるほど速く増えていきます。
+en: Slides that climb through large numbers, from a schoolyard “attack power: one trillion!” to Graham's number, TREE(3), Busy Beaver and Rayo's number. The number at the top grows faster the further you go.
+eo: Lumbildoj, kiuj iras tra grandegaj nombroj: de la lerneja krio “Atakforto: unu duiliono!” ĝis la nombro de Graham, TREE(3), Busy Beaver kaj la nombro de Rayo. Ju pli vi foliumas, des pli rapide kreskas la nombro supre.
+
+ja: content="巨大数バトル"
+en: content="Large Number Battle"
+eo: content="Batalo de grandegaj nombroj"
+
+ja: ふつうの数
+en: Ordinary number
+eo: Ordinara nombro
+
+ja: title="このページでカウンターがどこまで進んだか"
+en: title="How far the counter has gone on this page"
+eo: title="Kiom la nombrilo jam iris sur ĉi tiu paĝo"
+
+ja: title="押すと 0:00 に戻ります">経過 <b
+en: title="Press to go back to 0:00">Time <b
+eo: title="Premu por reveni al 0:00">Tempo <b
+
+ja: 休み時間の教室から、宇宙の果てのその先まで
+en: From a classroom at break time to beyond the edge of the universe
+eo: De klasĉambro dum paŭzo ĝis trans la rando de la universo
+
+ja: style="--d:.2">巨大数バトル</h1>
+en: style="--d:.2">Large Number Battle</h1>
+eo: style="--d:.2">Batalo de grandegaj nombroj</h1>
+
+ja: 画面のいちばん上の数は、1 から増え続けます。ページをめくるほど、増え方そのものが速くなっていきます。
+en: The number at the very top of the screen keeps growing from 1. The further you turn the pages, the faster its growth itself becomes.
+eo: La nombro ĉe la supro de la ekrano kreskas senĉese ekde 1. Ju pli vi foliumas, des pli rapida fariĝas la kreskado mem.
+
+ja: → キー・右下の →・スワイプで次へ。下のバーで好きなページへ飛べます。右上は経過時間（押すと 0:00）、バーの下の ▲ は 10 分で発表するときの目安です。
+en: Next page: the → key, the → at the bottom right, or a swipe. Use the bar at the bottom to jump to any page. The time is at the top right (press for 0:00), and the ▲ under the bar shows the pace for a 10-minute talk.
+eo: Sekva paĝo: la klavo →, la → malsupre dekstre, aŭ ŝovo. Per la malsupra strio vi povas salti al iu ajn paĝo. La tempo estas supre dekstre (premu por 0:00), kaj la ▲ sub la strio montras la ritmon por dekminuta prelego.
+
+ja: aria-label="3 の 3 乗の 3 乗の 3 乗"
+en: aria-label="3 to the power of 3 to the power of 3 to the power of 3"
+eo: aria-label="3 potencigita per 3 potencigita per 3 potencigita per 3"
+
+ja: 休み時間。いつものバトルが始まった。
+en: Break time. The usual battle begins.
+eo: Paŭzo. La kutima batalo komenciĝas.
+
+ja: ビーム！<b>攻撃力 <span class="nw">1兆！</span></b>
+en: Beam! <b>Attack power: <span class="nw">1 trillion!</span></b>
+eo: Radio! <b>Atakforto: <span class="nw">1 duiliono!</span></b>
+
+ja: <div class="who">そうた</div>
+en: <div class="who">Sōta</div>
+eo: <div class="who">Sōta</div>
+
+ja: バリアー！<b>防御力 <span class="nw">1<ruby>京<rt>けい</rt></ruby>！</span></b>
+en: Barrier! <b>Defense power: <span class="nw">10 quadrillion!</span></b>
+eo: Ŝildo! <b>Defendforto: <span class="nw">dek mil duilionoj!</span></b>
+
+ja: <div class="who">ひなた</div>
+en: <div class="who">Hinata</div>
+eo: <div class="who">Hinata</div>
+
+ja: レールガン！<b>攻撃力 <span class="nw">1<ruby>無量大数<rt>むりょうたいすう</rt></ruby>！</span></b>
+en: Railgun! <b>Attack power: <span class="nw">1 muryōtaisū!</span></b>
+eo: Relkanono! <b>Atakforto: <span class="nw">1 muryōtaisū!</span></b>
+
+ja: <div class="who">はると</div>
+en: <div class="who">Haruto</div>
+eo: <div class="who">Haruto</div>
+
+ja: 「無量大数」が出たら、ふつうはそこで決着。……のはずだった。
+en: Muryōtaisū is the largest number name in Japanese, so it normally ends the battle. … Or so it should have.
+eo: Muryōtaisū estas la plej granda nomo de nombro en la japana, do kutime ĝi finas la batalon. … Almenaŭ tiel devus esti.
+
+ja: <p class="shin">シーン</p>
+en: <p class="shin">Silence</p>
+eo: <p class="shin">Silento</p>
+
+ja: では防御力<b>グラハム数</b>のバリアを張ります
+en: Then I raise a barrier with a defense power of <b>Graham's number</b>
+eo: Do mi levas ŝildon kun defendforto de <b>la nombro de Graham</b>
+
+ja: <div class="who">Claude くん</div>
+en: <div class="who">Claude-kun</div>
+eo: <div class="who">Claude-kun</div>
+
+ja: ※ キャラクターの絵には権利があるため、公式の Claude くんをそのまま写さず、このページ用に描いたオリジナルの姿にしています
+en: * Character art is protected by rights, so this is an original figure drawn for this page, not a copy of the official Claude-kun
+eo: * Bildoj de figuroj estas protektataj de rajtoj, do ĉi tio estas originala figuro desegnita por ĉi tiu paĝo, ne kopio de la oficiala Claude-kun
+
+ja: 未知なる巨大数について、これから順番に見ていこう
+en: Let's look at these unknown large numbers, one by one
+eo: Ni rigardu tiujn nekonatajn grandegajn nombrojn unu post la alia
+
+ja: まずは子どもたちの数から
+en: First, the children's numbers
+eo: Unue, la nombroj de la infanoj
+
+ja: 1 のうしろに、0 がいくつ並ぶか
+en: How many zeros follow the 1?
+eo: Kiom da nuloj sekvas la 1?
+
+ja: <b class="y">1兆</b>
+en: <b class="y">1<ruby>兆<rt>chō</rt></ruby></b>
+eo: <b class="y">1<ruby>兆<rt>chō</rt></ruby></b>
+
+ja: <b class="bl">1<ruby>京<rt>けい</rt></ruby></b>
+en: <b class="bl">1<ruby>京<rt>kei</rt></ruby></b>
+eo: <b class="bl">1<ruby>京<rt>kei</rt></ruby></b>
+
+ja: <b class="pk">1<ruby>無量大数<rt>むりょうたいすう</rt></ruby></b>
+en: <b class="pk">1<ruby>無量大数<rt>muryōtaisū</rt></ruby></b>
+eo: <b class="pk">1<ruby>無量大数<rt>muryōtaisū</rt></ruby></b>
+
+ja: 日本の数の名前は、0 が 4 つ増えるごとに変わる。いちばん大きな単位が無量大数（0 が 68 個）。
+en: In Japanese, the name of a number changes every 4 zeros. Chō is a trillion and kei is 10 quadrillion. The largest unit is muryōtaisū, with 68 zeros.
+eo: En la japana, la nomo de nombro ŝanĝiĝas post ĉiuj 4 nuloj. Chō estas duiliono, kaj kei estas dek mil duilionoj. La plej granda unuo estas muryōtaisū, kun 68 nuloj.
+
+ja: <span><ruby>万<rt>まん</rt></ruby></span><span><ruby>億<rt>おく</rt></ruby></span><span><ruby>兆<rt>ちょう</rt></ruby></span><span><ruby>京<rt>けい</rt></ruby></span><span><ruby>垓<rt>がい</rt></ruby></span><span><ruby>𥝱<rt>じょ</rt></ruby></span><span><ruby>穣<rt>じょう</rt></ruby></span><span><ruby>溝<rt>こう</rt></ruby></span><span><ruby>澗<rt>かん</rt></ruby></span><span><ruby>正<rt>せい</rt></ruby></span><span><ruby>載<rt>さい</rt></ruby></span><span><ruby>極<rt>ごく</rt></ruby></span><span><ruby>恒河沙<rt>ごうがしゃ</rt></ruby></span><span><ruby>阿僧祇<rt>あそうぎ</rt></ruby></span><span><ruby>那由他<rt>なゆた</rt></ruby></span><span><ruby>不可思議<rt>ふかしぎ</rt></ruby></span><span><ruby>無量大数<rt>むりょうたいすう</rt></ruby></span>
+both: <span><ruby>万<rt>man</rt></ruby></span><span><ruby>億<rt>oku</rt></ruby></span><span><ruby>兆<rt>chō</rt></ruby></span><span><ruby>京<rt>kei</rt></ruby></span><span><ruby>垓<rt>gai</rt></ruby></span><span><ruby>𥝱<rt>jo</rt></ruby></span><span><ruby>穣<rt>jō</rt></ruby></span><span><ruby>溝<rt>kō</rt></ruby></span><span><ruby>澗<rt>kan</rt></ruby></span><span><ruby>正<rt>sei</rt></ruby></span><span><ruby>載<rt>sai</rt></ruby></span><span><ruby>極<rt>goku</rt></ruby></span><span><ruby>恒河沙<rt>gōgasha</rt></ruby></span><span><ruby>阿僧祇<rt>asōgi</rt></ruby></span><span><ruby>那由他<rt>nayuta</rt></ruby></span><span><ruby>不可思議<rt>fukashigi</rt></ruby></span><span><ruby>無量大数<rt>muryōtaisū</rt></ruby></span>
+
+ja: 身のまわりから、宇宙のはてまで
+en: From around us to the edge of the universe
+eo: De nia ĉirkaŭaĵo ĝis la rando de la universo
+
+ja: 宇宙の粒を全部数えても、0 は 90 個くらい
+en: Count every particle in the universe: only about 90 zeros
+eo: Kalkulu ĉiujn partiklojn de la universo: nur ĉirkaŭ 90 nuloj
+
+ja: 人ひとりの体の原子</b><span>約
+en: Atoms in one human body</b><span>about
+eo: Atomoj en unu homa korpo</b><span>ĉirkaŭ
+
+ja: 地球ぜんぶの原子</b><span>約
+en: Atoms in the whole Earth</b><span>about
+eo: Atomoj en la tuta Tero</b><span>ĉirkaŭ
+
+ja: 観測できる宇宙の原子</b><span>約
+en: Atoms in the observable universe</b><span>about
+eo: Atomoj en la observebla universo</b><span>ĉirkaŭ
+
+ja: 光やニュートリノの粒まで全部</b><span>約
+en: Everything, even particles of light and neutrinos</b><span>about
+eo: Ĉio, eĉ partikloj de lumo kaj neŭtrinoj</b><span>ĉirkaŭ
+
+ja: 宇宙を、いちばん小さな長さ（プランク長）のサイコロでうめつくした数</b><span>約
+en: Dice of the smallest length (Planck length) filling the universe</b><span>about
+eo: Kuboj de la plej eta longo (longo de Planck), kiuj plenigas la universon</b><span>ĉirkaŭ
+
+ja: どれもおおよその見積もり。宇宙の粒の数でさえ、1 のうしろに 0 が 100 個の数に届かない。ここから先の巨大数は、宇宙にある「もの」では数えきれない。
+en: These are all rough estimates. Even the number of particles in the universe does not reach a 1 followed by 100 zeros. The large numbers from here on cannot be counted with the “things” in the universe.
+eo: Ĉiuj estas proksimumaj taksoj. Eĉ la nombro de partikloj en la universo ne atingas 1 sekvatan de 100 nuloj. La grandegajn nombrojn de ĉi tie plu oni ne povas nombri per la “aĵoj” de la universo.
+
+ja: aria-label="人から地球、太陽系、天の川銀河、観測できる宇宙までズームアウトしていくアニメーション"
+en: aria-label="Animation zooming out from a person to the Earth, the solar system, the Milky Way and the observable universe"
+eo: aria-label="Animacio, kiu malproksimiĝas de homo al la Tero, la sunsistemo, la Lakta Vojo kaj la observebla universo"
+
+ja: ボードゲームの「組み合わせ」
+en: Combinations in board games
+eo: Kombinoj en tabulludoj
+
+ja: 盤面は数えきれる。対局の流れは、桁ちがい
+en: Positions can be counted. Whole games are on another scale
+eo: Poziciojn oni povas nombri. Tutaj partioj estas en alia skalo
+
+ja: aria-label="8×8 のオセロ盤"></svg><h3>オセロ</h3><dl><dt>局面</dt><dd>約 10<sup>28</sup></dd><dt><ruby>棋譜<rt>きふ</rt></ruby></dt><dd>約 10<sup>58</sup></dd></dl><p>2023 年、両者最善なら「引き分け」と解かれた</p>
+en: aria-label="8×8 Othello board"></svg><h3>Othello</h3><dl><dt>Positions</dt><dd>~10<sup>28</sup></dd><dt>Games</dt><dd>~10<sup>58</sup></dd></dl><p>Solved in 2023: a draw if both play perfectly</p>
+eo: aria-label="Otelo-tabulo de 8×8"></svg><h3>Otelo</h3><dl><dt>Pozicioj</dt><dd>~10<sup>28</sup></dd><dt>Partioj</dt><dd>~10<sup>58</sup></dd></dl><p>Solvita en 2023: egala, se ambaŭ ludas perfekte</p>
+
+ja: aria-label="8×8 のチェス盤"></svg><h3>チェス</h3><dl><dt>局面</dt><dd>約 4.8×10<sup>44</sup></dd><dt>ゲーム木</dt><dd>約 10<sup>120</sup></dd></dl><p>10<sup>120</sup> は「シャノン数」と呼ばれる</p>
+en: aria-label="8×8 chessboard"></svg><h3>Chess</h3><dl><dt>Positions</dt><dd>~4.8×10<sup>44</sup></dd><dt>Game tree</dt><dd>~10<sup>120</sup></dd></dl><p>10<sup>120</sup> is called the Shannon number</p>
+eo: aria-label="Ŝaktabulo de 8×8"></svg><h3>Ŝako</h3><dl><dt>Pozicioj</dt><dd>~4.8×10<sup>44</sup></dd><dt>Ludarbo</dt><dd>~10<sup>120</sup></dd></dl><p>10<sup>120</sup> nomiĝas la nombro de Shannon</p>
+
+ja: aria-label="9×9 の将棋盤"></svg><h3>将棋</h3><dl><dt>局面</dt><dd>約 10<sup>68〜69</sup></dd><dt>ゲーム木</dt><dd>10<sup>220</sup> 前後</dd></dl><p>局面数はちょうど無量大数くらい</p>
+en: aria-label="9×9 shogi board"></svg><h3>Shogi</h3><dl><dt>Positions</dt><dd>~10<sup>68–69</sup></dd><dt>Game tree</dt><dd>~10<sup>220</sup></dd></dl><p>The number of positions is just about a muryōtaisū</p>
+eo: aria-label="Ŝogi-tabulo de 9×9"></svg><h3>Ŝogio</h3><dl><dt>Pozicioj</dt><dd>~10<sup>68–69</sup></dd><dt>Ludarbo</dt><dd>~10<sup>220</sup></dd></dl><p>La nombro de pozicioj estas proksimume unu muryōtaisū</p>
+
+ja: aria-label="19×19 の碁盤"></svg><h3>囲碁</h3><dl><dt>局面</dt><dd>約 2.08×10<sup>170</sup></dd><dt>対局の数</dt><dd>グーゴルプレックス以上</dd></dl><p>局面数は 2016 年に 1 の位まで計算された</p>
+en: aria-label="19×19 Go board"></svg><h3>Go</h3><dl><dt>Positions</dt><dd>~2.08×10<sup>170</sup></dd><dt>Games</dt><dd>a googolplex or more</dd></dl><p>The number of positions was computed to the last digit in 2016</p>
+eo: aria-label="Goo-tabulo de 19×19"></svg><h3>Goo</h3><dl><dt>Pozicioj</dt><dd>~2.08×10<sup>170</sup></dd><dt>Partioj</dt><dd>googolplex aŭ pli</dd></dl><p>La nombro de pozicioj estis kalkulita ĝis la lasta cifero en 2016</p>
+
+ja: 局面は「盤面の状態」の数、ゲーム木や棋譜は「最初から最後までの指し方の流れ」の数。流れの数のほうが圧倒的に大きい。
+en: Positions are states of the board. The game tree and games are ways to play from start to finish, and there are overwhelmingly more of those.
+eo: Pozicioj estas statoj de la tabulo. La ludarbo kaj la partioj estas manieroj ludi de la komenco ĝis la fino, kaj tiuj estas nekompareble pli multaj.
+
+ja: 子どもが名前つけたの！？
+en: A child named it!?
+eo: Ĉu infano nomis ĝin!?
+
+ja: グーゴルの名付け親
+en: Who named the googol
+eo: Kiu nomis la guglon
+
+ja: 「グーゴル」と名付けたのは、9 歳の子ども
+en: “Googol” was named by a 9-year-old
+eo: “Googol” estis nomita de naŭjara infano
+
+ja: 1920 年、数学者エドワード・カスナーの<ruby>甥<rt>おい</rt></ruby>で、当時 9 歳のミルトン・シロッタが考えた言葉。カスナーが著書『数学と想像力（Mathematics and the Imagination）』で紹介して広まった。
+en: Milton Sirotta, the 9-year-old nephew of the mathematician Edward Kasner, came up with the word in 1920. It spread after Kasner introduced it in his book <i>Mathematics and the Imagination</i>.
+eo: Milton Sirotta, la naŭjara nevo de la matematikisto Edward Kasner, elpensis la vorton en 1920. Ĝi disvastiĝis, post kiam Kasner prezentis ĝin en sia libro <i>Mathematics and the Imagination</i>.
+
+ja: <b>Google の社名の由来</b>社名の Google は、ラリー・ペイジたちが googol から名前を考え、ドメインを調べるときに<ruby>綴<rt>つづ</rt></ruby>りを間違えたのが由来といわれている。
+en: <b>Where the name Google comes from</b>It is said that Larry Page and others based the name on googol, and misspelled it when checking whether the domain was free.
+eo: <b>De kie venas la nomo Google</b>Oni diras, ke Larry Page kaj aliaj elektis la nomon laŭ googol, kaj misliterumis ĝin, kiam ili kontrolis la retnomon.
+
+ja: aria-label="1 のあとに 0 が 10 行 10 列で 100 個並ぶ"
+en: aria-label="A 1 followed by 100 zeros in 10 rows and 10 columns"
+eo: aria-label="1 sekvata de 100 nuloj en 10 linioj kaj 10 kolumnoj"
+
+ja: 1 のあとに 0 が 100 個 ＝ 1 グーゴル
+en: 1 followed by 100 zeros = 1 googol
+eo: 1 sekvata de 100 nuloj = 1 guglo (googol)
+
+ja: aria-label="googol の最後の 2 文字が入れかわって Google になるアニメーション"
+en: aria-label="Animation where the last two letters of googol swap to make Google"
+eo: aria-label="Animacio, en kiu la lastaj du literoj de googol interŝanĝiĝas kaj faras Google"
+
+ja: googol（グーゴル） ⇄ Google
+both: googol ⇄ Google
+
+ja: aria-label="チョークで描いたクッキー"
+en: aria-label="A cookie drawn in chalk"
+eo: aria-label="Kekso desegnita per kreto"
+
+ja: 放置ゲームの壁 1：Cookie Clicker
+en: Wall 1 for idle games: Cookie Clicker
+eo: Muro 1 por senokupaj ludoj: Cookie Clicker
+
+ja: クッキーを焼き続けると、いつか「Infinity」になる
+en: Keep baking cookies, and one day you reach “Infinity”
+eo: Baku keksojn sen ĉeso, kaj iam vi atingos “Infinity”
+
+ja: Cookie Clicker はクッキーの枚数を、JavaScript の数（64bit 浮動小数点数、いわゆる倍精度）で数えている。この形式で表せる最大の値は
+en: Cookie Clicker counts cookies with JavaScript numbers (64-bit floating point, or double precision). The largest value this format can hold is
+eo: Cookie Clicker nombras la keksojn per nombroj de JavaScript (64-bitaj glitkomaj, t.e. duobla precizeco). La plej granda valoro, kiun tiu formato povas teni, estas
+
+ja: これを超えた瞬間、数は <span class="inf">Infinity</span> になってしまう。
+en: The moment it goes past this, the number turns into <span class="inf">Infinity</span>.
+eo: Tuj kiam ĝi transpasas tion, la nombro fariĝas <span class="inf">Infinity</span>.
+
+ja: コンピュータそのものの限界ではなく、この「数の入れ物」の限界。このページのカウンターも、いまちょうど同じ壁にぶつかったはず。
+en: This is not a limit of computers, but of this “container” for numbers. The counter on this page should be hitting the same wall right now.
+eo: Tio ne estas limo de komputiloj mem, sed de ĉi tiu “ujo” por nombroj. Ankaŭ la nombrilo de ĉi tiu paĝo ĝuste nun trafas la saman muron.
+
+ja: aria-label="64bit 浮動小数点数の中身の 0 と 1 が、1 から最大の値、Infinity、NaN まで切りかわっていくアニメーション"
+en: aria-label="Animation of the 0s and 1s inside a 64-bit floating-point number, from 1 to the largest value, Infinity and NaN"
+eo: aria-label="Animacio de la 0-oj kaj 1-oj en 64-bita glitkoma nombro, de 1 ĝis la plej granda valoro, Infinity kaj NaN"
+
+ja: いま入れている数 <b id="fpv">1</b></span><span>64 個の 0 と 1（8 バイト）
+en: Number stored now <b id="fpv">1</b></span><span>64 zeros and ones (8 bytes)
+eo: Nun tenata nombro <b id="fpv">1</b></span><span>64 nuloj kaj unuoj (8 bajtoj)
+
+ja: 符号（＋か−）1 個
+en: Sign (+ or −): 1
+eo: Signo (+ aŭ −): 1
+
+ja: 指数部（2 の何乗か）11 個
+en: Exponent (which power of 2): 11
+eo: Eksponento (kiu potenco de 2): 11
+
+ja: 仮数部（細かい数字）52 個
+en: Mantissa (the fine digits): 52
+eo: Mantiso (la detalaj ciferoj): 52
+
+ja: 放置ゲームの壁 2：Revolution Idle
+en: Wall 2 for idle games: Revolution Idle
+eo: Muro 2 por senokupaj ludoj: Revolution Idle
+
+ja: Infinity の、その先へ
+en: Beyond Infinity
+eo: Trans Infinity
+
+ja: 色のついた円がくるくる満たされていくたびに、数が増えていく放置ゲーム。テーマは「Infinity に到達して、その先へ」。Eternity という段階まであり、10<sup>308</sup> はただの通過点になる。
+en: An idle game where the number grows each time a colored circle fills up. Its theme is to reach Infinity and go beyond. There is even a stage called Eternity, and 10<sup>308</sup> is just a point on the way.
+eo: Senokupa ludo, en kiu la nombro kreskas ĉiufoje, kiam kolora cirklo pleniĝas. Ĝia temo estas atingi Infinity kaj iri plu. Ekzistas eĉ etapo nomata Eternity, kaj 10<sup>308</sup> estas nur punkto survoje.
+
+ja: こういうゲームは、数そのものではなく<span class="y">「0 がいくつ並ぶか（指数）」</span>を覚えて限界を越える。足りなくなれば、指数の指数を覚えればいい。
+en: Games like this pass the limit by storing <span class="y">how many zeros there are (the exponent)</span> instead of the number itself. When that is not enough, store the exponent of the exponent.
+eo: Tiaj ludoj transpasas la limon konservante, <span class="y">kiom da nuloj estas (la eksponenton)</span>, anstataŭ la nombron mem. Kiam tio ne sufiĉas, konservu la eksponenton de la eksponento.
+
+ja: 64bit 浮動小数点数で覚える。約 1.8×10<sup>308</sup> が限界
+en: Stored as a 64-bit float. The limit is about 1.8×10<sup>308</sup>
+eo: Konservata kiel 64-bita glitkoma nombro. La limo estas ĉirkaŭ 1.8×10<sup>308</sup>
+
+ja: 指数を覚える。10<sup>10<sup>308</sup></sup> まで届く
+en: Store the exponent. This reaches 10<sup>10<sup>308</sup></sup>
+eo: Konservu la eksponenton. Tio atingas 10<sup>10<sup>308</sup></sup>
+
+ja: 指数の指数の…と、段の数を覚える
+en: Store how many levels of exponents there are
+eo: Konservu, kiom da niveloj de eksponentoj estas
+
+ja: alt="Revolution Idle の実際の画面。虹色の円が重なり、上に e8.31e31 などの数が表示されている"
+en: alt="An actual screen of Revolution Idle. Rainbow circles overlap, with numbers such as e8.31e31 above them"
+eo: alt="Vera ekrano de Revolution Idle. Ĉielarkaj cirkloj interkovriĝas, kun nombroj kiel e8.31e31 supre"
+
+ja: 実際の画面。<b>e8.31e31</b> は「10 の 8.31×10<sup>31</sup> 乗」で、もう 10<sup>308</sup> をはるかに超えている
+en: An actual screen. <b>e8.31e31</b> means 10 to the power of 8.31×10<sup>31</sup>, already far beyond 10<sup>308</sup>
+eo: Vera ekrano. <b>e8.31e31</b> signifas 10 potencigitan per 8.31×10<sup>31</sup>, jam multe trans 10<sup>308</sup>
+
+ja: aria-label="赤から白まで 10 色の円が、それぞれの速さで満たされていくアニメーション"
+en: aria-label="Animation of circles in 10 colors from red to white, each filling at its own speed"
+eo: aria-label="Animacio de cirkloj en 10 koloroj de ruĝa ĝis blanka, ĉiu pleniĝanta laŭ sia rapido"
+
+ja: 円が 1 周満たされるたびに、下の回転数が 1 増える（イメージ）
+en: Each time a circle fills up, the count below goes up by 1 (illustration)
+eo: Ĉiufoje, kiam cirklo pleniĝas, la suba nombro kreskas je 1 (ilustraĵo)
+
+ja: じゃあ<b><ruby>不可説不可説転<rt>ふかせつふかせつてん</rt></ruby>！</b>
+en: Then <b>fukasetsu-fukasetsuten!</b>
+eo: Do <b>fukasetsu-fukasetsuten!</b>
+
+ja: 仏教の巨大数
+en: Large numbers in Buddhism
+eo: Grandegaj nombroj en budhismo
+
+ja: <ruby>無量大数<rt>むりょうたいすう</rt></ruby>のずっと先に、<ruby>不可説不可説転<rt>ふかせつふかせつてん</rt></ruby>がある
+en: Far beyond muryōtaisū lies fukasetsu-fukasetsuten
+eo: Multe trans muryōtaisū estas fukasetsu-fukasetsuten
+
+ja: <ruby>華厳経<rt>けごんきょう</rt></ruby>には、<ruby>倶胝<rt>くてい</rt></ruby>（10<sup>7</sup>）から始めて「2 乗する」たびに新しい名前がつく数が並ぶ。2 乗を 122 回くり返した最後の数が不可説不可説転。
+en: The Avatamsaka Sutra (Flower Garland Sutra) lists numbers that start from kutei (10<sup>7</sup>) and get a new name each time they are squared. The last one, after squaring 122 times, is fukasetsu-fukasetsuten.
+eo: La Avatamsaka-sutro (Florgirlanda Sutro) listigas nombrojn, kiuj komenciĝas de kutei (10<sup>7</sup>) kaj ricevas novan nomon ĉiufoje, kiam oni kvadratigas ilin. La lasta, post 122 kvadratigoj, estas fukasetsu-fukasetsuten.
+
+ja: 10<sup>7×2<sup>122</sup></sup> は、1 のあとに 0 が約 3.7×10<sup>37</sup> 個。10<sup>308</sup> よりずっと大きいが、グーゴルプレックスにはまだ届かない。値は訳によって違いがあり、ここではよく知られた値を使っている。
+en: 10<sup>7×2<sup>122</sup></sup> is a 1 followed by about 3.7×10<sup>37</sup> zeros. It is far larger than 10<sup>308</sup>, but still short of a googolplex. The value differs between translations of the sutra, and a well-known one is used here.
+eo: 10<sup>7×2<sup>122</sup></sup> estas 1 sekvata de ĉirkaŭ 3.7×10<sup>37</sup> nuloj. Ĝi estas multe pli granda ol 10<sup>308</sup>, sed ankoraŭ ne atingas googolplex. La valoro diferencas laŭ la traduko de la sutro, kaj ĉi tie estas uzata konata valoro.
+
+ja: aria-label="倶胝から 2 乗をくり返して不可説不可説転まで進むアニメーション"
+en: aria-label="Animation squaring again and again from kutei to fukasetsu-fukasetsuten"
+eo: aria-label="Animacio, kiu ree kaj ree kvadratigas de kutei ĝis fukasetsu-fukasetsuten"
+
+ja: <div id="fkn"><ruby>倶胝<rt>くてい</rt></ruby></div>
+both: <div id="fkn"><ruby>倶胝<rt>kutei</rt></ruby></div>
+
+ja: <div id="fkc">2 乗 0 回目</div>
+en: <div id="fkc">Squared 0 times</div>
+eo: <div id="fkc">Kvadratigita 0 fojojn</div>
+
+ja: <p class="pwl" id="gpl">グーゴルプレックス</p>
+en: <p class="pwl" id="gpl">Googolplex</p>
+eo: <p class="pwl" id="gpl">Googolplex</p>
+
+ja: プレックス ＝「10 の その数 乗」
+en: -plex = 10 to the power of that number
+eo: -plex = 10 potencigita per tiu nombro
+
+ja: グーゴルプレックス、そしてプレックスプレックス
+en: Googolplex, and then plexplex
+eo: Googolplex, kaj poste plexplex
+
+ja: グーゴルプレックスは 10 のグーゴル乗。もう一度プレックスをつけたグーゴルプレックスプレックスは、10 のグーゴルプレックス乗 ＝ 10<sup>10<sup>10<sup>100</sup></sup></sup>。
+en: A googolplex is 10 to the power of a googol. Add another -plex, and a googolplexplex is 10 to the power of a googolplex = 10<sup>10<sup>10<sup>100</sup></sup></sup>.
+eo: Googolplex estas 10 potencigita per guglo. Aldonu ankoraŭ unu -plex, kaj googolplexplex estas 10 potencigita per googolplex = 10<sup>10<sup>10<sup>100</sup></sup></sup>.
+
+ja: <b>囲碁の対局のパターンは、これ以上ある</b>19 路盤の囲碁の対局の数は、少なくともグーゴルプレックス通りあることが 2016 年に示された。
+en: <b>There are at least this many games of Go</b>In 2016 it was shown that there are at least a googolplex possible games on a 19×19 board.
+eo: <b>Ekzistas almenaŭ tiom da partioj de goo</b>En 2016 oni montris, ke sur tabulo de 19×19 eblas almenaŭ googolplex da partioj.
+
+ja: <b>書き出すことはできない</b>グーゴルプレックスですら、宇宙の原子 1 個に 1 桁ずつ書くと、宇宙が 1 <ruby>垓<rt>がい</rt></ruby>個（10<sup>20</sup> 個）必要。プレックスプレックスは、その桁数さえ書き出せない。
+en: <b>It cannot be written out</b>Even for a googolplex, writing one digit on each atom would take 10<sup>20</sup> universes. For a googolplexplex, not even the number of digits can be written out.
+eo: <b>Oni ne povas elskribi ĝin</b>Eĉ por googolplex, skribante unu ciferon sur ĉiu atomo, oni bezonus 10<sup>20</sup> universojn. Por googolplexplex oni ne povas elskribi eĉ la nombron de ciferoj.
+
+ja: 演算の階段（クヌースの矢印表記）
+en: A staircase of operations (Knuth's up-arrow notation)
+eo: Ŝtuparo de operacioj (la sagonotacio de Knuth)
+
+ja: ひとつ上の演算は、下の演算のくり返し
+en: Each operation repeats the one below
+eo: Ĉiu operacio ripetas la suban
+
+ja: かけ算 ＝ 足し算のくり返し
+en: Multiplication = repeated addition
+eo: Multipliko = ripetata adicio
+
+ja: <ruby>累乗<rt>るいじょう</rt></ruby> <span class="m">↑</span> ＝ かけ算のくり返し
+en: Power <span class="m">↑</span> = repeated multiplication
+eo: Potencigo <span class="m">↑</span> = ripetata multipliko
+
+ja: テトレーション <span class="m">↑↑</span> ＝ 累乗のくり返し
+en: Tetration <span class="m">↑↑</span> = repeated powers
+eo: Tetracio <span class="m">↑↑</span> = ripetata potencigo
+
+ja: ペンテーション <span class="m">↑↑↑</span> ＝ テトレーションのくり返し</b><span class="y">3↑↑↑3 = 3↑↑3↑↑3 = ？
+en: Pentation <span class="m">↑↑↑</span> = repeated tetration</b><span class="y">3↑↑↑3 = 3↑↑3↑↑3 = ?
+eo: Pentacio <span class="m">↑↑↑</span> = ripetata tetracio</b><span class="y">3↑↑↑3 = 3↑↑3↑↑3 = ?
+
+ja: 矢印は右から計算する：<span class="m">3↑3↑3 = 3↑(3↑3) = 3↑27</span>。
+en: Arrows are computed from the right: <span class="m">3↑3↑3 = 3↑(3↑3) = 3↑27</span>.
+eo: Sagoj estas kalkulataj de dekstre: <span class="m">3↑3↑3 = 3↑(3↑3) = 3↑27</span>.
+
+ja: <span class="m">3↑↑n</span> ＝ 3 を n 段積んだ指数の塔
+en: <span class="m">3↑↑n</span> = a power tower of n threes
+eo: <span class="m">3↑↑n</span> = potencoturo el n trioj
+
+ja: 1 段積むたびに、桁が爆発する
+en: The digits explode with every level
+eo: La ciferoj eksplodas kun ĉiu nivelo
+
+ja: <b>3</b><span>1 桁</span>
+en: <b>3</b><span>1 digit</span>
+eo: <b>3</b><span>1 cifero</span>
+
+ja: <b>27</b><span>2 桁</span>
+en: <b>27</b><span>2 digits</span>
+eo: <b>27</b><span>2 ciferoj</span>
+
+ja: <span>13 桁</span>
+en: <span>13 digits</span>
+eo: <span>13 ciferoj</span>
+
+ja: <b>3 の 7.6 兆乗</b><span>約 3.6 兆桁</span>
+en: <b>3 to the 7.6 trillion</b><span>about 3.6 trillion digits</span>
+eo: <b>3 je 7.6 duilionoj</b><span>ĉirkaŭ 3.6 duilionoj da ciferoj</span>
+
+ja: <b>右上</b>の小さな数は<ruby>累乗<rt>るいじょう</rt></ruby><br>
+en: A small number at the <b>upper right</b> is a power<br>
+eo: Malgranda nombro <b>supre dekstre</b> estas potenco<br>
+
+ja: <b>左上</b>の小さな数はテトレーション<br>
+en: A small number at the <b>upper left</b> is tetration<br>
+eo: Malgranda nombro <b>supre maldekstre</b> estas tetracio<br>
+
+ja: <span class="m">3↑↑4</span> を 1 ページ 3,000 桁の本にすると約 12 億ページ。次の <span class="m">3↑↑5</span> は、<span class="y">桁数を書くだけで</span>その本が必要になる。
+en: Printed as a book with 3,000 digits per page, <span class="m">3↑↑4</span> takes about 1.2 billion pages. The next one, <span class="m">3↑↑5</span>, needs such a book <span class="y">just to write how many digits it has</span>.
+eo: Presita kiel libro kun 3,000 ciferoj en paĝo, <span class="m">3↑↑4</span> bezonas ĉirkaŭ 1.2 miliardojn da paĝoj. La sekva, <span class="m">3↑↑5</span>, bezonas tian libron <span class="y">nur por skribi, kiom da ciferoj ĝi havas</span>.
+
+ja: style="--d:.1">ペンテーション</p>
+en: style="--d:.1">Pentation</p>
+eo: style="--d:.1">Pentacio</p>
+
+ja: 3↑↑↑3 は、高さ 7.6 兆段の指数の塔
+en: 3↑↑↑3 is a power tower 7.6 trillion levels high
+eo: 3↑↑↑3 estas potencoturo alta je 7.6 duilionoj da niveloj
+
+ja: 3 を 7,625,597,484,987 個積んだ塔。上から 4 段計算しただけで、もう前のページの <span class="m">3↑↑4</span>（約 3.6 兆桁）。
+en: A tower of 7,625,597,484,987 threes. Computing just the top 4 levels already gives <span class="m">3↑↑4</span> from the previous page (about 3.6 trillion digits).
+eo: Turo el 7,625,597,484,987 trioj. Jam la kalkulo de nur la 4 supraj niveloj donas <span class="m">3↑↑4</span> de la antaŭa paĝo (ĉirkaŭ 3.6 duilionoj da ciferoj).
+
+ja: aria-label="上に向かって薄れていく、とても高い塔"
+en: aria-label="A very high tower fading out toward the top"
+eo: aria-label="Tre alta turo, kiu paliĝas supren"
+
+ja: ↑ 7,625,597,484,987 段目</b><br>1 段 1cm でも高さ約 7,600 万 km。<br>地球から太陽までの約半分</span><span>← 1 段目
+en: ↑ level 7,625,597,484,987</b><br>Even at 1 cm per level, about 76 million km high.<br>About half the way from the Earth to the Sun</span><span>← level 1
+eo: ↑ nivelo 7,625,597,484,987</b><br>Eĉ kun 1 cm por nivelo, ĉirkaŭ 76 milionoj da km.<br>Ĉirkaŭ duono de la vojo de la Tero al la Suno</span><span>← nivelo 1
+
+ja: くり返しを書く記号
+en: A sign for repetition
+eo: Signo por ripeto
+
+ja: 波かっこの下の数だけ、3 を積む
+en: Stack as many 3s as the number under the brace
+eo: Stakigu tiom da 3-oj, kiom diras la nombro sub la krampo
+
+ja: ① 読み方</b><span>かっこの下の数 ＝ 上の塔に積む 3 の個数</span><em>3↑↑3 ＝ 7,625,597,484,987
+en: ① How to read it</b><span>The number under the brace = how many 3s are in the tower above</span><em>3↑↑3 = 7,625,597,484,987
+eo: ① Kiel legi ĝin</b><span>La nombro sub la krampo = kiom da 3-oj estas en la turo super ĝi</span><em>3↑↑3 = 7,625,597,484,987
+
+ja: ② かっこの下にも塔</b><span>下から計算して、その答えが上の塔の高さになる</span><em>3↑↑↑3 ＝ 3↑↑(3↑↑3)
+en: ② A tower under the brace too</b><span>Compute from the bottom, and the answer is the height of the tower above</span><em>3↑↑↑3 = 3↑↑(3↑↑3)
+eo: ② Turo ankaŭ sub la krampo</b><span>Kalkulu de malsupre, kaj la rezulto estas la alto de la supra turo</span><em>3↑↑↑3 = 3↑↑(3↑↑3)
+
+ja: ③ その積み重ねが 3↑↑↑3 段</b><span>1 段上がるたび、前の段の答えの数だけ 3 を積む</span><em>3↑↑↑↑3 ＝ g<sub>1</sub>
+en: ③ 3↑↑↑3 layers of that</b><span>At each layer, stack as many 3s as the answer of the layer before</span><em>3↑↑↑↑3 = g<sub>1</sub>
+eo: ③ 3↑↑↑3 tavoloj de tio</b><span>En ĉiu tavolo stakigu tiom da 3-oj, kiom estas la rezulto de la antaŭa</span><em>3↑↑↑↑3 = g<sub>1</sub>
+
+ja: 図は自動で ①→②→③ と進む。番号を押しても切りかえられる。
+en: The figure goes ① → ② → ③ by itself. You can also press a number to switch.
+eo: La figuro mem iras ① → ② → ③. Vi povas ankaŭ premi numeron por ŝanĝi.
+
+ja: aria-label="3 を積んだ塔の下に波かっこをつけ、かっこの下の数がその塔の 3 の個数を表す図"
+en: aria-label="Figure of a tower of 3s with a brace under it, where the number under the brace is how many 3s the tower has"
+eo: aria-label="Figuro de turo el 3-oj kun krampo sub ĝi, kie la nombro sub la krampo diras, kiom da 3-oj la turo havas"
+
+ja: Claude くんのバリア
+en: The barrier of Claude-kun
+eo: La ŝildo de Claude-kun
+
+ja: グラハム数：矢印の本数が、ひとつ前の数になる
+en: Graham's number: the number of arrows is the previous number
+eo: La nombro de Graham: la kvanto de sagoj estas la antaŭa nombro
+
+ja: 矢印 4 本
+en: 4 arrows
+eo: 4 sagoj
+
+ja: 矢印 g<sub>1</sub> 本
+en: g<sub>1</sub> arrows
+eo: g<sub>1</sub> sagoj
+
+ja: 矢印 g<sub>2</sub> 本
+en: g<sub>2</sub> arrows
+eo: g<sub>2</sub> sagoj
+
+ja: 矢印 g<sub>63</sub> 本 ＝ グラハム数
+en: g<sub>63</sub> arrows = Graham's number
+eo: g<sub>63</sub> sagoj = la nombro de Graham
+
+ja: g<sub>1</sub> だけで <span class="m">3↑↑↑3</span> よりはるかに大きい。それでも末尾の 10 桁なら計算できて、<span class="m y">…2464195387</span>。
+en: g<sub>1</sub> alone is far larger than <span class="m">3↑↑↑3</span>. Even so, the last 10 digits can be computed: <span class="m y">…2464195387</span>.
+eo: Jam g<sub>1</sub> estas multe pli granda ol <span class="m">3↑↑↑3</span>. Tamen oni povas kalkuli la lastajn 10 ciferojn: <span class="m y">…2464195387</span>.
+
+ja: aria-label="64 枚の層が下から積み上がる図"></div><div class="sl"><span>g<sub>1</sub>（下）</span><span>64 層</span><span>g<sub>64</sub>（上）</span>
+en: aria-label="Figure of 64 layers stacked from the bottom"></div><div class="sl"><span>g<sub>1</sub> (bottom)</span><span>64 layers</span><span>g<sub>64</sub> (top)</span>
+eo: aria-label="Figuro de 64 tavoloj stakigitaj de malsupre"></div><div class="sl"><span>g<sub>1</sub> (malsupre)</span><span>64 tavoloj</span><span>g<sub>64</sub> (supre)</span>
+
+ja: 関数の強さのものさし
+en: A ruler for the strength of functions
+eo: Mezurilo por la forto de funkcioj
+
+ja: 急増加関数：くり返しで関数を強くする
+en: Fast-growing hierarchy: repetition makes functions stronger
+eo: Rapide kreskanta hierarkio: ripeto fortigas funkciojn
+
+ja: f<sub>0</sub>(n) = n + 1 から始めて、次の段は「前の段を n 回くり返す」。1 段上がるごとに演算の階段も 1 段上がる。
+en: Start from f<sub>0</sub>(n) = n + 1. The next level repeats the previous one n times. Each level up is also one step up the staircase of operations.
+eo: Komencu de f<sub>0</sub>(n) = n + 1. La sekva nivelo ripetas la antaŭan n fojojn. Ĉiu nivelo supren estas ankaŭ unu ŝtupo supren en la ŝtuparo de operacioj.
+
+ja: <span>足し算</span>
+en: <span>Addition</span>
+eo: <span>Adicio</span>
+
+ja: <em>前の段を n 回 → 2n</em><span>かけ算</span>
+en: <em>previous, n times → 2n</em><span>Multiplication</span>
+eo: <em>la antaŭa, n fojojn → 2n</em><span>Multipliko</span>
+
+ja: <em>前の段を n 回 → n·2<sup>n</sup></em><span>累乗</span>
+en: <em>previous, n times → n·2<sup>n</sup></em><span>Powers</span>
+eo: <em>la antaŭa, n fojojn → n·2<sup>n</sup></em><span>Potencigo</span>
+
+ja: <em>前の段を n 回</em><span>テトレーション級</span>
+en: <em>previous, n times</em><span>Tetration level</span>
+eo: <em>la antaŭa, n fojojn</em><span>Nivelo de tetracio</span>
+
+ja: <em>n 段目の f<sub>n</sub>(n) を使う</em><span>矢印 n 本級</span>
+en: <em>use f<sub>n</sub>(n), level n</em><span>n-arrow level</span>
+eo: <em>uzu f<sub>n</sub>(n), la nivelon n</em><span>Nivelo de n sagoj</span>
+
+ja: <em>f<sub>ω</sub> を 64 回くり返す</em><span>グラハム数くらい</span>
+en: <em>repeat f<sub>ω</sub> 64 times</em><span>About Graham's number</span>
+eo: <em>ripetu f<sub>ω</sub> 64 fojojn</em><span>Ĉirkaŭ la nombro de Graham</span>
+
+ja: <em>ω のずっと先の段</em><span>あとで出てくるフィッシュ数 5 の強さ</span>
+en: <em>a level far beyond ω</em><span>The strength of Fish number 5, which comes later</span>
+eo: <em>nivelo multe trans ω</em><span>La forto de la nombro 5 de Fish, kiu venos poste</span>
+
+ja: aria-label="ω、ω·2、ω² を、だんだん短くなる棒の並びで表した図"
+en: aria-label="Figure of ω, ω·2 and ω² as rows of sticks that get shorter and shorter"
+eo: aria-label="Figuro de ω, ω·2 kaj ω² kiel vicoj de bastonoj, kiuj iĝas pli kaj pli mallongaj"
+
+ja: ω は「すべての自然数の次」の順番。その先にも ω+1、ω·2、ω<sup>2</sup>、ω<sup>ω</sup>、ε<sub>0</sub>…と、段はどこまでも続く。
+en: ω is the position “after all natural numbers”. Beyond it, the levels go on forever: ω+1, ω·2, ω<sup>2</sup>, ω<sup>ω</sup>, ε<sub>0</sub>…
+eo: ω estas la pozicio “post ĉiuj naturaj nombroj”. Trans ĝi la niveloj daŭras senfine: ω+1, ω·2, ω<sup>2</sup>, ω<sup>ω</sup>, ε<sub>0</sub>…
+
+ja: フィッシュ数 1 のしくみ
+en: How Fish number 1 works
+eo: Kiel funkcias la nombro 1 de Fish
+
+ja: 数・関数・変換を、まとめて強くする
+en: Strengthen the number, the function and the map together
+eo: Fortigi la nombron, la funkcion kaj la transformon kune
+
+ja: <b>S 変換</b>：関数 f を土台にしてアッカーマン関数 g を作り、数 m を g(m) にする。関数の強さが ω 段ぶん上がる
+en: <b>S map</b>: builds an Ackermann function g on top of the function f, and turns the number m into g(m). The function gets stronger by ω levels
+eo: <b>Transformo S</b>: konstruas funkcion de Ackermann g sur la funkcio f, kaj ŝanĝas la nombron m al g(m). La funkcio fortiĝas je ω niveloj
+
+ja: <b>SS 変換</b>：S を f(m) 回くり返し、その「くり返した S」を新しい S にする。変換そのものが強くなる
+en: <b>SS map</b>: repeats S f(m) times, and makes that “repeated S” the new S. The map itself gets stronger
+eo: <b>Transformo SS</b>: ripetas S f(m) fojojn, kaj faras tiun “ripetitan S” la nova S. La transformo mem fortiĝas
+
+ja: [m, f, S] = [3, x+1, S] から SS を <b>63 回</b>。最後に残った m がフィッシュ数 1
+en: Start from [m, f, S] = [3, x+1, S] and apply SS <b>63 times</b>. The m left at the end is Fish number 1
+eo: Komencu de [m, f, S] = [3, x+1, S] kaj apliku SS <b>63 fojojn</b>. La fine restanta m estas la nombro 1 de Fish
+
+ja: aria-label="数 m、関数 f、変換 S の 3 つが、S 変換と SS 変換で強くなっていくアニメーション"
+en: aria-label="Animation of the number m, the function f and the map S getting stronger through the S and SS maps"
+eo: aria-label="Animacio de la nombro m, la funkcio f kaj la transformo S, kiuj fortiĝas per la transformoj S kaj SS"
+
+ja: SS <b id="fmk">0</b> / 63 回目
+en: SS <b id="fmk">0</b> / 63
+eo: SS <b id="fmk">0</b> / 63
+
+ja: <small>数 m</small>
+en: <small>Number m</small>
+eo: <small>Nombro m</small>
+
+ja: <small>関数 f</small><b id="fmf">x + 1</b><i id="fma">f₀ 級
+en: <small>Function f</small><b id="fmf">x + 1</b><i id="fma">f₀ level
+eo: <small>Funkcio f</small><b id="fmf">x + 1</b><i id="fma">nivelo f₀
+
+ja: <small>変換 S</small><b id="fmx">S</b><i id="fmy">1 回で +ω
+en: <small>Map S</small><b id="fmx">S</b><i id="fmy">+ω each time
+eo: <small>Transformo S</small><b id="fmx">S</b><i id="fmy">ĉiufoje +ω
+
+ja: スタート：[m, f, S] = [3, x+1, S]</p>
+en: Start: [m, f, S] = [3, x+1, S]</p>
+eo: Komenco: [m, f, S] = [3, x+1, S]</p>
+
+ja: 日本生まれの巨大数
+en: Large numbers born in Japan
+eo: Grandegaj nombroj naskitaj en Japanio
+
+ja: フィッシュ数：巨大数スレッド生まれの魚たち
+en: Fish numbers: fish born in a thread about large numbers
+eo: Nombroj de Fish: fiŝoj naskitaj en fadeno pri grandegaj nombroj
+
+ja: 2002 年にネットの巨大数スレッドで、ふぃっしゅ氏が考えた数。関数を作り変える「<ruby>写像<rt>しゃぞう</rt></ruby>」をくり返して、グラハム数を軽々と超える。全部で 7 つあり、計算できない F<sub>4</sub> と F<sub>7</sub> は、あとのビジービーバーとラヨ数のページで登場する。
+en: Numbers devised by a person called Fish in an online thread about large numbers in 2002. By repeating a “map” that transforms functions, they easily pass Graham's number. There are 7 of them. F<sub>4</sub> and F<sub>7</sub> are uncomputable, and appear later on the pages about Busy Beaver and Rayo's number.
+eo: Nombroj elpensitaj de persono nomata Fish en reta fadeno pri grandegaj nombroj en 2002. Ripetante “transformon”, kiu ŝanĝas funkciojn, ili facile superas la nombron de Graham. Estas 7 el ili. F<sub>4</sub> kaj F<sub>7</sub> estas nekalkuleblaj, kaj aperos poste sur la paĝoj pri Busy Beaver kaj la nombro de Rayo.
+
+ja: (63) くらい</span>
+en: (63), roughly</span>
+eo: (63), proksimume</span>
+
+ja: f<sub>α</sub> は急増加関数で、グラハム数は f<sub>ω+1</sub>(64) くらい。F<sub>1</sub> の時点で、もうはるかに上。ω や ε<sub>0</sub> は「無限の先の順番」で、大きいほど強い。
+en: f<sub>α</sub> is the fast-growing hierarchy, where Graham's number is roughly f<sub>ω+1</sub>(64). Even F<sub>1</sub> is far above that. ω and ε<sub>0</sub> are “positions beyond infinity”, and the larger, the stronger.
+eo: f<sub>α</sub> estas la rapide kreskanta hierarkio, en kiu la nombro de Graham estas proksimume f<sub>ω+1</sub>(64). Jam F<sub>1</sub> estas multe super tio. ω kaj ε<sub>0</sub> estas “pozicioj trans la senfino”, kaj ju pli grandaj, des pli fortaj.
+
+ja: aria-label="大きさのちがう 5 匹の魚が泳いでいる"
+en: aria-label="Five fish of different sizes swimming"
+eo: aria-label="Kvin fiŝoj de diversaj grandoj naĝas"
+
+ja: 計算できない F<sub>4</sub> と F<sub>7</sub> は、この池にはいない（あとで登場）
+en: The uncomputable F<sub>4</sub> and F<sub>7</sub> are not in this pond (they appear later)
+eo: La nekalkuleblaj F<sub>4</sub> kaj F<sub>7</sub> ne estas en ĉi tiu lageto (ili aperos poste)
+
+ja: じゃあ<b>TREE(3) ビーム！</b>
+en: Then <b>TREE(3) beam!</b>
+eo: Do <b>radio de TREE(3)!</b>
+
+ja: ……それはグラハム数よりはるかに大きいです
+en: … That is far larger than Graham's number
+eo: … Tio estas multe pli granda ol la nombro de Graham
+
+ja: 逆転！ TREE 数列は 3 項目でいきなり爆発する
+en: Turnaround! The TREE sequence suddenly explodes at its third term
+eo: Renverso! La vico TREE subite eksplodas ĉe sia tria termo
+
+ja: <span>グラハム数がかすむ</span>
+en: <span>dwarfs Graham's number</span>
+eo: <span>superbrilas tiun de Graham</span>
+
+ja: <li>色つきの点でできた「木」を、1 本ずつ並べていく</li><li>i 本目の木の点は i 個まで</li><li>前に出た木を「含む」木を出したら終わり</li>
+en: <li>Lay out “trees” made of colored dots, one by one</li><li>Tree number i has at most i dots</li><li>It ends when a tree “contains” an earlier one</li>
+eo: <li>Metu “arbojn” el koloraj punktoj unu post la alia</li><li>La arbo numero i havas maksimume i punktojn</li><li>Finiĝas, kiam arbo “enhavas” pli fruan</li>
+
+ja: 「含む」は、枝をたどった先の色とつながり方が同じ形で入っていること。必ずどこかで終わること（クラスカルの木定理）は分かっていて、最長で並べられる本数が TREE(色の数)。
+en: “Contains” means that the same colors, connected the same way along the branches, are found inside. It is known that the game always ends somewhere (Kruskal's tree theorem), and the longest possible number of trees is TREE(number of colors).
+eo: “Enhavas” signifas, ke la samaj koloroj, same ligitaj laŭ la branĉoj, troviĝas interne. Oni scias, ke la ludo ĉiam iam finiĝas (la arba teoremo de Kruskal), kaj la plej granda ebla kvanto de arboj estas TREE(nombro de koloroj).
+
+ja: aria-label="木を並べるゲームを、2 色と 3 色で実演するアニメーション"><p id="tgc">2 色（赤・青）でやってみよう。
+en: aria-label="Animation playing the tree game with 2 and 3 colors"><p id="tgc">Let's try with 2 colors (red and blue).
+eo: aria-label="Animacio, kiu ludas la arban ludon kun 2 kaj 3 koloroj"><p id="tgc">Ni provu kun 2 koloroj (ruĝa kaj blua).
+
+ja: </i>赤</span>
+en: </i>red</span>
+eo: </i>ruĝa</span>
+
+ja: </i>青</span>
+en: </i>blue</span>
+eo: </i>blua</span>
+
+ja: </i>黄</span>
+en: </i>yellow</span>
+eo: </i>flava</span>
+
+ja: じゃあ<b>プログラムで勝負！</b>
+en: Then <b>let's fight with programs!</b>
+eo: Do <b>ni batalu per programoj!</b>
+
+ja: 計算できる数の中では最大級
+en: Among the largest computable numbers
+eo: Inter la plej grandaj kalkuleblaj nombroj
+
+ja: ローダー数：512 文字のプログラムが出す数
+en: Loader's number: the output of a 512-character program
+eo: La nombro de Loader: la rezulto de programo kun 512 signoj
+
+ja: 2001〜2002 年のコンテスト「Bignum Bakeoff」は、C 言語 512 文字以内のプログラムで、いちばん大きな数を出した人が勝ち。1 位になったラルフ・ローダーのプログラムが出す数が、ローダー数 D<sup>5</sup>(99)。
+en: In the contest “Bignum Bakeoff” of 2001–2002, the winner was whoever produced the largest number with a C program of at most 512 characters. The number output by the winning program, by Ralph Loader, is Loader's number D<sup>5</sup>(99).
+eo: En la konkurso “Bignum Bakeoff” de 2001–2002 venkis tiu, kiu produktis la plej grandan nombron per C-programo de maksimume 512 signoj. La nombro, kiun donas la venkinta programo de Ralph Loader, estas la nombro de Loader D<sup>5</sup>(99).
+
+ja: <b>しくみ</b><span>「型」を使って証明を書く論理（<strong>構成の計算</strong>）で、書ける証明を片っぱしから集めて数を作る関数 D。これを 99 に <strong>5 回</strong>かける。
+en: <b>Method</b><span>In a logic that writes proofs with “types” (the <strong>calculus of constructions</strong>), the function D collects every proof that can be written and makes a number. It is applied to 99 <strong>5 times</strong>.
+eo: <b>Metodo</b><span>En logiko, kiu skribas pruvojn per “tipoj” (la <strong>kalkulo de konstruoj</strong>), la funkcio D kolektas ĉiujn skribeblajn pruvojn kaj faras nombron. Oni aplikas ĝin al 99 <strong>5 fojojn</strong>.
+
+ja: <b>強さ</b><span>D(99) だけで 2↑↑30,419 より大きいとされる。D<sup>5</sup>(99) は <strong>TREE(3) よりはるかに大きい</strong>と考えられている（きちんとした証明はまだない）。
+en: <b>Strength</b><span>D(99) alone is said to be larger than 2↑↑30,419. D<sup>5</sup>(99) is believed to be <strong>far larger than TREE(3)</strong> (there is no rigorous proof yet).
+eo: <b>Forto</b><span>Oni diras, ke jam D(99) estas pli granda ol 2↑↑30,419. Oni kredas, ke D<sup>5</sup>(99) estas <strong>multe pli granda ol TREE(3)</strong> (ankoraŭ mankas rigora pruvo).
+
+ja: <b>限界</b><span>手順どおりに必ず終わる「計算できる数」。だから次のビジービーバーには、状態 1015 個でもう追い抜かれることが示されている。
+en: <b>Limit</b><span>It is a “computable number”, whose steps always finish. So it has been shown that the next one, Busy Beaver, overtakes it with just 1015 states.
+eo: <b>Limo</b><span>Ĝi estas “kalkulebla nombro”, kies paŝoj ĉiam finiĝas. Tial oni montris, ke la sekva, Busy Beaver, superas ĝin jam kun 1015 statoj.
+
+ja: 定義がはっきりした「計算できる数」の中では、最大級として知られている。
+en: It is known as one of the largest among clearly defined computable numbers.
+eo: Ĝi estas konata kiel unu el la plej grandaj inter klare difinitaj kalkuleblaj nombroj.
+
+ja: aria-label="プログラムの D が内側から 1 つずつ光り、証明を集める関数 D を 99 に 5 回かけていくアニメーション"
+en: aria-label="Animation where the Ds of the program light up one by one from the inside, applying D, which collects proofs, to 99 five times"
+eo: aria-label="Animacio, en kiu la D-oj de la programo eklumas unu post la alia de interne, aplikante D, kiu kolektas pruvojn, al 99 kvin fojojn"
+
+ja: <span>512 文字以内</span>
+en: <span>up to 512 characters</span>
+eo: <span>ĝis 512 signoj</span>
+
+ja: 集めた証明 <b id="ldp">0</b> 個</span><span>いまの数 <b
+en: Proofs collected: <b id="ldp">0</b></span><span>Number now: <b
+eo: Kolektitaj pruvoj: <b id="ldp">0</b></span><span>Nuna nombro: <b
+
+ja: いちばん働き者のビーバーを探すゲーム
+en: The game of finding the busiest beaver
+eo: La ludo serĉi la plej diligentan kastoron
+
+ja: ビジービーバー BB(n)
+en: Busy Beaver BB(n)
+eo: Busy Beaver BB(n)
+
+ja: <b>機械</b><span>マス目のテープの上を、ヘッドが<strong>ルール表</strong>どおりに 1 マスずつ動く（チューリングマシン）。
+en: <b>Machine</b><span>A head moves one cell at a time along a tape, following a <strong>table of rules</strong> (a Turing machine).
+eo: <b>Maŝino</b><span>Kapo moviĝas po unu ĉelo laŭ bendo, sekvante <strong>tabelon de reguloj</strong> (maŝino de Turing).
+
+ja: <b>ルール</b><span>今の<strong>状態</strong>（A や B）と読んだ数字（0 か 1）で、書く数字・動く向き・次の状態が決まる。状態が n 個なら、ルールは 2n 行。
+en: <b>Rules</b><span>The current <strong>state</strong> (such as A or B) and the digit read (0 or 1) decide what to write, which way to move and the next state. With n states, there are 2n rules.
+eo: <b>Reguloj</b><span>La nuna <strong>stato</strong> (ekzemple A aŭ B) kaj la legita cifero (0 aŭ 1) decidas, kion skribi, kien moviĝi kaj la sekvan staton. Kun n statoj estas 2n reguloj.
+
+ja: <b>競争</b><span>状態 n 個のルール表を全部試し、<strong>最後に止まる</strong>機械の中で、いちばん長く動いた歩数が BB(n)。止まらない機械は失格。
+en: <b>Contest</b><span>Try every table with n states. Among the machines that <strong>finally halt</strong>, the most steps taken is BB(n). Machines that never halt are out.
+eo: <b>Konkurso</b><span>Provu ĉiujn tabelojn kun n statoj. Inter la maŝinoj, kiuj <strong>fine haltas</strong>, la plej granda nombro da paŝoj estas BB(n). Neniam haltantaj maŝinoj estas eksigitaj.
+
+ja: <small>2024 年に確定</small>
+en: <small>settled in 2024</small>
+eo: <small>konfirmita en 2024</small>
+
+ja: <small>2025 年に分かった下限</small>
+en: <small>lower bound found in 2025</small>
+eo: <small>suba limo trovita en 2025</small>
+
+ja: aria-label="状態 2 個のチューリングマシンが、ルール表どおりに 6 歩動いて止まるアニメーション"
+en: aria-label="Animation of a Turing machine with 2 states that follows its rules for 6 steps and halts"
+eo: aria-label="Animacio de maŝino de Turing kun 2 statoj, kiu sekvas siajn regulojn dum 6 paŝoj kaj haltas"
+
+ja: <span>状態 <b id="tq">A</b></span><span>歩数 <b id="tn">
+en: <span>State <b id="tq">A</b></span><span>Steps <b id="tn">
+eo: <span>Stato <b id="tq">A</b></span><span>Paŝoj <b id="tn">
+
+ja: <th>今の状態</th><th>読んだ数字</th><th>書く</th><th>動く</th><th>次の状態</th>
+en: <th>State</th><th>Read</th><th>Write</th><th>Move</th><th>Next</th>
+eo: <th>Stato</th><th>Legi</th><th>Skribi</th><th>Movo</th><th>Sekva</th>
+
+ja: <td class="h">停止</td>
+en: <td class="h">Halt</td>
+eo: <td class="h">Halto</td>
+
+ja: 状態 2 個でいちばん長く動いて止まる機械。▲ のマスを読み、光っている行のルールで 1 歩進む。
+en: The machine with 2 states that runs longest and halts. It reads the cell at ▲ and takes one step by the highlighted rule.
+eo: La maŝino kun 2 statoj, kiu plej longe funkcias kaj haltas. Ĝi legas la ĉelon ĉe ▲ kaj faras unu paŝon laŭ la lumanta regulo.
+
+ja: 「計算できない」ってどういうこと？
+en: What does “uncomputable” mean?
+eo: Kion signifas “nekalkulebla”?
+
+ja: 止まるかは、待っても分からない
+en: Waiting never tells you whether it halts
+eo: Atendado neniam diras, ĉu ĝi haltos
+
+ja: <strong>計算できる</strong> ＝ 答えを出す手順（プログラム）があること。グラハム数も TREE(3) もローダー数も、時間さえあれば手順どおりに求まる。
+en: <strong>Computable</strong> = there is a procedure (a program) that gives the answer. With enough time, Graham's number, TREE(3) and Loader's number can all be found by following steps.
+eo: <strong>Kalkulebla</strong> = ekzistas procedo (programo), kiu donas la respondon. Kun sufiĉa tempo oni povas trovi la nombron de Graham, TREE(3) kaj la nombron de Loader sekvante paŝojn.
+
+ja: BB(n) を出すには、止まる機械を全部見分ける必要がある。でも動き続ける機械が「いつか止まる」のか「永遠に止まらない」のかは、待っても分からない。
+en: To find BB(n), you must tell apart all the machines that halt. But by waiting, you cannot know whether a machine still running will “halt someday” or “never halt”.
+eo: Por trovi BB(n), oni devas distingi ĉiujn haltantajn maŝinojn. Sed per atendado oni ne povas scii, ĉu ankoraŭ funkcianta maŝino “iam haltos” aŭ “neniam haltos”.
+
+ja: もし BB(n) を出すプログラムがあれば、「BB(n) 歩を過ぎても動いている機械は、もう止まらない」と判定できてしまう。でも、どんな機械でも止まるかを見分ける手順は作れないと、<strong>1936 年にチューリングが証明</strong>している。だから BB(n) を出すプログラムもない。
+en: If a program could output BB(n), you could judge that “a machine still running after BB(n) steps will never halt”. But <strong>Turing proved in 1936</strong> that no procedure can tell for every machine whether it halts. So there is no program that outputs BB(n) either.
+eo: Se programo povus doni BB(n), oni povus juĝi, ke “maŝino ankoraŭ funkcianta post BB(n) paŝoj neniam haltos”. Sed <strong>Turing pruvis en 1936</strong>, ke neniu procedo povas diri pri ĉiu maŝino, ĉu ĝi haltas. Do ankaŭ ne ekzistas programo, kiu donas BB(n).
+
+ja: 値そのものは 1 つに決まっている。出す手順がないだけ。BB(5) も 1 億 8 千万台あまりの機械を 1 台ずつ判定して、2024 年にやっと確定した。フィッシュ数 4（2002 年）も、この「止まるか分かる」機械（オラクル）を使って作った、計算できない数。
+en: The value itself is one definite number. There is just no procedure to find it. BB(5) was finally settled in 2024 by judging over 180 million machines one by one. Fish number 4 (2002) is also uncomputable: it was made using such a machine that “knows whether others halt” (an oracle).
+eo: La valoro mem estas unu difinita nombro. Nur mankas procedo por trovi ĝin. BB(5) estis fine konfirmita en 2024 per juĝado de pli ol 180 milionoj da maŝinoj unu post la alia. Ankaŭ la nombro 4 de Fish (2002) estas nekalkulebla: ĝi estis farita per tia maŝino, kiu “scias, ĉu aliaj haltas” (orakolo).
+
+ja: aria-label="6 台の機械が同時に動き、止まるもの、くり返して止まらないもの、いつまでも分からないものに分かれるアニメーション"
+en: aria-label="Animation of 6 machines running at once: some halt, one repeats forever, and one never lets you know"
+eo: aria-label="Animacio de 6 samtempe funkciantaj maŝinoj: kelkaj haltas, unu ripetiĝas senfine, kaj pri unu oni neniam ekscias"
+
+ja: BB(n) が<br>分かる</div><div class="la"><span>BB(n) 歩だけ待てばいい</span><b>⇄</b><span>全部見分ければ最長が分かる</span></div><div class="lb">止まるかどうか<br>見分けられる</div><p class="lx">✕ でも「止まるか見分ける手順」は存在しない（チューリング、1936）<br>→ だから BB(n) を出す手順もない
+en: You know<br>BB(n)</div><div class="la"><span>just wait BB(n) steps</span><b>⇄</b><span>tell all apart to find the longest</span></div><div class="lb">You can tell<br>if it halts</div><p class="lx">✕ But no procedure can tell whether machines halt (Turing, 1936)<br>→ So no procedure gives BB(n) either
+eo: Vi scias<br>BB(n)</div><div class="la"><span>atendu nur BB(n) paŝojn</span><b>⇄</b><span>distingu ĉiujn por trovi la plej longan</span></div><div class="lb">Vi povas diri,<br>ĉu ĝi haltas</div><p class="lx">✕ Sed neniu procedo povas diri, ĉu maŝinoj haltas (Turing, 1936)<br>→ Do ankaŭ neniu procedo donas BB(n)
+
+ja: 最後の一撃
+en: The final blow
+eo: La lasta bato
+
+ja: ラヨ数：言葉で書ける数の、さらに上
+en: Rayo's number: above every number words can write
+eo: La nombro de Rayo: super ĉiu nombro skribebla per vortoj
+
+ja: 2007 年、MIT で哲学者のラヨとエルガが、黒板に交互に大きな数を書き合う「巨大数決闘」を行った。まるで休み時間のバトル。最後にラヨが書いて勝ったのが、この数。
+en: At MIT in 2007, the philosophers Rayo and Elga held a “big number duel”, taking turns to write large numbers on a blackboard, just like the battle at break time. Rayo won with this number, written last.
+eo: Ĉe MIT en 2007 la filozofoj Rayo kaj Elga faris “duelon de grandegaj nombroj”, laŭvice skribante grandajn nombrojn sur nigra tabulo, ĝuste kiel la batalo dum la paŭzo. Rayo venkis per ĉi tiu nombro, skribita laste.
+
+ja: 集合論の式をグーゴル個以下の記号で書いて表せる、どんな数よりも大きい最小の数
+en: The smallest number larger than every number that can be described by a formula of set theory with at most a googol symbols
+eo: La plej malgranda nombro pli granda ol ĉiu nombro priskribebla per formulo de aroteorio kun maksimume guglo da signoj
+
+ja: ビジービーバーと同じく、どんなプログラムでも計算できない。フィッシュ数 7 は、このラヨ数の仕組みをさらに拡張した数。
+en: Like Busy Beaver, no program can compute it. Fish number 7 extends the idea of Rayo's number even further.
+eo: Kiel ĉe Busy Beaver, neniu programo povas kalkuli ĝin. La nombro 7 de Fish plue etendas la ideon de la nombro de Rayo.
+
+ja: aria-label="黒板に論理式の記号が書き足されていく。グーゴル個のうち、ほんのわずかしか使えていない"
+en: aria-label="Symbols of a logical formula are added to a blackboard, using only a tiny part of a googol"
+eo: aria-label="Signoj de logika formulo aldoniĝas sur nigra tabulo, uzante nur etegan parton de guglo"
+
+ja: 書いた記号 <b id="rbn">0</b> 個</span><span>グーゴル個のうち <b
+en: Symbols written: <b id="rbn">0</b></span><span>Part of a googol: <b
+eo: Skribitaj signoj: <b id="rbn">0</b></span><span>Parto de guglo: <b
+
+ja: いくら書き足しても、グーゴル個にはまったく届かない（イメージ）
+en: However much you add, it comes nowhere near a googol (illustration)
+eo: Kiom ajn oni aldonas, ĝi tute ne proksimiĝas al guglo (ilustraĵo)
+
+ja: ラヨ数<b>＋1！</b>
+en: Rayo's number <b>+1!</b>
+eo: La nombro de Rayo <b>+1!</b>
+
+ja: じゃあラヨ数<b>×2！</b>
+en: Then Rayo's number <b>×2!</b>
+eo: Do la nombro de Rayo <b>×2!</b>
+
+ja: 巨大数決闘では、それは反則です。それに、まだ有限です
+en: In a big number duel, that is against the rules. And it is still finite
+eo: En duelo de grandegaj nombroj tio estas malpermesita. Kaj ĝi ankoraŭ estas finia
+
+ja: それでも、ぜんぶ有限。
+en: And yet, all of them are finite.
+eo: Kaj tamen ĉiuj estas finiaj.
+
+ja: ほとんどすべての自然数は、ここに出てきたどの数よりも大きい。
+en: Almost all natural numbers are larger than any number that appeared here.
+eo: Preskaŭ ĉiuj naturaj nombroj estas pli grandaj ol iu ajn nombro, kiu aperis ĉi tie.
+
+ja: もう一度、1 から
+en: Again, from 1
+eo: Denove, de 1
+
+ja: aria-label="ページ送り"
+en: aria-label="Page navigation"
+eo: aria-label="Foliumado"
+
+ja: aria-label="前のページ"
+en: aria-label="Previous page"
+eo: aria-label="Antaŭa paĝo"
+
+ja: aria-label="ページ一覧（押すとそのページへ）"
+en: aria-label="List of pages (press to jump)"
+eo: aria-label="Listo de paĝoj (premu por salti)"
+
+ja: <span id="pl">10分の目安</span>
+en: <span id="pl">10-minute pace</span>
+eo: <span id="pl">Ritmo por 10 minutoj</span>
+
+ja: aria-label="次のページ"
+en: aria-label="Next page"
+eo: aria-label="Sekva paĝo"
+
+ja: U=['','万','億','兆','京','垓','𥝱','穣','溝','澗','正','載','極','恒河沙','阿僧祇','那由他','不可思議','無量大数']
+both: U=['',' man',' oku',' chō',' kei',' gai',' jo',' jō',' kō',' kan',' sei',' sai',' goku',' gōgasha',' asōgi',' nayuta',' fukashigi',' muryōtaisū']
+
+ja: '日本の数の単位'
+en: 'Japanese number units'
+eo: 'Japanaj nombrounuoj'
+
+ja: '指数表記'
+en: 'Exponential notation'
+eo: 'Eksponenta notacio'
+
+ja: '64bit 浮動小数点数の限界'
+en: 'Limit of 64-bit floating point'
+eo: 'Limo de 64-bitaj glitkomaj nombroj'
+
+ja: '指数で覚えて Infinity の先へ'
+en: 'Beyond Infinity by storing the exponent'
+eo: 'Trans Infinity per konservado de la eksponento'
+
+ja: '指数の指数'
+en: 'Exponent of the exponent'
+eo: 'Eksponento de la eksponento'
+
+ja: '指数の塔（テトレーション）'
+en: 'Power tower (tetration)'
+eo: 'Potencoturo (tetracio)'
+
+ja: 'クヌースの矢印表記'
+en: 'Knuth\'s up-arrow notation'
+eo: 'Sagonotacio de Knuth'
+
+ja: 'グラハム数への道'
+en: 'On the way to Graham\'s number'
+eo: 'Survoje al la nombro de Graham'
+
+ja: 'グラハム数！'
+en: 'Graham\'s number!'
+eo: 'La nombro de Graham!'
+
+ja: 'グラハム数のその先'
+en: 'Beyond Graham\'s number'
+eo: 'Trans la nombro de Graham'
+
+ja: 'グラハム数番目の g'
+en: 'The g with Graham\'s number as its index'
+eo: 'La g, kies indico estas la nombro de Graham'
+
+ja: '計算できません','？？？'
+en: 'Uncomputable','???'
+eo: 'Nekalkulebla','???'
+
+ja: k='計算不能'
+en: k='Uncomputable'
+eo: k='Nekalkulebla'
+
+ja: '＋1 しても有限'
+en: 'Still finite, even with +1'
+eo: 'Ankoraŭ finia, eĉ kun +1'
+
+ja: 'ラヨ数（計算できない）'
+en: 'Rayo\'s number (uncomputable)'
+eo: 'La nombro de Rayo (nekalkulebla)'
+
+ja: k='急増加関数'
+en: k='Fast-growing hierarchy'
+eo: k='Rapide kreskanta hierarkio'
+
+ja: 'TREE 数列'
+en: 'TREE sequence'
+eo: 'Vico TREE'
+
+ja: 'ローダー数（計算できる）':'ローダー数への道'
+en: 'Loader\'s number (computable)':'On the way to Loader\'s number'
+eo: 'La nombro de Loader (kalkulebla)':'Survoje al la nombro de Loader'
+
+ja: 'フィッシュ数 1'
+en: 'Fish number 1'
+eo: 'Nombro 1 de Fish'
+
+ja: 'フィッシュ数 '+f
+en: 'Fish number '+f
+eo: 'Nombro '+f+' de Fish'
+
+ja: aria-label="Claude くん。大きなバリアのドームを張っている"
+en: aria-label="Claude-kun, holding up a large dome-shaped barrier"
+eo: aria-label="Claude-kun, kiu levas grandan kupolforman ŝildon"
+
+ja: aria-label="チョークで描いた子ども"
+en: aria-label="A child drawn in chalk"
+eo: aria-label="Infano desegnita per kreto"
+
+ja: '停止'
+en: 'Halt'
+eo: 'Halto'
+
+ja: '<b>停止！ 6 歩 ＝ BB(2)</b>　1 が 4 個残った':'状態 '+Q+' で '+(T[P]||0)+' を読んだ → 光っている行を使う'
+en: '<b>Halt! 6 steps = BB(2)</b> Four 1s are left':'Read '+(T[P]||0)+' in state '+Q+' → use the highlighted rule'
+eo: '<b>Halto! 6 paŝoj = BB(2)</b> Restas kvar 1-oj':'Legis '+(T[P]||0)+' en la stato '+Q+' → uzu la lumantan regulon'
+
+ja: '観測できる宇宙'
+en: 'Observable universe'
+eo: 'Observebla universo'
+
+ja: '本当のサイコロは、この 1 マスの約 1/10⁶⁰'
+en: 'A real die is about 1/10⁶⁰ of one cell here'
+eo: 'Vera kubo estas ĉirkaŭ 1/10⁶⁰ de unu ĉelo ĉi tie'
+
+ja: '天の川銀河'
+en: 'Milky Way'
+eo: 'Lakta Vojo'
+
+ja: 'ここ'
+en: 'Here'
+eo: 'Ĉi tie'
+
+ja: '太陽系'
+en: 'Solar system'
+eo: 'Sunsistemo'
+
+ja: '月'
+en: 'Moon'
+eo: 'Luno'
+
+ja: '地球'
+en: 'Earth'
+eo: 'Tero'
+
+ja: 'あなた'
+en: 'You'
+eo: 'Vi'
+
+ja: >← 上の塔の 3 の個数</text>
+en: >← 3s in the tower above</text>
+eo: >← 3-oj en la supra turo</text>
+
+ja: （指数の塔は上から計算する）
+en: (power towers are computed from the top)
+eo: (potencoturoj estas kalkulataj de supre)
+
+ja: >＝ 7,625,597,484,987</text>
+both: >= 7,625,597,484,987</text>
+
+ja: >→ 上の塔の 3 の個数</text>
+en: >→ 3s in the tower above</text>
+eo: >→ 3-oj en la supra turo</text>
+
+ja: >＝ 3↑↑↑3</text>
+both: >= 3↑↑↑3</text>
+
+ja: 3 が 7.6 兆個の塔
+en: tower of 7.6 trillion 3s
+eo: turo el 7.6 duilionoj da 3-oj
+
+ja: 下から計算
+en: compute from the bottom
+eo: kalkulu de malsupre
+
+ja: >この段数が</text>
+en: >number of layers</text>
+eo: >nombro da tavoloj</text>
+
+ja: >＝ 3↑↑↑3 段</text>
+both: >= 3↑↑↑3</text>
+
+ja: 全部で 3↑↑↑↑3 ＝ g₁
+en: In total 3↑↑↑↑3 = g₁
+eo: Entute 3↑↑↑↑3 = g₁
+
+# 幅が狭いので、名前だけにする
+ja: n:'機械 A'
+both: n:'A'
+
+ja: n:'機械 B'
+both: n:'B'
+
+ja: n:'機械 C'
+both: n:'C'
+
+ja: n:'機械 D'
+both: n:'D'
+
+ja: n:'機械 E'
+both: n:'E'
+
+ja: n:'機械 F'
+both: n:'F'
+
+ja: <span>0 歩</span><em>動いている…</em>
+en: <span>0 steps</span><em>Running…</em>
+eo: <span>0 paŝoj</span><em>Funkcias…</em>
+
+ja: r:'動いている…',h:'止まった ✓',l:'止まらない ∞（同じ動きをくり返している）',q:'止まる？ 止まらない？ いくら待っても分からない'
+en: r:'Running…',h:'Halted ✓',l:'Never halts ∞ (repeating the same moves)',q:'Will it halt or not? No amount of waiting tells you'
+eo: r:'Funkcias…',h:'Haltis ✓',l:'Neniam haltas ∞ (ripetas la samajn movojn)',q:'Ĉu ĝi haltos aŭ ne? Neniu atendado diros tion'
+
+ja: +' 歩';
+en: +' steps';
+eo: +' paŝoj';
+
+ja: ' 遅れ</b>（10分を過ぎた）'
+en: ' behind</b> (over 10 minutes)'
+eo: ' malfrue</b> (pli ol 10 minutoj)'
+
+ja: ' 遅れ</b>'
+en: ' behind</b>'
+eo: ' malfrue</b>'
+
+ja: ' 早い</b>'
+en: ' ahead</b>'
+eo: ' tro frue</b>'
+
+ja: '<b>予定どおり</b>'
+en: '<b>on time</b>'
+eo: '<b>ĝustatempe</b>'
+
+ja: '10分の目安 '
+en: '10-minute pace: '
+eo: 'Ritmo por 10 minutoj: '
+
+ja: 倶胝|くてい 阿庾多|あゆた 那由他|なゆた 頻波羅|びんばら 矜羯羅|こんがら 阿伽羅|あから 最勝|さいしょう 摩婆羅|まばら 阿婆羅|あばら 多婆羅|たばら 界分|かいぶん 普摩|ふま 禰摩|ねま 阿婆鈐|あばけん 弥伽婆|みかば 毘攞伽|びらか 毘伽婆|びかば 僧羯邏摩|そうがらま 毘薩羅|びさら 毘贍婆|びせんば 毘盛伽|びじょうが 毘素陀|びすだ 毘婆訶|びばか 毘薄底|びばてい 毘佉擔|びきゃたん 称量|しょうりょう 一持|いちじ 異路|いろ 顛倒|てんどう 三末耶|さんまや 毘睹羅|びとら 奚婆羅|けいばら 伺察|しさつ 周広|しゅうこう 高出|こうしゅつ 最妙|さいみょう 泥羅婆|ないらば 訶理婆|かりば 一動|いちどう 訶理蒲|かりぼ 訶理三|かりさん 奚魯伽|けいろか 達攞歩陀|たつらほだ 訶魯那|かろな 摩魯陀|まろだ 懺慕陀|ざんぼだ 瑿攞陀|えいらだ 摩魯摩|まろま 調伏|ちょうぶく 離憍慢|りきょうまん 不動|ふどう 極量|ごくりょう 阿麼怛羅|あまたら 勃麼怛羅|ぼまたら 伽麼怛羅|がまたら 那麼怛羅|なまたら 奚麼怛羅|けいまたら 鞞麼怛羅|べいまたら 鉢羅麼怛羅|はらまたら 尸婆麼怛羅|しばまたら 翳羅|えいら 薜羅|べいら 諦羅|たいら 偈羅|げら 窣歩羅|そほら 泥羅|ないら 計羅|けいら 細羅|さいら 睥羅|へいら 謎羅|めいら 娑攞荼|しゃらだ 謎魯陀|めいろだ 契魯陀|けいろだ 摩睹羅|まとら 娑母羅|しゃもら 阿野娑|あやしゃ 迦麼羅|かまら 摩伽婆|まかば 阿怛羅|あたら 醯魯耶|けいろや 薜魯婆|べいろば 羯羅波|からは 訶婆婆|かばば 毘婆羅|びばら 那婆羅|なばら 摩攞羅|まらら 娑婆羅|しゃばら 迷攞普|めいらふ 者麼羅|しゃまら 駄麼羅|だまら 鉢攞麼陀|はらまだ 毘迦摩|びかま 烏波跋多|うはばた 演説|えんぜつ 無尽|むじん 出生|しゅっしょう 無我|むが 阿畔多|あばんた 青蓮華|しょうれんげ 鉢頭摩|はどま 僧祇|そうぎ 趣|しゅ 至|し 阿僧祇|あそうぎ 阿僧祇転|あそうぎてん 無量|むりょう 無量転|むりょうてん 無辺|むへん 無辺転|むへんてん 無等|むとう 無等転|むとうてん 不可数|ふかすう 不可数転|ふかすうてん 不可称|ふかしょう 不可称転|ふかしょうてん 不可思|ふかし 不可思転|ふかしてん 不可量|ふかりょう 不可量転|ふかりょうてん 不可説|ふかせつ 不可説転|ふかせつてん 不可説不可説|ふかせつふかせつ 不可説不可説転|ふかせつふかせつてん
+both: 倶胝|kutei 阿庾多|ayuta 那由他|nayuta 頻波羅|binbara 矜羯羅|kongara 阿伽羅|akara 最勝|saishō 摩婆羅|mabara 阿婆羅|abara 多婆羅|tabara 界分|kaibun 普摩|fuma 禰摩|nema 阿婆鈐|abaken 弥伽婆|mikaba 毘攞伽|biraka 毘伽婆|bikaba 僧羯邏摩|sōgarama 毘薩羅|bisara 毘贍婆|bisenba 毘盛伽|bijōga 毘素陀|bisuda 毘婆訶|bibaka 毘薄底|bibatei 毘佉擔|bikyatan 称量|shōryō 一持|ichiji 異路|iro 顛倒|tendō 三末耶|sanmaya 毘睹羅|bitora 奚婆羅|keibara 伺察|shisatsu 周広|shūkō 高出|kōshutsu 最妙|saimyō 泥羅婆|nairaba 訶理婆|kariba 一動|ichidō 訶理蒲|karibo 訶理三|karisan 奚魯伽|keiroka 達攞歩陀|tatsurahoda 訶魯那|karona 摩魯陀|maroda 懺慕陀|zanboda 瑿攞陀|eirada 摩魯摩|maroma 調伏|chōbuku 離憍慢|rikyōman 不動|fudō 極量|gokuryō 阿麼怛羅|amatara 勃麼怛羅|bomatara 伽麼怛羅|gamatara 那麼怛羅|namatara 奚麼怛羅|keimatara 鞞麼怛羅|beimatara 鉢羅麼怛羅|haramatara 尸婆麼怛羅|shibamatara 翳羅|eira 薜羅|beira 諦羅|taira 偈羅|gera 窣歩羅|sohora 泥羅|naira 計羅|keira 細羅|saira 睥羅|heira 謎羅|meira 娑攞荼|sharada 謎魯陀|meiroda 契魯陀|keiroda 摩睹羅|matora 娑母羅|shamora 阿野娑|ayasha 迦麼羅|kamara 摩伽婆|makaba 阿怛羅|atara 醯魯耶|keiroya 薜魯婆|beiroba 羯羅波|karaha 訶婆婆|kababa 毘婆羅|bibara 那婆羅|nabara 摩攞羅|marara 娑婆羅|shabara 迷攞普|meirafu 者麼羅|shamara 駄麼羅|damara 鉢攞麼陀|haramada 毘迦摩|bikama 烏波跋多|uhabata 演説|enzetsu 無尽|mujin 出生|shusshō 無我|muga 阿畔多|abanta 青蓮華|shōrenge 鉢頭摩|hadoma 僧祇|sōgi 趣|shu 至|shi 阿僧祇|asōgi 阿僧祇転|asōgiten 無量|muryō 無量転|muryōten 無辺|muhen 無辺転|muhenten 無等|mutō 無等転|mutōten 不可数|fukasū 不可数転|fukasūten 不可称|fukashō 不可称転|fukashōten 不可思|fukashi 不可思転|fukashiten 不可量|fukaryō 不可量転|fukaryōten 不可説|fukasetsu 不可説転|fukasetsuten 不可説不可説|fukasetsufukasetsu 不可説不可説転|fukasetsufukasetsuten
+
+ja: '2 乗 '+fkK+' 回目'+(fkK===122?'（ここで終わり）':'')
+en: 'Squared '+fkK+(fkK===1?' time':' times')+(fkK===122?' (this is the last)':'')
+eo: 'Kvadratigita '+fkK+(fkK===1?' fojon':' fojojn')+(fkK===122?' (jen la lasta)':'')
+
+ja: '2 色（赤・青）でやってみよう。i 本目の木の点は i 個まで。'
+en: 'Let\'s try with 2 colors (red and blue). Tree i has at most i dots.'
+eo: 'Ni provu kun 2 koloroj (ruĝa kaj blua). La arbo i havas maksimume i punktojn.'
+
+ja: '1 本目','1 本目：点は 1 個まで。赤を 1 個置く。'
+en: 'Tree 1','Tree 1: at most 1 dot. Place one red.'
+eo: 'Arbo 1','Arbo 1: maksimume 1 punkto. Metu unu ruĝan.'
+
+ja: '2 本目','2 本目：赤を使うと 1 本目（赤 1 個）を含んでしまう。だから青だけで。'
+en: 'Tree 2','Tree 2: using red would contain tree 1 (one red). So only blue.'
+eo: 'Arbo 2','Arbo 2: ruĝa enhavus la arbon 1 (unu ruĝan). Do nur blua.'
+
+ja: '3 本目','3 本目：青–青を含まないように、青 1 個だけ。'
+en: 'Tree 3','Tree 3: just one blue, so that it does not contain blue–blue.'
+eo: 'Arbo 3','Arbo 3: nur unu blua, por ke ĝi ne enhavu blua–blua.'
+
+ja: '4 本目 ✕','4 本目：どんな木を置いても、赤 1 個か青 1 個を含んでしまう。終了！ TREE(2) = 3'
+en: 'Tree 4 ✕','Tree 4: any tree contains one red or one blue. The end! TREE(2) = 3'
+eo: 'Arbo 4 ✕','Arbo 4: ĉiu arbo enhavas unu ruĝan aŭ unu bluan. Fino! TREE(2) = 3'
+
+ja: '色を 1 つ増やして 3 色（＋黄）にすると……'
+en: 'Now add one more color, for 3 colors (+ yellow)…'
+eo: 'Nun aldonu ankoraŭ unu koloron, por 3 koloroj (+ flava)…'
+
+ja: 'このあと、とてつもなく長く続く（ここから先はイメージ）。'
+en: 'From here it goes on for an unimaginably long time (illustration).'
+eo: 'De ĉi tie ĝi daŭras neimageble longe (ilustraĵo).'
+
+ja: '最長で TREE(3) 本。グラハム数本目になっても、まだ終わらない。'
+en: 'At most TREE(3) trees. Even at tree number Graham\'s number, it is not over.'
+eo: 'Maksimume TREE(3) arboj. Eĉ ĉe la arbo, kies numero estas la nombro de Graham, ĝi ne finiĝas.'
+
+ja: SN=['5 本目','10 本目','100 本目','1 万本目','1 無量大数本目','グーゴル本目','グーゴルプレックス本目','3↑↑↑3 本目','グラハム数本目','……まだ終わらない']
+en: SN=['Tree 5','Tree 10','Tree 100','Tree 10,000','Tree 1 muryōtaisū','Tree googol','Tree googolplex','Tree 3↑↑↑3','Tree Graham\'s number','… still not over']
+eo: SN=['Arbo 5','Arbo 10','Arbo 100','Arbo 10,000','Arbo 1 muryōtaisū','Arbo guglo','Arbo googolplex','Arbo 3↑↑↑3','Arbo de Graham','… ankoraŭ ne finita']
+
+ja: a:'f<sub>0</sub> 級',x:'S',y:'1 回で +ω',k:0,s:'',p:0,c:'スタート：[m, f, S] = [3, x+1, S]。数・関数・変換の 3 つを、まとめて育てていく。'
+en: a:'f<sub>0</sub> level',x:'S',y:'+ω each time',k:0,s:'',p:0,c:'Start: [m, f, S] = [3, x+1, S]. The number, the function and the map grow together.'
+eo: a:'nivelo f<sub>0</sub>',x:'S',y:'ĉiufoje +ω',k:0,s:'',p:0,c:'Komenco: [m, f, S] = [3, x+1, S]. La nombro, la funkcio kaj la transformo kreskas kune.'
+
+ja: s:'S を 4 回',c:'SS 1 回目：f(m) = f(3) = 4。だから S を 4 回くり返す。'
+en: s:'S 4 times',c:'SS, round 1: f(m) = f(3) = 4. So S is repeated 4 times.'
+eo: s:'S 4 fojojn',c:'SS, rondo 1: f(m) = f(3) = 4. Do S estas ripetata 4 fojojn.'
+
+ja: a:'f<sub>ω</sub> 級',p:22,c:'S：x+1 を土台にアッカーマン関数 A を作る。数は A(3, 3) = 61 になる。'
+en: a:'f<sub>ω</sub> level',p:22,c:'S: builds an Ackermann function A on top of x+1. The number becomes A(3, 3) = 61.'
+eo: a:'nivelo f<sub>ω</sub>',p:22,c:'S: konstruas funkcion de Ackermann A sur x+1. La nombro fariĝas A(3, 3) = 61.'
+
+ja: f:'A を土台にしたアッカーマン関数',a:'f<sub>ω·2</sub> 級',p:38,c:'もう一度 S。関数の強さがさらに +ω。数はこの時点で、もうグラハム数をはるかに超えている。'
+en: f:'Ackermann on top of A',a:'f<sub>ω·2</sub> level',p:38,c:'S again. The function gets another +ω. By now the number is already far beyond Graham\'s number.'
+eo: f:'Ackermann sur A',a:'nivelo f<sub>ω·2</sub>',p:38,c:'Denove S. La funkcio ricevas ankoraŭ +ω. Jam nun la nombro multe superas la nombron de Graham.'
+
+ja: m:'さらに巨大',f:'その上に、さらに作る',a:'f<sub>ω·3</sub> 級',p:50,c:'S 3 回目。土台の関数が強いほど、できあがる関数も強い。'
+en: m:'even larger',f:'one more on top',a:'f<sub>ω·3</sub> level',p:50,c:'S, 3rd time. The stronger the base function, the stronger the result.'
+eo: m:'eĉ pli granda',f:'ankoraŭ unu supre',a:'nivelo f<sub>ω·3</sub>',p:50,c:'S, la trian fojon. Ju pli forta la baza funkcio, des pli forta la rezulto.'
+
+ja: a:'f<sub>ω·4</sub> 級',p:59,c:'S 4 回目。'
+en: a:'f<sub>ω·4</sub> level',p:59,c:'S, 4th time.'
+eo: a:'nivelo f<sub>ω·4</sub>',p:59,c:'S, la kvaran fojon.'
+
+ja: y:'1 回で +ω·4',s:'S を強化',c:'ここが SS の本番：いま使った「S を 4 回」を、まるごと新しい S にする。変換そのものが強くなった。'
+en: y:'+ω·4 each time',s:'Strengthen S',c:'This is the heart of SS: the whole “S 4 times” just used becomes the new S. The map itself got stronger.'
+eo: y:'ĉiufoje +ω·4',s:'Fortigi S',c:'Jen la kerno de SS: la tuta ĵus uzita “S 4 fojojn” fariĝas la nova S. La transformo mem fortiĝis.'
+
+ja: s:'新しい S を f(m) 回',m:'表しきれない',f:'表しきれない',a:'f<sub>ω·(巨大)</sub> 級'
+en: s:'New S, f(m) times',m:'too large to write',f:'too strong to write',a:'f<sub>ω·(huge)</sub> level'
+eo: s:'La nova S, f(m) fojojn',m:'tro granda',f:'tro forta',a:'nivelo f<sub>ω·(giganta)</sub>'
+
+ja: y:'1 回で +ω·(巨大)',p:70,c:'SS 2 回目：強くなった S を、今の f(m) 回（とてつもない回数）くり返す。そして S もまた強くなる。'
+en: y:'+ω·(huge) each time',p:70,c:'SS, round 2: the stronger S is repeated f(m) times, which is now an enormous count. Then S gets stronger again.'
+eo: y:'ĉiufoje +ω·<wbr>(giganta)',p:70,c:'SS, rondo 2: la pli forta S estas ripetata f(m) fojojn, kio nun estas giganta nombro. Kaj S denove fortiĝas.'
+
+ja: 'これを 63 回目までくり返す……'
+en: 'Repeat this until round 63…'
+eo: 'Ripetu tion ĝis la rondo 63…'
+
+ja: a:'ω² の少し手前',p:95,s:'完成',c:'63 回で完成。最後に残った m がフィッシュ数 1（F<sub>1</sub>）。関数の強さは ω² の手前でも、それを 63 回くり返したので、数の大きさは f<sub>ω²+1</sub>(63) くらいと見積もられている。'
+en: a:'just before ω²',p:95,s:'Done',c:'Done after 63 rounds. The m left at the end is Fish number 1 (F<sub>1</sub>). The function stays just below ω², but because it was repeated 63 times, the number is estimated at roughly f<sub>ω²+1</sub>(63).'
+eo: a:'iom antaŭ ω²',p:95,s:'Preta',c:'Preta post 63 rondoj. La fine restanta m estas la nombro 1 de Fish (F<sub>1</sub>). La funkcio restas iom sub ω², sed ĉar ĝi estis ripetita 63 fojojn, oni taksas la nombron je proksimume f<sub>ω²+1</sub>(63).'
+
+ja: LDC=['スタート：99。D は「型」の論理で書ける証明を集めて、大きな数を作る関数。','D(99)：99 から決まる長さまでの証明を全部集める。もう 2↑↑30,419 より大きいとされる。','D<sup>2</sup>(99)：その数をもう一度 D に入れる。集める証明の長さも、とてつもなく長くなる。','D<sup>3</sup>(99)：もう一度。','D<sup>4</sup>(99)：さらにもう一度。','D<sup>5</sup>(99) ＝ ローダー数。とんでもなく大きいけれど、手順どおりに計算できる数。']
+en: LDC=['Start: 99. D is a function that collects the proofs writable in a logic of “types” and makes a large number.','D(99): collect all proofs up to a length set by 99. This is already said to be larger than 2↑↑30,419.','D<sup>2</sup>(99): put that number into D again. The proofs to collect also become enormously long.','D<sup>3</sup>(99): once more.','D<sup>4</sup>(99): and once more.','D<sup>5</sup>(99) = Loader\'s number. Outrageously large, yet computable by following steps.']
+eo: LDC=['Komenco: 99. D estas funkcio, kiu kolektas la pruvojn skribeblajn en logiko de “tipoj” kaj faras grandan nombron.','D(99): kolektu ĉiujn pruvojn ĝis longo difinita de 99. Oni diras, ke tio jam estas pli granda ol 2↑↑30,419.','D<sup>2</sup>(99): metu tiun nombron denove en D. Ankaŭ la kolektendaj pruvoj fariĝas ege longaj.','D<sup>3</sup>(99): ankoraŭ unufoje.','D<sup>4</sup>(99): kaj ankoraŭ unufoje.','D<sup>5</sup>(99) = la nombro de Loader. Nekredeble granda, sed tamen kalkulebla sekvante paŝojn.']
+
+ja: '数えきれない'
+en: 'countless'
+eo: 'sennombraj'
+
+ja: '10<sup>100</sup>（グーゴル）'
+en: '10<sup>100</sup> (googol)'
+eo: '10<sup>100</sup> (guglo)'
+
+ja: '1.797…×10<sup>308</sup>（最大）'
+en: '1.797…×10<sup>308</sup> (the largest)'
+eo: '1.797…×10<sup>308</sup> (la plej granda)'
+
+ja: 'NaN（数ではない）'
+en: 'NaN (not a number)'
+eo: 'NaN (ne nombro)'
+
+ja: '指数部が全部 1 で、仮数部が 0 でない。この形は <span class="inf">NaN</span>（Not a Number）。「0 ÷ 0」や「Infinity − Infinity」のように、答えのない計算の結果になる。ここに並んでいるのは JavaScript の NaN の一例で、ビットの並びは環境によって変わる（x86 で 0 ÷ 0 を計算すると符号が 1 になる）。'
+en: 'The exponent is all 1s and the mantissa is not 0. This form is <span class="inf">NaN</span> (Not a Number), the result of calculations without an answer, such as 0 ÷ 0 or Infinity − Infinity. These bits are one example of NaN in JavaScript, and they vary by environment (on x86, computing 0 ÷ 0 sets the sign to 1).'
+eo: 'La eksponento estas tute el 1-oj, kaj la mantiso ne estas 0. Ĉi tiu formo estas <span class="inf">NaN</span> (Not a Number), la rezulto de kalkuloj sen respondo, ekzemple 0 ÷ 0 aŭ Infinity − Infinity. Ĉi tiuj bitoj estas unu ekzemplo de NaN en JavaScript, kaj ili varias laŭ la medio (en x86 la kalkulo 0 ÷ 0 faras la signon 1).'
+
+ja: '指数部が全部 1、仮数部が全部 0。この形は <span class="inf">Infinity</span> と決められていて、もう数としては入らない。'
+en: 'The exponent is all 1s and the mantissa all 0s. This form is defined as <span class="inf">Infinity</span>, and no longer holds a number.'
+eo: 'La eksponento estas tute el 1-oj, kaj la mantiso tute el 0-oj. Ĉi tiu formo estas difinita kiel <span class="inf">Infinity</span>, kaj ne plu tenas nombron.'
+
+ja: '</sup></span>　指数部の '+e+' から 1023 を引いた数が「2 の何乗か」。'+(e===2046?'2046 が使える最大で、全部 1 の 2047 は Infinity 用に取ってある。':'')
+en: '</sup></span> Subtract 1023 from the exponent part, '+e+', to get the power of 2.'+(e===2046?' 2046 is the largest usable value, and 2047, all 1s, is reserved for Infinity.':'')
+eo: '</sup></span> Subtrahu 1023 de la eksponenta parto, '+e+', por ricevi la potencon de 2.'+(e===2046?' 2046 estas la plej granda uzebla valoro, kaj 2047, tute el 1-oj, estas rezervita por Infinity.':'')
+
+ja: 'グーゴル'],
+en: 'Googol'],
+eo: 'Guglo (googol)'],
+
+ja: '＋プレックス → グーゴルプレックス（10 のグーゴル乗）'
+en: '+ plex → googolplex (10 to the power of a googol)'
+eo: '+ plex → googolplex (10 potencigita per guglo)'
+
+ja: '＋プレックス → グーゴルプレックスプレックス（10 のグーゴルプレックス乗）'
+en: '+ plex → googolplexplex (10 to the power of a googolplex)'
+eo: '+ plex → googolplexplex (10 potencigita per googolplex)'
+
+# 日本語のフォントには、エスペラント語の ĉ などが無い
+ja: px "Klee One","Zen Kaku Gothic New",sans-serif
+en: px "Klee One","Source Sans 3",sans-serif
+eo: px "Source Sans 3",sans-serif

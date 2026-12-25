@@ -101,7 +101,7 @@ const description = oni
         {
           data.url && (
             <a
-              href={data.url}
+              href={isInSite(data.url) ? path(data.url) : data.url}
               {...(isInSite(data.url) ? {} : { target: "_blank", rel: "noopener noreferrer" })}
               class:list={["btn", isDeadLink(data.url) ? ["btn-secondary", DEAD_LINK_CLASS] : "btn-primary"]}
             >

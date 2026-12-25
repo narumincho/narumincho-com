@@ -57,8 +57,8 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.mjs` の `sitemap` が、ビルドのたびに全ページから作る
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
-- `public/apps/<名前>/`: このサイトに置いた Webアプリ (巨大数バトル、メガミンクスの模様)。元は Claude のアーティファクトで、1 つの HTML でそのまま動く。変えたのは、`<head>` の題と説明文、フォントの読み込み先 (`/fonts/<名前>.css`)、このサイトへのリンク、公開向けの言い回しだけ。中身は日本語のみ。紹介ページは `src/content/articles/` にあり、frontmatter の `url` に `/apps/<名前>/` を書く
-- `src/gnosia-solver/`: ゲーム『グノーシア』の推理を手伝う Webアプリ GNOSIA SOLVER (Preact)。[narumincho/gnosia-solver](https://github.com/narumincho/gnosia-solver) の `3691d1a` から移し、画面を作り直した。配役を調べるのは `solver/`、入力した内容と元に戻す操作は `state/`、画面は `components/`。ページは `src/pages/apps/gnosia-solver/`、アイコンとマニフェストは `public/apps/gnosia-solver/` にあり、`public/apps/` のアプリと同じように日本語のみで、紹介ページを付けている
+- `public/apps/<名前>/`: このサイトに置いた Webアプリ (巨大数バトル、メガミンクスの模様)。元は Claude のアーティファクトで、1 つの HTML でそのまま動く。変えたのは、`<head>` の題と説明文、フォントの読み込み先 (`/fonts/<名前>.css`)、このサイトへのリンク、公開向けの言い回しだけ。英語とエスペラント語のページは、この HTML の日本語を、ビルドのときに `src/i18n/apps/<名前>.txt` の訳に置き換えて作る。紹介ページは `src/content/articles/` にあり、frontmatter の `url` に `/apps/<名前>/` を書く
+- `src/gnosia-solver/`: ゲーム『グノーシア』の推理を手伝う Webアプリ GNOSIA SOLVER (Preact)。[narumincho/gnosia-solver](https://github.com/narumincho/gnosia-solver) の `3691d1a` から移し、画面を作り直した。配役を調べるのは `solver/`、入力した内容と元に戻す操作は `state/`、画面は `components/`。ページとマニフェストは `src/pages/[...lang]/apps/gnosia-solver/`、アイコンは `public/apps/gnosia-solver/` にある。文は `t("日本語", "English", "Esperanto")` のように 3 つ並べて書く (`src/gnosia-solver/i18n.ts`)。`public/apps/` のアプリと同じように、紹介ページを付けている
 - `public/fonts/`: サイト内のアプリの Web フォント。Google Fonts から、アプリに出てくる文字だけを取り出したもの。アプリと書体の一覧は `src/lib/app-fonts.mjs` にあり、`npm run app-fonts` で作り直す
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)。`og-top.jpg` はトップページをシェアしたときの画像 (1200×630)
@@ -73,12 +73,13 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 
 ## 英語とエスペラント語
 
-日本語が元で、`public/archive/` と、`/apps/` の Webアプリのほかのすべてのページに、英語 (`/en/…`) とエスペラント語 (`/eo/…`) の訳がある。`/en` や `/eo` の後ろは日本語のページと同じ (絞り込みの `?tag=` に入るタグの名前も日本語のまま)。訳は Claude Opus 5.6 によるもので、訳したページには、そのことと元のページへのリンクを `src/components/TranslationNote.astro` が載せる。別のモデルで訳し直したら、`src/i18n/lang.ts` の `TRANSLATOR` を変える
+日本語が元で、`public/archive/` のほかのすべてのページに、英語 (`/en/…`) とエスペラント語 (`/eo/…`) の訳がある。`/en` や `/eo` の後ろは日本語のページと同じ (絞り込みの `?tag=` に入るタグの名前も日本語のまま)。訳は Claude Opus 5.6 によるもので、訳したページには、そのことと元のページへのリンクを `src/components/TranslationNote.astro` が載せる。別のモデルで訳し直したら、`src/i18n/lang.ts` の `TRANSLATOR` を変える
 
 - `src/pages/[...lang]/`: 3 つの言語で共通のページ。`src/pages/[...slug].astro` (記事) だけは、`slug` の先頭に言語を付けている
 - `src/i18n/lang.ts`: `i18n(Astro.url.pathname)` (ブラウザでは `location.pathname`) が、そのページの言語の関数を返す。文は `t("日本語", "English", "Esperanto")` のように 3 つ並べて書き、リンクは日本語のページのパスを `path()` に通す。日付と数は `date()` `shortDate()` `number()` `decimal()` `count()`
 - `src/i18n/names.json`: 場所・タグ・動画の題など、`src/data/` や frontmatter にある日本語の名前の訳。元のデータは日本語のままにして、表示するときに `nameIn()` で訳す
 - `src/content/translations/<言語>/<articles か chijoe>/<元のファイル名>.md`: 記事と地上絵の訳。題・説明文・本文だけを書き、ほかは元の記事から取る。本文の中のサイト内のリンクは `/en/…` `/eo/…` にする。訳がまだ無い記事は、日本語の本文に「まだ訳していない」と添えて出す
+- `src/i18n/apps/<名前>.txt`: `public/apps/<名前>/index.html` の訳。元の文と訳を 1 行ずつ並べたもので、書き方は、置き換えをする `src/lib/app-pages.ts` の先頭にある。アプリの文を変えて訳が合わなくなると、`npm run test` が、訳の無い文と、使わなくなった訳を知らせる。アプリの画面は狭いので、訳したモデルは紹介ページのほうに書いている
 - `src/replay/words.ts` と `src/replay/items.ts`: 3D リプレイだけで使う、自動カメラの説明とアイテムの名前の訳。`scripts/replay/director.ts` の説明の書き方を変えたら、`words.ts` の `CAPTIONS` も直す。チャットは当時のまま、日本語で出す
 
 ## 隠れ鬼の 3D リプレイ

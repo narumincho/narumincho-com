@@ -5,7 +5,7 @@ import { siteData } from "../data/siteData.ts";
 import type { I18n } from "../i18n/lang.ts";
 import { nameIn } from "../i18n/names.ts";
 import { articleDescription } from "./description.ts";
-import { entryPath, thumbnailOf, youtubeUrl } from "./entries.ts";
+import { entryPath, isInSite, thumbnailOf, youtubeUrl } from "./entries.ts";
 import { getArticles } from "./translations.ts";
 
 export type ActivityKind = "article" | "webapp" | "zenn" | "youtube" | "oss";
@@ -41,7 +41,7 @@ export const getActivities = async (locale: I18n): Promise<Activity[]> => {
     thumb: thumbnailOf(e),
     icon: e.data.icon ?? "📝",
     tags: e.data.tags,
-    link: e.data.url ? { href: e.data.url, label: t("アプリを開く", "Open the app", "Malfermi la aplikaĵon") } : undefined,
+    link: e.data.url ? { href: isInSite(e.data.url) ? path(e.data.url) : e.data.url, label: t("アプリを開く", "Open the app", "Malfermi la aplikaĵon") } : undefined,
   }]);
   const zenn = (await getCollection("zennArticles")).map((z): Activity => ({
     kind: "zenn",

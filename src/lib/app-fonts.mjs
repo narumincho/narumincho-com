@@ -12,16 +12,16 @@ export const APP_FONT_CHARS_PATH = path.resolve("src/data/app-font-chars.json");
  */
 export const APP_FONTS = {
   "large-number-battle": {
-    sources: ["public/apps/large-number-battle/index.html"],
-    families: ["BIZ UDPGothic:wght@700", "Klee One:wght@400;600", "Inter:wght@500;800", "Zen Kaku Gothic New:wght@500;700"],
+    sources: ["public/apps/large-number-battle/index.html", "src/i18n/apps/large-number-battle.txt"],
+    families: ["BIZ UDPGothic:wght@700", "Klee One:wght@400;600", "Inter:wght@500;800", "Zen Kaku Gothic New:wght@500;700", "Source Sans 3:wght@400;500;600;700"],
   },
   megaminx: {
-    sources: ["public/apps/megaminx/index.html"],
-    families: ["Zen Kaku Gothic New:wght@400;700"],
+    sources: ["public/apps/megaminx/index.html", "src/i18n/apps/megaminx.txt"],
+    families: ["Zen Kaku Gothic New:wght@400;700", "Source Sans 3:wght@400;700"],
   },
   "gnosia-solver": {
     sources: ["src/gnosia-solver"],
-    families: ["Chakra Petch:wght@400;600;700", "Noto Sans JP:wght@400;500;700"],
+    families: ["Chakra Petch:wght@400;600;700", "Noto Sans JP:wght@400;500;700", "Source Sans 3:wght@400;500;700"],
   },
 };
 

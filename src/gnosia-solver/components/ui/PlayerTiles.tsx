@@ -1,5 +1,6 @@
 import type { PlayerStatus } from "../../types.ts";
 import { StatusIcon } from "./StatusIcon.tsx";
+import { t } from "../../i18n.ts";
 
 type PlayerTilesProps = {
   readonly label: string;
@@ -21,7 +22,11 @@ export function PlayerTiles({
   statuses = {},
   selected = [],
   full = false,
-  empty = "選べる人がいません",
+  empty = t(
+    "選べる人がいません",
+    "No one can be chosen",
+    "Neniu estas elektebla",
+  ),
   onSelect,
 }: PlayerTilesProps) {
   if (players.length === 0) return <p className="notice">{empty}</p>;

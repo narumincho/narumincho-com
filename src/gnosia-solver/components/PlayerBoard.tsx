@@ -9,6 +9,7 @@ import {
 import type { GameStore } from "../state/store.ts";
 import type { Conclusion } from "../solver/explain.ts";
 import { type Layout, PlayerItem } from "./PlayerItem.tsx";
+import { t } from "../i18n.ts";
 
 type Order = "seat" | "enemy";
 
@@ -91,14 +92,24 @@ export function PlayerBoard({ store, onOpen, onExplain }: PlayerBoardProps) {
   }, [view.order, settings.players, statuses, solverResult]);
 
   const layouts = [
-    { value: "card", label: "カード", Icon: LayoutGrid },
-    { value: "list", label: "一覧", Icon: List },
+    { value: "card", label: t("カード", "Cards", "Kartoj"), Icon: LayoutGrid },
+    { value: "list", label: t("一覧", "List", "Listo"), Icon: List },
   ] as const;
 
   return (
-    <section className="board" aria-label="参加者">
+    <section
+      className="board"
+      aria-label={t("参加者", "Participants", "Partoprenantoj")}
+    >
       <div className="board-bar">
-        <ul className="legend" aria-label="グラフの色">
+        <ul
+          className="legend"
+          aria-label={t(
+            "グラフの色",
+            "Chart colors",
+            "Koloroj de la diagramoj",
+          )}
+        >
           {ROLE_ORDER.filter((role) => hasRole(settings, role)).map((role) => (
             <li key={role} title={ROLE_DEFINITIONS[role].description}>
               <i style={{ background: ROLE_DEFINITIONS[role].color }} />
@@ -108,17 +119,27 @@ export function PlayerBoard({ store, onOpen, onExplain }: PlayerBoardProps) {
         </ul>
         <div className="board-tools">
           <label>
-            <span className="visually-hidden">並べ方</span>
+            <span className="visually-hidden">
+              {t("並べ方", "Order", "Ordo")}
+            </span>
             <select
               value={view.order}
               onChange={(e) =>
                 changeView({ order: e.currentTarget.value as Order })}
             >
-              <option value="seat">参加者の順</option>
-              <option value="enemy">怪しい順</option>
+              <option value="seat">
+                {t("参加者の順", "Default order", "Kutima ordo")}
+              </option>
+              <option value="enemy">
+                {t("怪しい順", "Most suspicious", "Plej suspektindaj")}
+              </option>
             </select>
           </label>
-          <div className="segmented" role="group" aria-label="見せ方">
+          <div
+            className="segmented"
+            role="group"
+            aria-label={t("見せ方", "Layout", "Aranĝo")}
+          >
             {layouts.map(({ value, label, Icon }) => (
               <button
                 key={value}

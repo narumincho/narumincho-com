@@ -1,0 +1,14 @@
+---
+// public/apps/ のアプリの、英語とエスペラント語のページ。日本語のページは、public/apps/<名前>/index.html がそのまま出る
+import { appPage, TRANSLATED_APPS, type TranslatedApp } from "../../../../lib/app-pages.ts";
+import { TRANSLATED_LANGS, type TranslatedLang } from "../../../../i18n/lang.ts";
+
+/** <!doctype html> から全部アプリの HTML にあるので、何も足さない */
+export const partial = true;
+
+export const getStaticPaths = () => TRANSLATED_LANGS.flatMap((lang) => TRANSLATED_APPS.map((app) => ({ params: { lang, app } })));
+
+const { lang, app } = Astro.params as { lang: TranslatedLang; app: TranslatedApp };
+const { html } = appPage(app, lang);
+---
+<Fragment set:html={html} />

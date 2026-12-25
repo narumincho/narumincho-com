@@ -1,6 +1,7 @@
 import { Eye } from "lucide-preact";
 import { type Role, ROLE_DEFINITIONS } from "../types.ts";
 import type { GameStore } from "../state/store.ts";
+import { t } from "../i18n.ts";
 
 /** だれの目で考えるかと、その人の役職を選ぶところ */
 export function PerspectiveBar({ store }: { readonly store: GameStore }) {
@@ -23,19 +24,38 @@ export function PerspectiveBar({ store }: { readonly store: GameStore }) {
   ];
 
   return (
-    <section className="perspective" aria-label="だれの目で考えるか">
+    <section
+      className="perspective"
+      aria-label={t(
+        "だれの目で考えるか",
+        "Whose point of view to use",
+        "Laŭ kies vidpunkto rezoni",
+      )}
+    >
       <label className="perspective-field">
         <span>
           <Eye size={16} aria-hidden="true" />
-          視点
+          {t("視点", "Point of view", "Vidpunkto")}
         </span>
         <select
           value={perspective.id}
           onChange={(e) => store.lookAs(e.currentTarget.value)}
         >
-          <option value="objective">全体（みんなが知っていることだけ）</option>
+          <option value="objective">
+            {t(
+              "全体（みんなが知っていることだけ）",
+              "Everyone (only what everyone knows)",
+              "Ĉiuj (nur tio, kion ĉiuj scias)",
+            )}
+          </option>
           {players.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}の目</option>
+            <option key={p.id} value={p.id}>
+              {t(
+                `${p.name}の目`,
+                `Through ${p.name}’s eyes`,
+                `Per la okuloj de ${p.name}`,
+              )}
+            </option>
           ))}
         </select>
       </label>
@@ -43,7 +63,9 @@ export function PerspectiveBar({ store }: { readonly store: GameStore }) {
       {!isObjective && (
         <label className="perspective-field">
           <span>
-            {perspective.id === "player" ? "自分の役職" : "その人の役職は"}
+            {perspective.id === "player"
+              ? t("自分の役職", "Your role", "Via rolo")
+              : t("その人の役職は", "Suppose they are", "Supozu, ke tiu estas")}
           </span>
           <select
             value={solverOptions.perspectiveRole ?? ""}
@@ -54,11 +76,13 @@ export function PerspectiveBar({ store }: { readonly store: GameStore }) {
                   | undefined,
               )}
           >
-            <option value="">決めない</option>
+            <option value="">
+              {t("決めない", "Not decided", "Nedecidita")}
+            </option>
             {availableRoles.map((role) => (
               <option key={role} value={role}>
                 {ROLE_DEFINITIONS[role].name}
-                {perspective.id === "player" ? "" : "だとしたら"}
+                {perspective.id === "player" ? "" : t("だとしたら", "", "")}
               </option>
             ))}
           </select>
@@ -72,7 +96,11 @@ export function PerspectiveBar({ store }: { readonly store: GameStore }) {
             className="btn btn-small"
             onClick={() => store.lookAs("player")}
           >
-            主人公の目で見る
+            {t(
+              "主人公の目で見る",
+              "See as the protagonist",
+              "Vidi kiel la ĉefrolulo",
+            )}
           </button>
         )
         : (
@@ -81,7 +109,7 @@ export function PerspectiveBar({ store }: { readonly store: GameStore }) {
             className="btn btn-small btn-objective"
             onClick={() => store.lookAs("objective")}
           >
-            全体に戻す
+            {t("全体に戻す", "Back to everyone", "Reen al ĉiuj")}
           </button>
         )}
 
@@ -93,10 +121,12 @@ export function PerspectiveBar({ store }: { readonly store: GameStore }) {
             open={gnosiaComrades.length < comradeLimit}
           >
             <summary>
-              仲間のグノーシア {gnosiaComrades.length}/{comradeLimit}人
+              {t("仲間のグノーシア", "Fellow Gnosia", "Kunuloj Gnosia")}{" "}
+              {gnosiaComrades.length}/{comradeLimit}
+              {t("人", "", "")}
               <b>
                 {players.filter((p) => gnosiaComrades.includes(p.id))
-                  .map((p) => p.name).join("・")}
+                  .map((p) => p.name).join(t("・", ", ", ", "))}
               </b>
             </summary>
             <div>

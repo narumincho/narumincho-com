@@ -2,7 +2,8 @@
 
 .ko {
   --oni: #fb7185;
-  --oni-strong: #f43f5e;
+  /* 白い文字の後ろに敷く色。文字との明るさの差を 4.5 倍以上にする */
+  --oni-strong: #e11d48;
   --oni-soft: #f43f5e1f;
   padding-bottom: 80px;
 }
@@ -343,7 +344,7 @@ html:has(.ko-rules[open]) {
 }
 
 .ko-chip.is-active span {
-  color: #ffffffcc;
+  color: #ffffff;
 }
 
 .ko-toolbar :is(input, select) {
@@ -478,7 +479,7 @@ html:has(.ko-rules[open]) {
 }
 
 .ko-card-replay:hover {
-  background: var(--oni);
+  background: #be123c;
   color: #fff;
 }
 
@@ -580,13 +581,13 @@ html:has(.ko-rules[open]) {
 /* ---------- 色の切り替え ---------- */
 .ko.theme-chijoe {
   --oni: #4ade80;
-  --oni-strong: #16a34a;
+  --oni-strong: #15803d;
   --oni-soft: #22c55e1f;
 }
 
 .ko.theme-minecraft {
   --oni: #7dd3fc;
-  --oni-strong: #0284c7;
+  --oni-strong: #0277b5;
   --oni-soft: #38bdf81f;
 }
 

@@ -3,15 +3,16 @@ import { Check, Copy, Download } from "lucide-preact";
 import { SAMPLE_SESSIONS } from "../data/sampleSessions.ts";
 import type { GameStore } from "../state/store.ts";
 import { Modal } from "./ui/Modal.tsx";
+import { t } from "../i18n.ts";
 
 export type SaveLoadTab = "save" | "load" | "sample";
 
 const TABS: ReadonlyArray<
   { readonly id: SaveLoadTab; readonly label: string }
 > = [
-  { id: "save", label: "保存" },
-  { id: "load", label: "読み込み" },
-  { id: "sample", label: "サンプル" },
+  { id: "save", label: t("保存", "Save", "Konservi") },
+  { id: "load", label: t("読み込み", "Load", "Ŝargi") },
+  { id: "sample", label: t("サンプル", "Samples", "Ekzemploj") },
 ];
 
 type SaveLoadModalProps = {
@@ -32,12 +33,12 @@ export function SaveLoadModal(
     <Modal
       open={tab !== undefined}
       onClose={onClose}
-      title="保存と読み込み"
+      title={t("保存と読み込み", "Save and load", "Konservi kaj ŝargi")}
     >
       <div
         className="segmented segmented-wide"
         role="group"
-        aria-label="すること"
+        aria-label={t("すること", "What to do", "Kion fari")}
       >
         {TABS.map(({ id, label }) => (
           <button
@@ -82,25 +83,37 @@ function Save({ store }: { readonly store: GameStore }) {
   return (
     <>
       <p className="form-lead">
-        入力した内容は、このブラウザに自動で保存されています。ほかの端末で続けるときや、ゲームごとに残しておくときに使ってください。
+        {t(
+          "入力した内容は、このブラウザに自動で保存されています。ほかの端末で続けるときや、ゲームごとに残しておくときに使ってください。",
+          "What you enter is saved automatically in this browser. Use this to continue on another device, or to keep a copy of each game.",
+          "Tio, kion vi enigas, estas aŭtomate konservata en ĉi tiu retumilo. Uzu ĉi tion por daŭrigi per alia aparato aŭ por konservi ĉiun ludon aparte.",
+        )}
       </p>
       <div className="button-row">
         <button type="button" className="btn btn-primary" onClick={download}>
           <Download size={16} />
-          ファイルに保存
+          {t("ファイルに保存", "Save to a file", "Konservi en dosiero")}
         </button>
         <button type="button" className="btn" onClick={copy}>
           {copyResult === "copied" ? <Check size={16} /> : <Copy size={16} />}
-          {copyResult === "copied" ? "コピーしました" : "文字でコピー"}
+          {copyResult === "copied"
+            ? t("コピーしました", "Copied", "Kopiita")
+            : t("文字でコピー", "Copy as text", "Kopii kiel tekston")}
         </button>
       </div>
       {copyResult === "failed" && (
         <p className="note note-warning" role="alert">
-          コピーできませんでした。下の文字を選んでコピーしてください。
+          {t(
+            "コピーできませんでした。下の文字を選んでコピーしてください。",
+            "Could not copy. Select the text below and copy it.",
+            "Ne eblis kopii. Elektu la suban tekston kaj kopiu ĝin.",
+          )}
         </p>
       )}
       <label className="field field-block">
-        <span>保存する中身</span>
+        <span>
+          {t("保存する中身", "Contents to save", "Konservota enhavo")}
+        </span>
         <textarea readOnly rows={8} value={json} />
       </label>
     </>
@@ -119,20 +132,24 @@ function Load({ store, onLoaded }: LoadProps) {
       data = JSON.parse(json);
     } catch {
       setError(
-        "読み取れませんでした。保存した中身が、全部入っているか確かめてください。",
+        t(
+          "読み取れませんでした。保存した中身が、全部入っているか確かめてください。",
+          "Could not read it. Check that the saved contents are complete.",
+          "Ne eblis legi ĝin. Kontrolu, ĉu la konservita enhavo estas kompleta.",
+        ),
       );
       return;
     }
     const problem = store.importSession(data);
     if (problem) setError(problem);
-    else onLoaded("読み込みました");
+    else onLoaded(t("読み込みました", "Loaded", "Ŝargis"));
   };
 
   return (
     <>
       {error && <p className="note note-warning" role="alert">{error}</p>}
       <label className="field field-block">
-        <span>保存したファイル</span>
+        <span>{t("保存したファイル", "Saved file", "Konservita dosiero")}</span>
         <input
           type="file"
           accept=".json,application/json"
@@ -142,10 +159,10 @@ function Load({ store, onLoaded }: LoadProps) {
         />
       </label>
       <label className="field field-block">
-        <span>コピーした文字</span>
+        <span>{t("コピーした文字", "Copied text", "Kopiita teksto")}</span>
         <textarea
           rows={6}
-          placeholder="ここに貼り付ける"
+          placeholder={t("ここに貼り付ける", "Paste it here", "Algluu ĉi tie")}
           value={text}
           onInput={(e) => setText(e.currentTarget.value)}
         />
@@ -157,7 +174,7 @@ function Load({ store, onLoaded }: LoadProps) {
           disabled={text.trim() === ""}
           onClick={() => load(text)}
         >
-          読み込む
+          {t("読み込む", "Load", "Ŝargi")}
         </button>
       </div>
     </>
@@ -168,20 +185,30 @@ function Samples({ store, onLoaded }: LoadProps) {
   return (
     <>
       <p className="form-lead">
-        実際に遊んだゲームや、推理の例です。いまの内容と入れ替わりますが、元に戻せます。
+        {t(
+          "実際に遊んだゲームや、推理の例です。いまの内容と入れ替わりますが、元に戻せます。",
+          "Games that were actually played, and examples of reasoning. They replace the current contents, but you can undo that.",
+          "Vere luditaj ludoj kaj ekzemploj de rezonado. Ili anstataŭas la nunan enhavon, sed vi povas malfari tion.",
+        )}
       </p>
       <ul className="samples">
         {SAMPLE_SESSIONS.map((sample) => (
           <li key={sample.id}>
             <div>
               <small>
-                {sample.badge}・{sample.data.events.length}件
+                {sample.badge}
+                {t("・", " · ", " · ")}
+                {t(
+                  `${sample.data.events.length}件`,
+                  `${sample.data.events.length} entries`,
+                  `${sample.data.events.length} registraĵoj`,
+                )}
               </small>
               <h3>{sample.title}</h3>
               <p>{sample.description}</p>
               {sample.source && (
                 <p>
-                  元の動画:{" "}
+                  {t("元の動画:", "Original video:", "Originala filmeto:")}{" "}
                   <a
                     href={sample.source.url}
                     target="_blank"
@@ -197,10 +224,16 @@ function Samples({ store, onLoaded }: LoadProps) {
               className="btn"
               onClick={() => {
                 store.importSession(sample.data);
-                onLoaded("サンプルを読み込みました");
+                onLoaded(
+                  t(
+                    "サンプルを読み込みました",
+                    "Loaded the sample",
+                    "Ŝargis la ekzemplon",
+                  ),
+                );
               }}
             >
-              開く
+              {t("開く", "Open", "Malfermi")}
             </button>
           </li>
         ))}

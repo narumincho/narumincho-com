@@ -35,6 +35,7 @@ import { toneStyle } from "./components/ui/Chip.tsx";
 import { Modal } from "./components/ui/Modal.tsx";
 import { Toast, type ToastMessage } from "./components/ui/Toast.tsx";
 import { WorldListModal } from "./components/WorldListModal.tsx";
+import { t } from "./i18n.ts";
 
 /** 狭い画面で見せるほう。広い画面では両方を並べる */
 type Pane = "players" | "timeline";
@@ -116,7 +117,17 @@ export function App() {
     );
   const next = reporter
     ? {
-      label: `${reporter.name}の${pending.engineers[0] ? "調査" : "診察"}`,
+      label: pending.engineers[0]
+        ? t(
+          `${reporter.name}の調査`,
+          `${reporter.name}’s investigation`,
+          `Esploro de ${reporter.name}`,
+        )
+        : t(
+          `${reporter.name}の診察`,
+          `${reporter.name}’s examination`,
+          `Ekzameno de ${reporter.name}`,
+        ),
       tone: pending.engineers[0] ? "ENGINEER" as const : "DOCTOR" as const,
       options: {
         type: pending.engineers[0]
@@ -148,14 +159,17 @@ export function App() {
       </div>
       <PastBanner store={store} />
 
-      <nav className="panes" aria-label="表示の切り替え">
+      <nav
+        className="panes"
+        aria-label={t("表示の切り替え", "Switch the view", "Ŝanĝi la vidon")}
+      >
         <button
           type="button"
           aria-pressed={pane === "players"}
           onClick={showPlayers}
         >
           <Users size={16} />
-          参加者
+          {t("参加者", "Participants", "Partoprenantoj")}
         </button>
         <button
           type="button"
@@ -163,7 +177,8 @@ export function App() {
           onClick={showTimeline}
         >
           <ListOrdered size={16} />
-          記録<small>{store.events.length}件</small>
+          {t("記録", "Record", "Registro")}
+          <small>{store.events.length}{t("件", "", "")}</small>
         </button>
       </nav>
 
@@ -187,12 +202,18 @@ export function App() {
             onEdit={(event) => setForm({ kind: "edit", event })}
             onRemove={(event) => {
               store.removeEvent(event.id);
-              notify("記録を1件消しました");
+              notify(
+                t(
+                  "記録を1件消しました",
+                  "Deleted one entry",
+                  "Forigis unu registraĵon",
+                ),
+              );
             }}
             onReset={() => {
               store.reset();
               setPane("players");
-              notify("リセットしました");
+              notify(t("リセットしました", "Reset", "Rekomencis"));
             }}
             onOpenSetup={() => setIsSetupOpen(true)}
             onOpenSamples={() => setSaveLoadTab("sample")}
@@ -223,7 +244,7 @@ export function App() {
           onClick={() => setIsAllInputsOpen(true)}
         >
           <Plus size={16} />
-          記録する
+          {t("記録する", "Record", "Registri")}
         </button>
       </div>
 
@@ -241,7 +262,7 @@ export function App() {
       <Modal
         open={isAllInputsOpen}
         onClose={() => setIsAllInputsOpen(false)}
-        title="記録する"
+        title={t("記録する", "Record", "Registri")}
       >
         <AllInputs store={store} onOpenForm={openForm} />
       </Modal>
@@ -253,7 +274,9 @@ export function App() {
         onUpdate={(event) => {
           store.updateEvent(event);
           setForm(undefined);
-          notify("記録を直しました");
+          notify(
+            t("記録を直しました", "Changed the entry", "Ŝanĝis la registraĵon"),
+          );
         }}
       />
       <GameSetupModal
@@ -263,7 +286,13 @@ export function App() {
         onSave={(settings) => {
           store.changeSettings(settings);
           setIsSetupOpen(false);
-          notify("ゲーム設定を変えました");
+          notify(
+            t(
+              "ゲーム設定を変えました",
+              "Changed the game settings",
+              "Ŝanĝis la agordojn de la ludo",
+            ),
+          );
         }}
       />
       <WorldListModal

@@ -3,10 +3,11 @@ import { type GameEvent, ROLE_DEFINITIONS } from "../types.ts";
 import type { GameStore } from "../state/store.ts";
 import { type Conclusion, isReasonEvent } from "../solver/explain.ts";
 import { explainByPatterns } from "../solver/patterns.ts";
-import { conclusionLabel } from "../utils/labels.ts";
+import { dayLabel, reasonTitle } from "../utils/labels.ts";
 import { PatternExplanationView } from "./PatternExplanationView.tsx";
 import { EventDescription } from "./timeline/EventDescription.tsx";
 import { Modal } from "./ui/Modal.tsx";
+import { t } from "../i18n.ts";
 
 export type ExplanationTarget = {
   readonly playerId: string;
@@ -33,8 +34,7 @@ export function ExplanationModal(
     <Modal
       open={target !== undefined}
       onClose={onClose}
-      title={target &&
-        `${name}が${conclusionLabel(target.conclusion)}している根拠`}
+      title={target && reasonTitle(name ?? target.playerId, target.conclusion)}
     >
       {target && <Explanation target={target} store={store} />}
     </Modal>
@@ -95,48 +95,69 @@ function Explanation({ target, store }: {
   const perspective = settings.players.find((p) =>
     p.id === solverOptions.perspectivePlayerId
   )?.name;
+  const role = solverOptions.perspectiveRole &&
+    ROLE_DEFINITIONS[solverOptions.perspectiveRole].name;
 
   return (
     <>
       {perspective && (
         <p className="note">
-          {perspective}の目で見たときの結論です
-          {solverOptions.perspectiveRole &&
-            ` (${
-              ROLE_DEFINITIONS[solverOptions.perspectiveRole].name
-            }だとしたら)`}。
+          {t(
+            `${perspective}の目で見たときの結論です${
+              role ? ` (${role}だとしたら)` : ""
+            }。`,
+            `This is the conclusion through ${perspective}’s eyes${
+              role ? `, supposing they are ${role}` : ""
+            }.`,
+            `Ĉi tio estas la konkludo per la okuloj de ${perspective}${
+              role ? `, supozante, ke tiu estas ${role}` : ""
+            }.`,
+          )}
         </p>
       )}
 
       {patterns && (
         <section>
-          <h3 className="section-title">場合分け</h3>
+          <h3 className="section-title">
+            {t("場合分け", "Case by case", "Laŭ kazoj")}
+          </h3>
           <PatternExplanationView explanation={patterns} settings={settings} />
         </section>
       )}
 
-      <h3 className="section-title">決め手になった記録</h3>
+      <h3 className="section-title">
+        {t("決め手になった記録", "Decisive entries", "Decidaj registraĵoj")}
+      </h3>
       {progress.state === "running"
         ? (
           <p className="notice" role="status">
-            調べています… ({progress.done}/{events.length})
+            {t("調べています…", "Checking…", "Kontrolado…")}{" "}
+            ({progress.done}/{events.length})
           </p>
         )
         : progress.reasons.length === 0
         ? (
           <p className="notice">
-            1つだけで結論を左右する記録はありません。設定や視点だけで決まるか、いくつかの記録が補い合っています。
+            {t(
+              "1つだけで結論を左右する記録はありません。設定や視点だけで決まるか、いくつかの記録が補い合っています。",
+              "No single entry decides this. Either the settings and the point of view are enough, or several entries support each other.",
+              "Neniu sola registraĵo decidas tion. Aŭ sufiĉas la agordoj kaj la vidpunkto, aŭ pluraj registraĵoj subtenas unu la alian.",
+            )}
           </p>
         )
         : (
           <>
             <p className="form-lead">
-              このうちどれか1つでも無ければ、この結論にはなりません。
+              {t(
+                "このうちどれか1つでも無ければ、この結論にはなりません。",
+                "Without any one of these, this conclusion would not hold.",
+                "Sen iu ajn el ĉi tiuj, la konkludo ne validus.",
+              )}
             </p>
             <ol className="reasons">
               {progress.reasons.map((ev) => (
                 <li key={ev.id}>
-                  <small>{ev.day}日目</small>
+                  <small>{dayLabel(ev.day)}</small>
                   <EventDescription event={ev} players={settings.players} />
                 </li>
               ))}

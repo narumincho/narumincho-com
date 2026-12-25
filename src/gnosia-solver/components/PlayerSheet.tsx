@@ -8,12 +8,13 @@ import {
 import type { GameStore } from "../state/store.ts";
 import type { AddOptions, Tone } from "../state/actions.ts";
 import { type Conclusion, getConclusion } from "../solver/explain.ts";
-import { conclusionLabel, formatPercent } from "../utils/labels.ts";
+import { claimLabel, conclusionLabel, formatPercent } from "../utils/labels.ts";
 import { roleSlices } from "../utils/slices.ts";
 import { RoleBar } from "./RoleBar.tsx";
 import { ClaimChip, toneStyle } from "./ui/Chip.tsx";
 import { Modal } from "./ui/Modal.tsx";
 import { StatusIcon } from "./ui/StatusIcon.tsx";
+import { t } from "../i18n.ts";
 
 type PlayerSheetProps = {
   readonly store: GameStore;
@@ -25,6 +26,13 @@ type PlayerSheetProps = {
   readonly onOpenForm: (options: AddOptions) => void;
   readonly onExplain: (playerId: string, conclusion: Conclusion) => void;
 };
+
+const lieSharedBy = (witness: string): string =>
+  t(
+    `${witness}が嘘だと教えてくれた`,
+    `${witness} told you about a lie`,
+    `${witness} rakontis al vi pri mensogo`,
+  );
 
 /** 1 人をくわしく見る窓。その人に起きたことを、ここから記録できる */
 export function PlayerSheet({
@@ -55,13 +63,18 @@ export function PlayerSheet({
     ev.type === "DEFINITE_LIE" && ev.targetId === id
       ? [
         !ev.witnessId || ev.witnessId === "player"
-          ? "自分が嘘を見抜いた"
-          : `${
+          ? t("自分が嘘を見抜いた", "You noticed a lie", "Vi rimarkis mensogon")
+          : lieSharedBy(
             settings.players.find((p) => p.id === ev.witnessId)?.name ??
-              ev.witnessId
-          }が嘘だと教えてくれた`,
+              ev.witnessId,
+          ),
       ]
       : []
+  );
+  const lookAsLabel = t(
+    `${name}の目で見る`,
+    `See through ${name}’s eyes`,
+    `Vidi per la okuloj de ${name}`,
   );
   const reports = (role: "ENGINEER" | "DOCTOR") =>
     claims.includes(role) || (isMe && session.myRole === role);
@@ -79,13 +92,19 @@ export function PlayerSheet({
   const claim = (role: ClaimedRole) =>
     action(
       role,
-      `${ROLE_DEFINITIONS[role].name}CO`,
+      claimLabel(role),
       () =>
         role === "GUARD_DUTY"
           ? onOpenForm({ type: "CO", claimedRole: role, playerId: id })
           : onRecord(
             { type: "CO", playerId: id, claimedRole: role },
-            `${name}の${ROLE_DEFINITIONS[role].name}COを記録しました`,
+            t(
+              `${name}の${ROLE_DEFINITIONS[role].name}COを記録しました`,
+              `Recorded that ${name} claimed ${ROLE_DEFINITIONS[role].name}`,
+              `Registris, ke ${name} deklaris sin ${
+                ROLE_DEFINITIONS[role].name
+              }`,
+            ),
           ),
     );
 
@@ -106,10 +125,14 @@ export function PlayerSheet({
           {conclusion
             ? <b>{conclusionLabel(conclusion)}</b>
             : enemy === undefined
-            ? "計算できません"
+            ? t("計算できません", "Cannot be calculated", "Ne kalkulebla")
             : (
               <>
-                敵の確率 <b>{formatPercent(enemy)}</b>
+                {t(
+                  "敵の確率",
+                  "Chance of being an enemy",
+                  "Probablo esti malamiko",
+                )} <b>{formatPercent(enemy)}</b>
               </>
             )}
         </p>
@@ -120,7 +143,7 @@ export function PlayerSheet({
             onClick={() => onExplain(id, conclusion)}
           >
             <Lightbulb size={15} />
-            根拠を見る
+            {t("根拠を見る", "See why", "Vidi kial")}
           </button>
         )}
         <button
@@ -132,7 +155,9 @@ export function PlayerSheet({
           }}
         >
           <Eye size={15} />
-          {isPerspective ? "全体から見る" : `${name}の目で見る`}
+          {isPerspective
+            ? t("全体から見る", "Back to everyone", "Reen al ĉiuj")
+            : lookAsLabel}
         </button>
       </div>
 
@@ -148,13 +173,27 @@ export function PlayerSheet({
           ))}
         </ul>
       )}
-      {lies.length > 0 && <p className="note">{lies.join("。")}。</p>}
+      {lies.length > 0 && (
+        <p className="note">
+          {lies.map((lie) => t(`${lie}。`, `${lie}. `, `${lie}. `)).join("")}
+        </p>
+      )}
 
-      <h3 className="section-title">{name}のことを記録する</h3>
+      <h3 className="section-title">
+        {t(
+          `${name}のことを記録する`,
+          `Record about ${name}`,
+          `Registri pri ${name}`,
+        )}
+      </h3>
       {store.inspectedIndex !== null
         ? (
           <p className="note">
-            前の時点を見ています。いまに戻ると記録できます。
+            {t(
+              "前の時点を見ています。いまに戻ると記録できます。",
+              "You are looking at an earlier moment. Go back to now to record.",
+              "Vi rigardas pli fruan momenton. Revenu al nun por registri.",
+            )}
           </p>
         )
         : status === "ALIVE"
@@ -170,20 +209,24 @@ export function PlayerSheet({
             {reports("ENGINEER") &&
               action(
                 "ENGINEER",
-                "調査の結果",
+                t("調査の結果", "Investigation result", "Rezulto de esploro"),
                 () => onOpenForm({ type: "INVESTIGATION", playerId: id }),
               )}
             {reports("DOCTOR") && Object.values(statuses).includes("FROZEN") &&
               action(
                 "DOCTOR",
-                "診察の結果",
+                t("診察の結果", "Examination result", "Rezulto de ekzameno"),
                 () => onOpenForm({ type: "DOCTOR_REPORT", playerId: id }),
               )}
             {!isMe && (
               <>
                 {action(
                   "LIE",
-                  "この人の嘘に気づいた",
+                  t(
+                    "この人の嘘に気づいた",
+                    "You noticed their lie",
+                    "Vi rimarkis ties mensogon",
+                  ),
                   () =>
                     onRecord(
                       {
@@ -191,32 +234,52 @@ export function PlayerSheet({
                         targetId: id,
                         witnessId: "player",
                       },
-                      `${name}の嘘を記録しました`,
+                      t(
+                        `${name}の嘘を記録しました`,
+                        `Recorded a lie by ${name}`,
+                        `Registris mensogon de ${name}`,
+                      ),
                     ),
                 )}
                 {action(
                   "LIE",
-                  "この人が嘘を教えてくれた",
+                  t(
+                    "この人が嘘を教えてくれた",
+                    "They told you about a lie",
+                    "Tiu rakontis pri mensogo",
+                  ),
                   () => onOpenForm({ type: "DEFINITE_LIE", witnessId: id }),
                 )}
               </>
             )}
             {action(
               "VOTE",
-              "投票で冷凍された",
+              t(
+                "投票で冷凍された",
+                "Voted into cold sleep",
+                "Frostigita per voĉdono",
+              ),
               () =>
                 onRecord(
                   { type: "VOTE", frozenPlayerId: id },
-                  `投票で${name}がコールドスリープになったことを記録しました`,
+                  t(
+                    `投票で${name}がコールドスリープになったことを記録しました`,
+                    `Recorded that ${name} was voted into cold sleep`,
+                    `Registris, ke ${name} estis frostigita per voĉdono`,
+                  ),
                 ),
             )}
             {action(
               "NIGHT",
-              "夜に消えた",
+              t("夜に消えた", "Disappeared in the night", "Malaperis nokte"),
               () =>
                 onRecord(
                   { type: "DISAPPEARANCE", disappearedPlayerIds: [id] },
-                  `夜に${name}が消えたことを記録しました`,
+                  t(
+                    `夜に${name}が消えたことを記録しました`,
+                    `Recorded that ${name} disappeared in the night`,
+                    `Registris, ke ${name} malaperis nokte`,
+                  ),
                 ),
             )}
           </div>
@@ -224,8 +287,16 @@ export function PlayerSheet({
         : (
           <p className="note">
             {status === "FROZEN"
-              ? "コールドスリープになったので、新しく記録できることはありません。"
-              : "消滅したので、新しく記録できることはありません。"}
+              ? t(
+                "コールドスリープになったので、新しく記録できることはありません。",
+                "They are in cold sleep, so there is nothing new to record.",
+                "Tiu estas frostigita, do nenio nova registreblas.",
+              )
+              : t(
+                "消滅したので、新しく記録できることはありません。",
+                "They have disappeared, so there is nothing new to record.",
+                "Tiu malaperis, do nenio nova registreblas.",
+              )}
           </p>
         )}
     </Modal>

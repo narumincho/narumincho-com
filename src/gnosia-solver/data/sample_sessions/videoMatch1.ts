@@ -1,4 +1,5 @@
 import type { SampleSession } from "./common.ts";
+import { t } from "../../i18n.ts";
 
 /**
  * 動画「ラキオ先生の補習授業～絶対に敵だ講座～」
@@ -7,11 +8,17 @@ import type { SampleSession } from "./common.ts";
  */
 export const VIDEO_MATCH_1_SESSION: SampleSession = {
   id: "video-match-1",
-  title:
+  title: t(
     "ラキオ先生の補習授業～絶対に敵だ講座～ (客観視点・14人・3G・守護天使なし・Day 1〜7)",
-  badge: "動画観戦",
-  description:
+    "Raqio’s Extra Lessons: “Definitely an Enemy” (objective view, 14 people, 3 Gnosia, no Guardian Angel, Days 1–7)",
+    "Kromaj lecionoj de Raqio: “Certe malamiko” (objektiva vido, 14 personoj, 3 Gnosia, sen Gardanĝelo, Tagoj 1–7)",
+  ),
+  badge: t("動画観戦", "From a video", "El filmeto"),
+  description: t(
     "動画の状況を再現した観戦データです。エンジニア2CO・ドクター2COで、守護天使がいないのに6日目の夜が平和だったことから、生存中のバグが襲撃されたと分かり、ジョナスが真ドクター・ラキオが偽ドクターと確定します。",
+    "Recreates the game shown in a video. There are two Engineer claims and two Doctor claims. The sixth night is quiet although there is no Guardian Angel, so the living Bug must have been attacked, which proves that Jonas is the real Doctor and Raqio a fake one.",
+    "Rekreas la ludon el filmeto. Estas du deklaroj de Inĝeniero kaj du de Doktoro. La sesa nokto estas trankvila, kvankam ne estas Gardanĝelo, do la vivanta Cimo estis atakita, kio pruvas, ke Jonas estas la vera Doktoro kaj Raqio falsa.",
+  ),
   source: {
     title: "ラキオ先生の補習授業～絶対に敵だ講座～",
     url: "https://www.youtube.com/watch?v=wdzOgyXSLSY",

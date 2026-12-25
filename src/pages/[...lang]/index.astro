@@ -84,6 +84,11 @@ const featured = siteData.featured.map((item) => {
   };
 });
 
+// イラストの一覧。活動履歴に出ないページなので、ここから見せる
+const illustrations = all.find((e) => e.data.slug === "illustrations");
+const illustrationImages = [...(illustrations?.body ?? "").matchAll(/<div class="gallery-card"><img src="([^"]+)"/g)].map(([, src]) => src!);
+if (!illustrations || illustrationImages.length === 0) throw new Error("イラストの一覧の記事か、その中の画像がありません");
+
 // 活動履歴を、作成日の年ごとに
 const rows = await getActivities(locale);
 const rowsByYear = Map.groupBy(rows, (row) => yearOf(row.date));
@@ -329,6 +334,22 @@ const filters = [
             ))
           }
         </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="illustrations" aria-labelledby="illustrations-title">
+      <div class="container">
+        <a class="illust" href={path(entryPath(illustrations))}>
+          <span class="illust-head">
+            <h2 id="illustrations-title">{t("イラスト", "Illustrations", "Ilustraĵoj")}</h2>
+            <span class="illust-more">
+              {t(`全 ${illustrationImages.length} 枚の一覧へ`, `See all ${illustrationImages.length}`, `Vidi ĉiujn ${illustrationImages.length}`)} <span aria-hidden="true">→</span>
+            </span>
+          </span>
+          <span class="illust-images">
+            {illustrationImages.slice(0, 8).map((src) => <ResponsiveImg src={src} sizes="(min-width: 640px) 125px, 25vw" loading="lazy" />)}
+          </span>
+        </a>
       </div>
     </section>
 

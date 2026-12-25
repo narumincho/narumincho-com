@@ -2,17 +2,18 @@ import { type Role, ROLE_DEFINITIONS } from "../types.ts";
 import { formatPercent } from "../utils/labels.ts";
 import type { Slice } from "../utils/slices.ts";
 import { useChartTooltip } from "./ui/chartTooltip.tsx";
+import { t } from "../i18n.ts";
 
 /** 役職が決まったとき、真ん中に出す短い名前 */
 const CENTER_LABELS: Readonly<Record<Role, string>> = {
-  ENGINEER: "真エ",
-  DOCTOR: "真ド",
-  GUARD_DUTY: "留守",
-  GUARDIAN_ANGEL: "守護",
-  CREW: "乗員",
-  GNOSIA: "グノ",
+  ENGINEER: t("真エ", "Eng", "Inĝ"),
+  DOCTOR: t("真ド", "Doc", "Dok"),
+  GUARD_DUTY: t("留守", "Duty", "Deĵ"),
+  GUARDIAN_ANGEL: t("守護", "Angel", "Anĝ"),
+  CREW: t("乗員", "Crew", "Ŝip"),
+  GNOSIA: t("グノ", "Gno", "Gno"),
   AC_FOLLOWER: "AC",
-  BUG: "バグ",
+  BUG: t("バグ", "Bug", "Cimo"),
 };
 
 const SIZE = 60;
@@ -111,7 +112,9 @@ export function RoleDonut(
           {main}
         </text>
         <text x={CENTER} y={CENTER + 9.5} className="donut-sub">
-          {definiteRole ? "確定" : "敵"}
+          {definiteRole
+            ? t("確定", "certain", "certe")
+            : t("敵", "enemy", "malam.")}
         </text>
       </svg>
       {tooltip}

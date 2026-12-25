@@ -1,7 +1,8 @@
 /* npm run app-fonts で作ったもの。ライセンスは /fonts/LICENSE.txt */
-@font-face{font-family:"BIZ UDPGothic";font-weight:700;font-display:swap;src:url("/fonts/large-number-battle/biz-udpgothic-700.20d30ef4.woff2") format("woff2")}
-@font-face{font-family:"Klee One";font-weight:400;font-display:swap;src:url("/fonts/large-number-battle/klee-one-400.433bd03f.woff2") format("woff2")}
-@font-face{font-family:"Klee One";font-weight:600;font-display:swap;src:url("/fonts/large-number-battle/klee-one-600.365e5cd8.woff2") format("woff2")}
-@font-face{font-family:"Inter";font-weight:500 800;font-display:swap;src:url("/fonts/large-number-battle/inter-500-800.2b56e2e0.woff2") format("woff2")}
-@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url("/fonts/large-number-battle/zen-kaku-gothic-new-500.60ffd315.woff2") format("woff2")}
-@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url("/fonts/large-number-battle/zen-kaku-gothic-new-700.d4f57ae7.woff2") format("woff2")}
+@font-face{font-family:"BIZ UDPGothic";font-weight:700;font-display:swap;src:url("/fonts/large-number-battle/biz-udpgothic-700.55796ea8.woff2") format("woff2")}
+@font-face{font-family:"Klee One";font-weight:400;font-display:swap;src:url("/fonts/large-number-battle/klee-one-400.c4b307f0.woff2") format("woff2")}
+@font-face{font-family:"Klee One";font-weight:600;font-display:swap;src:url("/fonts/large-number-battle/klee-one-600.b5774c5b.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:500 800;font-display:swap;src:url("/fonts/large-number-battle/inter-500-800.cc814792.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url("/fonts/large-number-battle/zen-kaku-gothic-new-500.53a65b26.woff2") format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url("/fonts/large-number-battle/zen-kaku-gothic-new-700.6368364a.woff2") format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400 700;font-display:swap;src:url("/fonts/large-number-battle/source-sans-3-400-500-600-700.b95ab462.woff2") format("woff2")}

@@ -1,12 +1,15 @@
-import type {
-  ClaimedRole,
-  EventType,
-  GameEvent,
-  GameSettings,
-  PlayerStatus,
-  Role,
+import {
+  type ClaimedRole,
+  type EventType,
+  type GameEvent,
+  type GameSettings,
+  type PlayerStatus,
+  type Role,
+  ROLE_DEFINITIONS,
 } from "../types.ts";
+import { claimLabel } from "../utils/labels.ts";
 import { endsNight } from "./session.ts";
+import { t } from "../i18n.ts";
 
 /** 入力する画面を開くときに、先に決めておくこと */
 export type AddOptions = {
@@ -60,13 +63,17 @@ export function phaseOf(events: ReadonlyArray<GameEvent>): Phase {
 export function phaseLabel(phase: Phase, day: number): string {
   switch (phase) {
     case "first-day":
-      return "1日目の議論";
+      return t("1日目の議論", "Day 1, discussion", "Tago 1, diskuto");
     case "morning":
-      return `${day}日目の朝`;
+      return t(`${day}日目の朝`, `Day ${day}, morning`, `Tago ${day}, mateno`);
     case "day":
-      return `${day}日目の議論`;
+      return t(
+        `${day}日目の議論`,
+        `Day ${day}, discussion`,
+        `Tago ${day}, diskuto`,
+      );
     case "night":
-      return `${day}日目の夜`;
+      return t(`${day}日目の夜`, `Day ${day}, night`, `Tago ${day}, nokto`);
   }
 }
 
@@ -114,67 +121,122 @@ export function pendingReports(context: AddContext): {
 /** 入力できることの一覧 */
 export function addActionsOf(context: AddContext): ReadonlyArray<AddAction> {
   const { settings: { roles, players }, statuses } = context;
-  const absent = (name: string) => `この設定に${name}はいません`;
+  const absent = (role: Role) => {
+    const { name } = ROLE_DEFINITIONS[role];
+    return t(
+      `この設定に${name}はいません`,
+      `No ${name} in these settings`,
+      `Neniu ${name} en ĉi tiuj agordoj`,
+    );
+  };
   const hasPlayer = players.some((p) => p.id === "player");
   return [
     {
       key: "engineer-co",
-      label: "エンジニアCO",
-      hint: "エンジニアだと名乗り出た",
+      label: claimLabel("ENGINEER"),
+      hint: t(
+        "エンジニアだと名乗り出た",
+        "Claimed to be the Engineer",
+        "Deklaris sin Inĝeniero",
+      ),
       tone: "ENGINEER",
       options: { type: "CO", claimedRole: "ENGINEER" },
-      disabledReason: roles.hasEngineer ? undefined : absent("エンジニア"),
+      disabledReason: roles.hasEngineer ? undefined : absent("ENGINEER"),
     },
     {
       key: "doctor-co",
-      label: "ドクターCO",
-      hint: "ドクターだと名乗り出た",
+      label: claimLabel("DOCTOR"),
+      hint: t(
+        "ドクターだと名乗り出た",
+        "Claimed to be the Doctor",
+        "Deklaris sin Doktoro",
+      ),
       tone: "DOCTOR",
       options: { type: "CO", claimedRole: "DOCTOR" },
-      disabledReason: roles.hasDoctor ? undefined : absent("ドクター"),
+      disabledReason: roles.hasDoctor ? undefined : absent("DOCTOR"),
     },
     {
       key: "guard-duty-co",
-      label: "留守番CO",
-      hint: "2人で留守番だと名乗り出た",
+      label: claimLabel("GUARD_DUTY"),
+      hint: t(
+        "2人で留守番だと名乗り出た",
+        "Two people claimed Guard Duty",
+        "Du personoj deklaris sin Deĵorantoj",
+      ),
       tone: "GUARD_DUTY",
       options: { type: "CO", claimedRole: "GUARD_DUTY" },
-      disabledReason: roles.hasGuardDuty ? undefined : absent("留守番"),
+      disabledReason: roles.hasGuardDuty ? undefined : absent("GUARD_DUTY"),
     },
     {
       key: "investigation",
-      label: "エンジニアの調査",
-      hint: "人間かグノーシアかの報告",
+      label: t(
+        "エンジニアの調査",
+        "Engineer’s investigation",
+        "Esploro de Inĝeniero",
+      ),
+      hint: t(
+        "人間かグノーシアかの報告",
+        "A report of human or Gnosia",
+        "Raporto pri homo aŭ Gnosia",
+      ),
       tone: "ENGINEER",
       options: { type: "INVESTIGATION" },
       disabledReason: reportersOf("ENGINEER", context).length > 0
         ? undefined
-        : "生きているエンジニアCOがいません",
+        : t(
+          "生きているエンジニアCOがいません",
+          "No one alive has claimed Engineer",
+          "Neniu vivanto deklaris sin Inĝeniero",
+        ),
     },
     {
       key: "doctor-report",
-      label: "ドクターの報告",
-      hint: "冷凍された人の診察の結果",
+      label: t("ドクターの報告", "Doctor’s report", "Raporto de Doktoro"),
+      hint: t(
+        "冷凍された人の診察の結果",
+        "Result of examining someone in cold sleep",
+        "Rezulto de ekzameno de frostigito",
+      ),
       tone: "DOCTOR",
       options: { type: "DOCTOR_REPORT" },
       disabledReason: reportersOf("DOCTOR", context).length === 0
-        ? "生きているドクターCOがいません"
+        ? t(
+          "生きているドクターCOがいません",
+          "No one alive has claimed Doctor",
+          "Neniu vivanto deklaris sin Doktoro",
+        )
         : Object.values(statuses).includes("FROZEN")
         ? undefined
-        : "まだだれも冷凍されていません",
+        : t(
+          "まだだれも冷凍されていません",
+          "No one is in cold sleep yet",
+          "Ankoraŭ neniu estas frostigita",
+        ),
     },
     {
       key: "lie",
-      label: "嘘に気づいた",
-      hint: "主人公が直感で見抜いた",
+      label: t("嘘に気づいた", "Noticed a lie", "Rimarkita mensogo"),
+      hint: t(
+        "主人公が直感で見抜いた",
+        "The protagonist saw through it",
+        "La ĉefrolulo intuicie rimarkis ĝin",
+      ),
       tone: "LIE",
       options: { type: "DEFINITE_LIE", witnessId: "player" },
-      disabledReason: hasPlayer ? undefined : "この設定に主人公はいません",
+      disabledReason: hasPlayer ? undefined : t(
+        "この設定に主人公はいません",
+        "The protagonist is not in these settings",
+        "La ĉefrolulo ne estas en ĉi tiuj agordoj",
+      ),
     },
     {
       key: "share-lie",
-      label: "嘘の共有",
-      hint: "ほかの人が嘘を教えてくれた",
+      label: t("嘘の共有", "Shared lie", "Dividita mensogo"),
+      hint: t(
+        "ほかの人が嘘を教えてくれた",
+        "Someone told you about a lie",
+        "Iu rakontis pri mensogo",
+      ),
       tone: "LIE",
       options: {
         type: "DEFINITE_LIE",
@@ -183,32 +245,54 @@ export function addActionsOf(context: AddContext): ReadonlyArray<AddAction> {
     },
     {
       key: "vote",
-      label: "投票の結果",
-      hint: "コールドスリープになった人",
+      label: t("投票の結果", "Vote result", "Rezulto de voĉdono"),
+      hint: t(
+        "コールドスリープになった人",
+        "Who went into cold sleep",
+        "Kiu estis frostigita",
+      ),
       tone: "VOTE",
       options: { type: "VOTE" },
     },
     {
       key: "disappearance",
-      label: "夜の消滅",
-      hint: "消えた人。だれも消えない夜も",
+      label: t("夜の消滅", "Night", "Nokto"),
+      hint: t(
+        "消えた人。だれも消えない夜も",
+        "Who disappeared, or that no one did",
+        "Kiu malaperis, aŭ ke neniu malaperis",
+      ),
       tone: "NIGHT",
       options: { type: "DISAPPEARANCE" },
     },
     {
       key: "gnosia-attack",
-      label: "グノーシアの襲撃",
-      hint: "襲った人。仲間の目でだけ使う",
+      label: t("グノーシアの襲撃", "Gnosia attack", "Atako de Gnosia"),
+      hint: t(
+        "襲った人。仲間の目でだけ使う",
+        "Whom they attacked. Only for Gnosia’s eyes",
+        "Kiun ili atakis. Nur por la okuloj de Gnosia",
+      ),
       tone: "GNOSIA",
       options: { type: "GNOSIA_ATTACK" },
     },
     {
       key: "guard",
-      label: "守護天使の護衛",
-      hint: "守った人。本人の目でだけ使う",
+      label: t(
+        "守護天使の護衛",
+        "Guardian Angel’s protection",
+        "Protekto de Gardanĝelo",
+      ),
+      hint: t(
+        "守った人。本人の目でだけ使う",
+        "Whom they protected. Only for their eyes",
+        "Kiun ĝi protektis. Nur por ĝiaj okuloj",
+      ),
       tone: "GUARDIAN_ANGEL",
       options: { type: "GUARDIAN_GUARD" },
-      disabledReason: roles.hasGuardianAngel ? undefined : absent("守護天使"),
+      disabledReason: roles.hasGuardianAngel
+        ? undefined
+        : absent("GUARDIAN_ANGEL"),
     },
   ];
 }

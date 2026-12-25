@@ -4,6 +4,7 @@ import type { GameStore } from "../state/store.ts";
 import { summarize } from "../state/summary.ts";
 import { formatPercent } from "../utils/labels.ts";
 import { BrokenNotice } from "./BrokenNotice.tsx";
+import { t } from "../i18n.ts";
 
 type Entry = {
   readonly id: string;
@@ -63,30 +64,49 @@ export function SummaryBar({ store, onOpen, onShowEvent }: {
   });
 
   return (
-    <section className="summary" aria-label="分かっていること">
+    <section
+      className="summary"
+      aria-label={t("分かっていること", "What is known", "Kio estas konata")}
+    >
       <dl>
         <div className="summary-group">
-          <dt>生存</dt>
+          <dt>{t("生存", "Alive", "Vivaj")}</dt>
           <dd>
-            <b>{summary.alive}</b>人 / {settings.players.length}人
+            <b>{summary.alive}</b>
+            {t("人", "", "")} / {settings.players.length}
+            {t("人", "", "")}
           </dd>
         </div>
         {group(
-          `グノーシア ${summary.gnosia.length}/${settings.roles.gnosiaCount}`,
+          `${ROLE_DEFINITIONS.GNOSIA.name} ${summary.gnosia.length}/${settings.roles.gnosiaCount}`,
           "is-enemy",
           summary.gnosia,
         )}
-        {group("敵で確定", "is-enemy", summary.enemies.map(withRole))}
         {group(
-          `怪しい ${formatPercent(summary.suspectProbability)}`,
+          t("敵で確定", "Certain enemies", "Certaj malamikoj"),
+          "is-enemy",
+          summary.enemies.map(withRole),
+        )}
+        {group(
+          `${t("怪しい", "Suspicious", "Suspektindaj")} ${
+            formatPercent(summary.suspectProbability)
+          }`,
           "is-suspect",
           summary.suspects,
         )}
-        {group("人間で確定", "is-human", summary.humans.map(withRole))}
+        {group(
+          t("人間で確定", "Certain humans", "Certaj homoj"),
+          "is-human",
+          summary.humans.map(withRole),
+        )}
       </dl>
       {store.events.length === 0 && (
         <p className="summary-hint">
-          名乗り出や投票の結果を記録すると、ここに分かったことが出ます。
+          {t(
+            "名乗り出や投票の結果を記録すると、ここに分かったことが出ます。",
+            "Record role claims and the results of votes, and what can be deduced appears here.",
+            "Registru deklarojn de roloj kaj rezultojn de voĉdonoj, kaj ĉi tie aperos tio, kion oni povas dedukti.",
+          )}
         </p>
       )}
     </section>

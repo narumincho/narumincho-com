@@ -1,7 +1,9 @@
 import type { ComponentChildren } from "preact";
 import type { AddContext, AddOptions } from "../../state/actions.ts";
 import type { NewGameEvent, ReportJudgement } from "../../types.ts";
+import { judgementLabel } from "../../utils/labels.ts";
 import { StatusIcon } from "../ui/StatusIcon.tsx";
+import { t } from "../../i18n.ts";
 
 export type FormProps<E> = {
   /** 直すイベント。新しく記録するときは undefined */
@@ -35,7 +37,12 @@ export function including(
 
 /** 直すときだけ出す、保存のボタン。新しく記録するときは、人を押したらすぐに決まる */
 export function SaveButton(
-  { show, disabled = false, onSave, children = "保存する" }: {
+  {
+    show,
+    disabled = false,
+    onSave,
+    children = t("保存する", "Save", "Konservi"),
+  }: {
     readonly show: boolean;
     readonly disabled?: boolean | undefined;
     readonly onSave: () => void;
@@ -115,7 +122,7 @@ export function ReportTiles({ targets, selected, onReport }: {
                 selected.result === result}
               onClick={() => onReport(player.id, result)}
             >
-              {result === "HUMAN" ? "人間" : "グノーシア"}
+              {judgementLabel(result)}
             </button>
           ))}
         </li>

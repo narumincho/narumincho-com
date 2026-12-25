@@ -8,6 +8,10 @@
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
 <link rel="canonical" href="https://narumincho.com/apps/large-number-battle/">
+<link rel="alternate" hreflang="ja" href="https://narumincho.com/apps/large-number-battle/">
+<link rel="alternate" hreflang="en" href="https://narumincho.com/en/apps/large-number-battle/">
+<link rel="alternate" hreflang="eo" href="https://narumincho.com/eo/apps/large-number-battle/">
+<link rel="alternate" hreflang="x-default" href="https://narumincho.com/apps/large-number-battle/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:site_name" content="ナルミンチョの創作記録">
@@ -21,18 +25,25 @@
 <meta name="twitter:site" content="@naru_mincho">
 <link rel="stylesheet" href="/fonts/large-number-battle.css">
 <style>
-:root{color-scheme:dark;--bd:#24453b;--bd2:#1b362e;--ck:#f3f1e7;--sf:#c5d4cb;--y:#f7d774;--pk:#f5a9b8;--bl:#9fd4f2;--or:#f4a77f;--wd:#7a4e2d;--wd2:#5a3820;--hd:'BIZ UDPGothic','Zen Kaku Gothic New',sans-serif;--m:'Inter','Klee One',sans-serif}
+:root{--kl:'Klee One','Hiragino Maru Gothic ProN',sans-serif;--zn:'Zen Kaku Gothic New','Klee One',sans-serif;color-scheme:dark;--bd:#24453b;--bd2:#1b362e;--ck:#f3f1e7;--sf:#c5d4cb;--y:#f7d774;--pk:#f5a9b8;--bl:#9fd4f2;--or:#f4a77f;--wd:#7a4e2d;--wd2:#5a3820;--hd:'BIZ UDPGothic','Zen Kaku Gothic New',sans-serif;--m:'Inter','Klee One',sans-serif}
+/* 英語とエスペラント語のページ。日本語のフォントは、エスペラント語の ĉ や、ローマ字の ō が無く、見出しの g や p の下も短い。文は日本語より長いので、見出しを小さくする */
+:root:not(:lang(ja)){--hd:'Source Sans 3','BIZ UDPGothic',sans-serif;--zn:'Source Sans 3','Zen Kaku Gothic New',sans-serif}
+:root:lang(eo){--kl:'Source Sans 3','Klee One',sans-serif}
+:root:not(:lang(ja)) h1{font-size:clamp(34px,min(6vw,10vh),68px)}
+:root:not(:lang(ja)) :is(h2,.hl h2){font-size:clamp(21px,min(3.3vw,4.7vh),37px)}
+:root:not(:lang(ja)) :is(.bbp,.ldp) li{grid-template-columns:4.6em minmax(0,1fr)}
+@media(min-width:761px){:root:not(:lang(ja)) .ln{grid-template-columns:1em minmax(0,1fr) 9.4em}}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--wd2);color:var(--ck);font:600 17px/1.55 'Klee One','Hiragino Maru Gothic ProN',sans-serif;overflow:hidden}
+body{background:var(--wd2);color:var(--ck);font:600 17px/1.55 var(--kl);overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 a{color:inherit;text-underline-offset:3px}a:hover{color:var(--y)}
 sup{font-size:.62em;vertical-align:.62em;line-height:0}sub{font-size:.62em;vertical-align:-.25em;line-height:0}
 .m{font-family:var(--m);font-weight:800}
 ruby{white-space:nowrap}.nw{white-space:nowrap}
-ruby rt{font-size:.5em;font-family:'Zen Kaku Gothic New','Klee One',sans-serif;font-weight:500;letter-spacing:0;opacity:.9}
+ruby rt{font-size:.5em;font-family:var(--zn);font-weight:500;letter-spacing:0;opacity:.9}
 .y{color:var(--y)}.pk{color:var(--pk)}.bl{color:var(--bl)}.or{color:var(--or)}.sf{color:var(--sf)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}}
 </style>
@@ -73,7 +84,7 @@ ruby rt{font-size:.5em;font-family:'Zen Kaku Gothic New','Klee One',sans-serif;f
 #pace::before{content:"";position:absolute;left:0;right:0;top:2px;height:2px;border-radius:1px;background:rgba(243,241,231,.14)}
 #pf{position:absolute;left:0;top:2px;height:2px;width:0;border-radius:1px;background:rgba(243,241,231,.45)}
 #pm{position:absolute;top:1px;left:0;transform:translateX(-50%);font-size:10px;line-height:1;color:var(--y);transition:color .4s}
-#pl{position:absolute;top:3px;left:0;font-size:10.5px;line-height:1.2;white-space:nowrap;color:var(--sf);font-family:'Zen Kaku Gothic New','Klee One',sans-serif;font-weight:500}
+#pl{position:absolute;top:3px;left:0;font-size:10.5px;line-height:1.2;white-space:nowrap;color:var(--sf);font-family:var(--zn);font-weight:500}
 #pace.late #pm,#pace.late #pl b{color:var(--pk)}
 #pace.early #pm,#pace.early #pl b{color:var(--bl)}
 #pl b{font-weight:700;color:var(--y)}
@@ -113,7 +124,7 @@ p{margin:0 0 .6em;max-width:44em}
 #space{position:fixed;inset:0;width:100%;height:100%;background:#060914;opacity:0;transition:opacity 1.2s}
 #app{position:relative;z-index:1}
 #board,#tray{transition:background 1.2s,border-color 1.2s,box-shadow 1.2s}
-body.dyn{--bd:#0b1026;--bd2:#080c1e;--ck:#fff;--sf:#b9c3e6;--y:#ffe45e;--pk:#ff6fa8;--bl:#5ef2ff;--or:#ff9a6b;background:#060914;font-family:'Zen Kaku Gothic New','Klee One',sans-serif;font-weight:500}
+body.dyn{--bd:#0b1026;--bd2:#080c1e;--ck:#fff;--sf:#b9c3e6;--y:#ffe45e;--pk:#ff6fa8;--bl:#5ef2ff;--or:#ff9a6b;background:#060914;font-family:var(--zn);font-weight:500}
 body.dyn #space{opacity:1}
 body.dyn #board{background:rgba(8,12,30,.42);border-color:transparent;box-shadow:inset 0 0 0 1px rgba(94,242,255,.25)}
 body.dyn #hud{border-bottom:1px solid rgba(94,242,255,.25)}
@@ -167,7 +178,7 @@ body[data-w=lam] #num{text-shadow:0 0 18px rgba(190,170,255,.75)}
 <svg id="crack" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#f3f1e7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".5"><path pathLength="1" stroke-dasharray="1" d="M500 70 L455 140 L480 210 L410 300 L430 380 L350 470 L365 600"/><path pathLength="1" stroke-dasharray="1" d="M500 70 L565 150 L540 230 L630 320 L600 420 L700 520"/><path pathLength="1" stroke-dasharray="1" d="M500 70 L380 110 L300 90 L190 150 L80 130"/><path pathLength="1" stroke-dasharray="1" d="M500 70 L640 100 L760 70 L860 130 L990 110"/><path pathLength="1" stroke-dasharray="1" d="M480 210 L560 250 M410 300 L330 320 M630 320 L720 300"/></g></svg>
 <header id="hud">
 <div id="cnt" aria-live="off"><div id="num">1</div><div id="kind">ふつうの数</div><div id="cbar" title="このページでカウンターがどこまで進んだか"><i></i></div></div>
-<button id="clock" type="button" title="押すと 0:00 に戻ります" aria-label="最初のスライドからの経過時間。押すと 0:00 に戻る">経過 <b id="clk">0:00</b></button>
+<button id="clock" type="button" title="押すと 0:00 に戻ります">経過 <b id="clk">0:00</b></button>
 </header>
 <main id="stage">
 
@@ -184,7 +195,7 @@ body[data-w=lam] #num{text-shadow:0 0 18px rgba(190,170,255,.75)}
 <h1 class="a" style="--d:.2">巨大数バトル</h1>
 <p class="lead a" style="--d:.4">画面のいちばん上の数は、1 から増え続けます。ページをめくるほど、増え方そのものが速くなっていきます。</p>
 <p class="note a" style="--d:.6">→ キー・右下の →・スワイプで次へ。下のバーで好きなページへ飛べます。右上は経過時間（押すと 0:00）、バーの下の ▲ は 10 分で発表するときの目安です。</p>
-<p class="note a" style="--d:.8"><a href="/large-number-battle/">← ナルミンチョの創作記録</a></p>
+<p class="note a" style="--d:.8"><a href="/large-number-battle/">← ナルミンチョの創作記録</a>　<span class="langs"><a href="/en/apps/large-number-battle/" lang="en" hreflang="en">English</a> <a href="/eo/apps/large-number-battle/" lang="eo" hreflang="eo">Esperanto</a></span></p>
 </div>
 <div class="tw0 a" style="--d:.5" aria-label="3 の 3 乗の 3 乗の 3 乗">3<sup>3<sup>3<sup>3</sup></sup></sup></div>
 </div>
@@ -439,7 +450,7 @@ body[data-w=lam] #num{text-shadow:0 0 18px rgba(190,170,255,.75)}
 <div class="a" style="--d:1.2"><b>10<sup>10<sup>10<sup>…</sup></sup></sup></b><span>指数の指数の…と、段の数を覚える</span></div>
 </div>
 </div>
-<div class="a" style="--d:.5"><img class="rishot" src="img/revolution-idle.webp" alt="Revolution Idle の実際の画面。虹色の円が重なり、上に e8.31e31 などの数が表示されている" width="1191" height="860" loading="lazy"><p class="rishc">実際の画面。<b>e8.31e31</b> は「10 の 8.31×10<sup>31</sup> 乗」で、もう 10<sup>308</sup> をはるかに超えている</p><div id="rings" aria-label="赤から白まで 10 色の円が、それぞれの速さで満たされていくアニメーション"></div><p class="ricap">円が 1 周満たされるたびに、下の回転数が 1 増える（イメージ）</p></div>
+<div class="a" style="--d:.5"><img class="rishot" src="/apps/large-number-battle/img/revolution-idle.webp" alt="Revolution Idle の実際の画面。虹色の円が重なり、上に e8.31e31 などの数が表示されている" width="1191" height="860" loading="lazy"><p class="rishc">実際の画面。<b>e8.31e31</b> は「10 の 8.31×10<sup>31</sup> 乗」で、もう 10<sup>308</sup> をはるかに超えている</p><div id="rings" aria-label="赤から白まで 10 色の円が、それぞれの速さで満たされていくアニメーション"></div><p class="ricap">円が 1 周満たされるたびに、下の回転数が 1 増える（イメージ）</p></div>
 </div>
 </section>
 
@@ -596,8 +607,8 @@ body[data-w=lam] #num{text-shadow:0 0 18px rgba(190,170,255,.75)}
 .bxl span{font-size:clamp(13px,min(1.5vw,2.1vh),16px);line-height:1.4}
 .bxl em{font-style:normal;font-family:var(--m);font-weight:800;font-size:clamp(13px,1.5vw,16px);color:var(--bl)}
 #bxs{width:100%;height:auto;max-height:min(62vh,560px);display:block;margin:auto;overflow:visible}
-#bxs text{font-family:Inter,'Zen Kaku Gothic New',sans-serif;font-weight:800}
-#bxs .t3{fill:var(--ck)}#bxs .lb{fill:var(--y)}#bxs .tg{fill:var(--bl);font-weight:700}#bxs .jp{font-family:'Klee One','Zen Kaku Gothic New',sans-serif;font-weight:600;fill:var(--sf)}
+#bxs text{font-family:Inter,var(--zn);font-weight:800}
+#bxs .t3{fill:var(--ck)}#bxs .lb{fill:var(--y)}#bxs .tg{fill:var(--bl);font-weight:700}#bxs .jp{font-family:var(--kl);font-weight:600;fill:var(--sf)}
 #bxs .br{fill:none;stroke:var(--ck);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #bxs .bb{fill:none;stroke:var(--y);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #bxs .q{opacity:0;animation:bxin .5s ease-out both}
@@ -979,7 +990,7 @@ body[data-w=lam] #num{text-shadow:0 0 18px rgba(190,170,255,.75)}
 .rydef b{display:block;font-family:var(--m);font-weight:800;color:var(--y);font-size:1.3em}
 #rb{background:radial-gradient(120% 80% at 30% 20%,#2b5146,#24453b 55%,#1b362e);border:8px solid #7a4e2d;border-radius:10px;padding:14px;color:#f3f1e7}
 #rbt{font-family:'Inter','Klee One',sans-serif;font-weight:500;font-size:clamp(15px,1.9vw,20px);line-height:1.5;height:6em;overflow:hidden;overflow-wrap:anywhere;letter-spacing:1px}
-#rbc{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#c5d4cb;margin-top:8px;flex-wrap:wrap;font-family:'Klee One',sans-serif}
+#rbc{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#c5d4cb;margin-top:8px;flex-wrap:wrap;font-family:var(--kl)}
 #rbc b{font-family:'Inter',sans-serif;color:#f7d774}
 @media(max-width:700px){.ry{grid-template-columns:1fr}}
 </style>

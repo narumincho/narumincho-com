@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useRef } from "preact/hooks";
 import { X } from "lucide-preact";
+import { t } from "../../i18n.ts";
 
 type ModalProps = {
   readonly open: boolean;
@@ -45,7 +46,7 @@ export function Modal(
               type="button"
               className="icon-btn"
               onClick={onClose}
-              aria-label="閉じる"
+              aria-label={t("閉じる", "Close", "Fermi")}
             >
               <X size={20} />
             </button>

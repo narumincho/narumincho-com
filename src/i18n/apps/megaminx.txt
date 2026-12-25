@@ -1,0 +1,978 @@
+# public/apps/megaminx/index.html の訳。書き方は src/lib/app-pages.ts を見る。
+# JavaScript の '…' の中で使う文の ' は \' と書く
+
+# 写真から色を読む機能は claude.ai の中でだけ動き、このサイトでは出ないので訳さない
+skip-from: const PIS={
+skip-to: const S=MM.stickers
+
+ja: <title>メガミンクスの模様 |
+en: <title>Megaminx Patterns |
+eo: <title>Desegnoj de Megaminx |
+
+ja: 12面体のパズル「メガミンクス」を、3D で回して見られるページです。星やスーパーフリップなど17個の模様の手順を一手ずつ再生でき、手元のメガミンクスの色を入れると、そろえる手順も探せます。
+en: Turn a Megaminx, a 12-sided puzzle, in 3D. Play the moves of 17 patterns such as stars and the superflip one by one, or enter the colors of your own Megaminx to search for a solution.
+eo: Turnu en 3D la dekduedran enigmon Megaminx. Ludu movon post movo 17 desegnojn, ekzemple stelojn kaj la superflip, aŭ enigu la kolorojn de via propra Megaminx por serĉi solvon.
+
+ja: メガミンクスの模様
+en: Megaminx Patterns
+eo: Desegnoj de Megaminx
+
+ja: content:"読みました"
+en: content:"Read"
+eo: content:"Legita"
+
+ja: <span class="pkl">最初の模様</span>
+en: <span class="pkl">First pattern</span>
+eo: <span class="pkl">Komenca desegno</span>
+
+ja: <span class="pkl">最後の模様</span>
+en: <span class="pkl">Last pattern</span>
+eo: <span class="pkl">Fina desegno</span>
+
+ja: aria-label="メガミンクスの3D表示"
+en: aria-label="3D view of the Megaminx"
+eo: aria-label="3D-vido de la Megaminx"
+
+ja: aria-label="拡大" title="拡大(2本指で広げても拡大)">＋
+en: aria-label="Zoom in" title="Zoom in (or spread two fingers)">＋
+eo: aria-label="Pligrandigi" title="Pligrandigi (aŭ disŝovu du fingrojn)">＋
+
+ja: aria-label="縮小" title="縮小"
+en: aria-label="Zoom out" title="Zoom out"
+eo: aria-label="Malpligrandigi" title="Malpligrandigi"
+
+ja: aria-label="元に戻す" title="1つ前の色に戻す(Ctrl+Z)"
+en: aria-label="Undo" title="Go back to the previous colors (Ctrl+Z)"
+eo: aria-label="Malfari" title="Reen al la antaŭaj koloroj (Ctrl+Z)"
+
+ja: aria-label="色を選ぶ"
+en: aria-label="Choose a color"
+eo: aria-label="Elekti koloron"
+
+ja: id="unconf">未確定に戻す
+en: id="unconf">Make unconfirmed
+eo: id="unconf">Malkonfirmi
+
+ja: 閉じる
+en: Close
+eo: Fermi
+
+ja: ドラッグで回転。← → で一手ずつ、スペースで再生。
+en: Drag to rotate. ← → for one move at a time, space to play.
+eo: Trenu por turni. ← → por unu movo, spaco por ludi.
+
+ja: tabindex="-1">最初へ
+en: tabindex="-1">To the start
+eo: tabindex="-1">Al la komenco
+
+ja: aria-label="一手戻る" title="一手戻る (←)"
+en: aria-label="One move back" title="One move back (←)"
+eo: aria-label="Unu movon malantaŭen" title="Unu movon malantaŭen (←)"
+
+ja: title="再生・停止 (スペース)"
+en: title="Play / stop (space)"
+eo: title="Ludi / halti (spaco)"
+
+ja: 手順を再生
+en: Play
+eo: Ludi
+
+ja: aria-label="一手進む" title="一手進む (→)"
+en: aria-label="One move forward" title="One move forward (→)"
+eo: aria-label="Unu movon antaŭen" title="Unu movon antaŭen (→)"
+
+ja: tabindex="-1">最後の形
+en: tabindex="-1">Last shape
+eo: tabindex="-1">Fina formo
+
+ja: aria-label="手順の位置"
+en: aria-label="Position in the moves"
+eo: aria-label="Pozicio en la movoj"
+
+ja: aria-label="手順"
+en: aria-label="Moves"
+eo: aria-label="Movoj"
+
+ja: 模様のコピー・貼り付け・保存
+en: Copy, paste and save patterns
+eo: Kopii, alglui kaj konservi desegnojn
+
+ja: 書き方: <code>MM1:</code> のあとに12個のかたまりを並べます。面の順は 上(白)・前(紫)・左(黄)・左上(青)・右上(赤)・右(緑)・左下(オレンジ)・右下(水色)・右奥(クリーム)・奥(ピンク)・左奥(黄緑)・下(灰) です。各かたまりは11文字で、最初の1文字が中心、残り10文字がそのまわりを1周する順の色です。色の文字は W=白 P=紫 Y=黄 B=青 R=赤 G=緑 O=オレンジ S=水色 C=クリーム K=ピンク L=黄緑 A=灰。小文字は未確定の色です。そろった形からの手順(例: <code>R U2 F'</code>)を入れても読み込めます。
+en: Format: <code>MM1:</code> followed by 12 groups. The faces come in this order: top (white), front (purple), left (yellow), upper left (blue), upper right (red), right (green), lower left (orange), lower right (light blue), back right (cream), back (pink), back left (lime), bottom (gray). Each group has 11 letters: the first is the center, and the other 10 are the colors around it in order. The letters are W=white P=purple Y=yellow B=blue R=red G=green O=orange S=light blue C=cream K=pink L=lime A=gray. Lowercase letters are unconfirmed colors. You can also enter moves from the solved shape (for example <code>R U2 F'</code>).
+eo: Formato: <code>MM1:</code> kaj poste 12 grupoj. La ordo de la facoj estas: supra (blanka), antaŭa (viola), maldekstra (flava), supra maldekstra (blua), supra dekstra (ruĝa), dekstra (verda), malsupra maldekstra (oranĝa), malsupra dekstra (helblua), malantaŭa dekstra (krema), malantaŭa (rozkolora), malantaŭa maldekstra (flavverda), malsupra (griza). Ĉiu grupo havas 11 literojn: la unua estas la centro, kaj la aliaj 10 estas la koloroj ĉirkaŭ ĝi laŭ la ordo. La literoj estas W=blanka P=viola Y=flava B=blua R=ruĝa G=verda O=oranĝa S=helblua C=krema K=rozkolora L=flavverda A=griza. Minuskloj estas nekonfirmitaj koloroj. Vi povas ankaŭ enigi movojn ekde la solvita formo (ekzemple <code>R U2 F'</code>).
+
+ja: id="cpA">最初の形をコピー
+en: id="cpA">Copy the first shape
+eo: id="cpA">Kopii la komencan formon
+
+ja: id="cpB">最後の形をコピー
+en: id="cpB">Copy the last shape
+eo: id="cpB">Kopii la finan formon
+
+ja: 模様の文字列か手順
+en: Pattern text or moves
+eo: Teksto de desegno aŭ movoj
+
+ja: id="pst">貼り付け
+en: id="pst">Paste
+eo: id="pst">Alglui
+
+ja: id="ldA">最初にする
+en: id="ldA">Use as first
+eo: id="ldA">Uzi kiel komencan
+
+ja: id="ldB">最後にする
+en: id="ldB">Use as last
+eo: id="ldB">Uzi kiel finan
+
+ja: id="ldM">自分の模様に読み込む
+en: id="ldM">Load into My pattern
+eo: id="ldM">Ŝargi en Mia desegno
+
+ja: 保存するときの名前
+en: Name to save as
+eo: Nomo por konservi
+
+ja: id="svT">欄の模様を保存
+en: id="svT">Save the pattern in the box
+eo: id="svT">Konservi la desegnon en la kampo
+
+ja: id="svA">最初の形を保存
+en: id="svA">Save the first shape
+eo: id="svA">Konservi la komencan formon
+
+ja: id="svB">最後の形を保存
+en: id="svB">Save the last shape
+eo: id="svB">Konservi la finan formon
+
+ja: 保存した模様</h3>
+en: Saved patterns</h3>
+eo: Konservitaj desegnoj</h3>
+
+ja: id="fx">ファイルに書き出す
+en: id="fx">Export to a file
+eo: id="fx">Eksporti al dosiero
+
+ja: ファイルから読み込む
+en: Import from a file
+eo: Importi el dosiero
+
+ja: くわしい説明
+en: Details
+eo: Detaloj
+
+ja: 作り方と確かめ方
+en: How it was made and checked
+eo: Kiel ĝi estis farita kaj kontrolita
+
+ja: ステッカー132枚のモデルで、各面を72°ずつ回します。面の重なりは実物と同じ切り方で計算しています。
+en: The model has 132 stickers, and each face turns in steps of 72°. The faces overlap with the same cuts as on a real puzzle.
+eo: La modelo havas 132 glumarkojn, kaj ĉiu faco turniĝas po 72°. La facoj interkovriĝas laŭ la samaj tranĉoj kiel ĉe vera enigmo.
+
+ja: 「スネーク(推測)」のほかの模様の手順は、すべて Walter Randelshofer の <a href="https://www.randelshofer.ch/rubik/patterns.html">Pretty Patterns</a> 集から取り、ページ上の作者名を添えています。
+en: Except for “Snake (guess)”, all the moves come from the <a href="https://www.randelshofer.ch/rubik/patterns.html">Pretty Patterns</a> collection by Walter Randelshofer, with the names of the authors given there.
+eo: Krom “Serpento (diveno)”, ĉiuj movoj venas el la kolekto <a href="https://www.randelshofer.ch/rubik/patterns.html">Pretty Patterns</a> de Walter Randelshofer, kun la nomoj de la aŭtoroj donitaj tie.
+
+ja: 同じページに手順が複数ある模様は、2本以上をこのモデルで実行し、結果がステッカー単位で一致することを確かめました。手順が1本だけの模様はその旨を書いています。
+en: When a page there lists several sequences for a pattern, at least two were run on this model and gave the same result sticker by sticker. Patterns with only one sequence say so.
+eo: Kiam tiea paĝo donas plurajn movarojn por unu desegno, almenaŭ du estis rulitaj per ĉi tiu modelo kaj donis la saman rezulton ĝis ĉiu glumarko. Desegnoj kun nur unu movaro mencias tion.
+
+ja: 「10個のドット」のような模様が存在することは、Mark Longridge の1995年の投稿 <a href="https://www.math.rwth-aachen.de/~Martin.Schoenert/Cube-Lovers/Mark_Longridge__Spotty_Megaminx.html">Spotty Megaminx</a> でも示されています。
+en: That patterns like “10 Dots” exist was also shown by Mark Longridge in his 1995 post <a href="https://www.math.rwth-aachen.de/~Martin.Schoenert/Cube-Lovers/Mark_Longridge__Spotty_Megaminx.html">Spotty Megaminx</a>.
+eo: Ke desegnoj kiel “10 punktoj” ekzistas, montris ankaŭ Mark Longridge en la afiŝo <a href="https://www.math.rwth-aachen.de/~Martin.Schoenert/Cube-Lovers/Mark_Longridge__Spotty_Megaminx.html">Spotty Megaminx</a> de 1995.
+
+ja: Ruwix にはメガミンクスの「スネーク」の画像がありますが、手順は見つかりませんでした。「スネーク(推測)」は、その画像を手がかりに作ったものです。
+en: Ruwix has an image of a Megaminx “snake”, but no moves for it could be found. “Snake (guess)” was made using that image as a clue.
+eo: Ruwix havas bildon de “serpento” sur Megaminx, sed movoj por ĝi ne estis troveblaj. “Serpento (diveno)” estis farita laŭ tiu bildo.
+
+ja: 記号の読み方
+en: How to read the notation
+eo: Kiel legi la notacion
+
+ja: 面の名前: U(上)、F(前)、R、L、UR、UL(上の段)、DR、DL、BR、BL、B(下の段)、D(下)。
+en: Names of the faces: U (top); F (front), R, L, UR, UL (upper ring); DR, DL, BR, BL, B (lower ring); D (bottom).
+eo: Nomoj de la facoj: U (supra); F (antaŭa), R, L, UR, UL (supra ringo); DR, DL, BR, BL, B (malsupra ringo); D (malsupra).
+
+ja: 記号だけなら72°時計回り、<b>2</b> は144°、<b>'</b> は反時計回り。向きはその面を外から見たときです。
+en: A letter alone is 72° clockwise, <b>2</b> is 144°, and <b>'</b> is counterclockwise, seen from outside the face.
+eo: Nur litero estas 72° laŭ la horloĝo, <b>2</b> estas 144°, kaj <b>'</b> estas kontraŭ la horloĝo, vidate de ekster la faco.
+
+ja: <b>S</b> は向かい合う2面を同じ向きに、<b>M</b> は真ん中の層だけ、<b>C</b> はパズル全体を回します。( )n はくり返し、· は区切りです。
+en: <b>S</b> turns two opposite faces the same way, <b>M</b> turns only the middle layer, and <b>C</b> turns the whole puzzle. ( )n means repetition, and · is a separator.
+eo: <b>S</b> turnas du kontraŭajn facojn samdirekten, <b>M</b> nur la mezan tavolon, kaj <b>C</b> la tutan enigmon. ( )n signifas ripeton, kaj · estas apartigilo.
+
+ja: btm は手数(ブロック回転での数え方)です。
+en: btm is the number of moves, counted in block turns.
+eo: btm estas la nombro de movoj, kalkulita laŭ blokaj turnoj.
+
+ja: 記号は <a href="https://www.randelshofer.ch/rubik/megaminx/doc/supersetENG_3x3_megaminx.html">Randelshofer の Superset ENG 表記</a> に従います。
+en: The notation follows <a href="https://www.randelshofer.ch/rubik/megaminx/doc/supersetENG_3x3_megaminx.html">Randelshofer's Superset ENG</a>.
+eo: La notacio sekvas <a href="https://www.randelshofer.ch/rubik/megaminx/doc/supersetENG_3x3_megaminx.html">Superset ENG de Randelshofer</a>.
+
+ja: そろえる手順の計算
+en: How solutions are computed
+eo: Kiel la solvoj estas kalkulataj
+
+ja: ブラウザの中だけで計算します。下の面から順に、9段階に分けてパーツをそろえ、各段階では最短の手を探します。最後の上の層は、事前に調べた「ほかを崩さない手順」の表を使います。
+en: Everything is computed inside your browser. The pieces are solved in 9 stages from the bottom face up, with the shortest moves searched for in each stage. The top layer at the end uses a table, prepared in advance, of sequences that leave everything else in place.
+eo: Ĉio estas kalkulata ene de via retumilo. La pecoj estas solvataj en 9 etapoj ekde la malsupra faco, kaj en ĉiu etapo oni serĉas la plej mallongajn movojn. La supra tavolo fine uzas antaŭe preparitan tabelon de movaroj, kiuj ne difektas la reston.
+
+ja: 探索モードがオンの間は、パズル全体の向きや途中の選び方を変えて何度も解き直し、前より短い手順が見つかるたびに一覧へ加えます。
+en: While the search mode is on, the puzzle is solved again and again with different orientations and choices, and every shorter solution found is added to the list.
+eo: Dum la serĉa reĝimo estas ŝaltita, la enigmo estas solvata ree kaj ree kun aliaj orientiĝoj kaj elektoj, kaj ĉiu pli mallonga solvo estas aldonata al la listo.
+
+ja: 表示する手数は「これまでに見つけた中で最短」で、本当の最短(神の数)ではありません。数え方は、72°でも144°でも1面の回転を1手とします。
+en: The number of moves shown is the shortest found so far, not the true minimum (God's number). One turn of a face counts as one move, whether 72° or 144°.
+eo: La montrata nombro de movoj estas la plej malgranda ĝis nun trovita, ne la vera minimumo. Unu turno de faco estas unu movo, ĉu 72°, ĉu 144°.
+
+ja: 見つけた手順は、ステッカー単位で実際に回して、全面がそろうことを確かめてから一覧に載せています。
+en: Every solution is actually run sticker by sticker, and is listed only after all faces are confirmed to be solved.
+eo: Ĉiu solvo estas vere rulata ĝis ĉiu glumarko, kaj aperas en la listo nur post konfirmo, ke ĉiuj facoj estas solvitaj.
+
+ja: 写真で読めなかったステッカーは未確定(？)の仮の色なので、実物と違うと手順も合いません。色を確定すると、その状態で探し直します。
+en: Stickers that could not be read from the photos have a provisional, unconfirmed color (?), so if it differs from the real puzzle, the solution does not fit either. When you confirm a color, the search starts again from that state.
+eo: Glumarkoj ne legeblaj en la fotoj havas provizoran, nekonfirmitan koloron (?), do se ĝi diferencas de la vera enigmo, ankaŭ la solvo ne taŭgas. Kiam vi konfirmas koloron, la serĉo rekomenciĝas de tiu stato.
+
+ja: ステッカーを選ぶと、ほかの確定した色と矛盾しない色(同じパーツが2つにならない、ねじれや入れ替わりが実物でありえる)だけを選べます。未確定の所は、そのうえで今の色をなるべく保つように決まります。
+en: When you select a sticker, only colors that agree with the other confirmed ones can be chosen (no duplicate pieces, and twists and swaps that are possible on a real puzzle). Unconfirmed places are then filled in, keeping their current colors where possible.
+eo: Kiam vi elektas glumarkon, elekteblas nur koloroj, kiuj kongruas kun la aliaj konfirmitaj (neniu peco duobla, kaj tordoj kaj interŝanĝoj eblaj ĉe vera enigmo). La nekonfirmitaj lokoj tiam estas plenigataj, laŭeble konservante siajn nunajn kolorojn.
+
+ja: id="pdT">模様を選ぶ
+en: id="pdT">Choose a pattern
+eo: id="pdT">Elekti desegnon
+
+ja: ja:'スーパーフリップ'
+en: ja:'Superflip'
+eo: ja:'Superflip'
+
+ja: desc:'30個のエッジがすべてその場で裏返った状態。'
+en: desc:'All 30 edges are flipped in place.'
+eo: desc:'Ĉiuj 30 eĝoj estas renversitaj surloke.'
+
+ja: 結果が「全エッジを裏返した状態」とステッカー単位で完全に一致
+en: The result exactly matches “all edges flipped”, sticker by sticker
+eo: La rezulto precize kongruas kun “ĉiuj eĝoj renversitaj”, ĝis ĉiu glumarko
+
+ja: ja:'5つの星'
+en: ja:'5 Stars'
+eo: ja:'5 steloj'
+
+ja: 上の面を囲む5面で、角だけ色が変わり、中心とエッジが星の形に残ります。
+en: On the 5 faces around the top, only the corners change color, and the center and edges remain as a star.
+eo: Sur la 5 facoj ĉirkaŭ la supra nur la anguloj ŝanĝas koloron, kaj la centro kaj la eĝoj restas kiel stelo.
+
+ja: 同じページの別の手順3本(Longridge 2020 ほか)と結果が完全に一致
+en: Exactly the same result as 3 other sequences on the same page (Longridge 2020 and others)
+eo: Precize la sama rezulto kiel tiu de 3 aliaj movaroj sur la sama paĝo (Longridge 2020 kaj aliaj)
+
+ja: ja:'10の星'
+en: ja:'10 Stars'
+eo: ja:'10 steloj'
+
+ja: 上下の2面はそろったまま、残り10面で角だけ色が変わって星の形になります。「5つの星」の10面版です。
+en: The top and bottom stay solved, and on the other 10 faces only the corners change color, leaving stars. The 10-face version of “5 Stars”.
+eo: La supra kaj la malsupra restas solvitaj, kaj sur la aliaj 10 facoj nur la anguloj ŝanĝas koloron, lasante stelojn. La dekfaca versio de “5 steloj”.
+
+ja: 同じページの別の手順5本(Fredlund, Randelshofer ほか)と結果が完全に一致
+en: Exactly the same result as 5 other sequences on the same page (Fredlund, Randelshofer and others)
+eo: Precize la sama rezulto kiel tiu de 5 aliaj movaroj sur la sama paĝo (Fredlund, Randelshofer kaj aliaj)
+
+ja: ja:'10の星(-144°)'
+en: ja:'10 Stars (-144°)'
+eo: ja:'10 steloj (-144°)'
+
+ja: 「10の星」の角度違い。同じく10面で角だけ色が変わりますが、角の回し方が-144°です。
+en: “10 Stars” with a different angle. Again only the corners of 10 faces change color, but they are moved by -144°.
+eo: “10 steloj” kun alia angulgrado. Ankaŭ ĉi tie nur la anguloj de 10 facoj ŝanĝas koloron, sed ili estas movitaj je -144°.
+
+ja: 同じページの別の手順2本(Fredlund 2021, Randelshofer 2022)と結果が完全に一致
+en: Exactly the same result as 2 other sequences on the same page (Fredlund 2021, Randelshofer 2022)
+eo: Precize la sama rezulto kiel tiu de 2 aliaj movaroj sur la sama paĝo (Fredlund 2021, Randelshofer 2022)
+
+ja: ja:'12の星'
+en: ja:'12 Stars'
+eo: ja:'12 steloj'
+
+ja: 12面すべてで角だけ色が変わり、星の形になります。
+en: On all 12 faces only the corners change color, leaving stars.
+eo: Sur ĉiuj 12 facoj nur la anguloj ŝanĝas koloron, lasante stelojn.
+
+ja: 同じページの別の手順(55 btm)と結果が完全に一致
+en: Exactly the same result as another sequence on the same page (55 btm)
+eo: Precize la sama rezulto kiel tiu de alia movaro sur la sama paĝo (55 btm)
+
+ja: ja:'12の星(3個ずつ入れ替え)'
+en: ja:'12 Stars (swapping 3 at a time)'
+eo: ja:'12 steloj (interŝanĝo po 3)'
+
+ja: 12面すべてで角だけ色が変わる星の模様。「12の星」とは角の入れ替え方が違い、3個ずつ回す入れ替えを4回した形です。
+en: Stars on all 12 faces, where only the corners change color. The corners are swapped differently from “12 Stars”: by four cycles of three.
+eo: Steloj sur ĉiuj 12 facoj, kie nur la anguloj ŝanĝas koloron. La anguloj estas interŝanĝitaj alie ol en “12 steloj”: per kvar cikloj de po tri.
+
+ja: 同じページの別の手順3本(Fredlund 2021)と結果が完全に一致
+en: Exactly the same result as 3 other sequences on the same page (Fredlund 2021)
+eo: Precize la sama rezulto kiel tiu de 3 aliaj movaroj sur la sama paĝo (Fredlund 2021)
+
+ja: ja:'10の花'
+en: ja:'10 Blossoms'
+eo: ja:'10 floroj'
+
+ja: 上下以外の10面で、中心のまわりのエッジと角が入れ替わり、花の形になります。
+en: On the 10 faces other than the top and bottom, the edges and corners around the center are swapped, making blossoms.
+eo: Sur la 10 facoj krom la supra kaj la malsupra, la eĝoj kaj anguloj ĉirkaŭ la centro estas interŝanĝitaj, farante florojn.
+
+ja: 同じページの別の手順(62 btm)と結果が完全に一致
+en: Exactly the same result as another sequence on the same page (62 btm)
+eo: Precize la sama rezulto kiel tiu de alia movaro sur la sama paĝo (62 btm)
+
+ja: ja:'5つのドット'
+en: ja:'5 Dots'
+eo: ja:'5 punktoj'
+
+ja: 上の面を囲む5面で、中心だけ元の色が残る「ドット」模様。
+en: A “dot” pattern: on the 5 faces around the top, only the center keeps its color.
+eo: “Punkta” desegno: sur la 5 facoj ĉirkaŭ la supra nur la centro konservas sian koloron.
+
+ja: 同じページの別の手順4本(Longridge 2020, Randelshofer, Fredlund)と結果が完全に一致
+en: Exactly the same result as 4 other sequences on the same page (Longridge 2020, Randelshofer, Fredlund)
+eo: Precize la sama rezulto kiel tiu de 4 aliaj movaroj sur la sama paĝo (Longridge 2020, Randelshofer, Fredlund)
+
+ja: ja:'12個のドット'
+en: ja:'12 Dots'
+eo: ja:'12 punktoj'
+
+ja: 12面すべてで中心だけ元の色が残る「ドット」模様。3回くり返すと元に戻ります。
+en: A “dot” pattern where only the center keeps its color on all 12 faces. Repeating it 3 times returns to the start.
+eo: “Punkta” desegno, en kiu nur la centro konservas sian koloron sur ĉiuj 12 facoj. Post 3 ripetoj ĝi revenas al la komenco.
+
+ja: 同じページの別の手順4本(Randelshofer, Longridge)と結果が完全に一致
+en: Exactly the same result as 4 other sequences on the same page (Randelshofer, Longridge)
+eo: Precize la sama rezulto kiel tiu de 4 aliaj movaroj sur la sama paĝo (Randelshofer, Longridge)
+
+ja: ja:'10個のドット'
+en: ja:'10 Dots'
+eo: ja:'10 punktoj'
+
+ja: 上下の2面はそろったまま、残り10面の中心だけ色が違う「スポット」模様。Longridge が1995年に Cube-Lovers で存在を示したものです。
+en: A “spot” pattern: the top and bottom stay solved, and only the centers of the other 10 faces differ. Longridge showed that it exists on Cube-Lovers in 1995.
+eo: “Makula” desegno: la supra kaj la malsupra restas solvitaj, kaj nur la centroj de la aliaj 10 facoj diferencas. Longridge montris ĝian ekziston en Cube-Lovers en 1995.
+
+ja: 同じページの別の手順(Longridge, Randelshofer 2022)と結果が完全に一致
+en: Exactly the same result as other sequences on the same page (Longridge, Randelshofer 2022)
+eo: Precize la sama rezulto kiel tiu de aliaj movaroj sur la sama paĝo (Longridge, Randelshofer 2022)
+
+ja: ja:'10のチェッカーボード'
+en: ja:'10 Checkerboards'
+eo: ja:'10 ŝaktabuloj'
+
+ja: 上下以外の10面で、中心と角はそのまま、エッジだけ別の色になる市松模様。
+en: A checkerboard on the 10 faces other than the top and bottom: the center and corners stay, and only the edges change color.
+eo: Ŝaktabulo sur la 10 facoj krom la supra kaj la malsupra: la centro kaj la anguloj restas, kaj nur la eĝoj ŝanĝas koloron.
+
+ja: ページに手順は1本のみ。結果は10面のエッジだけが入れ替わる形で、名前どおりの模様
+en: The page has only one sequence. In the result only the edges of 10 faces are swapped, as the name says
+eo: La paĝo havas nur unu movaron. En la rezulto nur la eĝoj de 10 facoj estas interŝanĝitaj, kiel diras la nomo
+
+ja: ja:'3つのチェッカーボード'
+en: ja:'3 Checkerboards'
+eo: ja:'3 ŝaktabuloj'
+
+ja: U・F・R の3面(1つの角を囲む3面)だけが市松模様になります。
+en: Only the three faces U, F and R, which meet at one corner, become checkerboards.
+eo: Nur la tri facoj U, F kaj R, kiuj kuniĝas ĉe unu angulo, fariĝas ŝaktabuloj.
+
+ja: ページに手順は1本のみ。3面のエッジだけが入れ替わる形で、名前どおりの模様
+en: The page has only one sequence. Only the edges of 3 faces are swapped, as the name says
+eo: La paĝo havas nur unu movaron. Nur la eĝoj de 3 facoj estas interŝanĝitaj, kiel diras la nomo
+
+ja: ja:'10のU'
+en: ja:'10 U’s'
+eo: ja:'10 U-oj'
+
+ja: 上下以外の10面に、U の字の形が出ます。
+en: A letter U appears on the 10 faces other than the top and bottom.
+eo: Litero U aperas sur la 10 facoj krom la supra kaj la malsupra.
+
+ja: 同じページの別の手順3本と結果が完全に一致
+en: Exactly the same result as 3 other sequences on the same page
+eo: Precize la sama rezulto kiel tiu de 3 aliaj movaroj sur la sama paĝo
+
+ja: ja:'10の矢印'
+en: ja:'10 Arrows'
+eo: ja:'10 sagoj'
+
+ja: 上下の2面はそろったまま、残り10面に矢印の形が出る模様。
+en: The top and bottom stay solved, and arrows appear on the other 10 faces.
+eo: La supra kaj la malsupra restas solvitaj, kaj sagoj aperas sur la aliaj 10 facoj.
+
+ja: ページに手順は1本のみ。5回くり返すと元に戻り、ページに書かれた周期(5)と一致
+en: The page has only one sequence. Repeating it 5 times returns to the start, matching the period (5) given on the page
+eo: La paĝo havas nur unu movaron. Post 5 ripetoj ĝi revenas al la komenco, kongrue kun la periodo (5) donita sur la paĝo
+
+ja: ja:'ドーナツ'
+en: ja:'Donut'
+eo: ja:'Ringokuko'
+
+ja: Randelshofer の模様集で「ドーナツ」と名付けられた、3回くり返すと元に戻る模様。
+en: A pattern named “Donut” in the collection by Randelshofer. Repeating it 3 times returns to the start.
+eo: Desegno nomita “Donut” (ringokuko) en la kolekto de Randelshofer. Post 3 ripetoj ĝi revenas al la komenco.
+
+ja: ja:'スーパーツイスト'
+en: ja:'Supertwist'
+eo: ja:'Supertwist'
+
+ja: 20個のコーナーがすべてその場でねじれた状態。
+en: All 20 corners are twisted in place.
+eo: Ĉiuj 20 anguloj estas torditaj surloke.
+
+ja: 2行で1つの手順(56 btm)。結果は20個のコーナーすべてがねじれた形で、名前どおりの模様
+en: The two lines are one sequence (56 btm). In the result all 20 corners are twisted, as the name says
+eo: La du linioj estas unu movaro (56 btm). En la rezulto ĉiuj 20 anguloj estas torditaj, kiel diras la nomo
+
+ja: ja:'スネーク(推測)'
+en: ja:'Snake (guess)'
+eo: ja:'Serpento (diveno)'
+
+ja: Ruwix の模様集にあるメガミンクスのスネークの画像(1方向だけ)を手がかりにした推測版で、本物のスネークではありません。正面(F)は画像どおりで、中心と下側の2本のエッジだけが自分の色、残りは裏の面(B)の色です。見えない裏側はこのページで決めた形で、各面の中心と2本のエッジだけが自分の色で残り、その残ったエッジが12面すべてを1本の輪でつなぐ「ヘビ」になっています。ほかの部分は、パズル全体を半回転させたときの色になっています。
+en: A guess based on an image of the Megaminx snake in the Ruwix pattern collection, which shows only one side. It is not the real snake. The front (F) is as in the image: only the center and the two lower edges have their own color, and the rest have the color of the back face (B). The hidden side was decided for this page: on each face only the center and two edges keep their own color, and those edges link all 12 faces in one loop, the “snake”. The other parts have the colors they get when the whole puzzle is turned halfway.
+eo: Diveno laŭ bildo de la serpento sur Megaminx en la desegnokolekto de Ruwix, kiu montras nur unu flankon. Ĝi ne estas la vera serpento. La antaŭa faco (F) estas kiel en la bildo: nur la centro kaj la du malsupraj eĝoj havas sian propran koloron, kaj la cetero havas la koloron de la malantaŭa faco (B). La nevidebla flanko estis decidita por ĉi tiu paĝo: sur ĉiu faco nur la centro kaj du eĝoj konservas sian koloron, kaj tiuj eĝoj ligas ĉiujn 12 facojn en unu ringo, la “serpento”. La aliaj partoj havas la kolorojn, kiujn ili ricevas, kiam la tuta enigmo estas turnita je duono.
+
+ja: 模様の元になった画像: Ruwix の Twisty Puzzle Patterns にあるメガミンクスのスネーク。画像に手順は載っていません。
+en: Image the pattern is based on: the Megaminx snake in Twisty Puzzle Patterns on Ruwix. No moves are given with the image.
+eo: Bildo, sur kiu la desegno baziĝas: la serpento de Megaminx en Twisty Puzzle Patterns ĉe Ruwix. La bildo ne donas movojn.
+
+ja: 正面の1面だけを画像と合わせました。裏側は推測です。実際に作れる形か(偶奇・ひねりの合計)を確かめ、手順はこのページの探索で求め、そろった状態から当てて同じ形になることを確認しました
+en: Only the front face was matched to the image, and the back is a guess. The shape was checked to be possible (parity and total twist), the moves were found with the search on this page, and applying them to the solved state gave the same shape
+eo: Nur la antaŭa faco estis kongruigita kun la bildo, kaj la malantaŭo estas diveno. Oni kontrolis, ke la formo eblas (pareco kaj sumo de tordoj), trovis la movojn per la serĉo de ĉi tiu paĝo, kaj konfirmis, ke el la solvita stato ili donas la saman formon
+
+ja: CNAME={U:'白',F:'紫',L:'黄',UL:'青',UR:'赤',R:'緑',BR:'クリーム',B:'ピンク',D:'灰',DR:'水色',DL:'オレンジ',BL:'黄緑'}
+en: CNAME={U:'white',F:'purple',L:'yellow',UL:'blue',UR:'red',R:'green',BR:'cream',B:'pink',D:'gray',DR:'light blue',DL:'orange',BL:'lime'}
+eo: CNAME={U:'blanka',F:'viola',L:'flava',UL:'blua',UR:'ruĝa',R:'verda',BR:'krema',B:'rozkolora',D:'griza',DR:'helblua',DL:'oranĝa',BL:'flavverda'}
+
+ja: ja:'自分の模様'
+en: ja:'My pattern'
+eo: ja:'Mia desegno'
+
+ja: title="ここまで進める"
+en: title="Go to this move"
+eo: title="Iri ĝis ĉi tiu movo"
+
+ja: ja:'全部そろった形'
+en: ja:'Solved'
+eo: ja:'Solvita'
+
+ja: そろった状態からの手順: このページで計算('+p.btm+' 手)<br>確認: '
+en: Moves from the solved state: computed on this page ('+p.btm+' moves)<br>Check: '
+eo: Movoj el la solvita stato: kalkulitaj sur ĉi tiu paĝo ('+p.btm+' movoj)<br>Kontrolo: '
+
+ja: 模様の手順: '+esc(p.credit)+'('+p.btm+' btm)。出典:
+en: Moves: '+esc(p.credit)+' ('+p.btm+' btm). Source:
+eo: Movoj: '+esc(p.credit)+' ('+p.btm+' btm). Fonto:
+
+ja: </a><br>確認: '
+en: </a><br>Check: '
+eo: </a><br>Kontrolo: '
+
+ja: aria-pressed="false">探索モード: オフ
+en: aria-pressed="false">Search mode: off
+eo: aria-pressed="false">Serĉa reĝimo: malŝaltita
+
+ja: aria-label="見つかった手順"
+en: aria-label="Solutions found"
+eo: aria-label="Trovitaj solvoj"
+
+ja: この最初の形から色を入力
+en: Enter colors starting from this first shape
+eo: Enigi kolorojn ekde ĉi tiu komenca formo
+
+ja: 色の入力と修正
+en: Enter and fix colors
+eo: Enigi kaj korekti kolorojn
+
+ja: 無地: 確定
+en: Plain: confirmed
+eo: Sen signo: konfirmita
+
+ja: 未確定(仮の色)
+en: Unconfirmed (provisional color)
+eo: Nekonfirmita (provizora koloro)
+
+ja: id="undoB">元に戻す
+en: id="undoB">Undo
+eo: id="undoB">Malfari
+
+ja: 全部未確定にする
+en: Make all unconfirmed
+eo: Malkonfirmi ĉion
+
+ja: 見本に戻す
+en: Back to the sample
+eo: Reen al la ekzemplo
+
+ja: 揃った形から入力
+en: Start from the solved shape
+eo: Komenci de la solvita formo
+
+ja: キャンセル
+en: Cancel
+eo: Nuligi
+
+ja: patInfo(cur,'最初と最後')
+en: patInfo(cur,'First and last')
+eo: patInfo(cur,'Komenca kaj fina')
+
+ja: patInfo(cur,'最初')
+en: patInfo(cur,'First')
+eo: patInfo(cur,'Komenca')
+
+ja: patInfo(endP,'最後')
+en: patInfo(endP,'Last')
+eo: patInfo(endP,'Fina')
+
+ja: '「'+nm+'」を最初の形にしました。色はすべて未確定です。'
+en: '“'+nm+'” is now the first shape. All colors are unconfirmed.'
+eo: '“'+nm+'” nun estas la komenca formo. Ĉiuj koloroj estas nekonfirmitaj.'
+
+ja: 未確定に戻しました。ほかの確定した色に合わせて変わることがあります。
+en: Now unconfirmed. It may change to fit the other confirmed colors.
+eo: Nun nekonfirmita. Ĝi povas ŝanĝiĝi laŭ la aliaj konfirmitaj koloroj.
+
+ja: 未確定にできる所はもうありません。
+en: There is nothing left to make unconfirmed.
+eo: Restas nenio por malkonfirmi.
+
+ja: 'いまの '+pos+' 手目の形を最初の形にして、色をすべて未確定にします。'
+en: 'This makes the shape at move '+pos+' the first shape, with all colors unconfirmed.'
+eo: 'Tio faras la formon ĉe la movo '+pos+' la komenca formo, kun ĉiuj koloroj nekonfirmitaj.'
+
+ja: '確定した '+n+' 枚をすべて未確定に戻します。色はそのまま残ります。'
+en: 'This makes all '+n+' confirmed stickers unconfirmed. The colors stay as they are.'
+eo: 'Tio malkonfirmas ĉiujn '+n+' konfirmitajn glumarkojn. La koloroj restas.'
+
+ja: すべて揃った形を最初の形にしました。色はすべて未確定です。
+en: The solved shape is now the first shape. All colors are unconfirmed.
+eo: La solvita formo nun estas la komenca formo. Ĉiuj koloroj estas nekonfirmitaj.
+
+ja: この形は最初の形にできませんでした。
+en: This shape could not be used as the first shape.
+eo: Ne eblis uzi ĉi tiun formon kiel la komencan.
+
+ja: k+' 手目の形を最初の形にしました。色はすべて未確定です。'
+en: 'The shape at move '+k+' is now the first shape. All colors are unconfirmed.'
+eo: 'La formo ĉe la movo '+k+' nun estas la komenca formo. Ĉiuj koloroj estas nekonfirmitaj.'
+
+ja: 全部未確定にしました。色は今のまま残っていて、ほかの所を確定するとそれに合わせて変わります。
+en: Everything is unconfirmed now. The colors stay, and change to fit when you confirm other places.
+eo: Nun ĉio estas nekonfirmita. La koloroj restas, kaj ŝanĝiĝas konforme, kiam vi konfirmas aliajn lokojn.
+
+ja: あなたの写真からAIが読み取った状態
+en: State read by AI from your photos
+eo: Stato legita de AI el viaj fotoj
+
+ja: 貼り付けた文字列から読み込んだ状態
+en: State loaded from the pasted text
+eo: Stato ŝargita el la algluita teksto
+
+ja: 手順の途中の形から始めた状態
+en: State started from a shape partway through the moves
+eo: Stato komencita de formo meze de la movoj
+
+ja: すべて揃った形から始めた状態
+en: State started from the solved shape
+eo: Stato komencita de la solvita formo
+
+ja: '「'+PIS.from.slice(4)+'」から始めた状態'
+en: 'State started from “'+PIS.from.slice(4)+'”'
+eo: 'Stato komencita de “'+PIS.from.slice(4)+'”'
+
+ja: 見本: 作者のメガミンクスを2枚の写真から読み取った状態
+en: Sample: the author’s Megaminx, read from two photos
+eo: Ekzemplo: la Megaminx de la aŭtoro, legita el du fotoj
+
+ja: 1つ前の色に戻す(Ctrl+Z)'
+en: Go back to the previous colors (Ctrl+Z)'
+eo: Reen al la antaŭaj koloroj (Ctrl+Z)'
+
+ja: 戻せる操作はまだありません
+en: There is nothing to undo yet
+eo: Ankoraŭ estas nenio por malfari
+
+ja: '確定 '+cc.a+'・未確定 '+cc.b
+en: 'confirmed '+cc.a+', unconfirmed '+cc.b
+eo: 'konfirmitaj '+cc.a+', nekonfirmitaj '+cc.b
+
+ja: (ok?'(選べる)':'(この場所には入らない)')
+en: (ok?' (can be chosen)':' (does not fit here)')
+eo: (ok?' (elektebla)':' (ne taŭgas ĉi tie)')
+
+ja: 色は最初の形でだけ直せます。スライダーを左端まで戻してください。
+en: Colors can be changed only on the first shape. Move the slider back to the left end.
+eo: Koloroj ŝanĝeblas nur en la komenca formo. Movu la ŝovilon al la maldekstra fino.
+
+ja: 図のステッカーをタップして色を選びます。ダブルタップで今の色のまま確定。
+en: Tap a sticker in the figure to choose its color. Double-tap to confirm the current color.
+eo: Tuŝetu glumarkon en la figuro por elekti ĝian koloron. Duoble tuŝetu por konfirmi la nunan koloron.
+
+ja: '今は'+CNAME[PH.col[i]]+'('+(PH.conf[i]?'確定':'未確定')+')。'+(PH.opts.length===1?'ほかの確定した色でこの色に決まっています。':'光っている色から選べます。')
+en: 'Now '+CNAME[PH.col[i]]+' ('+(PH.conf[i]?'confirmed':'unconfirmed')+'). '+(PH.opts.length===1?'The other confirmed colors leave only this color.':'Choose from the highlighted colors.')
+eo: 'Nun '+CNAME[PH.col[i]]+' ('+(PH.conf[i]?'konfirmita':'nekonfirmita')+'). '+(PH.opts.length===1?'La aliaj konfirmitaj koloroj lasas nur ĉi tiun koloron.':'Elektu el la lumantaj koloroj.')
+
+ja: '今は'+CNAME[PH.col[i]]+'('+(PH.conf[i]?'確定':'未確定')+')。光る色を選ぶと確定'+(PH.conf[i]?'':'、'+(sheetMode()?'ダブルタップ':'ダブルクリック')+'で今の色に確定')
+en: 'Now '+CNAME[PH.col[i]]+' ('+(PH.conf[i]?'confirmed':'unconfirmed')+'). Choose a highlighted color to confirm it'+(PH.conf[i]?'':', or '+(sheetMode()?'double-tap':'double-click')+' to confirm the current one')
+eo: 'Nun '+CNAME[PH.col[i]]+' ('+(PH.conf[i]?'konfirmita':'nekonfirmita')+'). Elektu lumantan koloron por konfirmi ĝin'+(PH.conf[i]?'':', aŭ '+(sheetMode()?'duoble tuŝetu':'duoble klaku')+' por konfirmi la nunan')
+
+ja: 最初と最後が同じ形なので、回す必要はありません。
+en: The first and last shapes are the same, so no moves are needed.
+eo: La komenca kaj la fina formoj estas samaj, do neniu movo necesas.
+
+ja: '未確定の '+nb+' 枚は仮の色で計算しています。'
+en: 'Computed with provisional colors for '+nb+' unconfirmed stickers.'
+eo: 'Kalkulite kun provizoraj koloroj por '+nb+' nekonfirmitaj glumarkoj.'
+
+ja: '探索モード: '+(PH.searching?'オン':'オフ')
+en: 'Search mode: '+(PH.searching?'on':'off')
+eo: 'Serĉa reĝimo: '+(PH.searching?'ŝaltita':'malŝaltita')
+
+ja: 一覧から手順を選んでください。
+en: Choose a solution from the list.
+eo: Elektu solvon el la listo.
+
+ja: ステッカーをタップして色を選びます。ドラッグで回転。
+en: Tap a sticker to choose its color. Drag to rotate.
+eo: Tuŝetu glumarkon por elekti ĝian koloron. Trenu por turni.
+
+ja: 1つ前に戻しました。
+en: Went back one step.
+eo: Iris unu paŝon malantaŭen.
+
+ja: 実物にない色の組み合わせのパーツがあります(赤い枠)。
+en: Some pieces have color combinations that do not exist on a real puzzle (red outline).
+eo: Kelkaj pecoj havas kolorkombinojn, kiuj ne ekzistas ĉe vera enigmo (ruĝa kadro).
+
+ja: 同じ色の組み合わせのパーツが2つあります(赤い枠)。
+en: Two pieces have the same color combination (red outline).
+eo: Du pecoj havas la saman kolorkombinon (ruĝa kadro).
+
+ja: 角のねじれ方が実物ではありえません。どこかの角の色の向きが違います。
+en: The corners are twisted in a way that is impossible on a real puzzle. The colors of some corner are rotated.
+eo: La anguloj estas torditaj en maniero neebla ĉe vera enigmo. La koloroj de iu angulo estas turnitaj.
+
+ja: 裏返ったエッジの数が奇数です。どこかのエッジの2色が逆です。
+en: An odd number of edges are flipped. The two colors of some edge are reversed.
+eo: Nepara nombro da eĝoj estas renversita. La du koloroj de iu eĝo estas inversaj.
+
+ja: パーツの入れ替わり方が実物ではありえません。2つのパーツの色が入れ替わっている可能性があります。
+en: The pieces are swapped in a way that is impossible on a real puzzle. The colors of two pieces may be exchanged.
+eo: La pecoj estas interŝanĝitaj en maniero neebla ĉe vera enigmo. Eble la koloroj de du pecoj estas interŝanĝitaj.
+
+ja: この色の配置は実物でありえる状態です。
+en: These colors are possible on a real puzzle.
+eo: Ĉi tiuj koloroj eblas ĉe vera enigmo.
+
+ja: Math.round(ms/1000)+'秒':Math.floor(ms/60000)+'分'+Math.round(ms%60000/1000)+'秒'
+en: Math.round(ms/1000)+' s':Math.floor(ms/60000)+' min '+Math.round(ms%60000/1000)+' s'
+eo: Math.round(ms/1000)+' s':Math.floor(ms/60000)+' min '+Math.round(ms%60000/1000)+' s'
+
+ja: '(ゆっくり計算中)'
+en: ' (running slowly)'
+eo: ' (kalkulas malrapide)'
+
+ja: 色を直すと手順を計算できます
+en: Fix the colors to compute a solution
+eo: Korektu la kolorojn por kalkuli solvon
+
+ja: 手順を見つけられませんでした
+en: No solution was found
+eo: Neniu solvo troviĝis
+
+ja: '準備中'
+en: 'Preparing'
+eo: 'Preparado'
+
+ja: (Date.now()-RR.nt<6000?RR.note+'・':'')+(RR.k?RR.k+'手目から先を探索中・':'探索中・')+PH.tries+'回・'+sec(PH.ms)
+en: (Date.now()-RR.nt<6000?RR.note+' · ':'')+(RR.k?'searching from move '+RR.k+' · ':'searching · ')+'attempt '+PH.tries+' · '+sec(PH.ms)
+eo: (Date.now()-RR.nt<6000?RR.note+' · ':'')+(RR.k?'serĉas ekde la movo '+RR.k+' · ':'serĉas · ')+'provo '+PH.tries+' · '+sec(PH.ms)
+
+ja: '手順を計算中'
+en: 'Computing a solution'
+eo: 'Kalkulas solvon'
+
+ja: オンで短い手順を探し続けます
+en: Turn on to keep looking for shorter solutions
+eo: Ŝaltu por daŭre serĉi pli mallongajn solvojn
+
+ja: aria-pressed="'+(k===PH.sel)+'"><b>'+s.len+'手</b>'+(one&&s.len===mn?'<i class="best">最短</i>':'')+'<span>'+(s.src?(s.guess?'計算済み':'出典の手順'):s.stored?'保存済み'+(s.picked?'・選んだもの':''):(s.picked?'選んだもの・':'')+(s.from?s.from+'手目から探し直し・':'')+'開始から'+sec(s.ms)+'・'+s.tries+'回目')+'</span>'+(s.ok?'':'<span class="ng">最後の形にならない手順</span>')
+en: aria-pressed="'+(k===PH.sel)+'"><b>'+s.len+' moves</b>'+(one&&s.len===mn?'<i class="best">shortest</i>':'')+'<span>'+(s.src?(s.guess?'computed':'from the source'):s.stored?'saved'+(s.picked?' · chosen':''):(s.picked?'chosen · ':'')+(s.from?'searched again from move '+s.from+' · ':'')+'after '+sec(s.ms)+' · try '+s.tries)+'</span>'+(s.ok?'':'<span class="ng">does not reach the last shape</span>')
+eo: aria-pressed="'+(k===PH.sel)+'"><b>'+s.len+' movoj</b>'+(one&&s.len===mn?'<i class="best">plej mallonga</i>':'')+'<span>'+(s.src?(s.guess?'kalkulita':'el la fonto'):s.stored?'konservita'+(s.picked?' · elektita':''):(s.picked?'elektita · ':'')+(s.from?'reserĉita ekde la movo '+s.from+' · ':'')+'post '+sec(s.ms)+' · provo '+s.tries)+'</span>'+(s.ok?'':'<span class="ng">ne atingas la finan formon</span>')
+
+ja: 計算中…
+en: Computing…
+eo: Kalkulado…
+
+ja: その色にすると矛盾が出ます。
+en: That color would cause a contradiction.
+eo: Tiu koloro kaŭzus kontraŭdiron.
+
+ja: 'これで色が決まった '+auto+' 枚も確定にしました。'
+en: ' This settled '+auto+' more stickers, so they are confirmed too.'
+eo: ' Tio decidis ankoraŭ '+auto+' glumarkojn, do ankaŭ ili estas konfirmitaj.'
+
+ja: '確定しました。'+(moved?'未確定の '+moved+' 枚を、これに合わせて変えました。':'')
+en: 'Confirmed.'+(moved?' Changed '+moved+' unconfirmed stickers to fit.':'')
+eo: 'Konfirmita.'+(moved?' Konforme ŝanĝis '+moved+' nekonfirmitajn glumarkojn.':'')
+
+ja: PH.msg='確定しました。'+am
+en: PH.msg='Confirmed.'+am
+eo: PH.msg='Konfirmita.'+am
+
+ja: 'この先を短い手順に切り替えました('+was+'手→'+nw.len+'手)'
+en: 'switched to a shorter way from here ('+was+' → '+nw.len+' moves)'
+eo: 'ŝanĝis al pli mallonga vojo ekde ĉi tie ('+was+' → '+nw.len+' movoj)'
+
+ja: '・次は '+moves[pos].t
+en: ' · next: '+moves[pos].t
+eo: ' · sekva: '+moves[pos].t
+
+ja: playing?'停止':'手順を再生'
+en: playing?'Stop':'Play'
+eo: playing?'Halti':'Ludi'
+
+ja: 中心の色が面の順番と合っていません。
+en: The center colors do not match the order of the faces.
+eo: La koloroj de la centroj ne kongruas kun la ordo de la facoj.
+
+ja: CNAME[f]+'が'+(n[f]||0)+'枚あります。どの色もちょうど11枚のはずです。'
+en: 'Stickers of '+CNAME[f]+': '+(n[f]||0)+'. Every color should appear exactly 11 times.'
+eo: 'Glumarkoj kun la koloro '+CNAME[f]+': '+(n[f]||0)+'. Ĉiu koloro devus aperi precize 11-foje.'
+
+ja: 実物にない色の組み合わせのパーツがあります。
+en: Some pieces have color combinations that do not exist on a real puzzle.
+eo: Kelkaj pecoj havas kolorkombinojn, kiuj ne ekzistas ĉe vera enigmo.
+
+ja: 同じ色の組み合わせのパーツが2つあります。
+en: Two pieces have the same color combination.
+eo: Du pecoj havas la saman kolorkombinon.
+
+ja: '角のねじれ方が実物ではありえません。'
+en: 'The corners are twisted in a way that is impossible on a real puzzle.'
+eo: 'La anguloj estas torditaj en maniero neebla ĉe vera enigmo.'
+
+ja: 裏返ったエッジの数が奇数で、実物ではありえません。
+en: An odd number of edges are flipped, which is impossible on a real puzzle.
+eo: Nepara nombro da eĝoj estas renversita, kio ne eblas ĉe vera enigmo.
+
+ja: 'パーツの入れ替わり方が実物ではありえません。'
+en: 'The pieces are swapped in a way that is impossible on a real puzzle.'
+eo: 'La pecoj estas interŝanĝitaj en maniero neebla ĉe vera enigmo.'
+
+ja: 文字が入っていません。
+en: There is no text.
+eo: Mankas teksto.
+
+ja: '模様の文字列は132文字のはずですが、'+body.length+'文字でした。'
+en: 'A pattern text should have 132 letters, but this one has '+body.length+'.'
+eo: 'Teksto de desegno devas havi 132 literojn, sed ĉi tiu havas '+body.length+'.'
+
+ja: '「'+bad+'」は色の文字ではありません。'
+en: '“'+bad+'” is not a color letter.'
+eo: '“'+bad+'” ne estas litero de koloro.'
+
+ja: '読めない文字があります: 「'+rest.slice(0,12)+'」。模様の文字列(MM1: で始まる)か、このページの書き方の手順を入れてください。'
+en: 'Could not read this part: “'+rest.slice(0,12)+'”. Enter a pattern text (starting with MM1:) or moves in the notation of this page.'
+eo: 'Ne eblis legi ĉi tiun parton: “'+rest.slice(0,12)+'”. Enigu tekston de desegno (kiu komenciĝas per MM1:) aŭ movojn laŭ la notacio de ĉi tiu paĝo.'
+
+ja: 手順のかっこの対応が取れていません。
+en: The parentheses in the moves do not match.
+eo: La krampoj en la movoj ne kongruas.
+
+ja: 手順が空です。
+en: There are no moves.
+eo: Mankas movoj.
+
+ja: '名前なし'
+en: 'No name'
+eo: 'Sen nomo'
+
+ja: <optgroup label="模様集">
+en: <optgroup label="Patterns">
+eo: <optgroup label="Desegnoj">
+
+ja: 貼り付け・保存した模様
+en: Pasted and saved patterns
+eo: Algluitaj kaj konservitaj desegnoj
+
+ja: (id==='pkA'?'最初の模様: ':'最後の模様: ')+p.ja+'。押すと選び直せます'
+en: (id==='pkA'?'First pattern: ':'Last pattern: ')+p.ja+'. Press to choose another'
+eo: (id==='pkA'?'Komenca desegno: ':'Fina desegno: ')+p.ja+'. Premu por elekti alian'
+
+ja: [['星',
+en: [['Stars',
+eo: [['Steloj',
+
+ja: ['ドット',
+en: ['Dots',
+eo: ['Punktoj',
+
+ja: ['チェッカーボード',
+en: ['Checkerboards',
+eo: ['Ŝaktabuloj',
+
+ja: ['フリップ・ツイスト',
+en: ['Flips and twists',
+eo: ['Renversoj kaj tordoj',
+
+ja: side==='A'?'最初の模様を選ぶ':'最後の模様を選ぶ'
+en: side==='A'?'Choose the first pattern':'Choose the last pattern'
+eo: side==='A'?'Elekti la komencan desegnon':'Elekti la finan desegnon'
+
+ja: そのほかの模様
+en: Other patterns
+eo: Aliaj desegnoj
+
+ja: label+'をコピーしました。下の欄にも出しています。'
+en: 'Copied: '+label+'. It is also in the box below.'
+eo: 'Kopiis: '+label+'. Ĝi aperas ankaŭ en la suba kampo.'
+
+ja: 自動でコピーできなかったので、下の欄に出しました。選んでコピーしてください。
+en: Could not copy automatically, so it is in the box below. Select it and copy.
+eo: Ne eblis kopii aŭtomate, do ĝi estas en la suba kampo. Elektu kaj kopiu ĝin.
+
+ja: 未確定の色を含めると実物ではありえない形です。「自分の模様に読み込む」なら、未確定の所を自動で合わせ直せます。
+en: With the unconfirmed colors, this shape is impossible on a real puzzle. “Load into My pattern” can adjust the unconfirmed places automatically.
+eo: Kun la nekonfirmitaj koloroj ĉi tiu formo ne eblas ĉe vera enigmo. “Ŝargi en Mia desegno” povas aŭtomate adapti la nekonfirmitajn lokojn.
+
+ja: ja:'貼り付けた模様'
+en: ja:'Pasted pattern'
+eo: ja:'Algluita desegno'
+
+ja: ioN.value.trim()||'貼り付けた模様'
+en: ioN.value.trim()||'Pasted pattern'
+eo: ioN.value.trim()||'Algluita desegno'
+
+ja: '貼り付けた模様を'+(side==='A'?'最初':'最後')+'にしました。'+(d.moves?'(そろった形から '+d.moves+' 手動かした形)':'')+(d.partial?' 小文字の未確定の所は、書かれた色のまま使っています。':'')
+en: 'The pasted pattern is now the '+(side==='A'?'first':'last')+' one.'+(d.moves?' ('+d.moves+' moves from the solved shape)':'')+(d.partial?' Lowercase, unconfirmed places are used with the colors as written.':'')
+eo: 'La algluita desegno nun estas la '+(side==='A'?'komenca':'fina')+'.'+(d.moves?' ('+d.moves+' movoj el la solvita formo)':'')+(d.partial?' Minusklaj, nekonfirmitaj lokoj estas uzataj kun la skribitaj koloroj.':'')
+
+ja: 前回の続きから表示しています。
+en: Continuing from last time.
+eo: Daŭrigas de la lasta fojo.
+
+ja: ' ただし、この画面では次に開いたときまで残せませんでした。ファイルに書き出しておくと安全です。'
+en: ' However, it could not be kept until the next time you open this page. Export it to a file to be safe.'
+eo: ' Tamen ne eblis konservi ĝin ĝis la sekva malfermo de la paĝo. Por sekureco eksportu ĝin al dosiero.'
+
+ja: ">最初に</button>
+en: ">First</button>
+eo: ">Komenca</button>
+
+ja: ">最後に</button>
+en: ">Last</button>
+eo: ">Fina</button>
+
+ja: ">コピー</button>
+en: ">Copy</button>
+eo: ">Kopii</button>
+
+ja: aria-label="'+esc(p.ja)+'を削除">削除</button>
+en: aria-label="Delete '+esc(p.ja)+'">Delete</button>
+eo: aria-label="Forigi '+esc(p.ja)+'">Forigi</button>
+
+ja: まだありません。
+en: None yet.
+eo: Ankoraŭ neniu.
+
+ja: '最初の形('+cur.ja+')'
+en: 'the first shape ('+cur.ja+')'
+eo: 'la komenca formo ('+cur.ja+')'
+
+ja: '最後の形('+endP.ja+')'
+en: 'the last shape ('+endP.ja+')'
+eo: 'la fina formo ('+endP.ja+')'
+
+ja: 貼り付けました。下のボタンで使い道を選んでください。
+en: Pasted. Choose what to do with it using the buttons below.
+eo: Algluita. Elektu per la subaj butonoj, kion fari per ĝi.
+
+ja: ここでは自動で貼り付けられませんでした。欄をタップして貼り付けてください。
+en: Could not paste automatically here. Tap the box and paste.
+eo: Ne eblis aŭtomate alglui ĉi tie. Tuŝetu la kampon kaj algluu.
+
+ja: ' 確定の色だけでも合わないので読み込めません。'
+en: ' Even the confirmed colors alone do not fit, so it cannot be loaded.'
+eo: ' Eĉ nur la konfirmitaj koloroj ne kongruas, do ne eblas ŝargi ĝin.'
+
+ja: 自分の模様に読み込みました。色を直すこともできます。
+en: Loaded into My pattern. You can also fix the colors.
+eo: Ŝargita en Mia desegno. Vi povas ankaŭ korekti la kolorojn.
+
+ja: ' 未確定の所を、実物でありえる色に合わせ直しました。'
+en: ' The unconfirmed places were adjusted to colors possible on a real puzzle.'
+eo: ' La nekonfirmitaj lokoj estis adaptitaj al koloroj eblaj ĉe vera enigmo.'
+
+ja: '最初の形を「'+it.ja+'」として保存しました。'
+en: 'Saved the first shape as “'+it.ja+'”.'
+eo: 'Konservis la komencan formon kiel “'+it.ja+'”.'
+
+ja: '最後の形を「'+it.ja+'」として保存しました。'
+en: 'Saved the last shape as “'+it.ja+'”.'
+eo: 'Konservis la finan formon kiel “'+it.ja+'”.'
+
+ja: 未確定の色を含めると実物ではありえない形なので、保存できません。
+en: With the unconfirmed colors, this shape is impossible on a real puzzle, so it cannot be saved.
+eo: Kun la nekonfirmitaj koloroj ĉi tiu formo ne eblas ĉe vera enigmo, do ne eblas konservi ĝin.
+
+ja: '「'+it.ja+'」として保存しました。'
+en: 'Saved as “'+it.ja+'”.'
+eo: 'Konservis kiel “'+it.ja+'”.'
+
+ja: '「'+p.ja+'」を削除しました。'
+en: 'Deleted “'+p.ja+'”.'
+eo: 'Forigis “'+p.ja+'”.'
+
+ja: 保存した模様がまだありません。
+en: There are no saved patterns yet.
+eo: Ankoraŭ estas neniu konservita desegno.
+
+ja: # メガミンクスの模様 (1行に「名前<TAB>模様の文字列」)
+en: # Megaminx patterns (one per line: name<TAB>pattern text)
+eo: # Desegnoj de Megaminx (po unu en linio: nomo<TAB>teksto de desegno)
+
+ja: ファイルに書き出しました。
+en: Exported to a file.
+eo: Eksportita al dosiero.
+
+ja: 書き出しをやめました。
+en: Export canceled.
+eo: La eksporto estis nuligita.
+
+ja: ファイルにできなかったので、下の欄に出しました。コピーして保存してください。
+en: Could not make a file, so it is in the box below. Copy and save it.
+eo: Ne eblis fari dosieron, do ĝi estas en la suba kampo. Kopiu kaj konservu ĝin.
+
+ja: ファイルを読めませんでした。
+en: Could not read the file.
+eo: Ne eblis legi la dosieron.
+
+ja: '読み込んだ模様'
+en: 'Imported pattern'
+eo: 'Importita desegno'
+
+ja: n+' 個の模様を読み込みました。'+(bad?' 読めなかった行が '+bad+' 行ありました。':'')
+en: 'Patterns imported: '+n+'.'+(bad?' Lines that could not be read: '+bad+'.':'')
+eo: 'Importitaj desegnoj: '+n+'.'+(bad?' Nelegeblaj linioj: '+bad+'.':'')
+
+ja: endB.textContent='最後の形';endB.title='手順の最後の状態を表示'
+en: endB.textContent='Last shape';endB.title='Show the state after the last move'
+eo: endB.textContent='Fina formo';endB.title='Montri la staton post la lasta movo'
+
+ja: CNAME[PH.col[i]]+'のまま確定しました。'+(auto?'これで色が決まった '+auto+' 枚も確定にしました。':'')
+en: 'Confirmed as '+CNAME[PH.col[i]]+'.'+(auto?' This settled '+auto+' more stickers, so they are confirmed too.':'')
+eo: 'Konfirmita kiel '+CNAME[PH.col[i]]+'.'+(auto?' Tio decidis ankoraŭ '+auto+' glumarkojn, do ankaŭ ili estas konfirmitaj.':'')
+
+ja: この場所はもう確定しています。
+en: This place is already confirmed.
+eo: Ĉi tiu loko jam estas konfirmita.
+
+ja: '中心の色は動かないので変えられません。'
+en: 'Center colors never move, so they cannot be changed. '
+eo: 'La koloroj de la centroj neniam moviĝas, do ili ne ŝanĝeblas. '

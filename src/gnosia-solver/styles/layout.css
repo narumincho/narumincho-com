@@ -29,6 +29,12 @@
   white-space: nowrap;
 }
 
+.header-title nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
 .header-title a {
   font-size: 0.75rem;
   color: var(--sub);

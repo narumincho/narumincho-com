@@ -3,6 +3,7 @@ import {
   DEFAULT_CHARACTERS,
   type GameEvent,
   type GameSettings,
+  localizedName,
   normalizeEvents,
   type PerspectiveOption,
   type PlayerStatus,
@@ -10,6 +11,7 @@ import {
   type SessionData,
 } from "../types.ts";
 import type { SolverOptions } from "../solver/solver.ts";
+import { t } from "../i18n.ts";
 
 export const DEFAULT_SETTINGS: GameSettings = {
   players: DEFAULT_CHARACTERS.map((c) => ({ id: c.id, name: c.name })),
@@ -28,7 +30,11 @@ export const DEFAULT_SETTINGS: GameSettings = {
 /** だれの目でもない、記録だけから考える見方 */
 export const OBJECTIVE: PerspectiveOption = {
   id: "objective",
-  name: "全体 (客観神視点)",
+  name: t(
+    "全体 (客観神視点)",
+    "Everyone (objective view)",
+    "Ĉiuj (objektiva vido)",
+  ),
 };
 
 /** 入力した内容。保存・読み込み・元に戻すの単位 */
@@ -229,7 +235,14 @@ export type ReadResult =
 /** 保存したファイルなどの中身を読む */
 export function readSessionData(data: unknown): ReadResult {
   if (!data || typeof data !== "object") {
-    return { ok: false, error: "このツールで保存したデータではありません。" };
+    return {
+      ok: false,
+      error: t(
+        "このツールで保存したデータではありません。",
+        "This is not data saved with this tool.",
+        "Ĉi tio ne estas datumoj konservitaj per ĉi tiu ilo.",
+      ),
+    };
   }
   const saved = data as Partial<SessionData>;
   if (
@@ -238,16 +251,33 @@ export function readSessionData(data: unknown): ReadResult {
   ) {
     return {
       ok: false,
-      error: "ゲーム設定 (settings) が正しく入っていません。",
+      error: t(
+        "ゲーム設定 (settings) が正しく入っていません。",
+        "The game settings (settings) are missing or broken.",
+        "La agordoj de la ludo (settings) mankas aŭ estas difektitaj.",
+      ),
     };
   }
   if (!Array.isArray(saved.events)) {
-    return { ok: false, error: "記録 (events) が正しく入っていません。" };
+    return {
+      ok: false,
+      error: t(
+        "記録 (events) が正しく入っていません。",
+        "The record (events) is missing or broken.",
+        "La registro (events) mankas aŭ estas difektita.",
+      ),
+    };
   }
   return {
     ok: true,
     session: {
-      settings: saved.settings,
+      settings: {
+        ...saved.settings,
+        players: saved.settings.players.map((p) => ({
+          ...p,
+          name: localizedName(p),
+        })),
+      },
       events: recalculateDays(normalizeEvents(saved.events)),
       perspective: typeof saved.perspective?.id === "string"
         ? saved.perspective
