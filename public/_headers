@@ -1,0 +1,26 @@
+# ブラウザに画像などを取っておかせる時間 (書かないと、毎回サーバーに確認が入る)。
+# ページ (HTML) と、3D リプレイのデータ (ビューアーのコードと合わせて変わる) は、毎回確認させたいので書かない
+
+# ファイル名に中身のハッシュが入っていて、中身が変われば URL も変わるもの
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/thumbs/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/:app/*
+  Cache-Control: public, max-age=31536000, immutable
+/replay/skins/*
+  Cache-Control: public, max-age=31536000, immutable
+/replay/gear/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 同じ名前のまま差し替えることがあるもの。1 日は確認なしで使い、そのあと 1 週間は、使いながら裏で新しくする
+/notion/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/minecraft-skins/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/link-icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/icon.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

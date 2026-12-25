@@ -1,0 +1,5 @@
+/* npm run app-fonts で作ったもの。ライセンスは /fonts/LICENSE.txt */
+@font-face{font-family:"Chakra Petch";font-weight:400;font-display:swap;src:url("/fonts/gnosia-solver/chakra-petch-400.67273387.woff2") format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:600;font-display:swap;src:url("/fonts/gnosia-solver/chakra-petch-600.2c77a306.woff2") format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:700;font-display:swap;src:url("/fonts/gnosia-solver/chakra-petch-700.81f9ab07.woff2") format("woff2")}
+@font-face{font-family:"Noto Sans JP";font-weight:400 700;font-display:swap;src:url("/fonts/gnosia-solver/noto-sans-jp-400-500-700.0edf53fe.woff2") format("woff2")}

@@ -25,6 +25,7 @@ npm run minecraft-skins  # Minecraft のユーザーのスキンを Mojang か�
 npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取り出し、うまさランキングの元の src/data/kakure-oni-games.json を作り直す (回を足したら、リプレイを作ったあとに実行)
 npm run auto-camera  # 3D リプレイのデータから、自動カメラのカット割りと、曲や効果音を鳴らす時刻を作り直す (回を足したら、リプレイを作ったあとに npm run auto-camera -- <回> を実行。省くと全部で 2 分ほど)
 npm run translations  # 英語とエスペラント語の訳に、足りないものや、元の記事と形が合わないものがないかを調べる (記事を足したり直したりしたら実行)
+npm run app-fonts  # サイト内のアプリで使う Web フォントを、アプリに出てくる文字だけにして public/fonts/ に作り直す (アプリの文を直したら実行。忘れると npm run test が失敗する)
 ```
 
 ### 本番への自動デプロイ
@@ -49,13 +50,16 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`、一覧用に全部の数を返す `/api/likes/`) もここで受ける
 - `migrations/`: Cloudflare D1 (`narumincho-com`) のテーブル。いいね数 (`likes`) とアクセスログ (`access_logs`、IP アドレスは保存しない)。D1 は初めての `wrangler deploy` で自動で作られる
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
+- `public/thumbs/`: `public/notion/` と `public/assets/` の画像を、表示サイズに合わせて AVIF にしたもの (git には入れない)。ビルドの前に `scripts/thumbnails.mjs` が作り、`src/components/ResponsiveImg.astro` や記事の画像の `srcset` に入る。元の画像は、シェアしたときの画像と、AVIF を表示できない古いブラウザで使う。作ったものは `node_modules/.astro/thumbs/` に取っておき、画像か作り方が変わったものだけ作り直す
+- `public/_headers`: ブラウザに画像などを取っておかせる時間。`/thumbs/` のようにファイル名にハッシュが入るものは 1 年、`/notion/` のように同じ名前で差し替えられるものは 1 日。同じ名前で差し替えた画像は、前に見た人には 1 日ほど古いまま出ることがある
 - `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)
 - `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.mjs` が Flashback の録画から作る。`camera.bin` は自動カメラのカット割りと音を鳴らす時刻で、`scripts/auto-camera.mjs` が作る。`skins/` と `gear/` は、参加者のスキンと、防具・マントの絵
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.mjs` の `sitemap` が、ビルドのたびに全ページから作る
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
-- `public/apps/<名前>/`: このサイトに置いた Webアプリ (巨大数バトル、メガミンクスの模様)。元は Claude のアーティファクトで、1 つの HTML でそのまま動く。変えたのは、`<head>` の題と説明文、このサイトへのリンク、公開向けの言い回しだけ。中身は日本語のみ。紹介ページは `src/content/articles/` にあり、frontmatter の `url` に `/apps/<名前>/` を書く
+- `public/apps/<名前>/`: このサイトに置いた Webアプリ (巨大数バトル、メガミンクスの模様)。元は Claude のアーティファクトで、1 つの HTML でそのまま動く。変えたのは、`<head>` の題と説明文、フォントの読み込み先 (`/fonts/<名前>.css`)、このサイトへのリンク、公開向けの言い回しだけ。中身は日本語のみ。紹介ページは `src/content/articles/` にあり、frontmatter の `url` に `/apps/<名前>/` を書く
 - `src/gnosia-solver/`: ゲーム『グノーシア』の推理を手伝う Webアプリ GNOSIA SOLVER (Preact)。[narumincho/gnosia-solver](https://github.com/narumincho/gnosia-solver) の `3691d1a` から移し、画面を作り直した。配役を調べるのは `solver/`、入力した内容と元に戻す操作は `state/`、画面は `components/`。ページは `src/pages/apps/gnosia-solver/`、アイコンとマニフェストは `public/apps/gnosia-solver/` にあり、`public/apps/` のアプリと同じように日本語のみで、紹介ページを付けている
+- `public/fonts/`: サイト内のアプリの Web フォント。Google Fonts から、アプリに出てくる文字だけを取り出したもの。アプリと書体の一覧は `src/lib/app-fonts.mjs` にあり、`npm run app-fonts` で作り直す
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)。`og-top.jpg` はトップページをシェアしたときの画像 (1200×630)
 - `src/data/siteData.ts`: サイト名・アカウントのリンク・トップの注目アイテム・OSS へのコントリビュート
