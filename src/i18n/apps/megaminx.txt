@@ -976,3 +976,7 @@ eo: Ĉi tiu loko jam estas konfirmita.
 ja: '中心の色は動かないので変えられません。'
 en: 'Center colors never move, so they cannot be changed. '
 eo: 'La koloroj de la centroj neniam moviĝas, do ili ne ŝanĝeblas. '
+
+ja: '<p class="small psrc">「'+esc(p.ja)+'」の手順の出典: <a href="'+url+'" target="_blank" rel="noopener">Walter Randelshofer, Pretty Patterns「'+esc(p.en)+'」</a>(作: '+esc(p.credit)+')</p>'
+en: '<p class="small psrc">Source of the moves for “'+esc(p.ja)+'”: <a href="'+url+'" target="_blank" rel="noopener">Walter Randelshofer, Pretty Patterns, “'+esc(p.en)+'”</a> (by '+esc(p.credit)+')</p>'
+eo: '<p class="small psrc">Fonto de la movoj por “'+esc(p.ja)+'”: <a href="'+url+'" target="_blank" rel="noopener">Walter Randelshofer, Pretty Patterns, “'+esc(p.en)+'”</a> (de '+esc(p.credit)+')</p>'
