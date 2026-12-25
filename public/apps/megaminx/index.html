@@ -71,6 +71,7 @@ a{color:inherit}
 .fold>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fold>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
 .fold[open]{padding-bottom:10px}
+.side .psrc{color:#a3a3ad;margin:8px 2px 0;overflow-wrap:anywhere}
 .fold .sum{font-weight:400;font-size:13px;color:#a3a3ad}
 .pinfo>summary{font-size:15px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -1744,7 +1745,8 @@ function patInfo(p,label){if(p.guess)return '<details class="fold pinfo"><summar
    '<p class="small" style="color:#a3a3ad">'+esc(p.src)+'<br>そろった状態からの手順: このページで計算('+p.btm+' 手)<br>確認: '+esc(p.check)+'</p></details>';
   const url='https://www.randelshofer.ch/rubik/megaminx/'+p.page+'.html';
   return '<details class="fold pinfo"><summary>'+label+': '+esc(p.ja)+'</summary><p class="en">'+esc(p.en)+'</p><p>'+esc(p.desc)+'</p>'+
-   '<p class="small" style="color:#a3a3ad">模様の手順: '+esc(p.credit)+'('+p.btm+' btm)。出典: <a href="'+url+'">Randelshofer, Pretty Patterns Megaminx '+esc(p.page)+'</a><br>確認: '+esc(p.check)+'</p></details>'}
+   '<p class="small" style="color:#a3a3ad">模様の手順: '+esc(p.credit)+'('+p.btm+' btm)。出典: <a href="'+url+'">Randelshofer, Pretty Patterns Megaminx '+esc(p.page)+'</a><br>確認: '+esc(p.check)+'</p></details>'+
+   '<p class="small psrc">「'+esc(p.ja)+'」の手順の出典: <a href="'+url+'" target="_blank" rel="noopener">Walter Randelshofer, Pretty Patterns「'+esc(p.en)+'」</a>(作: '+esc(p.credit)+')</p>'}
 function buildPlan(){
   const mine=cur===MINE;
   let h='<div class="row"><button type="button" id="searchT" aria-pressed="false">探索モード: オフ</button><span class="sstat" id="sstat"></span></div>'+
