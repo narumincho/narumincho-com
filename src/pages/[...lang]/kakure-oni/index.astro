@@ -79,12 +79,12 @@ const TABS = [
   )}
 >
   <main class="page-main ko">
-    <header class="ko-hero">
+    <header class="ko-hero" data-pagefind-body>
       <div class="container">
         <div class="ko-hero-line">
           {page.data.cover && <ResponsiveImg class="ko-hero-icon" src={page.data.cover} sizes="72px" alt="" fetchpriority="high" />}
           <div>
-            <h1 class="ko-title">{title}</h1>
+            <h1 class="ko-title" data-pagefind-weight="10">{title}</h1>
             <p class="ko-lead">
               {t(
                 <>マイクラのサーバー <a href={MORINO_PARTY_URL}>もりのパーティ!</a> で、毎回ちがう建物や街を会場に開催している隠れ鬼の記録。録画は 3D で再生できます。<a href={path(MUSIC_PATH)}>リプレイの曲を聴く</a></>,
@@ -114,7 +114,7 @@ const TABS = [
         <h2 id="ko-rules-title">{rulesTitle}</h2>
         <button aria-label={t("閉じる", "Close", "Fermi")}>×</button>
       </form>
-      <div class="prose" lang={untranslated ? "ja" : undefined}>
+      <div class="prose" lang={untranslated ? "ja" : undefined} data-pagefind-body>
         <Rules />
       </div>
     </dialog>

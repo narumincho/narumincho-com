@@ -550,3 +550,86 @@ mark[class^="notion-"] {
   image-rendering: pixelated;
   background: #1e293b;
 }
+
+/* 巨大迷宮の「プリズマリンの迷宮」の地図 (src/lib/prismarine-map.mjs) */
+.prismarine-map figcaption {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.prismarine-map figcaption b {
+  display: block;
+  color: var(--text-primary);
+}
+
+.prose .prismarine-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.prose .prismarine-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+
+.prismarine-legend svg {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+}
+
+.prismarine-floors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 24px 28px;
+  margin-top: 20px;
+}
+
+.prose .prismarine-floor h4 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.prismarine-floor svg {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+}
+
+/* 単位の無い長さは、SVG の中の 1 ブロック */
+.map-floor { fill: #1d3247; }
+.map-hole { fill: #070d16; }
+.map-wall { fill: #6fcfc0; }
+.map-water { fill: #38bdf8; }
+.map-fall { fill: #38bdf8; stroke: #e0f2fe; stroke-width: 0.18; }
+.map-behind { fill: none; stroke: #f8fafc; stroke-width: 0.45; stroke-dasharray: 0.6 0.45; }
+.map-door { fill: #f8fafc; }
+.map-emerald { fill: #22c55e; stroke: #bbf7d0; stroke-width: 0.2; }
+.map-emerald-light { fill: #86efac; }
+.map-lamp { fill: #f59e0b; stroke: #fde68a; stroke-width: 0.25; }
+.map-pumpkin { fill: #f97316; stroke: #fed7aa; stroke-width: 0.18; }
+.map-sign { fill: #e7c58f; }
+.map-landing { fill: #b98a2f; }
+.map-up { fill: #d9a441; }
+.map-down { fill: #7c8bb0; }
+.map-step-1 { fill-opacity: 0.45; }
+.map-step-2 { fill-opacity: 0.58; }
+.map-step-3 { fill-opacity: 0.72; }
+.map-step-4 { fill-opacity: 0.86; }
+.map-arrow { fill: #fff; stroke: #0b1220; stroke-width: 0.25; paint-order: stroke; }
+.map-route { fill: none; stroke: #f472b6; stroke-width: 0.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 0.1 1; }
+.map-route-arrow { fill: #f472b6; }
+.map-badge { fill: #fff; }
+.map-badge-name { fill: #0b1220; font-size: 2px; font-weight: 800; }
+.map-label { fill: #fff; stroke: #0b1220; stroke-width: 0.5px; paint-order: stroke; font-size: 1.75px; font-weight: 700; }

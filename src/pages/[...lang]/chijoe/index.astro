@@ -37,12 +37,12 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
   `Raportoj pri ${works.length} mapbildoj kolektitaj en la Minecraft-servilo "Morino Party!". Eblas filtri ilin laŭ etaĝo de la Muzeo de Mapbildoj kaj laŭ aŭtoro.`,
 )}>
   <main class="page-main ko theme-chijoe">
-    <header class="ko-hero">
+    <header class="ko-hero" data-pagefind-body>
       <div class="container">
         <div class="ko-hero-line">
           {icon && <ResponsiveImg class="ko-hero-icon" src={icon} sizes="108px" alt="" fetchpriority="high" />}
           <div>
-            <h1 class="ko-title">{page.data.title}</h1>
+            <h1 class="ko-title" data-pagefind-weight="10">{page.data.title}</h1>
             <p class="ko-lead">
               {t(
                 "マイクラのサーバー「もりのパーティ!」で買ったりもらったりした地上絵 (マップアート) の記録。所有分は地上絵博物館に展示中。",

@@ -1,13 +1,11 @@
 # ナルミンチョの創作記録 (narumincho.com)
 
-# 工事中
-
 元情報サイト
 
 - https://narumincho.notion.site/
 - https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/HomePage/index.html
 
-Notion ページの初期表示の重さを解消するため、高速なサイトを構築し、Cloudflare (Workers Static Assets) で配信する予定です
+Notion ページの初期表示の重さを解消するため、高速なサイトを構築し、Cloudflare (Workers Static Assets) で配信しています
 
 ## 開発
 
@@ -17,7 +15,7 @@ Node.js のバージョンは `.node-version` を参照 (fnm などで切り替�
 npm install
 npm run dev      # Astro の開発サーバー
 npm run preview  # ビルドし、ローカルの D1 にテーブルを作って wrangler dev で Workers 上と同じ配信を確認
-npm run deploy   # ビルドして Cloudflare Workers にデプロイし、本番の D1 にもテーブルの変更を適用
+npm run deploy   # ビルドして、本番の D1 にテーブルの変更を適用し、Cloudflare Workers にデプロイ (main にマージすれば自動で行われるので、ふだんは使わない)
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json に加える
 npm run link-icons  # 記事のリンクカードの先のサイトのアイコンを public/link-icons/ に取得 (カードを足したら実行)
@@ -28,6 +26,14 @@ npm run auto-camera  # 3D リプレイのデータから、自動カメラのカ
 npm run translations  # 英語とエスペラント語の訳に、足りないものや、元の記事と形が合わないものがないかを調べる (記事を足したり直したりしたら実行)
 ```
 
+### 本番への自動デプロイ
+
+main にマージすると、Cloudflare の Workers Builds がビルドし、`npm run release` で `migrations/` のまだ適用していないものを本番の D1 に適用してからデプロイする。適用に失敗したらデプロイしない。この設定はリポジトリではなく、Cloudflare のダッシュボードの Worker の Settings → Build にある
+
+- Build command: `npm run build`
+- Deploy command: `npm run release`
+- API token: 自動で作られるトークンには D1 の権限が無いので、Account の D1 の Edit を足しておく
+
 ## コンテンツ
 
 - `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページ (ファイル名は Notion のページ ID、URL は frontmatter の `slug`)。検索結果やシェアで出す説明文は frontmatter の `description` に書き、なければ本文の始まりから作る (隠れ鬼の回は、日付・場所・参加人数から作る)
@@ -36,6 +42,7 @@ npm run translations  # 英語とエスペラント語の訳に、足りない�
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.mjs` の `SKIPPED`
 - `src/data/giant-labyrinth-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
+- `src/data/prismarine-labyrinth.json`: プリズマリンの迷宮の地図 (0F〜3F)。壁の元は Google スプレッドシートで、階段・エメラルド・滝などの位置と、壁の細かい違いは、隠れ鬼 #12 の 3D リプレイのブロックに合わせてある。書き方は `src/lib/prismarine-map.mjs` の先頭にあり、記事に `<div data-prismarine-map="ja"></div>` と書いたところへ、これが地図を描いて入れる
 - `src/data/zenn-articles.json`: Zenn の記事 (トップの一覧に zenn.dev へのリンクとして並べる)
 - `src/data/youtube-videos.json`: YouTube の動画 (トップの一覧に YouTube へのリンクとして並べる)。隠れ鬼の動画を 3D リプレイと同じ時刻で流すには、`src/lib/replays.ts` の `REPLAY_VIDEOS` に足す
 - `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`、一覧用に全部の数を返す `/api/likes/`) もここで受ける
@@ -50,9 +57,16 @@ npm run translations  # 英語とエスペラント語の訳に、足りない�
 - `public/assets/`: 旧 narumincho.com の画像 (記事から参照)。`og-top.jpg` はトップページをシェアしたときの画像 (1200×630)
 - `src/data/siteData.ts`: サイト名・アカウントのリンク・トップの注目アイテム・OSS へのコントリビュート
 
+## 一覧・検索・RSS
+
+- 活動履歴: 中身は `src/lib/activity.ts` が集める。絞り込みは URL に残る (`/?kind=youtube#articles`、`/?tag=Minecraft#articles`)。タグだけのページは無く、前にあった `/tags/<タグ>/` は `worker/index.ts` が絞り込んだ活動履歴へ転送する
+- 次に読む: 記事の終わりに出す記事は、`src/lib/related.ts` が、同じタグ (少ないタグほど強い)・種類・日付の近さで 3 つまで選ぶ
+- 検索: [Pagefind](https://pagefind.app/) の索引を、`astro.config.mjs` の `searchIndex` がビルドのたびに `dist/pagefind/` に作る (`npm run dev` では使えないので、`npm run preview` で試す)。`data-pagefind-body` を付けたところだけが対象で、言語ごとに分かれる。画面は `src/components/SiteSearch.astro`
+- RSS: `/rss.xml` (英語は `/en/rss.xml`、エスペラント語は `/eo/rss.xml`)。活動履歴と隠れ鬼の各回の、新しい 50 件
+
 ## 英語とエスペラント語
 
-日本語が元で、`public/archive/` のほかのすべてのページに、英語 (`/en/…`) とエスペラント語 (`/eo/…`) の訳がある。`/en` や `/eo` の後ろは日本語のページと同じ (タグの名前も URL では日本語のまま)。訳は Claude Opus 5.6 によるもので、訳したページには、そのことと元のページへのリンクを `src/components/TranslationNote.astro` が載せる。別のモデルで訳し直したら、`src/i18n/lang.ts` の `TRANSLATOR` を変える
+日本語が元で、`public/archive/` のほかのすべてのページに、英語 (`/en/…`) とエスペラント語 (`/eo/…`) の訳がある。`/en` や `/eo` の後ろは日本語のページと同じ (絞り込みの `?tag=` に入るタグの名前も日本語のまま)。訳は Claude Opus 5.6 によるもので、訳したページには、そのことと元のページへのリンクを `src/components/TranslationNote.astro` が載せる。別のモデルで訳し直したら、`src/i18n/lang.ts` の `TRANSLATOR` を変える
 
 - `src/pages/[...lang]/`: 3 つの言語で共通のページ。`src/pages/[...slug].astro` (記事) だけは、`slug` の先頭に言語を付けている
 - `src/i18n/lang.ts`: `i18n(Astro.url.pathname)` (ブラウザでは `location.pathname`) が、そのページの言語の関数を返す。文は `t("日本語", "English", "Esperanto")` のように 3 つ並べて書き、リンクは日本語のページのパスを `path()` に通す。日付と数は `date()` `shortDate()` `number()` `decimal()` `count()`

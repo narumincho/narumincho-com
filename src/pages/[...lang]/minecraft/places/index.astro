@@ -65,10 +65,10 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
   )}
 >
   <main class="page-main ko theme-minecraft">
-    <header class="ko-hero">
+    <header class="ko-hero" data-pagefind-body>
       <div class="container mc-places-head">
         <div>
-          <h1 class="ko-title">{title}</h1>
+          <h1 class="ko-title" data-pagefind-weight="10">{title}</h1>
           <p class="ko-lead">
             {t(
               `隠れ鬼の会場や、地上絵を買った場所など、記録に登場する場所 ${places.length} か所です。`,

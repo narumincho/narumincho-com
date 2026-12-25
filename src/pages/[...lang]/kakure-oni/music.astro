@@ -28,10 +28,10 @@ const title = t("隠れ鬼の曲", "Hide-and-Tag Music", "Muziko de la kaŝkapto
   )}
 >
   <main class="page-main ko mu" data-music style={`--tune: ${first.color}`}>
-    <header class="ko-hero">
+    <header class="ko-hero" data-pagefind-body>
       <div class="container">
         <a class="mu-back" href={path(KAKURE_ONI_PATH)}>← {t("マイクラ 隠れ鬼", "Minecraft Hide-and-Tag", "Minecraft-kaŝkaptoludo")}</a>
-        <h1 class="ko-title">{title}</h1>
+        <h1 class="ko-title" data-pagefind-weight="10">{title}</h1>
         <p class="ko-lead">
           {t(
             `3D リプレイで、場面に合わせて流れる ${TUNE_ORDER.length} 曲と効果音です。曲は、同じ主題で作った、和風・電子音・ケルトの 3 つの版があります。録音した音は使わず、このページを開いたブラウザの中で合成しています。`,

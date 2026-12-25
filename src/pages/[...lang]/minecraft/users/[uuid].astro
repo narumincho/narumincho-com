@@ -10,6 +10,7 @@ import {
   chijoePath,
   entryPath,
   KAKURE_ONI_ID,
+  minecraftAvatar,
   minecraftBody,
   minecraftUserPath,
   newestFirst,
@@ -60,9 +61,10 @@ const mentioned = articles
     `Hide-and-tag games and map art of the Minecraft player ${data.name}`,
     `Kaŝkaptoludoj kaj mapbildoj de la Minecraft-ludanto ${data.name}`,
   )}
+  searchImage={minecraftAvatar(data.uuid)}
 >
   <main class="page-main ko theme-minecraft">
-    <header class="ko-hero">
+    <header class="ko-hero" data-pagefind-body>
       <div class="container mc-user-head">
         <img class="mc-user-skin" src={minecraftBody(data.uuid)} alt={t(`${data.name} のスキン`, `Skin of ${data.name}`, `Haŭto de ${data.name}`)} width="240" height="576" />
         <div>

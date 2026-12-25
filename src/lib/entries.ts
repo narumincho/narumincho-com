@@ -50,8 +50,8 @@ export const CUSTOM_PAGE_IDS: ReadonlySet<string> = new Set([KAKURE_ONI_ID, CHIJ
 /** 記事のページの URL */
 export const entryPath = (entry: Entry): string => `/${entry.data.slug}/`;
 
-/** タグのページの URL。タグの名前は、どの言語でも日本語のまま使う */
-export const tagPath = (tag: string): string => `/tags/${encodeURIComponent(tag)}/`;
+/** トップの活動履歴を、そのタグで絞り込んで開く URL。タグの名前は、どの言語でも日本語のまま使う */
+export const tagPath = (tag: string): string => `/?tag=${encodeURIComponent(tag)}#articles`;
 
 /** Minecraft のユーザーのページの URL */
 export const minecraftUserPath = (uuid: string): string => `/minecraft/users/${uuid}/`;

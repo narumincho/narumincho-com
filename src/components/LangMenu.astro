@@ -150,4 +150,10 @@ const links = LANGS.map((to) => ({ to, href: switchLang(Astro.url.pathname, to),
       display: none;
     }
   }
+
+  @media (max-width: 389px) {
+    .lang-menu:lang(ja) summary {
+      padding-inline: 4px;
+    }
+  }
 </style>

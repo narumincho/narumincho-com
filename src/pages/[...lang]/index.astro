@@ -4,6 +4,7 @@ import { siteData } from "../../data/siteData.ts";
 import LikeCount from "../../components/LikeCount.astro";
 import PlayerHeads from "../../components/PlayerHeads.astro";
 import ResponsiveImg from "../../components/ResponsiveImg.astro";
+import SearchButton from "../../components/SearchButton.astro";
 import SiteMenu from "../../components/SiteMenu.astro";
 import YoutubePlayer from "../../components/YoutubePlayer.astro";
 import { i18n, langStaticPaths } from "../../i18n/lang.ts";
@@ -21,14 +22,16 @@ import {
   youtubeUrl,
 } from "../../lib/entries.ts";
 import { MORINO_PARTY_URL } from "../../lib/server-map.ts";
+import { getActivities, type ActivityKind } from "../../lib/activity.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "../../lib/dead-links.mjs";
-import { REPLAY_VIDEOS } from "../../lib/replays.ts";
+import { replayNumber, replayPath, REPLAY_VIDEOS } from "../../lib/replays.ts";
 import { getArticles } from "../../lib/translations.ts";
 import "../../styles/home.css";
 
 export const getStaticPaths = langStaticPaths;
 
-const { lang, t, path, date, shortDate } = i18n(Astro.url.pathname);
+const locale = i18n(Astro.url.pathname);
+const { lang, t, path, date, shortDate } = locale;
 const siteTitle = siteData.title[lang];
 const webAppLabel = t("Webアプリ", "Web app", "Retaplikaĵo");
 const all = await getArticles(lang);
@@ -40,18 +43,14 @@ const oniEvents = all
   .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
   .sort(newestFirst);
 const latestOni = oniEvents[0];
+/** 3D リプレイのある、いちばん新しい回 */
+const latestReplay = oniEvents.map(replayNumber).find(Boolean);
 const oniHeroImage = oniEvents.map(thumbnailOf).find(Boolean);
 /** 参加回数の多い順 */
 const oniParticipants = minecraftUsers
   .filter((user) => user.data.kakureOni.length > 0)
   .sort((a, b) => b.data.kakureOni.length - a.data.kakureOni.length || a.data.name.localeCompare(b.data.name));
 
-// 記事と Webアプリ (新しい順)
-const articles = all.filter((e) => e.data.kind === "article").sort(newestFirst);
-const webApps = all.filter((e) => e.data.kind === "webapp").sort(newestFirst);
-
-// 活動履歴: 記事と Webアプリと Zenn の記事と YouTube の動画と OSS へのコントリビュートを同じ一覧に、作成日の年ごとに
-const zennArticles = await getCollection("zennArticles");
 const youtubeVideos = await getCollection("youtubeVideos");
 
 // 注目アイテム (src/data/siteData.ts の featured で選んだもの)。見つからないものはビルドを止める
@@ -84,68 +83,18 @@ const featured = siteData.featured.map((item) => {
   };
 });
 
-type Kind = "article" | "webapp" | "zenn" | "youtube" | "oss";
-interface Row {
-  kind: Kind;
-  /** いいねの数を出す記事のページ ID (ほかのサイトを開くものには無い) */
-  likeId?: string;
-  title: string;
-  href: string;
-  date: Date;
-  thumb?: string;
-  icon: string;
-  tags: readonly string[];
-  /** 題名とは別に置くリンク (Webアプリを開く、RTA の記録を見る、リリースのブログを読む) */
-  link?: { href: string; label: string };
-}
-const rows: Row[] = [
-  ...[...articles, ...webApps].map((e): Row => ({
-    kind: e.data.kind === "webapp" ? "webapp" : "article",
-    likeId: e.id,
-    title: e.data.title,
-    href: path(entryPath(e)),
-    date: e.data.createdAt,
-    thumb: thumbnailOf(e),
-    icon: e.data.icon ?? "📝",
-    tags: e.data.tags,
-    link: e.data.url ? { href: e.data.url, label: t("アプリを開く", "Open the app", "Malfermi la aplikaĵon") } : undefined,
-  })),
-  ...zennArticles.map((z): Row => ({
-    kind: "zenn",
-    title: nameIn(lang, z.data.title),
-    href: z.data.url,
-    date: z.data.publishedAt,
-    icon: z.data.emoji,
-    tags: [],
-  })),
-  ...youtubeVideos.map((v): Row => ({
-    kind: "youtube",
-    title: nameIn(lang, v.data.title),
-    href: youtubeUrl(v),
-    date: v.data.publishedAt,
-    thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
-    icon: "🎬",
-    tags: [],
-    link: v.data.speedrunUrl ? { href: v.data.speedrunUrl, label: t("speedrun.com の記録", "Record on speedrun.com", "Rekordo ĉe speedrun.com") } : undefined,
-  })),
-  ...siteData.contributions.map((c): Row => ({
-    kind: "oss",
-    title: c.title[lang],
-    href: c.url,
-    date: new Date(c.mergedAt),
-    icon: c.icon,
-    tags: [],
-    link: c.release && { href: c.release.href, label: c.release.label[lang] },
-  })),
-].sort((a, b) => b.date.getTime() - a.date.getTime());
+// 活動履歴を、作成日の年ごとに
+const rows = await getActivities(locale);
 const rowsByYear = Map.groupBy(rows, (row) => yearOf(row.date));
 /** 最初から開いておく年の数。ほかの年は折りたたむ */
 const OPEN_YEARS = 3;
-/** 種類で絞り込むときの data-tags の値 (タグと重ならない名前) */
-const KIND_TAG: Record<Kind, string> = { article: "種類:記事", webapp: "種類:Webアプリ", zenn: "種類:Zenn", youtube: "種類:YouTube", oss: "種類:OSS" };
-const KIND_BADGE: Partial<Record<Kind, string>> = { webapp: webAppLabel, zenn: "Zenn", youtube: "YouTube", oss: "OSS" };
+/** 絞り込みの条件。URL の ? の後ろにそのまま入れる */
+const kindFilter = (kind: ActivityKind) => new URLSearchParams({ kind }).toString();
+const tagFilter = (tag: string) => new URLSearchParams({ tag }).toString();
+const countOf = (kind: ActivityKind) => rows.filter((row) => row.kind === kind).length;
+const KIND_BADGE: Partial<Record<ActivityKind, string>> = { webapp: webAppLabel, zenn: "Zenn", youtube: "YouTube", oss: "OSS" };
 /** ほかのサイトを開くもの */
-const EXTERNAL: Partial<Record<Kind, string>> = {
+const EXTERNAL: Partial<Record<ActivityKind, string>> = {
   zenn: t("zenn.dev で開く", "Opens zenn.dev", "Malfermas zenn.dev"),
   youtube: t("YouTube で開く", "Opens YouTube", "Malfermas YouTube"),
   oss: t("GitHub で開く", "Opens GitHub", "Malfermas GitHub"),
@@ -153,7 +102,14 @@ const EXTERNAL: Partial<Record<Kind, string>> = {
 const tagCounts = new Map<string, number>();
 for (const tag of rows.flatMap((row) => row.tags))
   tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
+const filters = [
+  { filter: kindFilter("webapp"), label: t("Webアプリ", "Web apps", "Retaplikaĵoj"), count: countOf("webapp") },
+  { filter: kindFilter("article"), label: t("記事", "Articles", "Artikoloj"), count: countOf("article") },
+  { filter: kindFilter("zenn"), label: "Zenn", count: countOf("zenn") },
+  { filter: kindFilter("youtube"), label: "YouTube", count: countOf("youtube") },
+  { filter: kindFilter("oss"), label: "OSS", count: countOf("oss") },
+  ...[...tagCounts].sort((a, b) => b[1] - a[1]).map(([tag, count]) => ({ filter: tagFilter(tag), label: nameIn(lang, tag), count })),
+];
 ---
 
 <BaseLayout image="/assets/og-top.jpg">
@@ -180,7 +136,7 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
             ))
           }
         </div>
-        <nav class="home-menu" aria-label={t("メニュー", "Menu", "Menuo")}><SiteMenu /></nav>
+        <nav class="home-menu" aria-label={t("メニュー", "Menu", "Menuo")}><SiteMenu /><SearchButton /></nav>
       </div>
     </div>
   </header>
@@ -218,6 +174,11 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
                       </dd>
                     </div>
                   </dl>
+                  {latestReplay && (
+                    <a class="oni-replay" href={path(replayPath(latestReplay))}>
+                      ▶ {t("最新回を 3D で見る", "Watch the latest game in 3D", "Spekti la lastan ludon en 3D")}
+                    </a>
+                  )}
                 </div>
                 <figure class="oni-video">
                   <YoutubePlayer id={REPLAY_VIDEOS[1]!.youtube} title={t("隠れ鬼 第1回の動画", "Video of Hide-and-Tag #1", "Filmeto de la kaŝkaptoludo #1")} />
@@ -239,6 +200,7 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
               {
                 oniEvents.slice(0, 3).map((e, i) => {
                   const src = thumbnailOf(e);
+                  const replay = replayNumber(e);
                   return (
                     <li class="oni-card">
                       <a href={path(entryPath(e))}>
@@ -260,6 +222,7 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
                           )}
                         </div>
                       </a>
+                      {replay && <a class="oni-card-replay" href={path(replayPath(replay))}>▶ {t("3Dリプレイ", "3D replay", "3D-reludo")}</a>}
                     </li>
                   );
                 })
@@ -303,16 +266,11 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
           <h2 id="articles-title">{t("活動履歴", "Activity", "Agado")}</h2>
         </div>
         <div class="tag-filter" role="group" aria-label={t("種類とタグで絞り込む", "Filter by kind and tag", "Filtri laŭ speco kaj etikedo")}>
-          <button type="button" class="tag-filter-btn is-active" data-tag="">{t("すべて", "All", "Ĉio")}</button>
-          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.webapp}>{t("Webアプリ", "Web apps", "Retaplikaĵoj")}<span>{webApps.length}</span></button>
-          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.article}>{t("記事", "Articles", "Artikoloj")}<span>{articles.length}</span></button>
-          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.zenn}>Zenn<span>{zennArticles.length}</span></button>
-          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.youtube}>YouTube<span>{youtubeVideos.length}</span></button>
-          <button type="button" class="tag-filter-btn" data-tag={KIND_TAG.oss}>OSS<span>{siteData.contributions.length}</span></button>
+          <button type="button" class="tag-filter-btn is-active" aria-pressed="true" data-filter="">{t("すべて", "All", "Ĉio")}</button>
           {
-            tags.map(([tag, count]) => (
-              <button type="button" class="tag-filter-btn" data-tag={tag}>
-                {nameIn(lang, tag)}
+            filters.map(({ filter, label, count }) => (
+              <button type="button" class="tag-filter-btn" aria-pressed="false" data-filter={filter}>
+                {label}
                 <span>{count}</span>
               </button>
             ))
@@ -328,7 +286,7 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
                 </summary>
                 <ul class="article-rows">
                   {list.map((row) => (
-                    <li class:list={["article-row", `is-${row.kind}`]} data-tags={[KIND_TAG[row.kind], ...row.tags].join("\n")}>
+                    <li class:list={["article-row", `is-${row.kind}`]} data-filters={[kindFilter(row.kind), ...row.tags.map(tagFilter)].join("\n")}>
                       <a
                         href={row.href}
                         class="article-row-link"
@@ -377,30 +335,56 @@ const tags = [...tagCounts].sort((a, b) => b[1] - a[1]);
   </main>
 
   <script>
-    // 記事のタグ絞り込み
-    const filterButtons = document.querySelectorAll<HTMLButtonElement>(".tag-filter-btn");
+    // 活動履歴を種類かタグで絞り込む。条件は URL の ? の後ろ (?kind=youtube や ?tag=Minecraft) に残すので、絞り込んだまま共有できる
+    const filterRow = document.querySelector<HTMLElement>(".tag-filter")!;
+    const filterButtons = [...filterRow.querySelectorAll<HTMLButtonElement>("[data-filter]")];
     const yearGroups = [...document.querySelectorAll<HTMLDetailsElement>("[data-year-group]")];
     /** 絞り込む前に開いていた年。絞り込みをやめたら元に戻す */
     let openBefore: Set<HTMLDetailsElement> | undefined;
-    for (const button of filterButtons) {
-      button.addEventListener("click", () => {
-        const tag = button.dataset.tag ?? "";
-        for (const b of filterButtons) b.classList.toggle("is-active", b === button);
-        for (const row of document.querySelectorAll<HTMLElement>(".article-row")) {
-          const rowTags = row.dataset.tags?.split("\n") ?? [];
-          row.hidden = tag !== "" && !rowTags.includes(tag);
-        }
-        if (tag) openBefore ??= new Set(yearGroups.filter((group) => group.open));
-        for (const group of yearGroups) {
-          const count = group.querySelectorAll(".article-row:not([hidden])").length;
-          group.hidden = count === 0;
-          // 絞り込んでいる間は、当てはまるものを折りたたまずに見せる
-          if (tag) group.open = true;
-          else if (openBefore) group.open = openBefore.has(group);
-          group.querySelector("[data-year-count]")!.textContent = String(count);
-        }
-        if (!tag) openBefore = undefined;
+
+    const show = (filter: string) => {
+      for (const button of filterButtons) {
+        const active = button.dataset.filter === filter;
+        button.classList.toggle("is-active", active);
+        button.ariaPressed = String(active);
+        // スマホでは横に動かして選ぶので、選んだものが見えるところまで動かす
+        if (active) filterRow.scrollLeft = button.offsetLeft - (filterRow.clientWidth - button.offsetWidth) / 2;
+      }
+      for (const row of document.querySelectorAll<HTMLElement>(".article-row")) {
+        row.hidden = filter !== "" && !row.dataset.filters!.split("\n").includes(filter);
+      }
+      if (filter) openBefore ??= new Set(yearGroups.filter((group) => group.open));
+      for (const group of yearGroups) {
+        const count = group.querySelectorAll(".article-row:not([hidden])").length;
+        group.hidden = count === 0;
+        // 絞り込んでいる間は、当てはまるものを折りたたまずに見せる
+        if (filter) group.open = true;
+        else if (openBefore) group.open = openBefore.has(group);
+        group.querySelector("[data-year-count]")!.textContent = String(count);
+      }
+      if (!filter) openBefore = undefined;
+    };
+    const select = (filter: string) => {
+      show(filter);
+      history.replaceState(null, "", filter ? `?${filter}` : location.pathname);
+    };
+
+    for (const button of filterButtons) button.addEventListener("click", () => select(button.dataset.filter!));
+    // 一覧の中のタグは、ページを読み直さずに絞り込む
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(".article-row .article-tag")) {
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        select(new URLSearchParams(link.search).toString());
+        document.querySelector("#articles")!.scrollIntoView();
       });
+    }
+
+    const params = new URLSearchParams(location.search);
+    for (const key of ["kind", "tag"]) {
+      const value = params.get(key);
+      const filter = value && new URLSearchParams({ [key]: value }).toString();
+      if (filter && filterButtons.some((button) => button.dataset.filter === filter)) show(filter);
     }
   </script>
 </BaseLayout>
