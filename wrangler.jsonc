@@ -13,7 +13,7 @@
     "run_worker_first": ["/*", "!/_astro/*", "!/notion/*", "!/thumbs/*", "!/link-icons/*", "!/minecraft-skins/*", "!/assets/*", "!/replay/*", "!/icon.png", "!/robots.txt", "!/sitemap.xml", "!/pagefind/*", "!/rss.xml", "!/en/rss.xml", "!/eo/rss.xml"]
   },
   // いいね数とアクセスログ。database_id を書かなくても、初めての wrangler deploy で D1 が作られる。
-  // テーブルは migrations/ にあり、npm run deploy の中で本番にも適用する
+  // テーブルは migrations/ にあり、npm run release が、まだのものを本番に適用してからデプロイする (main へのマージでも Workers Builds がこれを実行する)
   "d1_databases": [
     {
       "binding": "DB",

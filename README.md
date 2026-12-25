@@ -15,7 +15,7 @@ Node.js のバージョンは `.node-version` を参照 (fnm などで切り替�
 npm install
 npm run dev      # Astro の開発サーバー
 npm run preview  # ビルドし、ローカルの D1 にテーブルを作って wrangler dev で Workers 上と同じ配信を確認
-npm run deploy   # ビルドして Cloudflare Workers にデプロイし、本番の D1 にもテーブルの変更を適用
+npm run deploy   # ビルドして、本番の D1 にテーブルの変更を適用し、Cloudflare Workers にデプロイ (main にマージすれば自動で行われるので、ふだんは使わない)
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json に加える
 npm run link-icons  # 記事のリンクカードの先のサイトのアイコンを public/link-icons/ に取得 (カードを足したら実行)
@@ -25,6 +25,14 @@ npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取�
 npm run auto-camera  # 3D リプレイのデータから、自動カメラのカット割りと、曲や効果音を鳴らす時刻を作り直す (回を足したら、リプレイを作ったあとに npm run auto-camera -- <回> を実行。省くと全部で 2 分ほど)
 npm run translations  # 英語とエスペラント語の訳に、足りないものや、元の記事と形が合わないものがないかを調べる (記事を足したり直したりしたら実行)
 ```
+
+### 本番への自動デプロイ
+
+main にマージすると、Cloudflare の Workers Builds がビルドし、`npm run release` で `migrations/` のまだ適用していないものを本番の D1 に適用してからデプロイする。適用に失敗したらデプロイしない。この設定はリポジトリではなく、Cloudflare のダッシュボードの Worker の Settings → Build にある
+
+- Build command: `npm run build`
+- Deploy command: `npm run release`
+- API token: 自動で作られるトークンには D1 の権限が無いので、Account の D1 の Edit を足しておく
 
 ## コンテンツ
 
