@@ -71,8 +71,19 @@
   gap: 8px;
 }
 
-/* スマホではアカウントをアイコンだけにする */
+/* スマホではアカウントをアイコンだけにして、1 行に並べる */
 @media (max-width: 639px) {
+  .home-accounts {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .home-accounts .account-chip {
+    flex: 0 1 54px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
   .home-accounts .account-chip span {
     position: absolute;
     width: 1px;
