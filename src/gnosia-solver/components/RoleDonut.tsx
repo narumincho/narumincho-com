@@ -4,17 +4,18 @@ import type { Slice } from "../utils/slices.ts";
 import { useChartTooltip } from "./ui/chartTooltip.tsx";
 import { t } from "../i18n.ts";
 
-/** 役職が決まったとき、真ん中に出す短い名前 */
-const CENTER_LABELS: Readonly<Record<Role, string>> = {
-  ENGINEER: t("真エ", "Eng", "Inĝ"),
-  DOCTOR: t("真ド", "Doc", "Dok"),
-  GUARD_DUTY: t("留守", "Duty", "Deĵ"),
-  GUARDIAN_ANGEL: t("守護", "Angel", "Anĝ"),
-  CREW: t("乗員", "Crew", "Ŝip"),
-  GNOSIA: t("グノ", "Gno", "Gno"),
-  AC_FOLLOWER: "AC",
-  BUG: t("バグ", "Bug", "Cimo"),
-};
+/** 役職が決まったとき、真ん中に出す短い名前。名乗り出が何人もいる役職は、本物だと分かるようにする */
+function centerLabel(role: Role): string {
+  const { compactName } = ROLE_DEFINITIONS[role];
+  switch (role) {
+    case "ENGINEER":
+      return t("真エ", compactName, compactName);
+    case "DOCTOR":
+      return t("真ド", compactName, compactName);
+    default:
+      return compactName;
+  }
+}
 
 const SIZE = 60;
 const CENTER = SIZE / 2;
@@ -52,7 +53,7 @@ export function RoleDonut(
 ) {
   const { hoveredRole, onMove, onLeave, tooltip } = useChartTooltip();
   const main = definiteRole
-    ? CENTER_LABELS[definiteRole]
+    ? centerLabel(definiteRole)
     : enemyProbability === undefined
     ? "-"
     : formatPercent(enemyProbability);
@@ -66,7 +67,8 @@ export function RoleDonut(
 
   return (
     <div className="donut" onMouseLeave={onLeave}>
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+      {/* 円のふちが、端数の画素で切れないように、まわりを少し空ける */}
+      <svg viewBox={`-0.5 -0.5 ${SIZE + 1} ${SIZE + 1}`} aria-hidden="true">
         <circle
           cx={CENTER}
           cy={CENTER}

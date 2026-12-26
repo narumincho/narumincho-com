@@ -5,6 +5,7 @@ import {
   ROLE_DEFINITIONS,
   type SolverResult,
 } from "../types.ts";
+import type { Layout } from "../state/view.ts";
 import { type Conclusion, getConclusion } from "../solver/explain.ts";
 import {
   conclusionLabel,
@@ -20,9 +21,6 @@ import { ClaimChip } from "./ui/Chip.tsx";
 import { StatusIcon } from "./ui/StatusIcon.tsx";
 import { t } from "../i18n.ts";
 
-/** 人の並べ方。card は円グラフのカード、list は帯グラフの行 */
-export type Layout = "card" | "list";
-
 type PlayerItemProps = {
   readonly layout: Layout;
   readonly player: { readonly id: string; readonly name: string };
@@ -35,8 +33,17 @@ type PlayerItemProps = {
   readonly onExplain: (playerId: string, conclusion: Conclusion) => void;
 };
 
-/** カードに文字で出す役職の数 */
-const TOP = 3;
+/** カードの下に、役職の名前と「根拠」のボタンを 2 列に並べたときの行数 */
+export function legendRows(
+  result: SolverResult,
+  playerId: string,
+  isPerspective: boolean,
+): number {
+  const { length } = roleSlices(result.roleProbabilities[playerId]);
+  const canExplain = !isPerspective &&
+    getConclusion(result, playerId) !== undefined;
+  return Math.ceil((length + (canExplain ? 1 : 0)) / 2);
+}
 
 export function PlayerItem({
   layout,
@@ -55,9 +62,17 @@ export function PlayerItem({
     ? conclusion.role
     : undefined;
   const enemy = result.enemyProbabilities[player.id];
-  const likely = slices.toSorted((a, b) => b.probability - a.probability);
   // 見ている本人の役職は、考える前提なので、根拠は無い
-  const canExplain = conclusion !== undefined && !isPerspective;
+  const explainButton = conclusion !== undefined && !isPerspective && (
+    <button
+      type="button"
+      className="mini-btn"
+      onClick={() => onExplain(player.id, conclusion)}
+      title={reasonTitle(player.name, conclusion)}
+    >
+      {t("根拠", "Why", "Kial")}
+    </button>
+  );
 
   const summary = [
     player.name,
@@ -115,28 +130,23 @@ export function PlayerItem({
                 enemyProbability={enemy}
               />
             </div>
-            <div className="player-side">
-              {slices.length > 1 && (
-                <ul className="player-roles">
-                  {likely.slice(0, TOP).map(({ role, probability }) => (
-                    <li key={role}>
-                      <i style={{ background: ROLE_DEFINITIONS[role].color }} />
-                      <span>{ROLE_DEFINITIONS[role].name}</span>
-                      <b>{formatPercent(probability)}</b>
-                    </li>
-                  ))}
-                  {likely.length > TOP && (
-                    <li className="player-rest">
-                      {t(
-                        `ほか${likely.length - TOP}役職`,
-                        `${likely.length - TOP} more`,
-                        `${likely.length - TOP} pliaj`,
-                      )}
-                    </li>
-                  )}
-                </ul>
+            {/* 色の見本を兼ねるので、ありえる役職を、グラフと同じ順で全部出す */}
+            <ul className={`player-roles ${definiteRole ? "is-certain" : ""}`}>
+              {slices.map(({ role, probability }) => {
+                const { name, compactName, color } = ROLE_DEFINITIONS[role];
+                return (
+                  <li key={role}>
+                    <i style={{ background: color }} />
+                    <span className="role-full">{name}</span>
+                    <span className="role-compact">{compactName}</span>
+                    {!definiteRole && <b>{formatPercent(probability)}</b>}
+                  </li>
+                );
+              })}
+              {explainButton && (
+                <li className="player-explain">{explainButton}</li>
               )}
-            </div>
+            </ul>
           </>
         )
         : (
@@ -159,16 +169,7 @@ export function PlayerItem({
           </>
         )}
       <span className="player-buttons">
-        {canExplain && (
-          <button
-            type="button"
-            className="mini-btn"
-            onClick={() => onExplain(player.id, conclusion)}
-            title={reasonTitle(player.name, conclusion)}
-          >
-            {t("根拠", "Why", "Kial")}
-          </button>
-        )}
+        {layout === "list" && explainButton}
         <button
           type="button"
           className="icon-btn player-eye"

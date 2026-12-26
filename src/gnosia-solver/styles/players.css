@@ -48,7 +48,8 @@
   border-radius: 3px;
 }
 
-.board-tools {
+/* 並べ方と見せ方を選ぶところ */
+.view-tools {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -104,7 +105,7 @@
 
 /* 押すところは .player-open が受けるので、上に重なる飾りは通す */
 .player-head,
-.player-side,
+.player-roles,
 .player-list > .player-name,
 .player-value {
   pointer-events: none;
@@ -158,9 +159,9 @@
 .player-card {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  min-height: 11.5rem;
-  padding: 0.5rem 0.6rem;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem;
+  container-type: inline-size;
 }
 
 /* 右上の目のボタンのぶんを空ける */
@@ -179,34 +180,76 @@
   right: 0.25rem;
 }
 
-.player-card .mini-btn {
-  position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
-}
-
-.player-side {
-  min-height: 3.5rem;
-}
-
+/* 役職の色の見本と確率。高さは行数で決め、残りを全部グラフに使う */
 .player-roles {
+  --explain: 1.35rem;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: end;
+  gap: 0 0.4rem;
+  min-height: calc(var(--legend-rows) * 1.1rem + var(--explain) - 1.1rem);
   font-size: 0.75rem;
-  line-height: 1.5;
+  line-height: 1.1rem;
+  white-space: nowrap;
+}
+
+.player-roles li {
+  gap: 0.25rem;
+}
+
+.player-roles.is-certain {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.player-roles span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sub);
+}
+
+.player-explain {
+  position: relative;
+  grid-column: 2;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+.player-explain .mini-btn {
+  min-height: var(--explain);
+}
+
+/* 幅が足りないカードでは、短い名前にする */
+.player-roles:not(.is-certain) .role-full,
+.is-certain .role-compact {
+  display: none;
+}
+
+@container (width >= 15rem) {
+  .player-roles:lang(ja) .role-full {
+    display: inline;
+  }
+
+  .player-roles:lang(ja) .role-compact {
+    display: none;
+  }
+}
+
+@container (width >= 19rem) {
+  .player-roles .role-full {
+    display: inline;
+  }
+
+  .player-roles .role-compact {
+    display: none;
+  }
 }
 
 .player-roles b,
 .sheet-roles b {
   margin-left: auto;
   font-family: var(--display);
-}
-
-.player-roles span {
-  color: var(--sub);
-}
-
-.player-roles .player-rest {
-  justify-content: flex-end;
-  color: var(--sub);
 }
 
 /* 人ごとの行の列をそろえて、帯グラフの長さを見比べられるようにする */
@@ -247,9 +290,8 @@
 }
 
 .player-card .player-chart {
-  flex: 1 1 4.5rem;
-  min-height: 4.5rem;
-  max-height: 11rem;
+  flex: 1 1 4.25rem;
+  min-height: 4.25rem;
 }
 
 .donut svg {
