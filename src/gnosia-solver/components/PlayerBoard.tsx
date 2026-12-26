@@ -8,7 +8,7 @@ import {
 import type { GameStore } from "../state/store.ts";
 import type { ViewStore } from "../state/view.ts";
 import type { Conclusion } from "../solver/explain.ts";
-import { legendRows, PlayerItem } from "./PlayerItem.tsx";
+import { PlayerItem } from "./PlayerItem.tsx";
 import { ViewTools } from "./ViewTools.tsx";
 import { t } from "../i18n.ts";
 
@@ -58,44 +58,41 @@ export function PlayerBoard(
     );
   }, [view.order, settings.players, statuses, solverResult]);
 
-  // どのカードのグラフも同じ大きさになるように、文字のところの高さをそろえる
-  const rows = Math.max(
-    ...players.map((p) =>
-      legendRows(solverResult, p.id, session.perspective.id === p.id)
-    ),
-  );
-
   return (
     <section
       className="board"
       aria-label={t("参加者", "Participants", "Partoprenantoj")}
     >
       <div className="board-bar">
-        {/* カードには、役職の名前と色が 1 枚ずつに出ている */}
-        {view.layout === "list" && (
-          <ul
-            className="legend"
-            aria-label={t(
-              "グラフの色",
-              "Chart colors",
-              "Koloroj de la diagramoj",
-            )}
-          >
-            {ROLE_ORDER.filter((role) => hasRole(settings, role)).map((
-              role,
-            ) => (
-              <li key={role} title={ROLE_DEFINITIONS[role].description}>
-                <i style={{ background: ROLE_DEFINITIONS[role].color }} />
-                {ROLE_DEFINITIONS[role].name}
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul
+          className="legend"
+          aria-label={t(
+            "グラフの色",
+            "Chart colors",
+            "Koloroj de la diagramoj",
+          )}
+        >
+          {ROLE_ORDER.filter((role) => hasRole(settings, role)).map((role) => (
+            <li key={role} title={ROLE_DEFINITIONS[role].description}>
+              <i style={{ background: ROLE_DEFINITIONS[role].color }} />
+              {ROLE_DEFINITIONS[role].name}
+            </li>
+          ))}
+          {view.layout === "card" && (
+            <li>
+              {t(
+                "数字は敵の確率",
+                "%: enemy chance",
+                "%: probablo de malamiko",
+              )}
+            </li>
+          )}
+        </ul>
         <ViewTools {...viewStore} />
       </div>
       <ul
         className={`players players-${view.layout}`}
-        style={{ "--legend-rows": rows }}
+        style={{ "--count": players.length }}
       >
         {players.map((p) => (
           <PlayerItem

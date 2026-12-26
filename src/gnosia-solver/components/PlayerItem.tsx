@@ -1,4 +1,4 @@
-import { Eye } from "lucide-preact";
+import { Eye, Lightbulb } from "lucide-preact";
 import {
   type ClaimedRole,
   type PlayerStatus,
@@ -33,18 +33,6 @@ type PlayerItemProps = {
   readonly onExplain: (playerId: string, conclusion: Conclusion) => void;
 };
 
-/** カードの下に、役職の名前と「根拠」のボタンを 2 列に並べたときの行数 */
-export function legendRows(
-  result: SolverResult,
-  playerId: string,
-  isPerspective: boolean,
-): number {
-  const { length } = roleSlices(result.roleProbabilities[playerId]);
-  const canExplain = !isPerspective &&
-    getConclusion(result, playerId) !== undefined;
-  return Math.ceil((length + (canExplain ? 1 : 0)) / 2);
-}
-
 export function PlayerItem({
   layout,
   player,
@@ -66,11 +54,14 @@ export function PlayerItem({
   const explainButton = conclusion !== undefined && !isPerspective && (
     <button
       type="button"
-      className="mini-btn"
+      className={layout === "card" ? "icon-btn player-why" : "mini-btn"}
       onClick={() => onExplain(player.id, conclusion)}
       title={reasonTitle(player.name, conclusion)}
+      aria-label={layout === "card"
+        ? reasonTitle(player.name, conclusion)
+        : undefined}
     >
-      {t("根拠", "Why", "Kial")}
+      {layout === "card" ? <Lightbulb size={16} /> : t("根拠", "Why", "Kial")}
     </button>
   );
 
@@ -94,10 +85,12 @@ export function PlayerItem({
   const nameRow = (
     <span className="player-name">
       <b>{player.name}</b>
-      {claims.map((role) => (
-        <ClaimChip key={role} role={role} short={layout === "card"} />
-      ))}
-      <StatusIcon status={status} />
+      <span className="player-marks">
+        {claims.map((role) => (
+          <ClaimChip key={role} role={role} short={layout === "card"} />
+        ))}
+        <StatusIcon status={status} />
+      </span>
     </span>
   );
 
@@ -121,7 +114,7 @@ export function PlayerItem({
       {layout === "card"
         ? (
           <>
-            <div className="player-head">{nameRow}</div>
+            {nameRow}
             {/* グラフはマウスを乗せた役職を出すために前に出してあるので、ここでも押せるようにする */}
             <div className="player-chart" onClick={() => onOpen(player.id)}>
               <RoleDonut
@@ -130,23 +123,6 @@ export function PlayerItem({
                 enemyProbability={enemy}
               />
             </div>
-            {/* 色の見本を兼ねるので、ありえる役職を、グラフと同じ順で全部出す */}
-            <ul className={`player-roles ${definiteRole ? "is-certain" : ""}`}>
-              {slices.map(({ role, probability }) => {
-                const { name, compactName, color } = ROLE_DEFINITIONS[role];
-                return (
-                  <li key={role}>
-                    <i style={{ background: color }} />
-                    <span className="role-full">{name}</span>
-                    <span className="role-compact">{compactName}</span>
-                    {!definiteRole && <b>{formatPercent(probability)}</b>}
-                  </li>
-                );
-              })}
-              {explainButton && (
-                <li className="player-explain">{explainButton}</li>
-              )}
-            </ul>
           </>
         )
         : (
@@ -169,7 +145,7 @@ export function PlayerItem({
           </>
         )}
       <span className="player-buttons">
-        {layout === "list" && explainButton}
+        {explainButton}
         <button
           type="button"
           className="icon-btn player-eye"

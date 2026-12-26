@@ -14,10 +14,7 @@ export type Role =
 export type RoleInfo = {
   id: Role;
   name: string;
-  /** 1 文字ほどの名前。名乗り出の札と、可能世界の表で使う */
   shortName: string;
-  /** カードの幅が狭いときの名前 */
-  compactName: string;
   side: "HUMAN" | "GNOSIA" | "BUG";
   /** 円グラフ・帯グラフ・札の色。暗い背景で隣どうしが見分けられるかを確かめてある (乗員だけは、目立たせない灰色) */
   color: string;
@@ -29,7 +26,6 @@ export const ROLE_DEFINITIONS: Record<Role, RoleInfo> = {
     id: "CREW",
     name: t("乗員", "Crew Member", "Ŝipano"),
     shortName: t("乗", "Cr", "Ŝi"),
-    compactName: t("乗員", "Crew", "Ŝip"),
     side: "HUMAN",
     color: "#64748b",
     description: t(
@@ -42,7 +38,6 @@ export const ROLE_DEFINITIONS: Record<Role, RoleInfo> = {
     id: "GNOSIA",
     name: t("グノーシア", "Gnosia", "Gnosia"),
     shortName: t("グ", "Gn", "Gn"),
-    compactName: t("グノ", "Gno", "Gno"),
     side: "GNOSIA",
     color: "#ef4458",
     description: t(
@@ -55,7 +50,6 @@ export const ROLE_DEFINITIONS: Record<Role, RoleInfo> = {
     id: "ENGINEER",
     name: t("エンジニア", "Engineer", "Inĝeniero"),
     shortName: t("エ", "En", "In"),
-    compactName: t("エン", "Eng", "Inĝ"),
     side: "HUMAN",
     color: "#338ced",
     description: t(
@@ -68,7 +62,6 @@ export const ROLE_DEFINITIONS: Record<Role, RoleInfo> = {
     id: "DOCTOR",
     name: t("ドクター", "Doctor", "Doktoro"),
     shortName: t("ド", "Dr", "Dr"),
-    compactName: t("ドク", "Doc", "Dok"),
     side: "HUMAN",
     color: "#9887ef",
     description: t(
@@ -81,7 +74,6 @@ export const ROLE_DEFINITIONS: Record<Role, RoleInfo> = {
     id: "GUARDIAN_ANGEL",
     name: t("守護天使", "Guardian Angel", "Gardanĝelo"),
     shortName: t("守", "GA", "GA"),
-    compactName: t("守護", "Ang", "Anĝ"),
     side: "HUMAN",
     color: "#d28e05",
     description: t(
@@ -94,7 +86,6 @@ export const ROLE_DEFINITIONS: Record<Role, RoleInfo> = {
     id: "GUARD_DUTY",
     name: t("留守番", "Guard Duty", "Deĵoranto"),
     shortName: t("留", "GD", "De"),
-    compactName: t("留守", "Duty", "Deĵ"),
     side: "HUMAN",
     color: "#0aac23",
     description: t(
@@ -107,7 +98,6 @@ export const ROLE_DEFINITIONS: Record<Role, RoleInfo> = {
     id: "AC_FOLLOWER",
     name: t("AC主義者", "AC Follower", "AC-ano"),
     shortName: "AC",
-    compactName: "AC",
     side: "GNOSIA",
     color: "#e76624",
     description: t(
@@ -120,7 +110,6 @@ export const ROLE_DEFINITIONS: Record<Role, RoleInfo> = {
     id: "BUG",
     name: t("バグ", "Bug", "Cimo"),
     shortName: t("バ", "Bug", "Ci"),
-    compactName: t("バグ", "Bug", "Cimo"),
     side: "BUG",
     color: "#00a5a8",
     description: t(

@@ -9,12 +9,9 @@ export type View = { readonly layout: Layout; readonly order: Order };
 
 const VIEW_KEY = "gnosia-solver:view";
 
-/** 前に選んだ見せ方。はじめは、狭い画面なら一覧、広い画面ならカード */
+/** 前に選んだ見せ方。はじめは、狭い画面でも全員が並ぶカード */
 function loadView(): View {
-  const fallback: View = {
-    layout: matchMedia("(width <= 680px)").matches ? "list" : "card",
-    order: "seat",
-  };
+  const fallback: View = { layout: "card", order: "seat" };
   try {
     const saved = JSON.parse(localStorage.getItem(VIEW_KEY) ?? "{}") as Partial<
       View

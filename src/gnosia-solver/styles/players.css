@@ -24,6 +24,7 @@
 
 .legend {
   display: flex;
+  flex: 1 1 20rem;
   flex-wrap: wrap;
   gap: 0.1rem 0.9rem;
   font-size: 0.75rem;
@@ -31,7 +32,6 @@
 }
 
 .legend li,
-.player-roles li,
 .sheet-roles li {
   display: flex;
   align-items: center;
@@ -39,7 +39,6 @@
 }
 
 .legend i,
-.player-roles i,
 .sheet-roles i,
 .chart-tooltip i {
   flex: none;
@@ -61,8 +60,13 @@
   gap: 0.5rem;
 }
 
+/* 参加者は 15 人までなので、5 列なら 3 行で全員が並ぶ */
 .players-card {
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  --cols: 5;
+  --rows: round(up, var(--count) / var(--cols), 1);
+
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
 }
 
 .player {
@@ -104,9 +108,7 @@
 }
 
 /* 押すところは .player-open が受けるので、上に重なる飾りは通す */
-.player-head,
-.player-roles,
-.player-list > .player-name,
+.player > .player-name,
 .player-value {
   pointer-events: none;
 }
@@ -118,6 +120,10 @@
   gap: 0.1rem 0.3rem;
   min-width: 0;
   line-height: 1.4;
+}
+
+.player-list .player-marks {
+  display: contents;
 }
 
 .player-name .chip {
@@ -164,89 +170,84 @@
   container-type: inline-size;
 }
 
-/* 右上の目のボタンのぶんを空ける */
-.player-card .player-head {
-  min-height: 1.5rem;
-  padding-right: 1.9rem;
+.player-marks {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
+/* 右上の目のボタンのぶんを空ける */
+.player-card .player-name {
+  min-height: 1.5rem;
+  padding-right: 1.6rem;
+}
+
+/* 円グラフの外の、カードの角に置く */
 .player-card .player-buttons {
   position: static;
 }
 
-.player-card .player-eye {
+.player-card .icon-btn {
   position: absolute;
-  top: 0.25rem;
-  right: 0.25rem;
+  right: 0.2rem;
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
-/* 役職の色の見本と確率。高さは行数で決め、残りを全部グラフに使う */
-.player-roles {
-  --explain: 1.35rem;
-
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: end;
-  gap: 0 0.4rem;
-  min-height: calc(var(--legend-rows) * 1.1rem + var(--explain) - 1.1rem);
-  font-size: 0.75rem;
-  line-height: 1.1rem;
-  white-space: nowrap;
+.player-card .player-eye {
+  top: 0.2rem;
 }
 
-.player-roles li {
-  gap: 0.25rem;
+.player-card .player-why {
+  bottom: 0.2rem;
 }
 
-.player-roles.is-certain {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.player-roles span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--sub);
-}
-
-.player-explain {
-  position: relative;
-  grid-column: 2;
-  justify-content: flex-end;
-  pointer-events: auto;
-}
-
-.player-explain .mini-btn {
-  min-height: var(--explain);
-}
-
-/* 幅が足りないカードでは、短い名前にする */
-.player-roles:not(.is-certain) .role-full,
-.is-certain .role-compact {
-  display: none;
-}
-
-@container (width >= 15rem) {
-  .player-roles:lang(ja) .role-full {
-    display: inline;
-  }
-
-  .player-roles:lang(ja) .role-compact {
+/* 小さいカードは、名前・印・グラフだけにする。目と根拠のボタンは、カードを押すと出る画面にもある */
+@container (width < 10rem) {
+  .player-card .player-buttons {
     display: none;
   }
-}
 
-@container (width >= 19rem) {
-  .player-roles .role-full {
-    display: inline;
+  .player-card .player-name {
+    flex-flow: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+    font-size: 0.8125rem;
+    white-space: nowrap;
   }
 
-  .player-roles .role-compact {
+  .player-card .player-name b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 印が無い人のグラフも、同じ大きさにする */
+  .player-card .player-marks {
+    height: 1.125rem;
+  }
+
+  .player-card .chip {
+    font-size: 0.625rem;
+  }
+}
+
+/* グラフの中の文字が読めなくなる大きさでは、真ん中の 1 つだけにして大きく出す */
+@container (width < 7rem) {
+  .donut .donut-sub {
     display: none;
   }
+
+  .donut .donut-main {
+    font-size: 14px;
+  }
+
+  .donut .donut-main.is-long {
+    font-size: 11px;
+  }
 }
 
-.player-roles b,
 .sheet-roles b {
   margin-left: auto;
   font-family: var(--display);
@@ -290,8 +291,8 @@
 }
 
 .player-card .player-chart {
-  flex: 1 1 4.25rem;
-  min-height: 4.25rem;
+  flex: 1;
+  min-height: 4rem;
 }
 
 .donut svg {
@@ -316,6 +317,14 @@
   dominant-baseline: central;
   font-family: var(--display);
   font-weight: 700;
+}
+
+.donut-main {
+  font-size: 12px;
+}
+
+.donut-main.is-long {
+  font-size: 8px;
 }
 
 .donut .donut-sub {
