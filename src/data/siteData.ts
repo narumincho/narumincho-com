@@ -78,6 +78,14 @@ export const siteData = {
       iconSvg:
         `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>`,
     },
+    {
+      id: "annict",
+      name: "Annict",
+      url: "https://annict.com/@narumincho",
+      handle: "@narumincho",
+      iconSvg:
+        `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M11.97 2L16.94 13.87L13.9 13.87L11.95 8.97L6.79 22L3.74 22ZM11.26 14.52C13.42 14.26 15.87 14.39 17.35 15.74C17.74 16.13 18.32 17.48 20.26 22L17.19 22C16 19.03 15.61 18.39 14.84 17.61C13.94 16.84 12.26 16.9 10.13 17.23Z"/></svg>`,
+    },
   ] as AccountLink[],
 
   // 先頭は縦横 2 マス。横 4 マスの枠がちょうど埋まるように、wide で大きさを調整する
