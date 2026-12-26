@@ -66,7 +66,8 @@ export function RoleDonut(
 
   return (
     <div className="donut" onMouseLeave={onLeave}>
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+      {/* グラフの外側が切れて見えないように、まわりを空ける */}
+      <svg viewBox={`-0.5 -0.5 ${SIZE + 1} ${SIZE + 1}`} aria-hidden="true">
         <circle
           cx={CENTER}
           cy={CENTER}
@@ -106,8 +107,7 @@ export function RoleDonut(
         <text
           x={CENTER}
           y={CENTER - 0.5}
-          className="donut-main"
-          font-size={main.length >= 4 ? 8 : 12}
+          className={`donut-main ${main.length >= 4 ? "is-long" : ""}`}
         >
           {main}
         </text>

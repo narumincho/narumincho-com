@@ -46,6 +46,10 @@
   text-decoration: underline;
 }
 
+.header .view-tools {
+  margin: 0 0.5rem 0 0;
+}
+
 .header-actions {
   display: flex;
   gap: 0.5rem;
