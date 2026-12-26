@@ -16,7 +16,7 @@ npm install
 npm run dev      # Astro の開発サーバー
 npm run preview  # ビルドし、ローカルの D1 にテーブルを作って wrangler dev で Workers 上と同じ配信を確認
 npm run deploy   # ビルドして、本番の D1 にテーブルの変更を適用し、Cloudflare Workers にデプロイ (main にマージすれば自動で行われるので、ふだんは使わない)
-npm run test     # GNOSIA SOLVER の推理などのテスト (node:test)
+npm run test     # GNOSIA SOLVER の推理や、メガミンクスの色の計算などのテスト (node:test)
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json に加える
 npm run link-icons  # 記事のリンクカードの先のサイトのアイコンを public/link-icons/ に取得 (カードを足したら実行)
@@ -57,7 +57,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.mjs` の `sitemap` が、ビルドのたびに全ページから作る
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
-- `public/apps/<名前>/`: このサイトに置いた Webアプリ (巨大数バトル、メガミンクスの模様)。元は Claude のアーティファクトで、1 つの HTML でそのまま動く。変えたのは、`<head>` の題と説明文、フォントの読み込み先 (`/fonts/<名前>.css`)、このサイトへのリンク、公開向けの言い回しだけ。英語とエスペラント語のページは、この HTML の日本語を、ビルドのときに `src/i18n/apps/<名前>.txt` の訳に置き換えて作る。紹介ページは `src/content/articles/` にあり、frontmatter の `url` に `/apps/<名前>/` を書く
+- `public/apps/<名前>/`: このサイトに置いた Webアプリ (巨大数バトル、メガミンクスの模様)。元は Claude のアーティファクトで、1 つの HTML でそのまま動く。変えたのは、`<head>` の題と説明文、フォントの読み込み先 (`/fonts/<名前>.css`)、このサイトへのリンク、公開向けの言い回し。メガミンクスはさらに、幅に余裕がある画面で裏面を横に並べるところと、色を入力したときに変わる枚数を最少にする計算 (テストは `src/lib/megaminx.test.ts`) を、このサイトで直したので、元のアーティファクトより新しい。英語とエスペラント語のページは、この HTML の日本語を、ビルドのときに `src/i18n/apps/<名前>.txt` の訳に置き換えて作る。紹介ページは `src/content/articles/` にあり、frontmatter の `url` に `/apps/<名前>/` を書く
 - `src/gnosia-solver/`: ゲーム『グノーシア』の推理を手伝う Webアプリ GNOSIA SOLVER (Preact)。[narumincho/gnosia-solver](https://github.com/narumincho/gnosia-solver) の `3691d1a` から移し、画面を作り直した。配役を調べるのは `solver/`、入力した内容と元に戻す操作は `state/`、画面は `components/`。ページとマニフェストは `src/pages/[...lang]/apps/gnosia-solver/`、アイコンは `public/apps/gnosia-solver/` にある。文は `t("日本語", "English", "Esperanto")` のように 3 つ並べて書く (`src/gnosia-solver/i18n.ts`)。`public/apps/` のアプリと同じように、紹介ページを付けている
 - `public/fonts/`: サイト内のアプリの Web フォント。Google Fonts から、アプリに出てくる文字だけを取り出したもの。アプリと書体の一覧は `src/lib/app-fonts.mjs` にあり、`npm run app-fonts` で作り直す
 - `public/archive/2018/`: 2018 年のサイト (R2 から移植)

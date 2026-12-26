@@ -7,7 +7,7 @@ order: 48
 icon: "🧩"
 url: "/apps/megaminx/#superflip"
 createdAt: 2026-12-25T04:09:29.000Z
-updatedAt: 2026-12-25T05:30:00.000Z
+updatedAt: 2026-12-26T10:50:00.000Z
 ---
 
 <figure><img src="/notion/megaminx.webp" alt="「12の星」の模様になったメガミンクスの 3D 表示と、その手順" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
