@@ -33,6 +33,10 @@ ja: aria-label="メガミンクスの3D表示"
 en: aria-label="3D view of the Megaminx"
 eo: aria-label="3D-vido de la Megaminx"
 
+ja: aria-label="裏から見た3D表示"
+en: aria-label="3D view from behind"
+eo: aria-label="3D-vido de malantaŭe"
+
 ja: aria-label="拡大" title="拡大(2本指で広げても拡大)">＋
 en: aria-label="Zoom in" title="Zoom in (or spread two fingers)">＋
 eo: aria-label="Pligrandigi" title="Pligrandigi (aŭ disŝovu du fingrojn)">＋
@@ -233,9 +237,9 @@ ja: 写真で読めなかったステッカーは未確定(？)の仮の色な�
 en: Stickers that could not be read from the photos have a provisional, unconfirmed color (?), so if it differs from the real puzzle, the solution does not fit either. When you confirm a color, the search starts again from that state.
 eo: Glumarkoj ne legeblaj en la fotoj havas provizoran, nekonfirmitan koloron (?), do se ĝi diferencas de la vera enigmo, ankaŭ la solvo ne taŭgas. Kiam vi konfirmas koloron, la serĉo rekomenciĝas de tiu stato.
 
-ja: ステッカーを選ぶと、ほかの確定した色と矛盾しない色(同じパーツが2つにならない、ねじれや入れ替わりが実物でありえる)だけを選べます。未確定の所は、そのうえで今の色をなるべく保つように決まります。
-en: When you select a sticker, only colors that agree with the other confirmed ones can be chosen (no duplicate pieces, and twists and swaps that are possible on a real puzzle). Unconfirmed places are then filled in, keeping their current colors where possible.
-eo: Kiam vi elektas glumarkon, elekteblas nur koloroj, kiuj kongruas kun la aliaj konfirmitaj (neniu peco duobla, kaj tordoj kaj interŝanĝoj eblaj ĉe vera enigmo). La nekonfirmitaj lokoj tiam estas plenigataj, laŭeble konservante siajn nunajn kolorojn.
+ja: ステッカーを選ぶと、ほかの確定した色と矛盾しない色(同じパーツが2つにならない、ねじれや入れ替わりが実物でありえる)だけを選べます。未確定の所は、そのうえで、色の変わる枚数がいちばん少なくなるように決まります。
+en: When you select a sticker, only colors that agree with the other confirmed ones can be chosen (no duplicate pieces, and twists and swaps that are possible on a real puzzle). Unconfirmed places are then filled in so that as few stickers as possible change color.
+eo: Kiam vi elektas glumarkon, elekteblas nur koloroj, kiuj kongruas kun la aliaj konfirmitaj (neniu peco duobla, kaj tordoj kaj interŝanĝoj eblaj ĉe vera enigmo). La nekonfirmitaj lokoj tiam estas plenigataj tiel, ke kiel eble plej malmultaj glumarkoj ŝanĝas sian koloron.
 
 ja: id="pdT">模様を選ぶ
 en: id="pdT">Choose a pattern

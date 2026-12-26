@@ -25,7 +25,7 @@
 <meta name="twitter:site" content="@naru_mincho">
 <link rel="stylesheet" href="/fonts/megaminx.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#141416,#ececef);--sub:light-dark(#5b5b63,#a3a3ad);--stage:#17171b;--line:light-dark(#e3e3e6,#2c2c32);--acc:#f2c200;--chip:light-dark(#f3f3f5,#1d1d22)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#141416,#ececef);--sub:light-dark(#5b5b63,#a3a3ad);--stage:#17171b;--line:light-dark(#e3e3e6,#2c2c32);--acc:#f2c200;--chip:light-dark(#f3f3f5,#1d1d22);--cvh:clamp(260px,calc(100svh - 280px),760px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -38,15 +38,26 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:12px 16px}
 .top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
 .top p{margin:0;color:#a3a3ad;font-size:15px}
-.main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"left pick" "left side";gap:0 24px;align-items:start;padding-top:8px}
+.main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"left pick" "left side";grid-template-rows:auto 1fr;gap:0 24px;align-items:start;padding-top:8px}
 .pick{grid-area:pick}.side{grid-area:side}
 .left{grid-area:left;position:sticky;top:0;z-index:3;background:var(--stage);padding:4px 0 8px}
-.view{position:relative;width:min(100%,max(260px,calc(100svh - 280px)));margin:0 auto}
+.view{position:relative;width:min(100%,calc(1.16*var(--cvh)));margin:0 auto}
 .player .alg{position:relative;max-height:7.2em;overflow:auto;margin:8px 0 0;line-height:1.7}
-@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"pick" "left" "side"}.wrap{padding:8px 10px}.left{margin:0 -10px;padding:0 0 8px}.view{width:100%}.player{padding:0 10px}.player .alg{max-height:4.6em}.hint{display:none}.pkb img{max-width:120px}.left{position:relative;top:auto}.leftPh{grid-area:left}.left.mini{position:fixed;top:0;left:0;right:0;margin:0;z-index:20;display:flex;gap:8px;align-items:flex-start;padding:6px 10px 8px;box-shadow:0 6px 16px rgba(0,0,0,.5)}.left.mini .view{width:min(40vw,190px);flex:none;margin:0}.left.mini .zoom{display:none}.left.mini .player{flex:1;min-width:0;padding:0}.left.mini .ctl{flex-wrap:wrap}.left.mini .player .alg{max-height:3.4em;font-size:13px}.ctl{gap:6px}.ctl button{padding:0 10px}}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"pick" "left" "side";grid-template-rows:none}.wrap{padding:8px 10px}.left{margin:0 -10px;padding:0 0 8px}.view{width:100%}.player{padding:0 10px}.player .alg{max-height:4.6em}.hint{display:none}.pkb img{max-width:120px}.left{position:relative;top:auto}.leftPh{grid-area:left}.left.mini{position:fixed;top:0;left:0;right:0;margin:0;z-index:20;display:flex;gap:8px;align-items:flex-start;padding:6px 10px 8px;box-shadow:0 6px 16px rgba(0,0,0,.5)}.left.mini .view{width:min(40vw,190px);flex:none;margin:0}.left.mini .zoom{display:none}.left.mini .player{flex:1;min-width:0;padding:0}.left.mini .ctl{flex-wrap:wrap}.left.mini .player .alg{max-height:3.4em;font-size:13px}.ctl{gap:6px}.ctl button{padding:0 10px}}
 #cv{width:100%;aspect-ratio:1/1;display:block;touch-action:none;cursor:grab}
 #cv:active{cursor:grabbing}
-#back{position:absolute;right:0;bottom:0;width:30%;aspect-ratio:1/1;border-radius:12px;background:#0d0d10}
+#back{position:absolute;right:0;bottom:0;width:30%;aspect-ratio:1/1;border-radius:12px;background:#0d0d10;touch-action:none;cursor:grab}
+#back:active{cursor:grabbing}
+@media(min-width:821px){#cv{width:min(100%,var(--cvh))}#back{width:min(30%,calc(.3*var(--cvh)))}}
+/* 幅に余裕があるときは、裏面を重ねずに横に並べる (JavaScript の sideBySide は #back の position を見る) */
+@media(min-width:1080px),(min-width:600px) and (max-width:820px),(min-width:600px) and (max-height:560px){
+.view{width:100%;display:flex;justify-content:center;align-items:center;gap:12px}
+.left.mini .view{width:min(50vw,360px);gap:4px}
+#cv{flex:none;width:min(var(--cvh),56%)}
+#back{position:relative;flex:1 1 0;width:auto;max-width:var(--cvh);background:none}
+}
+/* 468px = 12 (.view gap) + 24 (.main gap) + 400 + 32 (.wrap padding) */
+@media(min-width:1080px){.wrap{max-width:max(1240px,calc(2*var(--cvh) + 468px))}.main{grid-template-columns:minmax(0,1fr) 400px}}
 .hint{font-size:13px;color:#8d8d96;margin:4px 0 0}
 .pick{display:flex;gap:8px;align-items:stretch;flex-wrap:nowrap;margin-bottom:10px}
 .pick label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#a3a3ad;flex:1 1 150px;min-width:0}
@@ -197,11 +208,11 @@ button.danger{background:#8a2a2a!important;border-color:#b04444!important;color:
 <div class="left">
 <div class="view">
 <canvas id="cv" aria-label="メガミンクスの3D表示"></canvas>
-<canvas id="back" aria-hidden="true"></canvas>
+<canvas id="back" aria-label="裏から見た3D表示"></canvas>
 <div class="zoom"><button type="button" id="zin" aria-label="拡大" title="拡大(2本指で広げても拡大)">＋</button><button type="button" id="zout" aria-label="縮小" title="縮小">−</button><button type="button" id="undo3" class="u3" hidden aria-label="元に戻す" title="1つ前の色に戻す(Ctrl+Z)">↶</button></div>
 <div class="pop" id="pop" hidden role="group" aria-label="色を選ぶ"><p id="popT"></p><div class="pal" id="pal"></div><div class="prow"><button type="button" id="unconf">未確定に戻す</button><button type="button" id="desel">閉じる</button></div></div>
-<p class="hint" id="hint">ドラッグで回転。← → で一手ずつ、スペースで再生。</p>
 </div>
+<p class="hint" id="hint">ドラッグで回転。← → で一手ずつ、スペースで再生。</p>
 <div class="player">
 <div class="ctl">
 <button id="reset" hidden tabindex="-1">最初へ</button>
@@ -263,7 +274,7 @@ button.danger{background:#8a2a2a!important;border-color:#b04444!important;color:
 <li>表示する手数は「これまでに見つけた中で最短」で、本当の最短(神の数)ではありません。数え方は、72°でも144°でも1面の回転を1手とします。</li>
 <li>見つけた手順は、ステッカー単位で実際に回して、全面がそろうことを確かめてから一覧に載せています。</li>
 <li>写真で読めなかったステッカーは未確定(？)の仮の色なので、実物と違うと手順も合いません。色を確定すると、その状態で探し直します。</li>
-<li>ステッカーを選ぶと、ほかの確定した色と矛盾しない色(同じパーツが2つにならない、ねじれや入れ替わりが実物でありえる)だけを選べます。未確定の所は、そのうえで今の色をなるべく保つように決まります。</li>
+<li>ステッカーを選ぶと、ほかの確定した色と矛盾しない色(同じパーツが2つにならない、ねじれや入れ替わりが実物でありえる)だけを選べます。未確定の所は、そのうえで、色の変わる枚数がいちばん少なくなるように決まります。</li>
 </ul>
 </div>
 </div>
@@ -1240,6 +1251,7 @@ const PM = (MM => {
 
 
 // Completion of a partially fixed sticker colouring into a legal megaminx state.
+// solveType finds any legal state (fast, used to test a colour); nearest finds the one with the fewest changed stickers.
 const CONS = (MM, PM) => {
   const S = MM.stickers;
   // type: 'e' | 'c'
@@ -1317,10 +1329,69 @@ const CONS = (MM, PM) => {
     for (let s = 0; s < N; s++) { const p = Math.floor(asg[s] / n), o = asg[s] % n; for (let j = 0; j < n; j++) out[P[s].st[j]] = P[p].faces[(j - o + n) % n]; }
     return out;
   }
+  // Like solveType, but of all legal colourings it returns one that changes the fewest stickers of col.
+  // An assignment problem (which piece goes to which slot) gives the cheapest arrangement when parity and twist are ignored.
+  // Any other arrangement differs from it by separate cycles of slots passing their pieces along, and each cycle has an extra
+  // cost >= 0 and a label (its parity and twist), so we look for the cheapest set of cycles whose labels fix parity and twist.
+  function nearest(kind, col, fixed) {
+    const any = solveType(kind, col, fixed); if (!any) return null;
+    const P = kind === 'e' ? PM.edges : PM.corners, n = kind === 'e' ? 2 : 3, N = P.length, BIG = 1e6;
+    // cost[s][p * n + o]: stickers that change when piece p sits in slot s with orientation o
+    const cost = P.map(({ st }) => P.flatMap(({ faces }) => Array.from({ length: n }, (_, o) => {
+      let c = 0; for (let j = 0; j < n; j++) if (faces[(j - o + n) % n] !== col[st[j]]) { if (fixed[st[j]]) return BIG; c++; } return c; })));
+    const best = cost.map(r => P.map((_, p) => { let b = 0; for (let o = 1; o < n; o++) if (r[p * n + o] < r[p * n + b]) b = o; return b; }));
+    // Hungarian method: at[s] = piece in slot s; u, v = potentials, so that cost - u[s] - v[p] >= 0
+    const u = new Array(N + 1).fill(0), v = new Array(N + 1).fill(0), own = new Array(N + 1).fill(N), way = new Array(N + 1).fill(N);
+    for (let s = 0; s < N; s++) {
+      own[N] = s; let p0 = N; const mv = new Array(N + 1).fill(Infinity), done = new Array(N + 1).fill(false);
+      do { done[p0] = true; const i = own[p0]; let d = Infinity, p1 = N;
+        for (let p = 0; p < N; p++) if (!done[p]) { const c = cost[i][p * n + best[i][p]] - u[i] - v[p]; if (c < mv[p]) { mv[p] = c; way[p] = p0; } if (mv[p] < d) { d = mv[p]; p1 = p; } }
+        for (let p = 0; p <= N; p++) if (done[p]) { u[own[p]] += d; v[p] -= d; } else mv[p] -= d;
+        p0 = p1; } while (own[p0] !== N);
+      do { const p1 = way[p0]; own[p0] = own[p1]; p0 = p1; } while (p0 !== N);
+    }
+    const at = new Array(N); for (let p = 0; p < N; p++) at[own[p]] = p;
+    const ori = at.map((p, s) => best[s][p]);
+    // labels: parity * n + twist
+    const G = 2 * n, sub = (a, b) => ((a / n | 0) ^ (b / n | 0)) * n + (a % n - b % n + n) % n, close = n;
+    const goal = PM.parity(at) * n + (n - ori.reduce((a, b) => a + b, 0) % n) % n;
+    // arcs[s]: slot s takes the piece of slot t; the arcs of a cycle and one `close` add up to its label
+    const arcs = at.map((_, s) => at.flatMap((p, t) => Array.from({ length: n }, (_, o) => ({ t, v: p * n + o, w: cost[s][p * n + o] - u[s] - v[p], g: n + (o - ori[s] + n) % n }))
+      .filter(a => cost[s][a.v] < BIG && !(t === s && a.v % n === ori[s]))));
+    // walk[a][s * G + g]: cheapest way from slot s back to slot a with label g (may repeat slots, so it is a lower bound)
+    const walk = at.map((_, a) => { const D = new Array(N * G).fill(Infinity); D[a * G + close] = 0;
+      for (let on = true; on;) { on = false; for (let s = 0; s < N; s++) if (s !== a) for (const { t, w, g } of arcs[s]) for (let h = 0; h < G; h++) { const c = w + D[t * G + sub(h, g)]; if (c < D[s * G + h]) { D[s * G + h] = c; on = true; } } }
+      return D; });
+    // rest[g]: lower bound for a set of cycles with label g
+    const rest = new Array(G).fill(Infinity); rest[0] = 0;
+    arcs.forEach((l, a) => { for (const { t, w, g } of l) for (let h = 0; h < G; h++) rest[h] = Math.min(rest[h], w + walk[a][t * G + sub(h, g)]); });
+    for (let on = true; on;) { on = false; for (let g = 0; g < G; g++) for (let h = 0; h < G; h++) { const c = rest[h] + rest[sub(g, h)]; if (c < rest[g]) { rest[g] = c; on = true; } } }
+    const bound = (a, t, g) => { let b = Infinity; for (let h = 0; h < G; h++) b = Math.min(b, walk[a][t * G + h] + rest[sub(g, h)]); return b; };
+    // depth-first search with a growing limit on the extra cost
+    const val = at.map((p, s) => p * n + ori[s]), busy = new Array(N).fill(false); let limit = rest[goal], over, nodes = 0;
+    const fits = c => { if (c <= limit) return true; if (c < over) over = c; return false; };
+    function open(from, g, c) { // start another cycle at a slot after the starts of the ones before
+      if (!fits(c + rest[g])) return false;
+      if (g === 0) return true;
+      for (let a = from; a < N; a++) if (!busy[a] && step(a, a, g, c)) return true;
+      return false;
+    }
+    function step(a, s, g, c) { // choose the piece for slot s in the cycle that started at slot a
+      if (++nodes > 200000) return false;
+      const old = val[s]; busy[s] = true;
+      for (const x of arcs[s]) { const h = sub(g, x.g), d = c + x.w; val[s] = x.v;
+        if (x.t === a ? open(a + 1, sub(h, close), d) : x.t > a && !busy[x.t] && fits(d + bound(a, x.t, h)) && step(a, x.t, h, d)) return true; }
+      val[s] = old; busy[s] = false; return false;
+    }
+    for (;;) { over = Infinity; if (open(0, goal, 0)) break; if (nodes > 200000 || over === Infinity) { CONS.miss = (CONS.miss || 0) + 1; return any; } limit = over; }
+    CONS.nodes = nodes;
+    const out = col.slice();
+    val.forEach((x, s) => P[s].st.forEach((i, j) => { out[i] = P[x / n | 0].faces[(j - x % n + n) % n]; }));
+    return out;
+  }
   function complete(col, fixed) {
-    const a = solveType('e', col, fixed); if (!a) return null;
-    const b = solveType('c', a, fixed); if (!b) return null;
-    return b;
+    const a = nearest('e', col, fixed);
+    return a && nearest('c', a, fixed);
   }
   function options(col, fixed, i) {
     // colours sticker i can take given the other fixed stickers (its own fixedness ignored)
@@ -1328,7 +1399,7 @@ const CONS = (MM, PM) => {
     const f2 = fixed.slice(); f2[i] = false; const kind = S[i].kind === 'e' ? 'e' : 'c';
     return MM.names.filter(c => solveType(kind, col, f2, { i, c }) !== null);
   }
-  return { complete, options, solveType };
+  return { complete, options, solveType, nearest };
 };
 
 
@@ -1608,7 +1679,9 @@ const rx=a=>[[1,0,0],[0,Math.cos(a),-Math.sin(a)],[0,Math.sin(a),Math.cos(a)]];
 const ry=a=>[[Math.cos(a),0,Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)]];
 V=mm(rx(0.22),ry(-0.22));
 const tv=(M,p)=>[M[0][0]*p[0]+M[0][1]*p[1]+M[0][2]*p[2],M[1][0]*p[0]+M[1][1]*p[1]+M[1][2]*p[2],M[2][0]*p[0]+M[2][1]*p[1]+M[2][2]*p[2]];
-let cur=null,moves=[],states=[],pos=0,anim=null,playing=false,hits=[];
+let cur=null,moves=[],states=[],pos=0,anim=null,playing=false;
+// stickers drawn on each canvas, for taps
+const HITS=new Map([[cv,[]],[bk,[]]]);
 const MINE={id:'mine',ja:'自分の模様'};
 const conf0=()=>PHOTO.status.map((v,i)=>v==='r'||MM.stickers[i].kind==='c');
 const PH={col:PHOTO.col.slice(),conf:conf0(),selI:-1,opts:[],sols:[],sel:-1,gen:0,searching:false,tries:0,ms:0,edit:false,paint:'U',bad:new Set(),valid:true,msg:'',smsg:'',hist:[],fixOpen:true};
@@ -1650,16 +1723,18 @@ function paintArrow(g,M,P,k,m,main){
   if(Math.abs(m.amt)>1){const q=pts[Math.round(N0/2)];const fs=Math.round(lw*3.2);g.font='800 '+fs+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(10,10,12,.9)';g.strokeText('×2',q[0],q[1]);g.fillStyle='#ffd60a';g.fillText('×2',q[0],q[1])}
 }
 let ZOOM=1;
-function render(){paint(cv,V,ZOOM,true);paint(bk,mm(ry(Math.PI),V),0.92,false);placePop()}
+// wide screens show the back beside the front, at the same scale and just as touchable; otherwise it is a small picture over the corner
+const sideBySide=()=>getComputedStyle(bk).position!=='absolute';
+function render(){const w=sideBySide();paint(cv,V,ZOOM,true);paint(bk,mm(ry(Math.PI),V),w?ZOOM:0.92,w);placePop()}
 let popWH=null,popXY='';
 const sheetMode=()=>{try{return matchMedia('(max-width:820px)').matches||matchMedia('(pointer:coarse)').matches}catch(e){return false}};
 function placePop(){const p=document.getElementById('pop');if(!p)return;
-  const h=cur===MINE&&PH.edit&&PH.selI>=0&&pos===0&&!anim?hits.find(x=>x.i===PH.selI):null;
+  let h=null,c=cv;if(cur===MINE&&PH.edit&&PH.selI>=0&&pos===0&&!anim)for(const [k,a] of HITS)if(!h&&(h=a.find(x=>x.i===PH.selI)))c=k;
   if(!h){if(!p.hidden)p.hidden=true;return}
   if(p.hidden){p.hidden=false;popWH=null}
   const sh=sheetMode();if(p.classList)p.classList.toggle('sheet',sh);if(sh){if(popXY){popXY='';p.style.left=p.style.top=''}return}
   if(!popWH)popWH=[p.offsetWidth||244,p.offsetHeight||170];
-  const r=cv.width/(cv.clientWidth||1)||1;let cx=0,cy=0;for(const q of h.sp){cx+=q[0];cy+=q[1]}cx=cx/h.sp.length/r+(cv.offsetLeft||0);cy=cy/h.sp.length/r+(cv.offsetTop||0);
+  const r=c.width/(c.clientWidth||1)||1;let cx=0,cy=0;for(const q of h.sp){cx+=q[0];cy+=q[1]}cx=cx/h.sp.length/r+(c.offsetLeft||0);cy=cy/h.sp.length/r+(c.offsetTop||0);
   const vw=p.parentNode&&p.parentNode.clientWidth||600,vh=(cv.offsetTop||0)+(cv.clientHeight||600),[w,hh]=popWH,g=20;
   let x=cx+g,y=cy-hh/2;if(x+w>vw)x=cx-g-w;if(x<0){x=Math.min(vw-w,Math.max(0,cx-w/2));y=cy+g;if(y+hh>vh)y=cy-g-hh}
   y=Math.max(0,Math.min(vh-hh,y));const k=Math.round(x)+','+Math.round(y);
@@ -1696,7 +1771,7 @@ function paint(c,M,scale,main){
   }
   items.sort((a,b)=>a.z-b.z);
   const P=p=>{const f=1/(1-p[2]*0.08);return[cx+p[0]*k*f,cy-p[1]*k*f]};
-  if(main)hits=[];
+  const hits=[];HITS.set(c,hits);
   for(const it of items){
     const sp=it.pts.map(P);
     g.beginPath();sp.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
@@ -2153,36 +2228,37 @@ endB.textContent='最後の形';endB.title='手順の最後の状態を表示';
 let drag=null,lastTap=null;
 const inPoly=(x,y,sp)=>{let c=false;for(let i=0,j=sp.length-1;i<sp.length;j=i++){const a=sp[i],b=sp[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 // pointers: one finger drags to turn, two fingers pinch to zoom, a short tap picks a sticker
-const PTS=new Map();let pinch=null,pinched=false;
+const PTS=new Map();let pinch=null,pinched=false,held=cv;
 const setZoom=z=>{ZOOM=Math.max(1,Math.min(3,z));const zo=document.getElementById('zout');if(zo)zo.disabled=ZOOM<=1.001;const zi=document.getElementById('zin');if(zi)zi.disabled=ZOOM>=2.999;draw()};
-cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
+function downPtr(e){const c=e.currentTarget;if(PTS.size&&c!==held)return;held=c;PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});try{c.setPointerCapture(e.pointerId)}catch(_){}
   if(PTS.size===2){const [a,b]=[...PTS.values()];pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:ZOOM};pinched=true;drag=null;return}
-  if(PTS.size===1){pinched=false;drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY}}});
-cv.addEventListener('pointermove',e=>{if(PTS.has(e.pointerId))PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(PTS.size===1){pinched=false;drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY}}}
+function movePtr(e){if(!PTS.has(e.pointerId))return;PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&PTS.size>=2){const [a,b]=[...PTS.values()];setZoom(pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0);return}
   if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;
-  const s=3.2/cv.clientWidth/ZOOM;V=mm(mm(rx(dy*s),ry(dx*s)),V);draw()});
+  // seen from behind, up and down turn the other way
+  const s=3.2/held.clientWidth/ZOOM;V=mm(mm(rx(held===bk?-dy*s:dy*s),ry(dx*s)),V);draw()}
 // the sticker under the point, or the nearest one within a fingertip
-function stickerAt(x,y){for(let k=hits.length-1;k>=0;k--)if(inPoly(x,y,hits[k].sp))return hits[k].i;
-  const dpr=cv.width/(cv.getBoundingClientRect().width||1),lim=(sheetMode()?16:8)*dpr;let best=-1,bd=lim;
+function stickerAt(c,x,y){const hits=HITS.get(c);for(let k=hits.length-1;k>=0;k--)if(inPoly(x,y,hits[k].sp))return hits[k].i;
+  const dpr=c.width/(c.getBoundingClientRect().width||1),lim=(sheetMode()?16:8)*dpr;let best=-1,bd=lim;
   for(const h of hits){let cx=0,cy=0;for(const q of h.sp){cx+=q[0];cy+=q[1]}cx/=h.sp.length;cy/=h.sp.length;const d=Math.hypot(cx-x,cy-y);if(d<bd){bd=d;best=h.i}}
   return best}
 function endPtr(e){const had=PTS.delete(e.pointerId);if(PTS.size<2)pinch=null;if(!had)return;const d=drag;drag=null;
   if(pinched){if(!PTS.size)pinched=false;return}
   if(!d||e.type==='pointercancel')return;
-  if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<8&&cur===MINE&&pos===0&&!anim){
-    const r=cv.getBoundingClientRect(),dpr=cv.width/r.width,x=(e.clientX-r.left)*dpr,y=(e.clientY-r.top)*dpr;
-    const i=stickerAt(x,y);if(i<0)return;
+  if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<8&&cur===MINE&&pos===0&&!anim&&(held===cv||sideBySide())){
+    const r=held.getBoundingClientRect(),dpr=held.width/r.width,x=(e.clientX-r.left)*dpr,y=(e.clientY-r.top)*dpr;
+    const i=stickerAt(held,x,y);if(i<0)return;
       if(!PH.edit){PH.edit=true;stopPlay()}
       const now=performance.now(),dbl=lastTap&&lastTap.i===i&&now-lastTap.t<450;lastTap=dbl?null:{i,t:now};
       if(dbl&&S[i].kind!=='c'){if(!PH.conf[i]){snap();PH.conf[i]=true;const auto=autoConfirm(i);PH.msg=CNAME[PH.col[i]]+'のまま確定しました。'+(auto?'これで色が決まった '+auto+' 枚も確定にしました。':'');PH.selI=-1}else{PH.selI=i;PH.opts=CN.options(PH.col,PH.conf,i);PH.msg='この場所はもう確定しています。'}renderMine();return}
       if(S[i].kind==='c'){PH.selI=-1;PH.msg='中心の色は動かないので変えられません。'+PH.vtext;renderMine();return}
       PH.selI=i;PH.opts=CN.options(PH.col,PH.conf,i);PH.msg=PH.vtext;renderMine();return}
   }
-cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+for(const c of [cv,bk]){c.addEventListener('pointerdown',downPtr);c.addEventListener('pointermove',movePtr);c.addEventListener('pointerup',endPtr);c.addEventListener('pointercancel',endPtr)}
 document.getElementById('zin').onclick=()=>setZoom(ZOOM*1.35);document.getElementById('zout').onclick=()=>setZoom(ZOOM/1.35);document.getElementById('zout').disabled=true;
-const ro=new ResizeObserver(draw);ro.observe(cv);
+const ro=new ResizeObserver(draw);ro.observe(cv);ro.observe(bk);
 validate();
 const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1)).split('~');
   if(h.length===2)choose(startsList().find(p=>p.id===h[0])||MINE,endsList().find(p=>p.id===h[1])||SOLVED);
