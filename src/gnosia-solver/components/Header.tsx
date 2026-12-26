@@ -1,8 +1,10 @@
 import { ArrowUpDown, Globe, Redo2, Settings, Undo2 } from "lucide-preact";
 import type { GameStore } from "../state/store.ts";
+import type { ViewStore } from "../state/view.ts";
 import { LANG_NAMES, langPath, LANGS } from "../../i18n/lang.ts";
 import { formatWithSpaces } from "../utils/format.ts";
 import { GitHubIcon } from "./icons/GitHubIcon.tsx";
+import { ViewTools } from "./ViewTools.tsx";
 import { lang, path, t } from "../i18n.ts";
 
 /** このアプリのソースコード */
@@ -11,13 +13,14 @@ const SOURCE_URL =
 
 type HeaderProps = {
   readonly store: GameStore;
+  readonly viewStore: ViewStore;
   readonly onOpenSetup: () => void;
   readonly onOpenWorlds: () => void;
   readonly onOpenSaveLoad: () => void;
 };
 
 export function Header(
-  { store, onOpenSetup, onOpenWorlds, onOpenSaveLoad }: HeaderProps,
+  { store, viewStore, onOpenSetup, onOpenWorlds, onOpenSaveLoad }: HeaderProps,
 ) {
   const { undoLabel, redoLabel, solverResult } = store;
   return (
@@ -50,6 +53,8 @@ export function Header(
           ))}
         </nav>
       </div>
+
+      <ViewTools {...viewStore} />
 
       <div className="header-actions">
         <button

@@ -1,5 +1,4 @@
-import { useMemo, useState } from "preact/hooks";
-import { LayoutGrid, List } from "lucide-preact";
+import { useMemo } from "preact/hooks";
 import {
   type GameSettings,
   type Role,
@@ -7,36 +6,11 @@ import {
   ROLE_ORDER,
 } from "../types.ts";
 import type { GameStore } from "../state/store.ts";
+import type { ViewStore } from "../state/view.ts";
 import type { Conclusion } from "../solver/explain.ts";
-import { type Layout, PlayerItem } from "./PlayerItem.tsx";
+import { PlayerItem } from "./PlayerItem.tsx";
+import { ViewTools } from "./ViewTools.tsx";
 import { t } from "../i18n.ts";
-
-type Order = "seat" | "enemy";
-
-type View = { readonly layout: Layout; readonly order: Order };
-
-const VIEW_KEY = "gnosia-solver:view";
-
-/** 前に選んだ見せ方。はじめは、狭い画面なら一覧、広い画面ならカード */
-function loadView(): View {
-  const fallback: View = {
-    layout: matchMedia("(width <= 680px)").matches ? "list" : "card",
-    order: "seat",
-  };
-  try {
-    const saved = JSON.parse(localStorage.getItem(VIEW_KEY) ?? "{}") as Partial<
-      View
-    >;
-    return {
-      layout: saved.layout === "card" || saved.layout === "list"
-        ? saved.layout
-        : fallback.layout,
-      order: saved.order === "enemy" ? "enemy" : fallback.order,
-    };
-  } catch {
-    return fallback;
-  }
-}
 
 function hasRole(settings: GameSettings, role: Role): boolean {
   const { roles } = settings;
@@ -62,24 +36,17 @@ function hasRole(settings: GameSettings, role: Role): boolean {
 
 type PlayerBoardProps = {
   readonly store: GameStore;
+  readonly viewStore: ViewStore;
   readonly onOpen: (playerId: string) => void;
   readonly onExplain: (playerId: string, conclusion: Conclusion) => void;
 };
 
 /** 参加者全員の、いま考えられる役職 */
-export function PlayerBoard({ store, onOpen, onExplain }: PlayerBoardProps) {
+export function PlayerBoard(
+  { store, viewStore, onOpen, onExplain }: PlayerBoardProps,
+) {
   const { settings, statuses, claimedRoles, solverResult, session } = store;
-  const [view, setView] = useState(loadView);
-
-  const changeView = (next: Partial<View>) => {
-    const merged = { ...view, ...next };
-    setView(merged);
-    try {
-      localStorage.setItem(VIEW_KEY, JSON.stringify(merged));
-    } catch {
-      // 保存できなくても、開いているあいだは使える
-    }
-  };
+  const { view } = viewStore;
 
   const players = useMemo(() => {
     if (view.order === "seat") return settings.players;
@@ -90,11 +57,6 @@ export function PlayerBoard({ store, onOpen, onExplain }: PlayerBoardProps) {
       Number(isOut(a.id)) - Number(isOut(b.id)) || enemy(b.id) - enemy(a.id)
     );
   }, [view.order, settings.players, statuses, solverResult]);
-
-  const layouts = [
-    { value: "card", label: t("カード", "Cards", "Kartoj"), Icon: LayoutGrid },
-    { value: "list", label: t("一覧", "List", "Listo"), Icon: List },
-  ] as const;
 
   return (
     <section
@@ -116,45 +78,22 @@ export function PlayerBoard({ store, onOpen, onExplain }: PlayerBoardProps) {
               {ROLE_DEFINITIONS[role].name}
             </li>
           ))}
+          {view.layout === "card" && (
+            <li>
+              {t(
+                "数字は敵の確率",
+                "%: enemy chance",
+                "%: probablo de malamiko",
+              )}
+            </li>
+          )}
         </ul>
-        <div className="board-tools">
-          <label>
-            <span className="visually-hidden">
-              {t("並べ方", "Order", "Ordo")}
-            </span>
-            <select
-              value={view.order}
-              onChange={(e) =>
-                changeView({ order: e.currentTarget.value as Order })}
-            >
-              <option value="seat">
-                {t("参加者の順", "Default order", "Kutima ordo")}
-              </option>
-              <option value="enemy">
-                {t("怪しい順", "Most suspicious", "Plej suspektindaj")}
-              </option>
-            </select>
-          </label>
-          <div
-            className="segmented"
-            role="group"
-            aria-label={t("見せ方", "Layout", "Aranĝo")}
-          >
-            {layouts.map(({ value, label, Icon }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={view.layout === value}
-                onClick={() => changeView({ layout: value })}
-              >
-                <Icon size={15} />
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <ViewTools {...viewStore} />
       </div>
-      <ul className={`players players-${view.layout}`}>
+      <ul
+        className={`players players-${view.layout}`}
+        style={{ "--count": players.length }}
+      >
         {players.map((p) => (
           <PlayerItem
             key={p.id}

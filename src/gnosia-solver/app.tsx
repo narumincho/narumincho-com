@@ -8,6 +8,7 @@ import {
   recommendedKeys,
 } from "./state/actions.ts";
 import { useGameStore } from "./state/store.ts";
+import { useView } from "./state/view.ts";
 import type { NewGameEvent } from "./types.ts";
 import { AddEventModal, type FormTarget } from "./components/AddEventModal.tsx";
 import { EventTimeline } from "./components/EventTimeline.tsx";
@@ -42,6 +43,7 @@ type Pane = "players" | "timeline";
 
 export function App() {
   const store = useGameStore();
+  const viewStore = useView();
   const [pane, setPane] = useState<Pane>("players");
   const [openEventId, setOpenEventId] = useState<string | undefined>();
   const [isSetupOpen, setIsSetupOpen] = useState(false);
@@ -142,6 +144,7 @@ export function App() {
     <div className="app">
       <Header
         store={store}
+        viewStore={viewStore}
         onOpenSetup={() => setIsSetupOpen(true)}
         onOpenWorlds={() => setIsWorldsOpen(true)}
         onOpenSaveLoad={() => setSaveLoadTab("save")}
@@ -185,6 +188,7 @@ export function App() {
       <div className="main" data-pane={pane}>
         <PlayerBoard
           store={store}
+          viewStore={viewStore}
           onOpen={setSheetPlayerId}
           onExplain={(playerId, conclusion) =>
             setExplanation({ playerId, conclusion })}
