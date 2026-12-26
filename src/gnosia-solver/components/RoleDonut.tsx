@@ -67,7 +67,7 @@ export function RoleDonut(
 
   return (
     <div className="donut" onMouseLeave={onLeave}>
-      {/* 円のふちが、端数の画素で切れないように、まわりを少し空ける */}
+      {/* グラフの外側が切れて見えないように、まわりを空ける */}
       <svg viewBox={`-0.5 -0.5 ${SIZE + 1} ${SIZE + 1}`} aria-hidden="true">
         <circle
           cx={CENTER}
