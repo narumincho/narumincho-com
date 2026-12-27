@@ -242,6 +242,7 @@ small,
   background: none;
   font-size: 0.8125rem;
   color: var(--sub);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -537,6 +538,10 @@ th {
 
 tbody th {
   white-space: nowrap;
+}
+
+tbody .swatch {
+  margin-right: 0.5rem;
 }
 
 td {

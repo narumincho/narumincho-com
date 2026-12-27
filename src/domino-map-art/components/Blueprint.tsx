@@ -72,7 +72,7 @@ export function Blueprint({ plan, fall, floorY }: { readonly plan: Plan; readonl
         </div>
         <div>
           <dt>{t("落ち終わるまで", "Time to fall", "Daŭro de la falo")}</dt>
-          <dd>{t("約", "about ", "ĉ. ")}{Math.round(fall.end / TICKS_PER_SECOND)} {t("秒", "s", "s")}</dd>
+          <dd>{t("約", "about", "ĉ.")} {Math.round(fall.end / TICKS_PER_SECOND)} {t("秒", "s", "s")}</dd>
         </div>
       </dl>
       <button type="button" className="btn btn-primary btn-download" disabled={busy} onClick={() => void save()}>
