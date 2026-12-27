@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { railwayTracks } from "../data/railway-tracks.ts";
 import { sightseeingRoutes } from "../data/sightseeing-routes.ts";
 import { numberSights, routeLines, timeText, videoUrl } from "./sightseeing.ts";
 
@@ -27,6 +28,38 @@ test("引き返すところだけを、別の線にする", () => {
       { points: [[0, 5], [9, 9]], back: true },
     ],
   );
+});
+
+test("鉄道に乗ったところは、線路の曲がり角を通る", () => {
+  const track = railwayTracks["新フォレストピア 新町駅→新松島駅"].map(([x, z]) => [x, z]);
+  assert.deepEqual(
+    routeLines([
+      { name: "A", x: 0, z: 0, at: 0 },
+      { rail: "新フォレストピア 新町駅→新松島駅" },
+      { name: "B", x: 300, z: 0, at: 1 },
+      { rail: "新フォレストピア 新町駅→新松島駅", reverse: true },
+    ]),
+    [{ points: [[0, 0], ...track, [300, 0], ...track.toReversed()], back: false }],
+  );
+});
+
+test("線路は、すべて順路で使っていて、続けて乗るところは端がそろっている", () => {
+  const used = new Set<string>();
+  for (const { stops } of sightseeingRoutes) {
+    for (const [i, stop] of stops.entries()) {
+      if (!("rail" in stop)) continue;
+      used.add(stop.rail);
+      const next = stops[i + 1];
+      if (!next || !("rail" in next)) continue;
+      const [line] = routeLines([stop]);
+      const [nextLine] = routeLines([next]);
+      const [x, z] = line!.points.at(-1)!;
+      const [nextX, nextZ] = nextLine!.points[0]!;
+      const distance = Math.hypot(nextX - x, nextZ - z);
+      assert.ok(distance < 100, `${stop.rail} と ${next.rail} が ${Math.round(distance)} ブロック離れています`);
+    }
+  }
+  assert.deepEqual([...used].sort(), Object.keys(railwayTracks).sort());
 });
 
 test("観光地は、前編から後編まで通しの番号で、動画の時刻の順に並ぶ", () => {
