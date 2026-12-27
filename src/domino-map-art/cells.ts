@@ -1,5 +1,5 @@
 // マスごとの種類。もとの 2024→2025 のプログラムと同じ 6 種類で、マスクの画像の色もそのとき使ったもの
-import { AREA, closest, type Picture, type Rgb, SIZE } from "./color.ts";
+import { closest, type Picture, type Rgb, sideOf } from "./color.ts";
 
 /**
  * single はどちらの絵でも同じ色のマス、dual は色が変わるマス。
@@ -35,26 +35,28 @@ const roleIndex = (kind: CellKind): number => ROLES.findIndex((role) => kind.end
 export const kindOf = (role: number, changes: boolean): CellKind => `${changes ? "dual" : "single"}${ROLES[role]!}`;
 
 /** 2 枚の絵の違うところを落とすマスク。明かりは 8 マスごと */
-export const autoMask = (before: Picture, after: Picture, light: boolean): Mask =>
-  Uint8Array.from({ length: AREA }, (_, i) => {
-    if (light && (i % SIZE) % 8 === 4 && Math.floor(i / SIZE) % 8 === 4) return ROLES.indexOf("Light");
-    return ROLES.indexOf(before[i] === after[i] ? "Fallen" : "Normal");
+export const autoMask = (before: Picture, after: Picture, light: boolean): Mask => {
+  const size = sideOf(before);
+  return before.map((color, i) => {
+    if (light && (i % size) % 8 === 4 && Math.floor(i / size) % 8 === 4) return ROLES.indexOf("Light");
+    return ROLES.indexOf(color === after[i] ? "Fallen" : "Normal");
   });
+};
 
 /** マスクと 2 枚の絵 → マスの種類。はじめに見える絵が、いつも 1 枚目と同じになる */
 export const kindsOf = (mask: Mask, before: Picture, after: Picture): CellKind[] => Array.from(mask, (role, i) => kindOf(role, before[i] !== after[i]));
 
 export const maskOf = (kinds: readonly CellKind[]): Mask => Uint8Array.from(kinds, roleIndex);
 
-/** マスクの画像 (SIZE x SIZE の RGBA) を読む */
+/** マスクの画像 (RGBA) を読む */
 export const readMask = (rgba: Uint8ClampedArray | Uint8Array): Mask => {
   const colors = CELL_KINDS.map((kind) => MASK_COLORS[kind]);
-  return Uint8Array.from({ length: AREA }, (_, i) => roleIndex(CELL_KINDS[closest(rgba[i * 4]!, rgba[i * 4 + 1]!, rgba[i * 4 + 2]!, colors)]!));
+  return Uint8Array.from({ length: rgba.length / 4 }, (_, i) => roleIndex(CELL_KINDS[closest(rgba[i * 4]!, rgba[i * 4 + 1]!, rgba[i * 4 + 2]!, colors)]!));
 };
 
-/** 1 マスずつの色 → SIZE x SIZE の RGBA */
-export const paintRgba = (colorOf: (cell: number) => Rgb): Uint8ClampedArray<ArrayBuffer> => {
-  const rgba = new Uint8ClampedArray(AREA * 4);
-  for (let i = 0; i < AREA; i++) rgba.set([...colorOf(i), 255], i * 4);
+/** 1 マスずつの色 → RGBA */
+export const paintRgba = (area: number, colorOf: (cell: number) => Rgb): Uint8ClampedArray<ArrayBuffer> => {
+  const rgba = new Uint8ClampedArray(area * 4);
+  for (let i = 0; i < area; i++) rgba.set([...colorOf(i), 255], i * 4);
   return rgba;
 };

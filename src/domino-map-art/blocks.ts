@@ -1,5 +1,5 @@
 // 積み方 → 置くブロックの一覧
-import { AREA, COLORS, type Picture, SIZE } from "./color.ts";
+import { COLORS, type Picture } from "./color.ts";
 import { hasCarpet, hasPowder, isLight } from "./cells.ts";
 import { DIRECTIONS, type Plan, TRIGGER_HEIGHT } from "./plan.ts";
 
@@ -30,11 +30,10 @@ const GLASS = dyed("stained_glass");
 
 /** 壊すと始まるブロックのほかに、落ちるものを受け止める床も含む */
 export const placedBlocks = (plan: Plan): PlacedBlock[] => {
-  const { before, after, kinds, heights, supports, trigger } = plan;
+  const { size, before, after, kinds, heights, supports, trigger } = plan;
   const blocks: PlacedBlock[] = [];
-  for (let i = 0; i < AREA; i++) {
-    const [x, z] = [i % SIZE, Math.floor(i / SIZE)];
-    const kind = kinds[i]!;
+  for (const [i, kind] of kinds.entries()) {
+    const [x, z] = [i % size, Math.floor(i / size)];
     const height = heights[i]!;
     const put = (y: number, block: Block) => blocks.push({ x, y, z, block });
     put(-1, isLight(kind) ? LAMP : FLOOR);
@@ -45,16 +44,15 @@ export const placedBlocks = (plan: Plan): PlacedBlock[] => {
     if (hasPowder(kind)) put(height, POWDER[after[i]!]!);
     if (hasCarpet(kind)) put(hasPowder(kind) ? height + 1 : height, CARPET[before[i]!]!);
   }
-  blocks.push({ x: trigger % SIZE, y: TRIGGER_HEIGHT, z: Math.floor(trigger / SIZE), block: TRIGGER });
+  blocks.push({ x: trigger % size, y: TRIGGER_HEIGHT, z: Math.floor(trigger / size), block: TRIGGER });
   return blocks;
 };
 
 /** 真上から見た、落ちる前の絵と、その高さ (地図の影を出すため) */
 export const topView = (plan: Plan): { picture: Picture; heights: Int16Array } => {
-  const picture = new Uint8Array(AREA);
-  const heights = new Int16Array(AREA);
-  for (let i = 0; i < AREA; i++) {
-    const kind = plan.kinds[i]!;
+  const picture = new Uint8Array(plan.kinds.length);
+  const heights = new Int16Array(plan.kinds.length);
+  for (const [i, kind] of plan.kinds.entries()) {
     picture[i] = hasCarpet(kind) ? plan.before[i]! : plan.after[i]!;
     heights[i] = plan.heights[i]! + (kind === "dualNormal" ? 1 : 0);
   }

@@ -2,7 +2,6 @@
 // 形式は、読み込む側のコードに合わせた:
 // https://github.com/sakura-ryoko/litematica の LitematicaSchematic.java、SchematicMetadata.java、LitematicaBitArray.java
 import type { Block, PlacedBlock } from "./blocks.ts";
-import { SIZE } from "./color.ts";
 
 /**
  * 設計図の形式の番号と、ブロックの名前の版 (Minecraft 1.20.4)。
@@ -87,11 +86,11 @@ const writeNbt = (root: Nbt): Uint8Array<ArrayBuffer> => {
 const stateKey = ({ id, properties }: Block): string => JSON.stringify([id, properties]);
 
 /** 高さ from から height 段の範囲を、設計図の 1 つの領域にする */
-const region = (blocks: readonly PlacedBlock[], from: number, height: number, origin: number): Nbt => {
+const region = (blocks: readonly PlacedBlock[], size: number, from: number, height: number, origin: number): Nbt => {
   /** 0 番は必ず空気 */
   const palette: Block[] = [{ id: "air" }];
   const numbers = new Map<string, number>();
-  const cells = new Uint8Array(SIZE * SIZE * height);
+  const cells = new Uint8Array(size * size * height);
   for (const { x, y, z, block } of blocks) {
     if (y < from || y >= from + height) continue;
     const key = stateKey(block);
@@ -101,7 +100,7 @@ const region = (blocks: readonly PlacedBlock[], from: number, height: number, or
       numbers.set(key, n);
       palette.push(block);
     }
-    cells[((y - from) * SIZE + z) * SIZE + x] = n;
+    cells[((y - from) * size + z) * size + x] = n;
   }
   // 1 マスを bits 桁の 2 進数にして、64 桁の区切りをまたいですき間なく詰める。先のマスが、下の桁に入る
   const bits = Math.max(2, 32 - Math.clz32(palette.length - 1));
@@ -119,7 +118,7 @@ const region = (blocks: readonly PlacedBlock[], from: number, height: number, or
   }
   return compound({
     Position: xyz(0, from - origin, 0),
-    Size: xyz(SIZE, height, SIZE),
+    Size: xyz(size, height, size),
     BlockStatePalette: list(palette.map(({ id, properties }) =>
       compound({
         Name: string(`minecraft:${id}`),
@@ -136,6 +135,8 @@ const region = (blocks: readonly PlacedBlock[], from: number, height: number, or
 
 export interface LitematicOptions {
   readonly blocks: readonly PlacedBlock[];
+  /** 1 辺のマスの数 */
+  readonly size: number;
   readonly name: string;
   readonly description: string;
   /** 作った時刻 (ミリ秒) */
@@ -146,7 +147,7 @@ export interface LitematicOptions {
 export const REGION_NAMES = { floor: "1_floor", art: "2_falling_art" } as const;
 
 /** 縮める前の設計図。原点は、床の北西の角 */
-export const litematicNbt = ({ blocks, name, description, now }: LitematicOptions): Uint8Array<ArrayBuffer> => {
+export const litematicNbt = ({ blocks, size, name, description, now }: LitematicOptions): Uint8Array<ArrayBuffer> => {
   const bottom = -1;
   const top = blocks.reduce((max, { y }) => Math.max(max, y), 0);
   const split = 1;
@@ -159,15 +160,15 @@ export const litematicNbt = ({ blocks, name, description, now }: LitematicOption
       Author: string("narumincho.com"),
       Description: string(description),
       RegionCount: int(2),
-      TotalVolume: int(SIZE * SIZE * (top - bottom + 1)),
+      TotalVolume: int(size * size * (top - bottom + 1)),
       TotalBlocks: int(blocks.length),
       TimeCreated: long(now),
       TimeModified: long(now),
-      EnclosingSize: xyz(SIZE, top - bottom + 1, SIZE),
+      EnclosingSize: xyz(size, top - bottom + 1, size),
     }),
     Regions: compound({
-      [REGION_NAMES.floor]: region(blocks, bottom, split - bottom, bottom),
-      [REGION_NAMES.art]: region(blocks, split, top - split + 1, bottom),
+      [REGION_NAMES.floor]: region(blocks, size, bottom, split - bottom, bottom),
+      [REGION_NAMES.art]: region(blocks, size, split, top - split + 1, bottom),
     }),
   }));
 };

@@ -1,5 +1,4 @@
 // 崩れていく時刻。1 tick は 1/20 秒
-import { AREA } from "./color.ts";
 import { hasCarpet, hasPowder } from "./cells.ts";
 import { neighbor, type Plan } from "./plan.ts";
 
@@ -40,13 +39,14 @@ export interface Fall {
 
 /** 0 で、いちばん下のブロックを壊す */
 export const fallTimes = (plan: Plan): Fall => {
-  const torch = new Uint16Array(AREA);
-  const powder = new Uint16Array(AREA);
+  const { size } = plan;
+  const torch = new Uint16Array(size * size);
+  const powder = new Uint16Array(size * size);
   let end = 0;
   // 支えのあるマスから先に決まるように、低い順に見る
-  const cells = Array.from({ length: AREA }, (_, i) => i).filter((i) => plan.heights[i]! > 0).sort((a, b) => plan.heights[a]! - plan.heights[b]!);
+  const cells = Array.from(plan.kinds.keys()).filter((i) => plan.heights[i]! > 0).sort((a, b) => plan.heights[a]! - plan.heights[b]!);
   for (const i of cells) {
-    torch[i] = i === plan.start ? 0 : powder[neighbor(i, plan.supports[i]!)]!;
+    torch[i] = i === plan.start ? 0 : powder[neighbor(size, i, plan.supports[i]!)]!;
     if (hasPowder(plan.kinds[i]!)) powder[i] = torch[i]! + DELAY;
     const height = plan.heights[i]!;
     const landing = DROPS.findIndex((d) => d >= height + (hasCarpet(plan.kinds[i]!) ? 1 : 0));

@@ -2,7 +2,7 @@
 //
 // コンクリートパウダーは、下が松明なら落ちない。その松明は、隣のマスのコンクリートパウダーの横に付ける。
 // 隣が落ちると松明が外れて、上のコンクリートパウダーも落ちる。これを 1 マスから枝分かれさせて、1 段ずつ高くしていく
-import { AREA, type Picture, SIZE } from "./color.ts";
+import { type Picture, sideOf } from "./color.ts";
 import { type CellKind, hasCarpet, hasPowder, isLight } from "./cells.ts";
 
 export const DIRECTIONS = ["north", "south", "west", "east"] as const;
@@ -24,6 +24,8 @@ export interface PlanOptions {
 }
 
 export interface Plan {
+  /** 1 辺のマスの数 */
+  readonly size: number;
   readonly before: Picture;
   readonly after: Picture;
   readonly kinds: readonly CellKind[];
@@ -66,16 +68,19 @@ export const random = (seed: number): (() => number) => {
   };
 };
 
-/** マス → 四方のマスの番号 (外は -1)。DIRECTIONS の順 */
-const NEIGHBORS = new Int16Array(AREA * 4);
-for (let i = 0; i < AREA; i++) {
-  const x = i % SIZE;
-  NEIGHBORS[i * 4] = i >= SIZE ? i - SIZE : -1;
-  NEIGHBORS[i * 4 + 1] = i < AREA - SIZE ? i + SIZE : -1;
-  NEIGHBORS[i * 4 + 2] = x > 0 ? i - 1 : -1;
-  NEIGHBORS[i * 4 + 3] = x < SIZE - 1 ? i + 1 : -1;
-}
-export const neighbor = (i: number, direction: number): number => NEIGHBORS[i * 4 + direction]!;
+/** 1 辺が size マスの絵の、四方のマスの番号 (外は -1)。direction は DIRECTIONS の番号 */
+export const neighbor = (size: number, i: number, direction: number): number => {
+  switch (direction) {
+    case 0:
+      return i >= size ? i - size : -1;
+    case 1:
+      return i < size * (size - 1) ? i + size : -1;
+    case 2:
+      return i % size > 0 ? i - 1 : -1;
+    default:
+      return i % size < size - 1 ? i + 1 : -1;
+  }
+};
 
 /** 小さい順に取り出せる入れ物 */
 class Heap {
@@ -125,10 +130,11 @@ const upgrade = (kinds: CellKind[], i: number): void => {
 const upgradeCost = (kind: CellKind): number => (hasPowder(kind) ? 0 : isLight(kind) ? 8 : 1);
 
 /** 近い順に広げて、マスごとの手間と、どこから来たかを求める */
-const spread = (sources: Iterable<number>, cost: (cell: number) => number): { distance: Float64Array; from: Int16Array; label: Int16Array } => {
-  const distance = new Float64Array(AREA).fill(Infinity);
-  const from = new Int16Array(AREA).fill(-1);
-  const label = new Int16Array(AREA).fill(-1);
+const spread = (size: number, sources: Iterable<number>, cost: (cell: number) => number): { distance: Float64Array; from: Int16Array; label: Int16Array } => {
+  const area = size * size;
+  const distance = new Float64Array(area).fill(Infinity);
+  const from = new Int16Array(area).fill(-1);
+  const label = new Int16Array(area).fill(-1);
   const heap = new Heap();
   for (const s of sources) {
     distance[s] = 0;
@@ -139,7 +145,7 @@ const spread = (sources: Iterable<number>, cost: (cell: number) => number): { di
     const [d, i] = heap.pop();
     if (d > distance[i]!) continue;
     for (let k = 0; k < 4; k++) {
-      const to = neighbor(i, k);
+      const to = neighbor(size, i, k);
       if (to < 0) continue;
       const next = d + cost(to);
       if (next >= distance[to]!) continue;
@@ -154,9 +160,10 @@ const spread = (sources: Iterable<number>, cost: (cell: number) => number): { di
 
 /** 松明を付けられる隣が無いカーペットのマスに、隣を作る */
 const supportCarpets = (kinds: CellKind[]): void => {
-  for (let i = 0; i < AREA; i++) {
+  const size = sideOf(kinds);
+  for (let i = 0; i < kinds.length; i++) {
     if (!hasCarpet(kinds[i]!) || hasPowder(kinds[i]!)) continue;
-    const around = DIRECTIONS.map((_, k) => neighbor(i, k)).filter((to) => to >= 0);
+    const around = DIRECTIONS.map((_, k) => neighbor(size, i, k)).filter((to) => to >= 0);
     if (around.some((to) => hasPowder(kinds[to]!))) continue;
     if (!isLight(kinds[i]!)) {
       upgrade(kinds, i);
@@ -169,19 +176,21 @@ const supportCarpets = (kinds: CellKind[]): void => {
 
 /** はなれているコンクリートパウダーのかたまりを、いちばん少ないマスでつなぐ (Kruskal 法) */
 const connect = (kinds: CellKind[]): void => {
+  const size = sideOf(kinds);
   const { distance, from, label } = spread(
+    size,
     kinds.flatMap((kind, i) => (hasPowder(kind) ? [i] : [])),
     (to) => upgradeCost(kinds[to]!),
   );
-  const parent = Int16Array.from({ length: AREA }, (_, i) => i);
+  const parent = Int16Array.from(kinds, (_, i) => i);
   const root = (i: number): number => {
     while (parent[i] !== i) i = parent[i] = parent[parent[i]!]!;
     return i;
   };
   const edges: [cost: number, a: number, b: number][] = [];
-  for (let i = 0; i < AREA; i++) {
+  for (let i = 0; i < kinds.length; i++) {
     for (const k of [1, 3]) {
-      const to = neighbor(i, k);
+      const to = neighbor(size, i, k);
       if (to >= 0 && label[i] !== label[to]) edges.push([distance[i]! + distance[to]!, i, to]);
     }
   }
@@ -197,12 +206,13 @@ const connect = (kinds: CellKind[]): void => {
 
 /** コンクリートパウダーのマスだけを通って start から広げたときの、段の数とその最大。届かないマスは -1 */
 const depthsFrom = (kinds: readonly CellKind[], start: number): { depths: Int16Array; farthest: number; max: number } => {
-  const depths = new Int16Array(AREA).fill(-1);
+  const size = sideOf(kinds);
+  const depths = new Int16Array(kinds.length).fill(-1);
   depths[start] = 0;
   const queue = [start];
   for (const i of queue) {
     for (let k = 0; k < 4; k++) {
-      const to = neighbor(i, k);
+      const to = neighbor(size, i, k);
       if (to < 0 || depths[to] !== -1 || !hasPowder(kinds[to]!)) continue;
       depths[to] = depths[i]! + 1;
       queue.push(to);
@@ -217,16 +227,16 @@ const middle = (kinds: readonly CellKind[]): { center: number; max: number } => 
   let center = kinds.findIndex(hasPowder);
   let { farthest, max } = depthsFrom(kinds, center);
   /** はしのマスのうち、いちばん遠いものまでの段の数 */
-  const worst = new Int16Array(AREA);
+  const worst = new Int16Array(kinds.length);
   // はしのマスを 1 つずつ見つけて、見つけたはし全部から遠くないマスを選び直す
   for (let n = 0; n < 12; n++) {
     const { depths } = depthsFrom(kinds, farthest);
     let next = center;
-    for (let i = 0; i < AREA; i++) {
+    for (let i = 0; i < kinds.length; i++) {
       if (depths[i] === -1) continue;
       worst[i] = Math.max(worst[i]!, depths[i]!);
     }
-    for (let i = 0; i < AREA; i++) if (depths[i] !== -1 && worst[i]! < worst[next]!) next = i;
+    for (let i = 0; i < kinds.length; i++) if (depths[i] !== -1 && worst[i]! < worst[next]!) next = i;
     const found = depthsFrom(kinds, next);
     farthest = found.farthest;
     if (found.max < max) [center, max] = [next, found.max];
@@ -239,19 +249,20 @@ const middle = (kinds: readonly CellKind[]): { center: number; max: number } => 
 /** 高さの上限を超える長い道があれば、近道を足す */
 const shorten = (kinds: CellKind[], limit: number): CellKind[] => {
   if (middle(kinds).max <= limit) return kinds;
+  const size = sideOf(kinds);
   let center = -1;
   let best = Infinity;
-  for (let i = 0; i < AREA; i++) {
+  for (let i = 0; i < kinds.length; i++) {
     if (!hasPowder(kinds[i]!)) continue;
-    const d = Math.abs((i % SIZE) - SIZE / 2) + Math.abs(Math.floor(i / SIZE) - SIZE / 2);
+    const d = Math.abs((i % size) - size / 2) + Math.abs(Math.floor(i / size) - size / 2);
     if (d < best) [best, center] = [d, i];
   }
   // 近道のマスを増やす手間を、少しずつ小さくしていく
   for (const penalty of [32, 16, 8, 4, 2, 1, 0]) {
-    const { from } = spread([center], (to) => 1 + penalty * upgradeCost(kinds[to]!));
+    const { from } = spread(size, [center], (to) => 1 + penalty * upgradeCost(kinds[to]!));
     const shorter = [...kinds];
-    const done = new Uint8Array(AREA);
-    for (let cell = 0; cell < AREA; cell++) {
+    const done = new Uint8Array(kinds.length);
+    for (let cell = 0; cell < kinds.length; cell++) {
       if (!hasPowder(kinds[cell]!)) continue;
       for (let i = cell; i >= 0 && !done[i]; i = from[i]!) {
         done[i] = 1;
@@ -273,8 +284,9 @@ interface Tree {
 
 /** 決まったところの隣を、でたらめな順に 1 マスずつ決めていく。limit を超えたら undefined */
 const growRandomly = (kinds: readonly CellKind[], start: number, limit: number, rng: () => number): Tree | undefined => {
-  const depths = new Int16Array(AREA).fill(-1);
-  const supports = new Int8Array(AREA).fill(-1);
+  const size = sideOf(kinds);
+  const depths = new Int16Array(kinds.length).fill(-1);
+  const supports = new Int8Array(kinds.length).fill(-1);
   /** まだ決まっていないマスと、松明を付ける向き (マス * 4 + 向き) */
   const edges: number[] = [];
   let max = 0;
@@ -282,7 +294,7 @@ const growRandomly = (kinds: readonly CellKind[], start: number, limit: number, 
     depths[i] = depth;
     max = Math.max(max, depth);
     for (let k = 0; k < 4; k++) {
-      const to = neighbor(i, k);
+      const to = neighbor(size, i, k);
       // 向きの番号は、2 つずつ反対の向きになっている
       if (to >= 0 && depths[to] === -1 && hasPowder(kinds[to]!)) edges.push(to * 4 + (k ^ 1));
     }
@@ -296,7 +308,7 @@ const growRandomly = (kinds: readonly CellKind[], start: number, limit: number, 
     const [i, k] = [edge >> 2, edge & 3];
     if (depths[i] !== -1) continue;
     supports[i] = k;
-    add(i, depths[neighbor(i, k)]! + 1);
+    add(i, depths[neighbor(size, i, k)]! + 1);
     if (max > limit) return undefined;
   }
   return { start, depths, supports, max };
@@ -304,19 +316,20 @@ const growRandomly = (kinds: readonly CellKind[], start: number, limit: number, 
 
 /** マスごとにでたらめな手間を付けて、近い順に決めていく。wobble が 0 なら、段の数がいちばん少なくなる */
 const growNearest = (kinds: readonly CellKind[], start: number, wobble: number, rng: () => number): Tree => {
+  const size = sideOf(kinds);
   const costs = Float64Array.from(kinds, (kind) => (hasPowder(kind) ? 1 + wobble * rng() : Infinity));
-  const { from } = spread([start], (to) => costs[to]!);
-  const depths = new Int16Array(AREA).fill(-1);
-  const supports = new Int8Array(AREA).fill(-1);
+  const { from } = spread(size, [start], (to) => costs[to]!);
+  const depths = new Int16Array(kinds.length).fill(-1);
+  const supports = new Int8Array(kinds.length).fill(-1);
   depths[start] = 0;
   let max = 0;
-  for (let cell = 0; cell < AREA; cell++) {
+  for (let cell = 0; cell < kinds.length; cell++) {
     if (!hasPowder(kinds[cell]!)) continue;
     const way: number[] = [];
     for (let i = cell; depths[i] === -1; i = from[i]!) way.push(i);
     for (const i of way.reverse()) {
       depths[i] = depths[from[i]!]! + 1;
-      supports[i] = DIRECTIONS.findIndex((_, k) => neighbor(i, k) === from[i]);
+      supports[i] = DIRECTIONS.findIndex((_, k) => neighbor(size, i, k) === from[i]);
       max = Math.max(max, depths[i]!);
     }
   }
@@ -342,12 +355,14 @@ const grow = (kinds: readonly CellKind[], shape: Shape, limit: number, rng: () =
     if (tree.max <= limit) return tree;
   }
   // どの道も同じ手間だと、同じ向きの枝ばかりになるので、段の数が変わらないくらいに少しだけ変える
-  const tree = growNearest(kinds, center, 1 / AREA, rng);
+  const tree = growNearest(kinds, center, 1 / kinds.length, rng);
   if (tree.max > limit) throw new PlanError("room");
   return tree;
 };
 
 export const makePlan = ({ before, after, kinds: wanted, room, shape, fewer, seed }: PlanOptions): Plan => {
+  const size = sideOf(wanted);
+  const area = wanted.length;
   const rng = random(seed);
   let kinds = [...wanted];
   if (!kinds.some((kind) => hasPowder(kind) || hasCarpet(kind))) throw new PlanError("same");
@@ -359,26 +374,26 @@ export const makePlan = ({ before, after, kinds: wanted, room, shape, fewer, see
   kinds = shorten(kinds, limit);
 
   const { start, depths, supports } = grow(kinds, shape, limit, rng);
-  const heights = new Uint16Array(AREA);
+  const heights = new Uint16Array(area);
   /** 松明が付いている数 */
-  const load = new Uint8Array(AREA);
-  for (let i = 0; i < AREA; i++) {
+  const load = new Uint8Array(area);
+  for (let i = 0; i < area; i++) {
     if (hasPowder(kinds[i]!)) heights[i] = START_HEIGHT + depths[i]!;
   }
-  for (let i = 0; i < AREA; i++) {
+  for (let i = 0; i < area; i++) {
     if (!hasCarpet(kinds[i]!) || hasPowder(kinds[i]!)) continue;
-    const choices = [0, 1, 2, 3].filter((k) => neighbor(i, k) >= 0 && hasPowder(kinds[neighbor(i, k)]!));
-    const low = Math.min(...choices.map((k) => heights[neighbor(i, k)]!));
-    const k = shape === "low" ? choices.find((c) => heights[neighbor(i, c)] === low)! : choices[Math.floor(rng() * choices.length)]!;
+    const choices = [0, 1, 2, 3].filter((k) => neighbor(size, i, k) >= 0 && hasPowder(kinds[neighbor(size, i, k)]!));
+    const low = Math.min(...choices.map((k) => heights[neighbor(size, i, k)]!));
+    const k = shape === "low" ? choices.find((c) => heights[neighbor(size, i, c)] === low)! : choices[Math.floor(rng() * choices.length)]!;
     supports[i] = k;
-    heights[i] = heights[neighbor(i, k)]! + 1;
+    heights[i] = heights[neighbor(size, i, k)]! + 1;
   }
-  for (let i = 0; i < AREA; i++) if (supports[i]! >= 0) load[neighbor(i, supports[i]!)]!++;
+  for (let i = 0; i < area; i++) if (supports[i]! >= 0) load[neighbor(size, i, supports[i]!)]!++;
 
   // つなぐために変えたが、だれも支えていないマスは、もとに戻す。戻すと、支えていた隣も要らなくなることがある
-  for (let cell = 0; cell < AREA; cell++) {
+  for (let cell = 0; cell < area; cell++) {
     for (let i = cell; i !== start && load[i] === 0 && kinds[i] !== wanted[i];) {
-      const to = neighbor(i, supports[i]!);
+      const to = neighbor(size, i, supports[i]!);
       kinds[i] = wanted[i]!;
       if (hasCarpet(kinds[i]!)) break;
       heights[i] = 0;
@@ -388,15 +403,15 @@ export const makePlan = ({ before, after, kinds: wanted, room, shape, fewer, see
     }
   }
   if (fewer) {
-    for (let i = 0; i < AREA; i++) if (i !== start && load[i] === 0 && kinds[i] === "dualNormal") kinds[i] = "dualFallen";
+    for (let i = 0; i < area; i++) if (i !== start && load[i] === 0 && kinds[i] === "dualNormal") kinds[i] = "dualFallen";
   }
 
   // 壊すブロックは、床にもう 2 枚目の色があるマスの上がよい (足場になる)
-  const sides = [1, 0, 3, 2].filter((k) => neighbor(start, k) >= 0);
-  const side = sides.find((k) => !hasPowder(kinds[neighbor(start, k)]!)) ?? sides[0]!;
+  const sides = [1, 0, 3, 2].filter((k) => neighbor(size, start, k) >= 0);
+  const side = sides.find((k) => !hasPowder(kinds[neighbor(size, start, k)]!)) ?? sides[0]!;
   supports[start] = side;
 
   let top = 0;
-  for (let i = 0; i < AREA; i++) if (heights[i]! > 0) top = Math.max(top, heights[i]! + (kinds[i] === "dualNormal" ? 1 : 0));
-  return { before, after, kinds, heights, supports, start, trigger: neighbor(start, side), top };
+  for (let i = 0; i < area; i++) if (heights[i]! > 0) top = Math.max(top, heights[i]! + (kinds[i] === "dualNormal" ? 1 : 0));
+  return { size, before, after, kinds, heights, supports, start, trigger: neighbor(size, start, side), top };
 };

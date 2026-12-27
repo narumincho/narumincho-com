@@ -1,9 +1,9 @@
 import { Check, Download, Eraser, Hand, type LucideIcon, Maximize, PaintBucket, Pencil, Pipette, Redo2, Square, Undo2, X, ZoomIn, ZoomOut } from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { paintRgba } from "../cells.ts";
-import { COLORS, type Picture, type Rgb, SIZE } from "../color.ts";
+import { COLORS, type Picture, type Rgb, sideOf } from "../color.ts";
 import { t } from "../i18n.ts";
-import { download, pngOf } from "../image.ts";
+import { download, imageDataOf, pngOf } from "../image.ts";
 import { drawBox, drawLine, fillArea, History, type Point } from "../paint.ts";
 
 type Tool = "pen" | "box" | "fill" | "pick" | "move";
@@ -53,6 +53,8 @@ interface Place {
 export function Editor({ title, cells: given, paints, firstPaint, colorOf, underlays, firstUnderlay = -1, note, fileName, onDone, onClose }: EditorProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  /** 1 辺のマスの数 */
+  const side = sideOf(given);
   const cells = useRef<Uint8Array>(given.slice());
   const history = useRef(new History());
   const place = useRef<Place>({ scale: 0, x: 0, z: 0 });
@@ -81,18 +83,18 @@ export function Editor({ title, cells: given, paints, firstPaint, colorOf, under
     context.clearRect(0, 0, target.width, target.height);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.imageSmoothingEnabled = false;
-    context.drawImage(source, x, z, SIZE * scale, SIZE * scale);
+    context.drawImage(source, x, z, side * scale, side * scale);
     if (scale >= 7) {
       // 1 マスごとの線と、16 マス (チャンク) ごとの濃い線
       for (const [step, color] of [[1, "rgb(128 128 128 / 35%)"], [16, "rgb(255 255 255 / 55%)"]] as const) {
         context.strokeStyle = color;
         context.lineWidth = 1 / ratio;
         context.beginPath();
-        for (let i = 0; i <= SIZE; i += step) {
+        for (let i = 0; i <= side; i += step) {
           context.moveTo(x + i * scale, z);
-          context.lineTo(x + i * scale, z + SIZE * scale);
+          context.lineTo(x + i * scale, z + side * scale);
           context.moveTo(x, z + i * scale);
-          context.lineTo(x + SIZE * scale, z + i * scale);
+          context.lineTo(x + side * scale, z + i * scale);
         }
         context.stroke();
       }
@@ -113,23 +115,23 @@ export function Editor({ title, cells: given, paints, firstPaint, colorOf, under
   /** 塗ったところを画面に出す */
   const repaint = () => {
     small.current ??= document.createElement("canvas");
-    small.current.width = small.current.height = SIZE;
+    small.current.width = small.current.height = side;
     const under = underlays[underlay]?.picture;
-    const rgba = paintRgba((i) => {
+    const rgba = paintRgba(side * side, (i) => {
       const color = colorOf(cells.current[i]!, i);
       if (!under) return color;
       const [r, g, b] = COLORS[under[i]!]!.rgb;
       return [color[0] + (r - color[0]) * UNDERLAY, color[1] + (g - color[1]) * UNDERLAY, color[2] + (b - color[2]) * UNDERLAY];
     });
-    small.current.getContext("2d")!.putImageData(new ImageData(rgba, SIZE, SIZE), 0, 0);
+    small.current.getContext("2d")!.putImageData(imageDataOf(rgba), 0, 0);
     draw();
   };
 
   const fit = () => {
     const target = canvas.current;
     if (!target) return;
-    const scale = Math.min(target.clientWidth, target.clientHeight) / SIZE * 0.98;
-    place.current = { scale, x: (target.clientWidth - SIZE * scale) / 2, z: (target.clientHeight - SIZE * scale) / 2 };
+    const scale = Math.min(target.clientWidth, target.clientHeight) / side * 0.98;
+    place.current = { scale, x: (target.clientWidth - side * scale) / 2, z: (target.clientHeight - side * scale) / 2 };
     draw();
   };
   /** 画面の点 (px, py) を動かさずに、大きさを変える */
@@ -138,8 +140,9 @@ export function Editor({ title, cells: given, paints, firstPaint, colorOf, under
     if (!target) return;
     const [cx, cy] = [px ?? target.clientWidth / 2, py ?? target.clientHeight / 2];
     const { scale, x, z } = place.current;
-    const least = Math.min(target.clientWidth, target.clientHeight) / SIZE / 2;
-    const to = Math.min(MAX_SCALE, Math.max(least, scale * times));
+    const whole = Math.min(target.clientWidth, target.clientHeight) / side;
+    // 小さい絵は、全体を見る大きさでも 1 マスが大きい
+    const to = Math.min(Math.max(MAX_SCALE, whole), Math.max(whole / 2, scale * times));
     place.current = { scale: to, x: cx - ((cx - x) * to) / scale, z: cy - ((cy - z) * to) / scale };
     draw();
   };
@@ -235,10 +238,10 @@ export function Editor({ title, cells: given, paints, firstPaint, colorOf, under
     if (event.button !== 0) return;
     const point = pointOf(event);
     hover.current = point;
-    const inside = point.x >= 0 && point.z >= 0 && point.x < SIZE && point.z < SIZE;
+    const inside = point.x >= 0 && point.z >= 0 && point.x < side && point.z < side;
     if (tool === "pick") {
       if (!inside) return;
-      setPaint(cells.current[point.z * SIZE + point.x]!);
+      setPaint(cells.current[point.z * side + point.x]!);
       setTool("pen");
       return;
     }
@@ -412,7 +415,7 @@ export function Editor({ title, cells: given, paints, firstPaint, colorOf, under
             <Eraser size={16} />
             {t("全部をこれで塗る", "Fill everything", "Plenigi ĉion")}
           </button>
-          <button type="button" className="btn btn-small" onClick={async () => download(await pngOf(paintRgba((i) => colorOf(cells.current[i]!, i))), "image/png", fileName)}>
+          <button type="button" className="btn btn-small" onClick={async () => download(await pngOf(paintRgba(side * side, (i) => colorOf(cells.current[i]!, i))), "image/png", fileName)}>
             <Download size={16} />
             {t("PNG で保存", "Save as PNG", "Konservi kiel PNG")}
           </button>
