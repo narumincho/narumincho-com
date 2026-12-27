@@ -1,0 +1,51 @@
+---
+// 好きな画像 2 枚から、マイクラの 2 層の地上絵の設計図を作る Webアプリ。中身は src/domino-map-art/ にあり、ブラウザの中だけで動く。
+// ほかのアプリ (public/apps/) と同じで、サイトの見出しなどは付けない
+import { siteData } from "../../../../data/siteData.ts";
+import { i18n, LANGS, langPath, langStaticPaths } from "../../../../i18n/lang.ts";
+import "../../../../domino-map-art/styles.css";
+
+export const getStaticPaths = langStaticPaths;
+
+const APP_PATH = "/apps/domino-map-art/";
+const { lang, t, path } = i18n(Astro.url.pathname);
+const title = t("ドミノ倒し地上絵メーカー", "Falling Domino Map Art Maker", "Farilo de domenaj mapbildoj");
+const description = t(
+  "好きな画像 2 枚から、いちばん下のブロックを壊すと別の絵に変わる、マイクラの 2 層の地上絵を作ります。3D で崩れるようすを見て、Litematica の設計図を保存できます。",
+  "Turn any two images into a two-layer Minecraft map art that changes into the other picture when you break the lowest block. Watch it fall in 3D and save a Litematica schematic.",
+  "Faru el du ajnaj bildoj dutavolan mapbildon de Minecraft, kiu ŝanĝiĝas al la alia bildo, kiam vi rompas la plej malaltan blokon. Rigardu la falon en 3D kaj konservu skemon por Litematica.",
+);
+const absolute = (to: string) => new URL(to, Astro.site).href;
+const url = absolute(path(APP_PATH));
+const image = absolute("/notion/domino-map-art.webp");
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#12170f" />
+    <link rel="icon" type="image/svg+xml" href="/apps/domino-map-art/favicon.svg" />
+    <link rel="canonical" href={url} />
+    {LANGS.map((to) => <link rel="alternate" hreflang={to} href={absolute(langPath(to, APP_PATH))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(APP_PATH)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={t("ja_JP", "en_US", "eo_EO")} />
+    <meta property="og:site_name" content={siteData.title[lang]} />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@naru_mincho" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      import "../../../../domino-map-art/main.tsx";
+    </script>
+  </body>
+</html>

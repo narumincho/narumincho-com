@@ -1,0 +1,545 @@
+/* 色は、サンプルの絵の葉の緑とヘビのオレンジから */
+:root {
+  color-scheme: dark;
+  --bg: #12170f;
+  --panel: #1b2217;
+  --raised: #2a3423;
+  --raised-hover: #38462e;
+  --line: #3a4731;
+  --line-strong: #62764f;
+  --text: #f2f5ec;
+  --sub: #b4c0a6;
+  --accent: #b6dc6a;
+  --orange: #f0a055;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 0.9375rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent);
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+:focus-visible,
+label:has(input[type="file"]:focus-visible) {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem clamp(1rem, 3vw, 2rem) 0;
+}
+
+.header h1 {
+  font-size: clamp(1.15rem, 4.5vw, 1.6rem);
+  line-height: 1.3;
+}
+
+.header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  font-size: 0.8125rem;
+}
+
+main {
+  max-width: 1500px;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem) 3rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 1500px) {
+  .header {
+    width: 100%;
+    max-width: 1500px;
+    margin-inline: auto;
+  }
+}
+
+.lead {
+  max-width: 48rem;
+  margin-bottom: 1rem;
+  color: var(--sub);
+}
+
+/* 狭い画面では、絵を選ぶ → 3D で見る → 設計図 → 作り方 の順に並べる */
+.work {
+  display: grid;
+  gap: 1rem;
+}
+
+.side,
+.view {
+  display: contents;
+}
+
+.work > .side > .panel:last-child {
+  order: 1;
+}
+
+@media (min-width: 900px) {
+  .work {
+    grid-template-columns: 21rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .side,
+  .view {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .work > .side > .panel:last-child {
+    order: 0;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.panel h2 {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.panel h3 {
+  margin-top: 0.8rem;
+  font-size: 0.875rem;
+}
+
+small,
+.note {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--sub);
+}
+
+.error {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #c9683a;
+  border-radius: 8px;
+  background: #3b2015;
+}
+
+/* 部品 */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--raised);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn:hover:not(:disabled),
+.picker:hover .btn {
+  background: var(--raised-hover);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-small {
+  min-height: 2.25rem;
+  padding: 0.1rem 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.btn-primary {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #251203;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #ffb873;
+}
+
+.btn-download {
+  min-height: 3.25rem;
+  font-size: 1rem;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 2.25rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 0.8125rem;
+  color: var(--sub);
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--raised-hover);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.8rem;
+  font-size: 0.875rem;
+}
+
+.height {
+  white-space: nowrap;
+}
+
+.height input {
+  width: 5.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  /* iPhone で、押したときに画面が拡大されない大きさ */
+  font-size: 1rem;
+}
+
+.check {
+  display: flex;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.check input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--accent);
+}
+
+.check small {
+  display: block;
+}
+
+.check:has(:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+details {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+summary {
+  min-height: 2rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details[open] > * + * {
+  margin-top: 0.7rem;
+}
+
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #ffffff59;
+  border-radius: 3px;
+  vertical-align: -0.15rem;
+}
+
+/* 絵を選ぶところ */
+
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--bg);
+  image-rendering: pixelated;
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.picker-over {
+  border-color: var(--orange);
+  background: var(--raised);
+}
+
+.picker-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.picker-text .btn {
+  margin-top: 0.35rem;
+}
+
+.file-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.btn-swap {
+  align-self: center;
+  min-height: 2.25rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.legend,
+.others {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mask-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+/* 3D */
+
+.stage {
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.stage-screen {
+  position: relative;
+  height: clamp(20rem, 62vh, 46rem);
+  background: #9cc4e4;
+}
+
+.stage-screen canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.stage-screen canvas:active {
+  cursor: grabbing;
+}
+
+.stage-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 3.5rem 1.5rem 1rem;
+  color: #14210c;
+  text-align: center;
+}
+
+.stage-views {
+  position: absolute;
+  inset: 0.6rem 0.6rem auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.stage-views .btn {
+  background: rgb(27 34 23 / 88%);
+  pointer-events: auto;
+}
+
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  padding: 0.7rem 0.9rem;
+}
+
+.player input[type="range"] {
+  flex: 1 1 10rem;
+  min-width: 0;
+  height: 2rem;
+  accent-color: var(--orange);
+}
+
+.time {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 地図と設計図 */
+
+.maps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 24rem));
+  gap: 0.8rem;
+}
+
+.maps figcaption {
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.facts dt {
+  font-size: 0.75rem;
+  color: var(--sub);
+}
+
+.facts dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.steps {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 48rem;
+  padding-left: 1.4rem;
+  font-size: 0.875rem;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+th,
+td {
+  padding: 0.3rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: normal;
+}
+
+th {
+  font-weight: 600;
+  text-align: left;
+}
+
+tbody th {
+  white-space: nowrap;
+}
+
+td {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
