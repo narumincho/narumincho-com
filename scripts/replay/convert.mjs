@@ -19,6 +19,7 @@ import { Looks } from "./look.mjs";
 import { loadCape, loadMinecraft, loadSkin, skinHash } from "./minecraft.mjs";
 import { motionOf, pack } from "./motion.mjs";
 import { accountOf, users, uuidByName } from "./names.mjs";
+import { checkFile, LOCAL_DIR, readList } from "../../src/lib/recordings.mjs";
 import { FINE } from "../../src/replay/data.ts";
 
 const ROOT = path.join(import.meta.dirname, "../..");
@@ -33,7 +34,7 @@ for (const file of fs.readdirSync(ARTICLES)) {
   const no = Number(text.match(/^slug: "kakure-oni\/(\d+)"/m)?.[1]);
   const zip = text.match(/r2\.dev\/((?:notion|flashback)\/[^"]+\.zip)/)?.[1];
   const id = path.basename(file, ".md");
-  if (no && zip) sessions.set(no, { file: path.join(ROOT, "r2-upload", decodeURI(zip)), uuids: new Set(users.filter((u) => u.kakureOni.includes(id)).map((u) => u.uuid)) });
+  if (no && zip) sessions.set(no, { key: decodeURI(zip), file: path.join(LOCAL_DIR, decodeURI(zip)), uuids: new Set(users.filter((u) => u.kakureOni.includes(id)).map((u) => u.uuid)) });
 }
 
 const MAX_SIDE = 256;
@@ -164,6 +165,10 @@ function chatLine([tick, body, sender]) {
 async function convert(no) {
   const session = sessions.get(no);
   if (!session) throw new Error(`第${no}回の録画がありません`);
+  // R2 に上げたものと違う録画から作らないように、ハッシュ値の一覧と比べる。新しい回は、まだ一覧に無いことがある
+  const same = await checkFile(session.file, readList()?.[session.key]);
+  if (same.status === "unlisted") console.log(`第${no}回 注意: 録画がハッシュ値の一覧にありません。npm run recordings update ${no} で足してください`);
+  else if (same.status !== "ok") throw new Error(`第${no}回の録画 (${path.relative(ROOT, session.file)}) を使えません: ${same.detail}`);
   const info = gameInfo(no);
   let mc;
   const rec = readFlashback(session.file, (version) => (mc = loadMinecraft(version, CACHE)).ids);

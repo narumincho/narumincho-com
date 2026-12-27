@@ -24,6 +24,7 @@ npm run dead-links  # 記事の外部リンクを調べ、リンク切れを src
 npm run minecraft-skins  # Minecraft のユーザーのスキンを Mojang から取得し、顔と全身の画像を作り直す (ユーザーを足したら実行)
 npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取り出し、うまさランキングの元の src/data/kakure-oni-games.json を作り直す (回を足したら、リプレイを作ったあとに実行)
 npm run auto-camera  # 3D リプレイのデータから、自動カメラのカット割りと、曲や効果音を鳴らす時刻を作り直す (回を足したら、リプレイを作ったあとに npm run auto-camera -- <回> を実行。省くと全部で 2 分ほど)
+npm run recordings  # 手元の隠れ鬼の録画が、ハッシュ値の一覧 src/data/recordings.json と同じかを調べる (R2 との比較や一覧の作り方は「隠れ鬼の 3D リプレイ」)
 npm run translations  # 英語とエスペラント語の訳に、足りないものや、元の記事と形が合わないものがないかを調べる (記事を足したり直したりしたら実行)
 npm run app-fonts  # サイト内のアプリで使う Web フォントを、アプリに出てくる文字だけにして public/fonts/ に作り直す (アプリの文を直したら実行。忘れると npm run test が失敗する)
 ```
@@ -88,10 +89,17 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 Flashback の録画は `kakure-oni-<回 (2桁)>.zip` という名前で `r2-upload/flashback/` に置き (git には入れない)、R2 (`old-narumincho-com` バケット) の `flashback/` にも上げて、記事の frontmatter の `flashback` に URL と大きさを書く (録画は各回に 1 つ)。そのあと次を実行する
 
 ```sh
+npm run recordings update 48        # 録画の大きさとハッシュ値を src/data/recordings.json に足す (これは git に入れる)
+npm run recordings r2 48            # R2 に上げたものが同じかを確かめる
 node scripts/replay/convert.mjs 48  # 回を省くと全部
 npm run auto-camera -- 48           # 動きが変わったらカット割りも作り直す
 ```
 
+- 録画は git に入れない代わりに、大きさと SHA-256 と MD5 を `src/data/recordings.json` に書いておき、手元と R2 が同じかを `scripts/recordings.mjs` で確かめる。比べ方は `src/lib/recordings.mjs`。どれも、回を省くと全部を調べる
+  - `npm run recordings`: 手元の録画を一覧と比べる。`convert.mjs` も、作る前に同じように比べ、違っていたら止まる (一覧に無い回は、知らせるだけ)
+  - `npm run recordings r2`: R2 がアップロードのときに計算したハッシュ値 (ETag) を、一覧の MD5 と比べる。ダウンロードはしない。分けてアップロードしたものは ETag がファイル全体の MD5 にならないので、手元の録画から同じ値を作れるかを試し、作れなければ「分からない」と出す
+  - `npm run recordings download`: R2 からダウンロードして SHA-256 を比べる (全部で 1.4 GB ほど)
+  - `npm run recordings update`: 一覧に無い録画を足す。前と中身が変わった録画は、`update 48` のように回を書いたときだけ直す
 - ブロックの形とテクスチャは、Modrinth App が保存した Minecraft の jar から読む。スキンとマントは textures.minecraft.net から取る
 - 防具・エリトラ・マントの絵は `public/replay/gear/` (どの回でも同じものは 1 つ)。染色と装飾は `scripts/replay/gear.mjs` で 1 枚に重ねておく。エンチャントの光沢は描いていない
 - 絵画と額縁は、ブロックではなくエンティティとして録画に入っているので、`convert.mjs` が場所と種類を取り出す。絵画の絵はほかのテクスチャと同じ `blocks.webp` に入れ、`src/replay/world.ts` の `addPaintings` で壁に掛ける。だれからも見えない部屋のものは除く
