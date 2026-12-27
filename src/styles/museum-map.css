@@ -121,6 +121,7 @@
 
 .mm-popup {
   position: absolute;
+  scroll-margin: 100px 0 16px;
   z-index: 3;
   display: grid;
   gap: 4px;

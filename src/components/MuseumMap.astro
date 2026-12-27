@@ -66,9 +66,9 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
               data-guess={
                 pin.work.guessedFrom &&
                 t(
-                  `推測: #${replay} では真っ白な額縁なので、#${pin.work.guessedFrom} で同じ額縁にあった絵を出しています`,
-                  `Guess: this frame is blank in #${replay}, so the picture that was in the same frame in #${pin.work.guessedFrom} is shown`,
-                  `Supozo: ĉi tiu kadro estas malplena en #${replay}, do videblas la bildo, kiu estis en la sama kadro en #${pin.work.guessedFrom}`,
+                  `推測: #${replay} では額縁の地図に何も描かれていないので、#${pin.work.guessedFrom} で同じ額縁にあった絵を出しています`,
+                  `Guess: the map in this frame is blank in #${replay}, so the picture that was in the same frame in #${pin.work.guessedFrom} is shown`,
+                  `Supozo: la mapo en ĉi tiu kadro estas malplena en #${replay}, do videblas la bildo, kiu estis en la sama kadro en #${pin.work.guessedFrom}`,
                 )
               }
               style={`left:${percent(pin.x - pin.width / 2, width)};top:${percent(pin.y - pin.height / 2, height)};width:${percent(pin.width, width)};height:${percent(pin.height, height)}`}
@@ -78,7 +78,7 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
           ))}
         </div>
         <p class="mm-note is-text">
-          <a href={path(replayPath(replay))}>{t(`${oniLabelOf(replay, locale)} の 3D リプレイ`, `3D replay of ${oniLabelOf(replay, locale)}`, `3D-reludo de ${oniLabelOf(replay, locale)}`)}</a>
+          <a href={path(replayPath(replay))}>{t(`${oniLabelOf(replay, locale)} の 3D リプレイ`, `3D replay of ${oniLabelOf(replay, locale)}`, `3D-reludo de ${oniLabelOf(replay, locale)}`)}</a>{" "}
           {t(`(${dateOf(replay)}) に写っていた展示。上が北`, `(${dateOf(replay)}) shows this layout. North is up`, `(${dateOf(replay)}) montras ĉi tiun aranĝon. Nordo estas supre`)}
         </p>
         {pins.some(({ work }) => work.guessedFrom) && (
@@ -140,6 +140,8 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
     popup.style.left = `${Math.max(0, Math.min(map.clientWidth - popup.offsetWidth, left))}px`;
     const below = pin.offsetTop + pin.offsetHeight / 2 < map.clientHeight / 2;
     popup.style.top = `${below ? pin.offsetTop + pin.offsetHeight + 8 : pin.offsetTop - popup.offsetHeight - 8}px`;
+    // 画面の外や、上に貼り付く絞り込みの下にかくれるときだけ動かす
+    popup.scrollIntoView({ block: "nearest" });
   };
 
   root.addEventListener("click", (event) => {
