@@ -986,6 +986,10 @@ html:has(.ko-rules[open]) {
   gap: 8px 16px;
 }
 
+.mc-places-head .ko-hero-line {
+  flex: 1 1 480px;
+}
+
 .mc-view .ko-chip {
   min-height: 32px;
   padding: 0 16px;
