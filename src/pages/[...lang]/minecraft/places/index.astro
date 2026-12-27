@@ -5,10 +5,12 @@ import ResponsiveImg from "../../../../components/ResponsiveImg.astro";
 import { chijoeCount, oniCount } from "../../../../i18n/counts.ts";
 import { i18n, langStaticPaths } from "../../../../i18n/lang.ts";
 import { nameIn } from "../../../../i18n/names.ts";
+import { sightseeingRoutes } from "../../../../data/sightseeing-routes.ts";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { KAKURE_ONI_ID, minecraftPlacePath, newestFirst, thumbnailOf } from "../../../../lib/entries.ts";
-import type { PlacePoint } from "../../../../lib/places-map.ts";
+import type { PlacePoint, PlacesRoute } from "../../../../lib/places-map.ts";
 import { serverMapUrl } from "../../../../lib/server-map.ts";
+import { numberSights, routeLines, timeText, videoUrl } from "../../../../lib/sightseeing.ts";
 import { getArticles, getChijoe } from "../../../../lib/translations.ts";
 import { responsiveImage } from "../../../../lib/thumbs.mjs";
 import "../../../../styles/kakure-oni.css";
@@ -52,6 +54,21 @@ const points: PlacePoint[] = places.flatMap(({ place, oni, chijoe, image }) =>
       zoom,
     })),
 );
+/** 観光地紹介の動画の順路 */
+const numberedSights = numberSights(sightseeingRoutes);
+const routes: PlacesRoute[] = sightseeingRoutes.map(({ youtube, stops }, i) => ({
+  name: i === 0 ? t("動画 前編", "Video, part 1", "Filmeto, parto 1") : t("動画 後編", "Video, part 2", "Filmeto, parto 2"),
+  lines: routeLines(stops),
+  sights: numberedSights[i]!.map(({ no, name, x, z, at, place }) => ({
+    no,
+    name: nameIn(lang, name),
+    x,
+    z,
+    at,
+    video: videoUrl(youtube, at),
+    ...(place && { href: path(minecraftPlacePath(place)) }),
+  })),
+}));
 const seeOnMap = (name: string) => t(`${name}を地図で見る`, `See ${name} on the map`, `Vidi sur la mapo: ${name}`);
 const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l.dimension || l.dimension === "minecraft_overworld"));
 ---
@@ -89,17 +106,14 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
     </header>
 
     <div class="container ko-body">
-      <section class="mc-map-view" data-map-view data-points={JSON.stringify(points)} aria-label={t("場所の地図", "Map of the places", "Mapo de la lokoj")}>
+      <section class="mc-map-view" data-map-view data-points={JSON.stringify(points)} data-routes={JSON.stringify(routes)} aria-label={t("場所の地図", "Map of the places", "Mapo de la lokoj")}>
         <div class="mc-map" data-map></div>
-        <p class="mc-map-note">
-          {t("印を押すと、場所の名前とページへのリンクが出ます。", "Press a marker to see the name of the place and a link to its page.", "Premu markon por vidi la nomon de la loko kaj ligilon al ĝia paĝo.")}
-          {offMap.length > 0 && (
-            <>
-              {t("地図に無い場所:", "Places not on the map:", "Lokoj ne sur la mapo:")}
-              {offMap.map(({ place }) => <a href={path(minecraftPlacePath(place.data.slug))}>{nameIn(lang, place.data.name)}</a>)}
-            </>
-          )}
-        </p>
+        {offMap.length > 0 && (
+          <p class="mc-map-note">
+            {t("地図に無い場所:", "Places not on the map:", "Lokoj ne sur la mapo:")}
+            {offMap.map(({ place }) => <a href={path(minecraftPlacePath(place.data.slug))}>{nameIn(lang, place.data.name)}</a>)}
+          </p>
+        )}
       </section>
       <ol class="ko-grid ko-grid-dense" data-list-view>
         {
@@ -130,18 +144,44 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
           ))
         }
       </ol>
+      <section class="mc-routes" aria-labelledby="mc-routes-title">
+        <h2 id="mc-routes-title">{t("観光地紹介の動画で巡った場所", "Sights toured in my videos", "Vidindaĵoj el miaj filmetoj")}</h2>
+        {
+          routes.map(({ name, sights }, i) => (
+            <div class={`mc-route-${i + 1}`}>
+              <h3>
+                <a href={videoUrl(sightseeingRoutes[i]!.youtube)}>{name}</a>
+              </h3>
+              <ol>
+                {sights.map((sight) => (
+                  <li>
+                    <a class="mc-route-sight" href={serverMapUrl(sight)} data-sight={sight.no}>
+                      <b>{sight.no}</b>
+                      {sight.name}
+                    </a>
+                    <a href={sight.video} aria-label={t(`${sight.name}を動画で見る`, `Watch ${sight.name} in the video`, `Spekti en la filmeto: ${sight.name}`)}>
+                      ▶ {timeText(sight.at)}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))
+        }
+      </section>
     </div>
   </main>
 
   <script>
     import { i18n } from "../../../../i18n/lang.ts";
-    import type { PlacePoint } from "../../../../lib/places-map.ts";
+    import type { createPlacesMap, PlacePoint, PlacesRoute } from "../../../../lib/places-map.ts";
 
     const root = document.querySelector<HTMLElement>("[data-places]")!;
     const mapView = root.querySelector<HTMLElement>("[data-map-view]")!;
     const container = mapView.querySelector<HTMLElement>("[data-map]")!;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-view]")];
     let opened = false;
+    let placesMap: ReturnType<typeof createPlacesMap> | undefined;
 
     /** 地図の部品と画像は、一覧だけを見るときには読み込まない */
     const show = async (view: string) => {
@@ -157,7 +197,7 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
           opened = false;
           return;
         }
-        createPlacesMap(container, JSON.parse(mapView.dataset.points!) as PlacePoint[]);
+        placesMap = createPlacesMap(container, JSON.parse(mapView.dataset.points!) as PlacePoint[], JSON.parse(mapView.dataset.routes!) as PlacesRoute[]);
       } catch (error) {
         console.error(error);
         opened = false;
@@ -167,15 +207,27 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
         if (root.dataset.places === "map") root.dataset.places = "map-failed";
       }
     };
-    for (const b of buttons) {
-      b.addEventListener("click", () => {
-        const view = b.dataset.view!;
-        // 一覧のまま共有したり戻ったりできるように、URL に残す
-        const url = new URL(location.href);
-        if (view === "list") url.searchParams.set("view", "list");
-        else url.searchParams.delete("view");
-        history.replaceState(null, "", url);
-        void show(view);
+    const change = (view: string) => {
+      // 一覧のまま共有したり戻ったりできるように、URL に残す
+      const url = new URL(location.href);
+      if (view === "list") url.searchParams.set("view", "list");
+      else url.searchParams.delete("view");
+      history.replaceState(null, "", url);
+      return show(view);
+    };
+    for (const b of buttons) b.addEventListener("click", () => void change(b.dataset.view!));
+    // 観光地の名前を押したら、上の地図でその場所を見せる。地図が無ければ、リンクのとおりサーバーの地図を開く
+    for (const link of root.querySelectorAll<HTMLAnchorElement>("[data-sight]")) {
+      link.addEventListener("click", async (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (root.dataset.places !== "map") await change("map");
+        if (!placesMap) {
+          location.href = link.href;
+          return;
+        }
+        container.scrollIntoView({ block: "center" });
+        placesMap.showSight(Number(link.dataset.sight));
       });
     }
     void show(root.dataset.places!);

@@ -4,6 +4,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import zlib from "node:zlib";
+import { sightseeingRoutes } from "../src/data/sightseeing-routes.ts";
 
 const LANGS = ["en", "eo"];
 const JAPANESE = /[\u3040-\u30ff\u4e00-\u9fff]/;
@@ -82,6 +83,7 @@ for (const place of readJson("src/data/minecraft-places.json")) {
   checkName(place.name, "minecraft-places.json");
   for (const { label } of place.locations ?? []) checkName(label, "minecraft-places.json");
 }
+for (const { stops } of sightseeingRoutes) for (const { name } of stops) checkName(name, "sightseeing-routes.ts");
 for (const user of readJson("src/data/minecraft-users.json")) for (const note of user.note ?? []) checkName(note, "minecraft-users.json");
 for (const file of ["youtube-videos.json", "zenn-articles.json"]) for (const { title } of readJson(`src/data/${file}`)) checkName(title, file);
 const oni = readJson("src/data/kakure-oni-games.json");
