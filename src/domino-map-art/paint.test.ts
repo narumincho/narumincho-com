@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { AREA, SIZE } from "./color.ts";
 import { drawBox, drawLine, fillArea, History } from "./paint.ts";
 
-const blank = () => new Uint8Array(AREA);
+const blank = (): Uint8Array => new Uint8Array(AREA);
 const painted = (cells: Uint8Array) => cells.reduce((sum, value) => sum + (value > 0 ? 1 : 0), 0);
 
 test("速く動かしても、線にすき間ができない", () => {

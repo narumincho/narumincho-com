@@ -53,15 +53,15 @@ interface Place {
 export function Editor({ title, cells: given, paints, firstPaint, colorOf, underlays, firstUnderlay = -1, note, fileName, onDone, onClose }: EditorProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const cells = useRef(given.slice());
+  const cells = useRef<Uint8Array>(given.slice());
   const history = useRef(new History());
   const place = useRef<Place>({ scale: 0, x: 0, z: 0 });
   /** 1 マスを 1 画素にした絵。塗るたびに作り直す */
-  const small = useRef<HTMLCanvasElement>();
+  const small = useRef<HTMLCanvasElement | undefined>(undefined);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   /** いましていること。before は塗り始める前の絵 */
-  const action = useRef<{ kind: "paint" | "move"; before?: Uint8Array; from?: Point; last?: Point }>();
-  const hover = useRef<Point>();
+  const action = useRef<{ kind: "paint" | "move"; before?: Uint8Array; from?: Point; last?: Point } | undefined>(undefined);
+  const hover = useRef<Point | undefined>(undefined);
 
   const [tool, setTool] = useState<Tool>("pen");
   const [size, setSize] = useState<number>(1);
