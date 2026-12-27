@@ -1,7 +1,7 @@
 // 積んだブロックと、崩れていくようすの 3D 表示
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { AREA, COLORS, SIZE } from "./color.ts";
+import { COLORS } from "./color.ts";
 import { hasCarpet, hasPowder, isLight } from "./cells.ts";
 import { dropAt, type Fall } from "./fall.ts";
 import { DIRECTIONS, neighbor, type Plan, random, TRIGGER_HEIGHT } from "./plan.ts";
@@ -76,6 +76,7 @@ export class Viewer {
   readonly #resize: ResizeObserver;
   readonly #geometry = { cube: box(1, 1, 1), carpet: box(1, CARPET_THICKNESS, 1), torches: [0, 1, 2, 3].map(torchGeometry) };
   readonly #material: { wool: THREE.Material; powder: THREE.Material; glass: THREE.Material; torch: THREE.Material; lamp: THREE.Material };
+  readonly #floor: THREE.Mesh<THREE.BoxGeometry, THREE.MeshLambertMaterial>;
   readonly #trigger: THREE.Object3D;
   #built = new THREE.Group();
   #plan?: Plan;
@@ -106,12 +107,8 @@ export class Viewer {
       lamp: new THREE.MeshBasicMaterial({ map: stone, color: 0xe3f2d3 }),
     };
 
-    const tiles = stone.clone();
-    tiles.repeat.set(SIZE, SIZE);
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(SIZE, 1, SIZE), new THREE.MeshLambertMaterial({ map: tiles, color: 0x9d9d9d }));
-    // 明かりのブロックと同じ段なので、重なってちらつかないように、少しだけ下げる
-    floor.position.set(SIZE / 2, -0.51, SIZE / 2);
-    this.#scene.add(floor);
+    this.#floor = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ map: stone.clone(), color: 0x9d9d9d }));
+    this.#scene.add(this.#floor);
 
     this.#trigger = new THREE.Group();
     this.#trigger.add(new THREE.Mesh(this.#geometry.cube, new THREE.MeshLambertMaterial({ map: stone, color: 0x8a8a8a })));
@@ -147,13 +144,19 @@ export class Viewer {
     this.#renderer.setSize(w, h, false);
     this.#perspective.aspect = w / h;
     this.#perspective.updateProjectionMatrix();
-    const half = (SIZE / 2) * 1.04;
-    this.#flat.right = half * Math.max(1, w / h);
-    this.#flat.top = half * Math.max(1, h / w);
+    this.#fitFlat();
+    this.#ask();
+  }
+
+  /** 真上から見るカメラに、絵の全体がちょうど入るようにする */
+  #fitFlat() {
+    const { aspect } = this.#perspective;
+    const half = ((this.#plan?.size ?? 1) / 2) * 1.04;
+    this.#flat.right = half * Math.max(1, aspect);
+    this.#flat.top = half * Math.max(1, 1 / aspect);
     this.#flat.left = -this.#flat.right;
     this.#flat.bottom = -this.#flat.top;
     this.#flat.updateProjectionMatrix();
-    this.#ask();
   }
 
   #pile(cells: readonly number[], geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number): Pile {
@@ -177,11 +180,16 @@ export class Viewer {
     this.#clear();
     this.#plan = plan;
     this.#fall = fall;
-    const { kinds, heights, supports, before, after, trigger } = plan;
-    const cells = (test: (cell: number) => boolean) => Array.from({ length: AREA }, (_, i) => i).filter(test);
+    const { size, kinds, heights, supports, before, after, trigger } = plan;
+    this.#floor.scale.set(size, 1, size);
+    // 明かりのブロックと同じ段なので、重なってちらつかないように、少しだけ下げる
+    this.#floor.position.set(size / 2, -0.51, size / 2);
+    this.#floor.material.map!.repeat.set(size, size);
+    this.#fitFlat();
+    const cells = (test: (cell: number) => boolean) => [...kinds.keys()].filter(test);
     const still = (list: readonly number[], y: number, geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number) => {
       const { mesh } = this.#pile(list, geometry, material, colorOf);
-      for (const [n, cell] of list.entries()) place(mesh.instanceMatrix.array as Float32Array, n, 1, cell % SIZE, y, Math.floor(cell / SIZE));
+      for (const [n, cell] of list.entries()) place(mesh.instanceMatrix.array as Float32Array, n, 1, cell % size, y, Math.floor(cell / size));
     };
     const afterOf = (cell: number) => after[cell]!;
     still(cells((i) => !hasPowder(kinds[i]!) && !isLight(kinds[i]!)), 0, this.#geometry.cube, this.#material.wool, afterOf);
@@ -191,7 +199,7 @@ export class Viewer {
     this.#powder = this.#pile(cells((i) => hasPowder(kinds[i]!)), this.#geometry.cube, this.#material.powder, afterOf);
     this.#carpet = this.#pile(cells((i) => hasCarpet(kinds[i]!)), this.#geometry.carpet, this.#material.wool, (cell) => before[cell]!);
     this.#torches = this.#geometry.torches.map((geometry, k) => this.#pile(cells((i) => heights[i]! > 0 && supports[i] === k), geometry, this.#material.torch));
-    this.#trigger.position.set(trigger % SIZE, TRIGGER_HEIGHT, Math.floor(trigger / SIZE));
+    this.#trigger.position.set(trigger % size, TRIGGER_HEIGHT, Math.floor(trigger / size));
     this.setTick(0);
   }
 
@@ -199,6 +207,7 @@ export class Viewer {
   setTick(tick: number) {
     const [plan, fall, powder, carpet] = [this.#plan, this.#fall, this.#powder, this.#carpet];
     if (!plan || !fall || !powder || !carpet) return;
+    const { size } = plan;
     this.#trigger.visible = tick <= 0;
     const move = ({ mesh, cells }: Pile, placeOf: (cell: number, n: number, array: Float32Array) => void) => {
       const array = mesh.instanceMatrix.array as Float32Array;
@@ -207,11 +216,11 @@ export class Viewer {
     };
     move(powder, (cell, n, array) => {
       const height = plan.heights[cell]!;
-      place(array, n, 1, cell % SIZE, height - dropAt(tick - fall.powder[cell]!, height), Math.floor(cell / SIZE));
+      place(array, n, 1, cell % size, height - dropAt(tick - fall.powder[cell]!, height), Math.floor(cell / size));
     });
     /** 支えが無くなったら、小さなアイテムになって落ち、着いたら消える */
     const item = (cell: number, n: number, array: Float32Array, height: number, from: number, ground: number) => {
-      const [x, z] = [cell % SIZE, Math.floor(cell / SIZE)];
+      const [x, z] = [cell % size, Math.floor(cell / size)];
       const passed = tick - from;
       if (passed <= 0) return place(array, n, 1, x, height, z);
       const drop = dropAt(passed, height - ground);
@@ -233,11 +242,11 @@ export class Viewer {
   look(view: View) {
     const plan = this.#plan;
     if (!plan) return;
-    const half = SIZE / 2;
+    const half = plan.size / 2;
     const { aspect, fov } = this.#perspective;
     /** 半径 radius の球が、画面に収まる距離 */
     const away = (radius: number) => radius / Math.sin(Math.min(1, aspect) * (fov / 2) * (Math.PI / 180));
-    const [x, z] = [(plan.trigger % SIZE) + 0.5, Math.floor(plan.trigger / SIZE) + 0.5];
+    const [x, z] = [(plan.trigger % plan.size) + 0.5, Math.floor(plan.trigger / plan.size) + 0.5];
     const start = plan.start;
     const target = new THREE.Vector3();
     const offset = new THREE.Vector3();
@@ -254,7 +263,7 @@ export class Viewer {
     } else {
       target.set(x, TRIGGER_HEIGHT + 0.6, z);
       // 支えている松明が見えるように、横から見る
-      const side = DIRECTIONS.findIndex((_, k) => neighbor(plan.trigger, k) === start);
+      const side = DIRECTIONS.findIndex((_, k) => neighbor(plan.size, plan.trigger, k) === start);
       offset.set(side < 2 ? 4.5 : 1.5, 1.2, side < 2 ? 1.5 : 4.5);
     }
     const camera = view === "above" ? this.#flat : this.#perspective;

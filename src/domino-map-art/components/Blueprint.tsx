@@ -31,7 +31,7 @@ export function Blueprint({ plan, fall, floorY }: { readonly plan: Plan; readonl
   const blocks = useMemo(() => placedBlocks(plan), [plan]);
   const counts = useMemo(() => countBlocks(blocks), [blocks]);
   const powders = useMemo(() => plan.kinds.filter(hasPowder).length, [plan]);
-  const [x, z] = [plan.trigger % SIZE, Math.floor(plan.trigger / SIZE)];
+  const [x, z] = [plan.trigger % plan.size, Math.floor(plan.trigger / plan.size)];
   const amount = (id: string) => counts.get(id) ?? 0;
 
   const save = async () => {
@@ -40,6 +40,7 @@ export function Blueprint({ plan, fall, floorY }: { readonly plan: Plan; readonl
     try {
       const nbt = litematicNbt({
         blocks,
+        size: plan.size,
         name: "Falling Domino Map Art",
         description: `Break the stone at x+${x} y+${TRIGGER_HEIGHT + 1} z+${z}. https://narumincho.com/apps/domino-map-art/`,
         now: Date.now(),
@@ -59,7 +60,7 @@ export function Blueprint({ plan, fall, floorY }: { readonly plan: Plan; readonl
       <dl className="facts">
         <div>
           <dt>{t("大きさ", "Size", "Grandeco")}</dt>
-          <dd>{SIZE}×{SIZE}</dd>
+          <dd>{plan.size}×{plan.size}</dd>
         </div>
         <div>
           <dt>{t("いちばん高いブロック", "Highest block", "Plej alta bloko")}</dt>
@@ -88,11 +89,17 @@ export function Blueprint({ plan, fall, floorY }: { readonly plan: Plan; readonl
       </p>
       <ol className="steps">
         <li>
-          {t(
-            `設計図の北西の角の床を、X と Z が「128 の倍数 − 64」、Y が ${floorY - 1} の場所に合わせます。こうすると、地図 1 枚にちょうど収まります。`,
-            `Place the northwest corner of the schematic's floor where X and Z are “a multiple of 128, minus 64” and Y is ${floorY - 1}. The art then fits exactly on one map.`,
-            `Metu la nordokcidentan angulon de la planko tien, kie X kaj Z estas “oblo de 128, minus 64” kaj Y estas ${floorY - 1}. Tiam la bildo precize plenigas unu mapon.`,
-          )}
+          {plan.size === SIZE
+            ? t(
+              `設計図の北西の角の床を、X と Z が「128 の倍数 − 64」、Y が ${floorY - 1} の場所に合わせます。こうすると、地図 1 枚にちょうど収まります。`,
+              `Place the northwest corner of the schematic's floor where X and Z are “a multiple of 128, minus 64” and Y is ${floorY - 1}. The art then fits exactly on one map.`,
+              `Metu la nordokcidentan angulon de la planko tien, kie X kaj Z estas “oblo de 128, minus 64” kaj Y estas ${floorY - 1}. Tiam la bildo precize plenigas unu mapon.`,
+            )
+            : t(
+              `設計図の床を、Y が ${floorY - 1} の好きな場所に合わせます。地図 1 枚より小さい地上絵です。`,
+              `Place the schematic's floor anywhere you like at Y = ${floorY - 1}. This art is smaller than one map.`,
+              `Metu la plankon de la skemo ie ajn ĉe Y = ${floorY - 1}. Ĉi tiu mapbildo estas pli malgranda ol unu mapo.`,
+            )}
         </li>
         <li>
           {t(

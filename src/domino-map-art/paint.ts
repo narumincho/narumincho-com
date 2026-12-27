@@ -1,5 +1,5 @@
 // ページの中で絵とマスクを直すときの、塗り方。どれも cells を書きかえる
-import { AREA, SIZE } from "./color.ts";
+import { sideOf } from "./color.ts";
 
 export interface Point {
   readonly x: number;
@@ -7,12 +7,13 @@ export interface Point {
 }
 
 const dot = (cells: Uint8Array, { x, z }: Point, size: number, value: number): void => {
+  const side = sideOf(cells);
   // 偶数の太さでは、指しているマスの右下に 1 マス多くなる
   const from = -Math.floor((size - 1) / 2);
   for (let dz = from; dz < from + size; dz++) {
     for (let dx = from; dx < from + size; dx++) {
       const [X, Z] = [x + dx, z + dz];
-      if (X >= 0 && Z >= 0 && X < SIZE && Z < SIZE) cells[Z * SIZE + X] = value;
+      if (X >= 0 && Z >= 0 && X < side && Z < side) cells[Z * side + X] = value;
     }
   }
 };
@@ -28,17 +29,19 @@ export const drawLine = (cells: Uint8Array, a: Point, b: Point, size: number, va
 
 /** a と b を角にした四角の中を塗る */
 export const drawBox = (cells: Uint8Array, a: Point, b: Point, value: number): void => {
-  for (let z = Math.max(0, Math.min(a.z, b.z)); z <= Math.min(SIZE - 1, Math.max(a.z, b.z)); z++) {
-    for (let x = Math.max(0, Math.min(a.x, b.x)); x <= Math.min(SIZE - 1, Math.max(a.x, b.x)); x++) cells[z * SIZE + x] = value;
+  const side = sideOf(cells);
+  for (let z = Math.max(0, Math.min(a.z, b.z)); z <= Math.min(side - 1, Math.max(a.z, b.z)); z++) {
+    for (let x = Math.max(0, Math.min(a.x, b.x)); x <= Math.min(side - 1, Math.max(a.x, b.x)); x++) cells[z * side + x] = value;
   }
 };
 
 /** つながっている同じ値のマスを塗る。ななめは、つながっていないことにする */
 export const fillArea = (cells: Uint8Array, { x, z }: Point, value: number): void => {
-  if (x < 0 || z < 0 || x >= SIZE || z >= SIZE) return;
-  const old = cells[z * SIZE + x]!;
+  const side = sideOf(cells);
+  if (x < 0 || z < 0 || x >= side || z >= side) return;
+  const old = cells[z * side + x]!;
   if (old === value) return;
-  const queue = [z * SIZE + x];
+  const queue = [z * side + x];
   cells[queue[0]!] = value;
   const visit = (to: number) => {
     if (cells[to] !== old) return;
@@ -46,10 +49,10 @@ export const fillArea = (cells: Uint8Array, { x, z }: Point, value: number): voi
     queue.push(to);
   };
   for (const i of queue) {
-    if (i % SIZE > 0) visit(i - 1);
-    if (i % SIZE < SIZE - 1) visit(i + 1);
-    if (i >= SIZE) visit(i - SIZE);
-    if (i < AREA - SIZE) visit(i + SIZE);
+    if (i % side > 0) visit(i - 1);
+    if (i % side < side - 1) visit(i + 1);
+    if (i >= side) visit(i - side);
+    if (i < cells.length - side) visit(i + side);
   }
 };
 

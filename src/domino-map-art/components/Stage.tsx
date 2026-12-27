@@ -41,15 +41,15 @@ export function Stage({ plan, fall }: { readonly plan?: Plan; readonly fall?: Fa
     };
   }, []);
 
-  /** はじめの 1 回だけカメラを合わせる。積み方を変えても、見ているところは動かさない */
-  const looked = useRef(false);
+  /** カメラを合わせた絵の大きさ。大きさが同じなら、積み方を変えても、見ているところは動かさない */
+  const looked = useRef(0);
   useEffect(() => {
     if (!viewer || !plan || !fall) return;
     viewer.setPlan(plan, fall);
     setTick(0);
     setPlaying(false);
-    if (!looked.current) viewer.look("slant");
-    looked.current = true;
+    if (looked.current !== plan.size) viewer.look("slant");
+    looked.current = plan.size;
   }, [viewer, plan, fall]);
 
   useEffect(() => viewer?.setTick(tick), [viewer, tick]);

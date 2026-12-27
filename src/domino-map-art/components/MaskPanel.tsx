@@ -30,7 +30,7 @@ export function MaskPanel({ maker }: { readonly maker: Maker }) {
   const [editing, setEditing] = useState(false);
   // 自動のときは、つなぐために足したマスも入れて見せる
   const kinds = !images.mask && result && "plan" in result ? result.plan.kinds : wanted;
-  const rgba = useMemo(() => kinds && paintRgba((i) => MASK_COLORS[kinds[i]!]), [kinds]);
+  const rgba = useMemo(() => kinds && paintRgba(kinds.length, (i) => MASK_COLORS[kinds[i]!]), [kinds]);
   const { before, after } = pictures;
   if (!kinds || !rgba || !before || !after) return null;
   const now = !images.mask

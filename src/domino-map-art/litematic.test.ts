@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { placedBlocks } from "./blocks.ts";
 import { autoMask, kindsOf } from "./cells.ts";
-import { AREA, SIZE } from "./color.ts";
+import { SIZE } from "./color.ts";
 import { gzip, litematicNbt } from "./litematic.ts";
 import { makePlan } from "./plan.ts";
 
@@ -49,43 +49,46 @@ const readNbt = (bytes: Uint8Array): Record<string, any> => {
   return result;
 };
 
-test("設計図を読み直すと、置くブロックと同じになる", async () => {
-  const before = new Uint8Array(AREA).fill(0);
-  const after = Uint8Array.from({ length: AREA }, (_, i) => (i * 7 + Math.floor(i / SIZE)) % 16);
-  const blocks = placedBlocks(makePlan({ before, after, kinds: kindsOf(autoMask(before, after, true), before, after), room: 200, shape: "tall", fewer: true, seed: 3 }));
-  const nbt = readNbt(gunzipSync(await gzip(litematicNbt({ blocks, name: "ドミノ倒し", description: "テスト", now: 1735657200000 }))));
+for (const size of [SIZE, 7]) {
+  test(`${size}×${size} の設計図を読み直すと、置くブロックと同じになる`, async () => {
+    const before = new Uint8Array(size * size).fill(0);
+    const after = Uint8Array.from({ length: size * size }, (_, i) => (i * 7 + Math.floor(i / size)) % 16);
+    const blocks = placedBlocks(makePlan({ before, after, kinds: kindsOf(autoMask(before, after, true), before, after), room: 200, shape: "tall", fewer: true, seed: 3 }));
+    const nbt = readNbt(gunzipSync(await gzip(litematicNbt({ blocks, size, name: "ドミノ倒し", description: "テスト", now: 1735657200000 }))));
 
-  assert.equal(nbt["Version"], 6);
-  assert.equal(nbt["MinecraftDataVersion"], 3700);
-  assert.equal(nbt["Metadata"].Name, "ドミノ倒し");
-  assert.equal(nbt["Metadata"].TimeCreated, 1735657200000n);
-  assert.equal(nbt["Metadata"].TotalBlocks, blocks.length);
-  assert.equal(nbt["Metadata"].RegionCount, Object.keys(nbt["Regions"]).length);
+    assert.equal(nbt["Version"], 6);
+    assert.equal(nbt["MinecraftDataVersion"], 3700);
+    assert.equal(nbt["Metadata"].Name, "ドミノ倒し");
+    assert.equal(nbt["Metadata"].TimeCreated, 1735657200000n);
+    assert.equal(nbt["Metadata"].EnclosingSize.x, size);
+    assert.equal(nbt["Metadata"].TotalBlocks, blocks.length);
+    assert.equal(nbt["Metadata"].RegionCount, Object.keys(nbt["Regions"]).length);
 
-  const read = new Map<string, string>();
-  for (const { Position, Size, BlockStatePalette, BlockStates } of Object.values<any>(nbt["Regions"])) {
-    assert.equal(BlockStatePalette[0].Name, "minecraft:air");
-    // LitematicaBitArray.getAt と同じ読み方
-    const bits = Math.max(2, 32 - Math.clz32(BlockStatePalette.length - 1));
-    const volume = Size.x * Size.y * Size.z;
-    assert.equal(BlockStates.length, Math.ceil((volume * bits) / 64));
-    const mask = (1n << BigInt(bits)) - 1n;
-    for (let i = 0; i < volume; i++) {
-      const first = Math.floor((i * bits) / 64);
-      const last = Math.floor(((i + 1) * bits - 1) / 64);
-      const shift = BigInt((i * bits) % 64);
-      let value = BlockStates[first] >> shift;
-      if (last !== first) value |= BlockStates[last] << (64n - shift);
-      const state = BlockStatePalette[Number(value & mask)];
-      if (state.Name === "minecraft:air") continue;
-      const x = Position.x + (i % Size.x);
-      const z = Position.z + (Math.floor(i / Size.x) % Size.z);
-      const y = Position.y + Math.floor(i / (Size.x * Size.z));
-      read.set(`${x},${y},${z}`, JSON.stringify([state.Name, state.Properties ?? {}]));
+    const read = new Map<string, string>();
+    for (const { Position, Size, BlockStatePalette, BlockStates } of Object.values<any>(nbt["Regions"])) {
+      assert.equal(BlockStatePalette[0].Name, "minecraft:air");
+      // LitematicaBitArray.getAt と同じ読み方
+      const bits = Math.max(2, 32 - Math.clz32(BlockStatePalette.length - 1));
+      const volume = Size.x * Size.y * Size.z;
+      assert.equal(BlockStates.length, Math.ceil((volume * bits) / 64));
+      const mask = (1n << BigInt(bits)) - 1n;
+      for (let i = 0; i < volume; i++) {
+        const first = Math.floor((i * bits) / 64);
+        const last = Math.floor(((i + 1) * bits - 1) / 64);
+        const shift = BigInt((i * bits) % 64);
+        let value = BlockStates[first] >> shift;
+        if (last !== first) value |= BlockStates[last] << (64n - shift);
+        const state = BlockStatePalette[Number(value & mask)];
+        if (state.Name === "minecraft:air") continue;
+        const x = Position.x + (i % Size.x);
+        const z = Position.z + (Math.floor(i / Size.x) % Size.z);
+        const y = Position.y + Math.floor(i / (Size.x * Size.z));
+        read.set(`${x},${y},${z}`, JSON.stringify([state.Name, state.Properties ?? {}]));
+      }
+      assert.ok(Position.y + Size.y <= nbt["Metadata"].EnclosingSize.y);
     }
-    assert.ok(Position.y + Size.y <= nbt["Metadata"].EnclosingSize.y);
-  }
-  const wanted = new Map(blocks.map(({ x, y, z, block }) => [`${x},${y + 1},${z}`, JSON.stringify([`minecraft:${block.id}`, block.properties ?? {}])]));
-  assert.equal(read.size, blocks.length);
-  assert.deepEqual(read, wanted);
-});
+    const wanted = new Map(blocks.map(({ x, y, z, block }) => [`${x},${y + 1},${z}`, JSON.stringify([`minecraft:${block.id}`, block.properties ?? {}])]));
+    assert.equal(read.size, blocks.length);
+    assert.deepEqual(read, wanted);
+  });
+}

@@ -4,31 +4,31 @@ import { test } from "node:test";
 import { inflateSync } from "node:zlib";
 import { placedBlocks, topView } from "./blocks.ts";
 import { autoMask, CELL_KINDS, type CellKind, hasPowder, kindsOf, MASK_COLORS, maskOf, paintRgba, readMask } from "./cells.ts";
-import { AREA, COLORS, type Picture, SIZE, toPicture } from "./color.ts";
+import { AREA, COLORS, type Picture, resize, SIZE, toPicture } from "./color.ts";
 import { fallTimes } from "./fall.ts";
 import { makePlan, type Plan, PlanError, type PlanOptions, random, TRIGGER_HEIGHT } from "./plan.ts";
 
 /** サンプルの PNG (8 ビットの RGB) を、RGBA にする */
-const readRgba = (name: string): Uint8Array => {
+const readRgba = (name: string, size = SIZE): Uint8Array => {
   const png = fs.readFileSync(`public/apps/domino-map-art/${name}.png`);
   const data: Buffer[] = [];
   for (let at = 8; at < png.length; at += 12 + png.readUInt32BE(at)) {
     if (png.toString("latin1", at + 4, at + 8) === "IDAT") data.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at)));
   }
-  assert.deepEqual([...png.subarray(16, 29)], [0, 0, 0, SIZE, 0, 0, 0, SIZE, 8, 2, 0, 0, 0]);
+  assert.deepEqual([...png.subarray(16, 29)], [0, 0, 0, size, 0, 0, 0, size, 8, 2, 0, 0, 0]);
   const raw = inflateSync(Buffer.concat(data));
-  const rgb = new Uint8Array(AREA * 3);
+  const rgb = new Uint8Array(size * size * 3);
   for (let i = 0; i < rgb.length; i++) {
-    const [x, z] = [i % (SIZE * 3), Math.floor(i / (SIZE * 3))];
+    const [x, z] = [i % (size * 3), Math.floor(i / (size * 3))];
     const left = x >= 3 ? rgb[i - 3]! : 0;
-    const up = z > 0 ? rgb[i - SIZE * 3]! : 0;
-    const corner = x >= 3 && z > 0 ? rgb[i - SIZE * 3 - 3]! : 0;
+    const up = z > 0 ? rgb[i - size * 3]! : 0;
+    const corner = x >= 3 && z > 0 ? rgb[i - size * 3 - 3]! : 0;
     const guess = left + up - corner;
     const [a, b, c] = [left, up, corner].map((v) => Math.abs(guess - v)) as [number, number, number];
     const paeth = a <= b && a <= c ? left : b <= c ? up : corner;
-    rgb[i] = raw[z * (SIZE * 3 + 1) + 1 + x]! + [0, left, up, (left + up) >> 1, paeth][raw[z * (SIZE * 3 + 1)]!]!;
+    rgb[i] = raw[z * (size * 3 + 1) + 1 + x]! + [0, left, up, (left + up) >> 1, paeth][raw[z * (size * 3 + 1)]!]!;
   }
-  return Uint8Array.from({ length: AREA * 4 }, (_, i) => (i % 4 === 3 ? 255 : rgb[Math.floor(i / 4) * 3 + (i % 4)]!));
+  return Uint8Array.from({ length: size * size * 4 }, (_, i) => (i % 4 === 3 ? 255 : rgb[Math.floor(i / 4) * 3 + (i % 4)]!));
 };
 const before = toPicture(readRgba("sample-2024"), false);
 const after = toPicture(readRgba("sample-2025"), false);
@@ -46,6 +46,7 @@ const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
  * 積み方の計算は使わないので、計算がまちがっていれば、ここで絵が合わなくなる
  */
 const simulate = (plan: Plan) => {
+  const { size } = plan;
   const world = new Map<string, string>();
   const facing = new Map<string, string>();
   for (const { x, y, z, block } of placedBlocks(plan)) {
@@ -74,12 +75,12 @@ const simulate = (plan: Plan) => {
     for (const [at, id] of world) {
       const [x, y, z] = at.split(",").map(Number) as [number, number, number];
       if (y < 0 || id === "stone") continue;
-      if (y > (tops.get(z * SIZE + x)?.[0] ?? -1)) tops.set(z * SIZE + x, [y, id]);
+      if (y > (tops.get(z * size + x)?.[0] ?? -1)) tops.set(z * size + x, [y, id]);
     }
-    return Array.from({ length: AREA }, (_, i) => tops.get(i)?.[1].replace(/_(wool|carpet|concrete_powder|stained_glass)$/, "") ?? "");
+    return Array.from({ length: size * size }, (_, i) => tops.get(i)?.[1].replace(/_(wool|carpet|concrete_powder|stained_glass)$/, "") ?? "");
   };
   const first = seen();
-  const trigger = key(plan.trigger % SIZE, TRIGGER_HEIGHT, Math.floor(plan.trigger / SIZE));
+  const trigger = key(plan.trigger % size, TRIGGER_HEIGHT, Math.floor(plan.trigger / size));
   assert.equal(world.get(trigger), "stone");
   world.delete(trigger);
   const queue: [number, number, number][] = [trigger.split(",").map(Number) as [number, number, number]];
@@ -117,6 +118,29 @@ test("2024→2025 のサンプルで、マスクのとおりに積み、落ち�
   assert.deepEqual(maskOf(plan.kinds), mask, "手で描いたマスクは、変えずに使える");
   assert.deepEqual(topView(plan).picture, before);
   assert.ok(plan.top > 200, `高くのばしたのに ${plan.top} 段しかありません`);
+});
+
+test("7×7 の小さいサンプルも、マスクのとおりに積み、落ちる前と後の絵が合う", () => {
+  const [small, snake] = [toPicture(readRgba("sample-24", 7), false), toPicture(readRgba("sample-snake", 7), false)];
+  const smallMask = readMask(readRgba("sample-24-mask", 7));
+  for (const shape of ["tall", "low"] as const) {
+    for (let seed = 1; seed <= 20; seed++) {
+      const plan = makePlan({ ...options, before: small, after: snake, kinds: kindsOf(smallMask, small, snake), shape, seed });
+      assert.equal(plan.size, 7);
+      check(plan);
+      assert.deepEqual(maskOf(plan.kinds), smallMask);
+      assert.deepEqual(topView(plan).picture, small);
+    }
+  }
+});
+
+test("絵の大きさを変えても、色の並びは同じ", () => {
+  const small = Uint8Array.from({ length: 49 }, (_, i) => i % 16);
+  const large = resize(small, SIZE);
+  assert.equal(large.length, AREA);
+  assert.deepEqual(resize(large, 7), small);
+  assert.equal(large[0], small[0]);
+  assert.equal(large.at(-1), small.at(-1));
 });
 
 test("マスクを自動で決めても、落ちる前と後の絵が合う", () => {
@@ -188,5 +212,5 @@ test("支えているマスが落ちてから、上が落ちる", () => {
 
 test("マスクの画像は、保存して読み込むと元に戻る", () => {
   const kinds = kindsOf(mask, before, after);
-  assert.deepEqual(readMask(paintRgba((i) => MASK_COLORS[kinds[i]!])), mask);
+  assert.deepEqual(readMask(paintRgba(kinds.length, (i) => MASK_COLORS[kinds[i]!])), mask);
 });

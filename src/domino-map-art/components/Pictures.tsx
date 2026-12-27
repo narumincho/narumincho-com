@@ -1,8 +1,8 @@
-import { ArrowDownUp, ImagePlus, Pencil, RotateCcw } from "lucide-preact";
+import { ArrowDownUp, ImagePlus, Pencil } from "lucide-preact";
 import { useId, useState } from "preact/hooks";
 import { COLORS, type Picture } from "../color.ts";
 import { LANG_INDEX, t } from "../i18n.ts";
-import type { Maker, Picked } from "../state.ts";
+import { type Maker, type Picked, type Sample, SAMPLES } from "../state.ts";
 import { Editor } from "./Editor.tsx";
 import { PictureCanvas } from "./PictureCanvas.tsx";
 
@@ -86,10 +86,17 @@ export function Pictures({ maker }: { readonly maker: Maker }) {
   };
   const editor = editing && { cells: pictures[editing], other: editing === "before" ? "after" as const : "before" as const };
   const under = editor && pictures[editor.other];
-  const sample = images.before?.sample && images.after?.sample && images.mask?.sample;
+  /** 2 枚の絵もマスクも、そのサンプルのままか */
+  const isUsed = (sample: Sample) => [images.before, images.after, images.mask].every((picked) => picked?.sample === sample);
   return (
     <section className="panel">
       <h2>{t("2 枚の絵", "Two pictures", "Du bildoj")}</h2>
+      <div className="field" role="group" aria-label={t("サンプル", "Samples", "Ekzemploj")}>
+        <span>{t("サンプル", "Samples", "Ekzemploj")}</span>
+        <span className="segmented">
+          {SAMPLES.map((sample) => <button key={sample.name} type="button" aria-pressed={isUsed(sample)} onClick={() => useSample(sample)}>{sample.name}</button>)}
+        </span>
+      </div>
       <Picker
         title={names.before}
         note={t("空中のカーペットで描く", "Drawn with carpets in the air", "El tapiŝoj en la aero")}
@@ -117,12 +124,6 @@ export function Pictures({ maker }: { readonly maker: Maker }) {
           "Bildoj fariĝas 128×128 blokoj en 16 koloroj. Ili neniam forlasas vian aparaton.",
         )}
       </p>
-      {!sample && (
-        <button type="button" className="btn" onClick={useSample}>
-          <RotateCcw size={16} />
-          {t("サンプルに戻す", "Back to the sample", "Reen al la ekzemplo")}
-        </button>
-      )}
       {editing && editor?.cells && (
         <Editor
           title={t(`${names[editing]}を編集`, `Edit: ${names[editing]}`, `Redakti: ${names[editing]}`)}

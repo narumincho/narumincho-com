@@ -1,11 +1,22 @@
 // 絵の色を、Minecraft の染料 16 色に置き換える
 
-/** 地図 1 枚の大きさ。絵の 1 ピクセルが、ブロック 1 個になる */
+/** 地図 1 枚の大きさ。絵の 1 ピクセルが、ブロック 1 個になる。選んだ画像は、この大きさにする */
 export const SIZE = 128;
 export const AREA = SIZE * SIZE;
 
-/** 1 ピクセルを 1 つの番号 (z * SIZE + x) で表した絵。値は COLORS の番号 */
+/** 1 ピクセルを 1 つの番号 (z * 1 辺 + x) で表した、正方形の絵。値は COLORS の番号 */
 export type Picture = Uint8Array;
+
+/** 正方形に並べたマスの、1 辺のマスの数 */
+export const sideOf = ({ length }: { readonly length: number }): number => Math.sqrt(length);
+
+/** 大きさの違う絵やマスクを、ぼかさずに size x size にする */
+export const resize = (cells: Uint8Array, size: number): Uint8Array => {
+  const from = sideOf(cells);
+  if (from === size) return cells;
+  const at = (to: number) => Math.floor(((to + 0.5) * from) / size);
+  return Uint8Array.from({ length: size * size }, (_, i) => cells[at(Math.floor(i / size)) * from + at(i % size)]!);
+};
 
 export type Rgb = readonly [r: number, g: number, b: number];
 
@@ -68,25 +79,27 @@ const RGBS = COLORS.map(({ rgb }) => rgb);
 const clamp = (v: number): number => Math.min(255, Math.max(0, v));
 
 /**
- * SIZE x SIZE の RGBA の絵を、16 色の絵にする
+ * 正方形の RGBA の絵を、16 色の絵にする
  * @param dither 近い色を混ぜて並べ、中間の色に見せる (Floyd–Steinberg)
  */
 export const toPicture = (rgba: Uint8ClampedArray | Uint8Array, dither: boolean): Picture => {
-  if (rgba.length !== AREA * 4) throw new Error(`絵の大きさが ${SIZE} x ${SIZE} ではありません`);
-  const picture = new Uint8Array(AREA);
+  const area = rgba.length / 4;
+  const size = Math.sqrt(area);
+  if (!Number.isInteger(size)) throw new Error("絵が正方形ではありません");
+  const picture = new Uint8Array(area);
   /** 隣に渡した色のずれ */
-  const error = new Float32Array(AREA * 3);
-  for (let i = 0; i < AREA; i++) {
+  const error = new Float32Array(area * 3);
+  for (let i = 0; i < area; i++) {
     // 透けているところは、白い紙の上に置いたことにする
     const alpha = rgba[i * 4 + 3]! / 255;
     const rgb = [0, 1, 2].map((k) => clamp(rgba[i * 4 + k]! * alpha + 255 * (1 - alpha) + error[i * 3 + k]!));
     const color = closest(rgb[0]!, rgb[1]!, rgb[2]!, RGBS);
     picture[i] = color;
     if (!dither) continue;
-    const x = i % SIZE;
+    const x = i % size;
     for (const [dx, dz, weight] of [[1, 0, 7 / 16], [-1, 1, 3 / 16], [0, 1, 5 / 16], [1, 1, 1 / 16]] as const) {
-      const to = i + dz * SIZE + dx;
-      if (x + dx < 0 || x + dx >= SIZE || to >= AREA) continue;
+      const to = i + dz * size + dx;
+      if (x + dx < 0 || x + dx >= size || to >= area) continue;
       for (let k = 0; k < 3; k++) error[to * 3 + k]! += (rgb[k]! - RGBS[color]![k]!) * weight;
     }
   }
