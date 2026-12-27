@@ -1,4 +1,4 @@
-// 場所の一覧の「地図」表示。サーバーの地図の画像の上に、場所の印を並べる。地図を開いたときだけ読み込む
+// 場所の一覧の「地図」表示。サーバーの地図の画像の上に、場所の印を並べる。地図を出すときだけ読み込む
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { chijoeCount, oniCount } from "../i18n/counts.ts";

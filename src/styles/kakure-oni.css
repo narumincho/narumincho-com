@@ -336,7 +336,9 @@ html:has(.ko-rules[open]) {
   color: var(--text-primary);
 }
 
-.ko-chip.is-active {
+.ko-chip.is-active,
+[data-places="list"] [data-view="list"],
+[data-places^="map"] [data-view="map"] {
   background: var(--oni-strong);
   border-color: var(--oni-strong);
   color: #ffffff;
@@ -990,8 +992,14 @@ html:has(.ko-rules[open]) {
   font-size: 0.85rem;
 }
 
-.mc-map-view[hidden],
-[data-list-view][hidden] {
+/*
+ * data-places は今の表示。map・list のほかに、
+ * no-script (JavaScript が動かないので一覧だけ) と map-failed (地図を読み込めず、知らせの下に一覧を出す) がある
+ */
+[data-places="map"] [data-list-view],
+:is([data-places="list"], [data-places="no-script"]) .mc-map-view,
+[data-places="no-script"] .mc-view,
+[data-places="map-failed"] .mc-map-note {
   display: none;
 }
 
@@ -1006,6 +1014,13 @@ html:has(.ko-rules[open]) {
   background: #2442a0;
   color: #fff;
   font: inherit;
+}
+
+[data-places="map-failed"] .mc-map.mc-map {
+  height: auto;
+  min-height: 0;
+  margin-bottom: 16px;
+  padding: 12px 16px;
 }
 
 .mc-map.is-close .leaflet-tile {
