@@ -410,7 +410,7 @@ export function Editor({ title, cells: given, paints, firstPaint, colorOf, under
             }}
           >
             <Eraser size={16} />
-            {t("全部をこの色にする", "Fill everything", "Plenigi ĉion")}
+            {t("全部をこれで塗る", "Fill everything", "Plenigi ĉion")}
           </button>
           <button type="button" className="btn btn-small" onClick={async () => download(await pngOf(paintRgba((i) => colorOf(cells.current[i]!, i))), "image/png", fileName)}>
             <Download size={16} />
