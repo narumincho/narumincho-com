@@ -71,26 +71,28 @@ async function start(replay: Replay, base: string) {
   /** 2 チームで得点を争う試合 (第38回)。ほかの回では空 */
   const versus = data.versus ?? [];
   const link = readLink(new URL(location.href));
-  const playback = new Playback(data.ticks, link.seconds === undefined ? (data.games[0]?.start ?? 0) - 40 : link.seconds * TPS, (playing) => {
-    if (volume.sound) volume.sound.playing = playing;
-    full.wake();
-  });
-  /** ゲームの始まりの、少し前へ飛ぶ */
-  const toGame = (start: number) => { playback.t = start - 40; };
+  /** はじめの時刻 */
+  const from = link.seconds === undefined ? (data.games[0]?.start ?? 0) - 40 : link.seconds * TPS;
 
   // ---------- 3D の場面
   const world = new World(replay);
   const items = new Items(world, base);
   const players = data.players.map((_, i) => new Player(data, i, replay.tracks[i]!, items, base));
   const drops = new Drops(data, items);
-  const camera = new Camera(replay, world, players, playback.t, () => {
+  const camera = new Camera(replay, world, players, from, () => {
     chooser.update();
     showCut();
   });
   const stage = new Stage(camera.lens, players, link.glow);
   stage.scene.add(world.group, ...players.map((p) => p.root), drops.group);
 
-  // ---------- 画面の部品
+  // ---------- 画面の部品。3D を使えないブラウザでは、ここまで来ずに終わる
+  const playback = new Playback(data.ticks, from, (playing) => {
+    if (volume.sound) volume.sound.playing = playing;
+    full.wake();
+  });
+  /** ゲームの始まりの、少し前へ飛ぶ */
+  const toGame = (start: number) => { playback.t = start - 40; };
   const purse = purseOf(data, replay.tracks);
   const face = smallFaces(base, data);
   const rows = makeTable({ data, versus, purse, base, playback, select: (player) => camera.select(player) });
