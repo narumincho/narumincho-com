@@ -12,7 +12,7 @@
     "deploy": "npm run build && npm run release",
     "release": "wrangler d1 migrations apply narumincho-com --remote --force && wrangler deploy",
     "check": "astro check",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"worker/**/*.test.ts\"",
     "app-fonts": "node scripts/app-fonts.mjs",
     "zenn": "node scripts/zenn.mjs",
     "youtube": "node scripts/youtube.mjs",

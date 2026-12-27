@@ -38,14 +38,29 @@ interface CfProperties {
 /** 1 回のリクエストで足せるいいねの上限 (ボタンは連打をまとめて送る) */
 const MAX_ADD = 100;
 
-let likeTargets: Promise<Set<string>> | undefined;
-
-const loadLikeTargets = (env: Env, origin: string): Promise<Set<string>> => {
-  likeTargets ??= env.ASSETS.fetch(new URL("/like-targets.json", origin)).then(async (r) =>
-    new Set(r.ok ? ((await r.json()) as string[]) : []),
-  );
-  return likeTargets;
+/**
+ * ビルドで作った JSON を読む関数を作る。1 回読めたら、この Worker が動いているあいだ使い回す。
+ * 読めなかったら undefined を返し、失敗は覚えずに次のリクエストで読み直す
+ */
+const assetJson = <T extends object>(path: string) => {
+  let loaded: T | undefined;
+  return async (env: Env, origin: string): Promise<T | undefined> => {
+    if (loaded) return loaded;
+    try {
+      const response = await env.ASSETS.fetch(new URL(path, origin));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      loaded = (await response.json()) as T;
+    } catch (error) {
+      console.error(`${path} を読み込めませんでした`, error);
+    }
+    return loaded;
+  };
 };
+
+/** いいねできるページ ID の一覧 */
+const loadLikeTargets = assetJson<string[]>("/like-targets.json");
+/** Notion のページ ID → 今のページの URL */
+const loadRedirectMap = assetJson<Record<string, string>>("/redirect-map.json");
 
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), {
@@ -64,7 +79,10 @@ const handleLikes = async (request: Request, url: URL, env: Env): Promise<Respon
   }
 
   const id = url.pathname.match(/^\/api\/likes\/([0-9a-f]{32})$/)?.[1];
-  if (!id || !(await loadLikeTargets(env, url.origin)).has(id)) return json({ error: "not found" }, 404);
+  if (!id) return json({ error: "not found" }, 404);
+  const targets = await loadLikeTargets(env, url.origin);
+  if (!targets) return json({ error: "いいねの対象を読み込めませんでした" }, 503);
+  if (!targets.includes(id)) return json({ error: "not found" }, 404);
 
   if (request.method === "GET") {
     const row = await db.prepare("SELECT count FROM likes WHERE id = ?").bind(id).first<{ count: number }>();
@@ -92,15 +110,6 @@ const TAG_PAGE = /^\/tags\/([^/]+)\/?$/;
 const ARCHIVE_2018 = /^\/(?:desired_route|npime|image|script)\/|^\/style\.css$/;
 const NOTION_ID = /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi;
 
-let redirectMap: Promise<Record<string, string>> | undefined;
-
-const loadRedirectMap = (env: Env, origin: string): Promise<Record<string, string>> => {
-  redirectMap ??= env.ASSETS.fetch(new URL("/redirect-map.json", origin)).then((r) =>
-    r.ok ? (r.json() as Promise<Record<string, string>>) : {},
-  );
-  return redirectMap;
-};
-
 /** %E0%A4%A のように途中で切れた文字があって読めない URL は、元の文字のまま扱う */
 const decodePath = (pathname: string): string => {
   try {
@@ -125,7 +134,7 @@ const resolve = async (url: URL, env: Env): Promise<string | undefined> => {
     ...(path.match(NOTION_ID) ?? []).reverse(),
   ].map((id) => id.replace(/-/g, "").toLowerCase());
   if (ids.length === 0) return undefined;
-  const map = await loadRedirectMap(env, url.origin);
+  const map = (await loadRedirectMap(env, url.origin)) ?? {};
   for (const id of ids) {
     const target = map[id];
     if (target) return `${lang}${target}`;

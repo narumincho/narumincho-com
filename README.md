@@ -16,7 +16,7 @@ npm install
 npm run dev      # Astro の開発サーバー
 npm run preview  # ビルドし、ローカルの D1 にテーブルを作って wrangler dev で Workers 上と同じ配信を確認
 npm run deploy   # ビルドして、本番の D1 にテーブルの変更を適用し、Cloudflare Workers にデプロイ (main にマージすれば自動で行われるので、ふだんは使わない)
-npm run test     # GNOSIA SOLVER の推理や、メガミンクスの色の計算、ドミノ倒し地上絵の積み方などのテスト (node:test)
+npm run test     # GNOSIA SOLVER の推理や、メガミンクスの色の計算、ドミノ倒し地上絵の積み方、Worker のいいねと転送などのテスト (node:test)
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json に加える
 npm run link-icons  # 記事のリンクカードの先のサイトのアイコンを public/link-icons/ に取得 (カードを足したら実行)
@@ -52,7 +52,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
 - `public/thumbs/`: `public/notion/` と `public/assets/` の画像を、表示サイズに合わせて AVIF にしたもの (git には入れない)。ビルドの前に `scripts/thumbnails.mjs` が作り、`src/components/ResponsiveImg.astro` や記事の画像の `srcset` に入る。元の画像は、シェアしたときの画像と、AVIF を表示できない古いブラウザで使う。作ったものは `node_modules/.astro/thumbs/` に取っておき、画像か作り方が変わったものだけ作り直す
 - `public/_headers`: ブラウザに画像などを取っておかせる時間。`/thumbs/` のようにファイル名にハッシュが入るものは 1 年、`/notion/` のように同じ名前で差し替えられるものは 1 日。同じ名前で差し替えた画像は、前に見た人には 1 日ほど古いまま出ることがある。この時間は 404 にも付くので、公開の直後にまだ無いと画面が崩れる `/_astro/` と `/fonts/` は、`worker/index.ts` を通して、404 を取っておかせない (`wrangler.jsonc` の `run_worker_first`)
-- `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)
+- `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)。`viewer.ts` が全体をまとめて毎回の描画をし、再生位置は `playback.ts`、どこから見るかは `camera.ts`、キーやドラッグの操作は `controls.ts`、描画は `stage.ts`、参加者の表は `table.ts`、カメラを選ぶボタンは `chooser.ts`、自動カメラのカットの帯は `reel.ts`、見せ場のボタンは `highlights.ts` にある
 - `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.mjs` が Flashback の録画から作る。`camera.bin` は自動カメラのカット割りと音を鳴らす時刻で、`scripts/auto-camera.mjs` が作る。`skins/` と `gear/` は、参加者のスキンと、防具・マントの絵
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.mjs` の `sitemap` が、ビルドのたびに全ページから作る
@@ -76,6 +76,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 
 日本語が元で、`public/archive/` のほかのすべてのページに、英語 (`/en/…`) とエスペラント語 (`/eo/…`) の訳がある。`/en` や `/eo` の後ろは日本語のページと同じ (絞り込みの `?tag=` に入るタグの名前も日本語のまま)。訳は Claude Opus 5.6 によるもので、訳したページには、そのことと元のページへのリンクを `src/components/TranslationNote.astro` が載せる。別のモデルで訳し直したら、`src/i18n/lang.ts` の `TRANSLATOR` を変える
 
+- `npm run translations`: 訳の漏れを調べる。GitHub の check でも実行し、「要修正」があれば失敗する。訳したあとに元の記事が変わったことを知らせる「確認」は、コミットの履歴が要るので、check では出ない
 - `src/pages/[...lang]/`: 3 つの言語で共通のページ。`src/pages/[...slug].astro` (記事) だけは、`slug` の先頭に言語を付けている
 - `src/i18n/lang.ts`: `i18n(Astro.url.pathname)` (ブラウザでは `location.pathname`) が、そのページの言語の関数を返す。文は `t("日本語", "English", "Esperanto")` のように 3 つ並べて書き、リンクは日本語のページのパスを `path()` に通す。日付と数は `date()` `shortDate()` `number()` `decimal()` `count()`
 - `src/i18n/names.json`: 場所・タグ・動画の題など、`src/data/` や frontmatter にある日本語の名前の訳。元のデータは日本語のままにして、表示するときに `nameIn()` で訳す
