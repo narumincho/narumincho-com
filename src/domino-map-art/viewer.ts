@@ -90,8 +90,8 @@ export class Viewer {
     this.#renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.#renderer.setPixelRatio(Math.min(2, devicePixelRatio));
     this.#scene.background = new THREE.Color(0x9cc4e4);
-    this.#scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c4a8, 2.6));
-    const sun = new THREE.DirectionalLight(0xfff4dd, 1.5);
+    this.#scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c4a8, 2.4));
+    const sun = new THREE.DirectionalLight(0xfff4dd, 1.1);
     sun.position.set(0.5, 1, 0.8);
     this.#scene.add(sun);
 
