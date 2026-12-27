@@ -46,7 +46,7 @@ const articles = defineCollection({
 
 /**
  * もりのパーティ! (マイクラのサーバー) の地上絵
- * ファイル名の番号が URL /chijoe/<番号>/ になる
+ * ファイル名の番号が URL /map-art/<番号>/ になる
  */
 const chijoe = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/chijoe" }),

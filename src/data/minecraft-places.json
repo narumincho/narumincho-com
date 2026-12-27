@@ -1,5 +1,5 @@
 [
-  { "slug": "chijoe-museum", "name": "地上絵博物館", "article": "chijoe", "locations": [{ "x": 3186, "y": 80, "z": -2014, "zoom": 4 }] },
+  { "slug": "map-art-museum", "name": "地上絵博物館", "article": "map-art", "locations": [{ "x": 3186, "y": 80, "z": -2014, "zoom": 4 }] },
   { "slug": "juni-juni-tentai", "name": "十二・十二天体", "locations": [{ "x": 4978, "y": 306, "z": 3758, "zoom": 4 }] },
   { "slug": "rouge-kingdom-lumiere-arena", "name": "ルージュ王国 ルミエール闘技場", "parent": "rouge-kingdom", "locations": [{ "x": -1296, "y": 68, "z": -2434, "zoom": 4 }] },
   { "slug": "ryokan-uminashi", "name": "旅館『海梨』", "locations": [{ "x": -418, "y": 73, "z": 3318, "zoom": 4 }] },

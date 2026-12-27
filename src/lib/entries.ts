@@ -60,7 +60,7 @@ export const tagPath = (tag: string): string => `/?tag=${encodeURIComponent(tag)
 export const minecraftUserPath = (uuid: string): string => `/minecraft/users/${uuid}/`;
 
 /** 地上絵のページの URL */
-export const chijoePath = (no: number): string => `/chijoe/${no}/`;
+export const chijoePath = (no: number): string => `/map-art/${no}/`;
 
 /** 隠れ鬼の回の参加者 (Minecraft ユーザー DB の「隠れ鬼 参加」から) */
 export const participantsOf = (event: Entry, users: readonly MinecraftUser[]): MinecraftUser[] =>

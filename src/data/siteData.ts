@@ -92,7 +92,7 @@ export const siteData = {
   featured: [
     { slug: "moripa-2026-fukubukuro" },
     { youtube: "F5QaVlqv67I" }, // ドミノ倒し地上絵アート 2024→2025
-    { slug: "chijoe" },
+    { slug: "map-art" },
     { slug: "nonogram" },
     { slug: "blender-dodecadodecahedron" },
     { youtube: "C0m7bQSy8eM", wide: true }, // 観光地紹介 前編
