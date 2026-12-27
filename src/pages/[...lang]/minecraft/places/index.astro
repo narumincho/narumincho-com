@@ -64,7 +64,11 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
     `${places.length} Minecraft-lokoj, kiuj aperas en la raportoj, ekzemple lokoj de kaŝkaptoludoj kaj lokoj, kie mi aĉetis mapbildojn`,
   )}
 >
-  <main class="page-main ko theme-minecraft">
+  <main class="page-main ko theme-minecraft" data-places="no-script">
+    {/* 最初に出すのは地図。違うほうが一瞬見えないように、続きを読み込む前に決める。JavaScript が動かないときは一覧を出す */}
+    <script is:inline>
+      document.currentScript.parentElement.dataset.places = new URLSearchParams(location.search).get("view") === "list" ? "list" : "map";
+    </script>
     <header class="ko-hero" data-pagefind-body>
       <div class="container mc-places-head">
         <div>
@@ -78,14 +82,14 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
           </p>
         </div>
         <div class="ko-chips mc-view" role="group" aria-label={t("表示のしかた", "View", "Aspekto")}>
-          <button type="button" class="ko-chip is-active" data-view="list" aria-pressed="true">{t("一覧", "List", "Listo")}</button>
-          <button type="button" class="ko-chip" data-view="map" aria-pressed="false">🗺️ {t("地図", "Map", "Mapo")}</button>
+          <button type="button" class="ko-chip" data-view="list" aria-pressed="false">{t("一覧", "List", "Listo")}</button>
+          <button type="button" class="ko-chip" data-view="map" aria-pressed="true">🗺️ {t("地図", "Map", "Mapo")}</button>
         </div>
       </div>
     </header>
 
     <div class="container ko-body">
-      <section class="mc-map-view" data-map-view data-points={JSON.stringify(points)} aria-label={t("場所の地図", "Map of the places", "Mapo de la lokoj")} hidden>
+      <section class="mc-map-view" data-map-view data-points={JSON.stringify(points)} aria-label={t("場所の地図", "Map of the places", "Mapo de la lokoj")}>
         <div class="mc-map" data-map></div>
         <p class="mc-map-note">
           {t("印を押すと、場所の名前とページへのリンクが出ます。", "Press a marker to see the name of the place and a link to its page.", "Premu markon por vidi la nomon de la loko kaj ligilon al ĝia paĝo.")}
@@ -133,45 +137,47 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
     import { i18n } from "../../../../i18n/lang.ts";
     import type { PlacePoint } from "../../../../lib/places-map.ts";
 
-    const mapView = document.querySelector<HTMLElement>("[data-map-view]")!;
-    const listView = document.querySelector<HTMLElement>("[data-list-view]")!;
+    const root = document.querySelector<HTMLElement>("[data-places]")!;
+    const mapView = root.querySelector<HTMLElement>("[data-map-view]")!;
     const container = mapView.querySelector<HTMLElement>("[data-map]")!;
-    const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-view]")];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-view]")];
     let opened = false;
 
-    /** 地図の部品と画像は、地図を開くまで読み込まない */
+    /** 地図の部品と画像は、一覧だけを見るときには読み込まない */
     const show = async (view: string) => {
-      const isMap = view === "map";
-      mapView.hidden = !isMap;
-      listView.hidden = isMap;
-      for (const b of buttons) {
-        const active = b.dataset.view === view;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-pressed", String(active));
-      }
-      if (!isMap || opened) return;
+      root.dataset.places = view;
+      for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.view === view));
+      if (view !== "map" || opened) return;
       opened = true;
+      container.textContent = "";
       try {
         const { createPlacesMap } = await import("../../../../lib/places-map.ts");
+        // 読み込むあいだに一覧へ切り替わっていたら、大きさが分からないので、次に地図を出すときに作る
+        if (root.dataset.places !== "map") {
+          opened = false;
+          return;
+        }
         createPlacesMap(container, JSON.parse(mapView.dataset.points!) as PlacePoint[]);
       } catch (error) {
         console.error(error);
         opened = false;
         const { t } = i18n(location.pathname);
         container.textContent = t("地図を読み込めませんでした", "The map could not be loaded", "La mapo ne povis esti ŝargita");
+        // 場所は見られるように、知らせの下に一覧も出す
+        if (root.dataset.places === "map") root.dataset.places = "map-failed";
       }
     };
     for (const b of buttons) {
       b.addEventListener("click", () => {
         const view = b.dataset.view!;
-        // 地図のまま共有したり戻ったりできるように、URL に残す
+        // 一覧のまま共有したり戻ったりできるように、URL に残す
         const url = new URL(location.href);
-        if (view === "map") url.searchParams.set("view", "map");
+        if (view === "list") url.searchParams.set("view", "list");
         else url.searchParams.delete("view");
         history.replaceState(null, "", url);
         void show(view);
       });
     }
-    if (new URLSearchParams(location.search).get("view") === "map") void show("map");
+    void show(root.dataset.places!);
   </script>
 </BaseLayout>
