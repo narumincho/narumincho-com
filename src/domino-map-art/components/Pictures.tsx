@@ -1,5 +1,5 @@
 import { ArrowDownUp, ImagePlus, Pencil, RotateCcw } from "lucide-preact";
-import { useState } from "preact/hooks";
+import { useId, useState } from "preact/hooks";
 import { COLORS, type Picture } from "../color.ts";
 import { LANG_INDEX, t } from "../i18n.ts";
 import type { Maker, Picked } from "../state.ts";
@@ -26,8 +26,11 @@ const PAINTS = COLORS.map(({ rgb, name }, value) => ({ value, rgb, name: name[LA
 
 function Picker({ title, note, picked, picture, onChoose, onEdit }: PickerProps) {
   const [over, setOver] = useState(false);
+  const input = useId();
   return (
+    // 中に button もあるので、押したときに開くのが input のほうだと決めておく
     <label
+      htmlFor={input}
       className={over ? "picker picker-over" : "picker"}
       onDragOver={(event) => {
         event.preventDefault();
@@ -59,6 +62,7 @@ function Picker({ title, note, picked, picture, onChoose, onEdit }: PickerProps)
         <small className="file-name">{picked && nameOf(picked)}</small>
       </span>
       <input
+        id={input}
         type="file"
         accept="image/*"
         className="visually-hidden"
