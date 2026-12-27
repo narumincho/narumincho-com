@@ -6,7 +6,7 @@ import { GIANT_LABYRINTH_PATH, KAKURE_ONI_PATH } from "../lib/entries.ts";
 const { t, path } = i18n(Astro.url.pathname);
 const ITEMS = [
   { href: path(KAKURE_ONI_PATH), label: t("隠れ鬼", "Hide-and-Tag", "Kaŝkaptoludo") },
-  { href: path("/chijoe/"), label: t("地上絵", "Map Art", "Mapbildoj") },
+  { href: path("/map-art/"), label: t("地上絵", "Map Art", "Mapbildoj") },
   { href: path(GIANT_LABYRINTH_PATH), label: t("巨大迷宮", "Labyrinth", "Labirinto") },
   { href: path("/minecraft/places/"), label: t("場所", "Places", "Lokoj") },
   { href: path("/minecraft/users/"), label: t("ユーザー", "Players", "Ludantoj") },

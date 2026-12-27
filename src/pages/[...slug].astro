@@ -20,7 +20,7 @@ import "../styles/article.css";
 export async function getStaticPaths() {
   const pages = await Promise.all(LANGS.map(async (lang) => {
     const all = await getArticles(lang);
-    // 隠れ鬼と地上絵の一覧は専用のページ (src/pages/[...lang]/ の kakure-oni/, chijoe/) で出す
+    // 隠れ鬼と地上絵の一覧は専用のページ (src/pages/[...lang]/ の kakure-oni/, map-art/) で出す
     /** 隠れ鬼の回 (第1回から順に) */
     const oniEvents = all.filter((a) => a.data.parent === KAKURE_ONI_ID && a.data.eventDate).sort(newestFirst).reverse();
     return all.filter((article) => !CUSTOM_PAGE_IDS.has(article.id)).map((article) => {
