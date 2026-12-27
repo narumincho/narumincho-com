@@ -58,8 +58,8 @@ export const sightseeingRoutes: readonly [first: SightseeingRoute, second: Sight
       { rail: "サンゴ礁前駅→白河駅" },
       { name: "ボートレース場", x: 650, z: -1000, at: 164 },
       { via: "巨大なボートレース場", x: 1040, z: -1310 },
-      // 動画に路線名は出ない。しばむら南区駅に着く路線から推測した
-      { rail: "白河の北→しばむら南区駅" },
+      // 動画に路線名は出ない。しばむら南区駅に東から着く路線は、どれもこの線路を通るので、そこだけを線路に沿わせた
+      { rail: "巨大なボートレース場の西→しばむら南区駅" },
       { name: "しばむら", x: 170, z: -1990, at: 216 },
       { rail: "しばむら南区駅→うみもとうだい駅" },
       { name: "うみもとうだい", x: -460, z: -1370, at: 250 },
@@ -123,7 +123,7 @@ export const sightseeingRoutes: readonly [first: SightseeingRoute, second: Sight
       { via: "空中戦艦", x: 900, z: 2777 },
       { rail: "町湯駅→ザ・街" },
       { name: "ザ・街", x: 1600, z: 3600, at: 318 },
-      // 動画に路線名は出ない。紅島へつながる路線から推測した
+      // 動画に路線名は出ない。ザ街駅から紅島駅へは、町湯駅で乗りかえるのが近いので、そう推測した
       { rail: "町湯駅→ザ・街", reverse: true },
       { rail: "町湯駅→紅島" },
       { name: "紅島", x: 1100, z: 2500, at: 333 },
@@ -145,7 +145,7 @@ export const sightseeingRoutes: readonly [first: SightseeingRoute, second: Sight
       { name: "水雫", x: 3800, z: 0, at: 566 },
       { via: "他力本願寺 総本山", x: 3800, z: 450 },
       { name: "ガルドュラ帝国", x: 4200, z: 0, at: 612 },
-      // 動画に路線名は出ない。ネイチャウド村へつながる路線から推測した
+      // 動画に路線名は出ないが、水雫のほうからネイチャウド村駅へ行く路線は、水雫支線だけ
       { rail: "水雫駅→ネイチャウド村" },
       { name: "ネイチャウド村", x: 7900, z: 150, at: 653, place: "nature-wood-village" },
       { via: "秘湯", x: 7895, z: 160 },
