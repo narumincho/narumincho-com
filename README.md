@@ -52,7 +52,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `public/notion/`: 記事内の画像・ファイル (PNG は WebP に変換済み)
 - `public/thumbs/`: `public/notion/` と `public/assets/` の画像を、表示サイズに合わせて AVIF にしたもの (git には入れない)。ビルドの前に `scripts/thumbnails.mjs` が作り、`src/components/ResponsiveImg.astro` や記事の画像の `srcset` に入る。元の画像は、シェアしたときの画像と、AVIF を表示できない古いブラウザで使う。作ったものは `node_modules/.astro/thumbs/` に取っておき、画像か作り方が変わったものだけ作り直す
 - `public/_headers`: ブラウザに画像などを取っておかせる時間。`/thumbs/` のようにファイル名にハッシュが入るものは 1 年、`/notion/` のように同じ名前で差し替えられるものは 1 日。同じ名前で差し替えた画像は、前に見た人には 1 日ほど古いまま出ることがある。この時間は 404 にも付くので、公開の直後にまだ無いと画面が崩れる `/_astro/` と `/fonts/` は、`worker/index.ts` を通して、404 を取っておかせない (`wrangler.jsonc` の `run_worker_first`)
-- `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)
+- `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)。`viewer.ts` が全体をまとめて毎回の描画をし、再生位置は `playback.ts`、どこから見るかは `camera.ts`、キーやドラッグの操作は `controls.ts`、描画は `stage.ts`、参加者の表は `table.ts`、カメラを選ぶボタンは `chooser.ts`、自動カメラのカットの帯は `reel.ts`、見せ場のボタンは `highlights.ts` にある
 - `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.mjs` が Flashback の録画から作る。`camera.bin` は自動カメラのカット割りと音を鳴らす時刻で、`scripts/auto-camera.mjs` が作る。`skins/` と `gear/` は、参加者のスキンと、防具・マントの絵
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.mjs` の `sitemap` が、ビルドのたびに全ページから作る
