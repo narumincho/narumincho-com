@@ -21,6 +21,7 @@
     "minecraft-skins": "node scripts/minecraft-skins.mjs",
     "kakure-oni-games": "node scripts/kakure-oni-games.mjs",
     "auto-camera": "node scripts/auto-camera.mjs",
+    "recordings": "node scripts/recordings.mjs",
     "translations": "node scripts/translations.mjs"
   },
   "dependencies": {
