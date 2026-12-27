@@ -24,7 +24,7 @@ npm run dead-links  # 記事の外部リンクを調べ、リンク切れを src
 npm run minecraft-skins  # Minecraft のユーザーのスキンを Mojang から取得し、顔と全身の画像を作り直す (ユーザーを足したら実行)
 npm run kakure-oni-games  # 3D リプレイのデータから鬼の交代を取り出し、うまさランキングの元の src/data/kakure-oni-games.json を作り直す (回を足したら、リプレイを作ったあとに実行)
 npm run auto-camera  # 3D リプレイのデータから、自動カメラのカット割りと、曲や効果音を鳴らす時刻を作り直す (回を足したら、リプレイを作ったあとに npm run auto-camera -- <回> を実行。省くと全部で 2 分ほど)
-npm run translations  # 英語とエスペラント語の訳に、足りないものや、元の記事と形が合わないものがないかを調べる (記事を足したり直したりしたら実行。push したときのチェックでも調べ、「要修正」があれば失敗する。訳したあとに元の記事が変わったことを知らせる「確認」は、コミットの履歴が要るので手元でだけ出る)
+npm run translations  # 英語とエスペラント語の訳に、足りないものや、元の記事と形が合わないものがないかを調べる (記事を足したり直したりしたら実行)
 npm run app-fonts  # サイト内のアプリで使う Web フォントを、アプリに出てくる文字だけにして public/fonts/ に作り直す (アプリの文を直したら実行。忘れると npm run test が失敗する)
 ```
 
@@ -76,6 +76,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 
 日本語が元で、`public/archive/` のほかのすべてのページに、英語 (`/en/…`) とエスペラント語 (`/eo/…`) の訳がある。`/en` や `/eo` の後ろは日本語のページと同じ (絞り込みの `?tag=` に入るタグの名前も日本語のまま)。訳は Claude Opus 5.6 によるもので、訳したページには、そのことと元のページへのリンクを `src/components/TranslationNote.astro` が載せる。別のモデルで訳し直したら、`src/i18n/lang.ts` の `TRANSLATOR` を変える
 
+- `npm run translations`: 訳の漏れを調べる。GitHub の check でも実行し、「要修正」があれば失敗する。訳したあとに元の記事が変わったことを知らせる「確認」は、コミットの履歴が要るので、check では出ない
 - `src/pages/[...lang]/`: 3 つの言語で共通のページ。`src/pages/[...slug].astro` (記事) だけは、`slug` の先頭に言語を付けている
 - `src/i18n/lang.ts`: `i18n(Astro.url.pathname)` (ブラウザでは `location.pathname`) が、そのページの言語の関数を返す。文は `t("日本語", "English", "Esperanto")` のように 3 つ並べて書き、リンクは日本語のページのパスを `path()` に通す。日付と数は `date()` `shortDate()` `number()` `decimal()` `count()`
 - `src/i18n/names.json`: 場所・タグ・動画の題など、`src/data/` や frontmatter にある日本語の名前の訳。元のデータは日本語のままにして、表示するときに `nameIn()` で訳す
