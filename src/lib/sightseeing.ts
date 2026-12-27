@@ -1,11 +1,17 @@
 // 観光地紹介の動画の順路を、地図に描く線と、番号を付けた観光地に分ける
-import type { RouteStop, SightStop, SightseeingRoute } from "../data/sightseeing-routes.ts";
+import { railwayTracks } from "../data/railway-tracks.ts";
+import type { RailStop, RouteStop, SightStop, SightseeingRoute } from "../data/sightseeing-routes.ts";
 
 export interface RouteLine {
   points: [x: number, z: number][];
   /** 引き返すところ。点線にする */
   back: boolean;
 }
+
+const railPoints = ({ rail, reverse }: RailStop): RouteLine["points"] => {
+  const points = railwayTracks[rail].map(([x, z]): [number, number] => [x, z]);
+  return reverse ? points.reverse() : points;
+};
 
 /** 線をひと続きごとに分ける。引き返すところは、前の地点からの 1 本にする */
 export const routeLines = (stops: readonly RouteStop[]): RouteLine[] => {
@@ -14,17 +20,17 @@ export const routeLines = (stops: readonly RouteStop[]): RouteLine[] => {
   let line: RouteLine | undefined;
   for (const stop of stops) {
     if ("offRoute" in stop) continue;
-    const point: [number, number] = [stop.x, stop.z];
-    if (last && stop.back) {
-      lines.push({ points: [last, point], back: true });
+    const points: [number, number][] = "rail" in stop ? railPoints(stop) : [[stop.x, stop.z]];
+    if (last && "back" in stop) {
+      lines.push({ points: [last, points[0]!], back: true });
       line = undefined;
     }
     if (!line) {
       line = { points: [], back: false };
       lines.push(line);
     }
-    line.points.push(point);
-    last = point;
+    line.points.push(...points);
+    last = points.at(-1);
   }
   return lines.filter(({ points }) => points.length > 1);
 };
