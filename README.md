@@ -43,6 +43,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `src/content/chijoe/*.md`: もりのパーティ! の地上絵 (`/map-art/<番号>/`)
 - `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`。アカウントを変えた人は今のアカウントにまとめ、前のものを `formerAccounts` に書く (前の URL は今のページへ転送する)。使い分けている別のアカウントも、`alt` を付けてここに書く
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
+- `src/data/sightseeing-routes.ts`: 観光地紹介の動画で巡った順路。`/minecraft/places/` の地図に線と番号で出し、下に一覧を並べる。座標は動画の左上の札から読んだもの。観光地の名前の訳は `src/i18n/names.json` に足す
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.mjs` の `SKIPPED`
 - `src/data/giant-labyrinth-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
 - `src/data/prismarine-labyrinth.json`: プリズマリンの迷宮の地図 (0F〜3F)。壁の元は Google スプレッドシートで、階段・エメラルド・滝などの位置と、壁の細かい違いは、隠れ鬼 #12 の 3D リプレイのブロックに合わせてある。書き方は `src/lib/prismarine-map.mjs` の先頭にあり、記事に `<div data-prismarine-map="ja"></div>` と書いたところへ、これが地図を描いて入れる
