@@ -119,7 +119,7 @@ main {
   display: contents;
 }
 
-.work > .side > .panel:last-child {
+.work > .side > .panel + .panel {
   order: 1;
 }
 
@@ -135,7 +135,7 @@ main {
     gap: 1rem;
   }
 
-  .work > .side > .panel:last-child {
+  .work > .side > .panel + .panel {
     order: 0;
   }
 }
@@ -154,11 +154,6 @@ main {
 .panel h2 {
   font-size: 1.0625rem;
   line-height: 1.4;
-}
-
-.panel h3 {
-  margin-top: 0.8rem;
-  font-size: 0.875rem;
 }
 
 small,
@@ -397,12 +392,167 @@ details[open] > * + * {
   gap: 0.5rem;
 }
 
-.mask-now {
+.mask {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.mask-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* 絵とマスクを直す画面 */
+
+.editor {
+  width: min(100vw, 90rem);
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.editor[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+
+.editor::backdrop {
+  background: rgb(0 0 0 / 70%);
+}
+
+.editor-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.editor-head h2 {
+  flex: 1 1 8rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-icon {
+  width: 2.75rem;
+  padding: 0;
+}
+
+.editor-screen {
+  position: relative;
+  min-height: 0;
+  background: #0a0d08;
+}
+
+.editor-screen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.editor-screen .tool-move {
+  cursor: grab;
+}
+
+.editor-zoom {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.editor-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 45vh;
+  padding: 0.7rem 0.8rem;
+  overflow-y: auto;
+}
+
+.tools,
+.paints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tools .btn[aria-pressed="true"] {
+  border-color: var(--orange);
+  background: var(--raised-hover);
+}
+
+.paint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0.2rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
   font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.paint span {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid #ffffff59;
+  border-radius: 5px;
+}
+
+.paint[aria-pressed="true"] {
+  border-color: var(--orange);
+}
+
+@media (min-width: 900px) {
+  .editor {
+    width: min(96vw, 90rem);
+    height: 94vh;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+  }
+
+  .editor[open] {
+    grid-template: auto minmax(0, 1fr) / 19rem minmax(0, 1fr);
+  }
+
+  .editor-head {
+    grid-column: 1 / -1;
+  }
+
+  .editor-tools {
+    grid-area: 2 / 1;
+    max-height: none;
+    gap: 0.9rem;
+  }
+
+  .editor-screen {
+    grid-area: 2 / 2;
+  }
 }
 
 /* 3D */

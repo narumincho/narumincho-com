@@ -4,13 +4,12 @@ import { countBlocks, placedBlocks } from "../blocks.ts";
 import { hasPowder } from "../cells.ts";
 import { COLORS, SIZE } from "../color.ts";
 import { type Fall, TICKS_PER_SECOND } from "../fall.ts";
-import { lang, number, t } from "../i18n.ts";
+import { LANG_INDEX, number, t } from "../i18n.ts";
 import { download } from "../image.ts";
 import { gzip, litematicNbt } from "../litematic.ts";
 import { type Plan, TRIGGER_HEIGHT } from "../plan.ts";
 
 const FILE_NAME = "domino-map-art.litematic";
-const LANG_INDEX = { ja: 0, en: 1, eo: 2 }[lang];
 
 const DYED = [
   ["wool", t("羊毛", "Wool", "Lano")],

@@ -25,22 +25,36 @@ export const MASK_COLORS: Readonly<Record<CellKind, Rgb>> = {
   dualLight: [65, 65, 65],
 };
 
-/** 2 枚の絵の違うところから、マスの種類を決める。明かりは 8 マスごと */
-export const autoKinds = (before: Picture, after: Picture, light: boolean): CellKind[] =>
-  Array.from({ length: AREA }, (_, i) => {
-    const lit = light && (i % SIZE) % 8 === 4 && Math.floor(i / SIZE) % 8 === 4;
-    if (before[i] === after[i]) return lit ? "singleLight" : "singleFallen";
-    return lit ? "dualLight" : "dualNormal";
+/** マスクで選べる、マスの役目。値は ROLES の番号。色が変わるかどうかは、2 枚の絵から決まる */
+export const ROLES = ["Fallen", "Normal", "Light"] as const;
+export type Role = (typeof ROLES)[number];
+export type Mask = Uint8Array;
+
+const roleIndex = (kind: CellKind): number => ROLES.findIndex((role) => kind.endsWith(role));
+
+export const kindOf = (role: number, changes: boolean): CellKind => `${changes ? "dual" : "single"}${ROLES[role]!}`;
+
+/** 2 枚の絵の違うところを落とすマスク。明かりは 8 マスごと */
+export const autoMask = (before: Picture, after: Picture, light: boolean): Mask =>
+  Uint8Array.from({ length: AREA }, (_, i) => {
+    if (light && (i % SIZE) % 8 === 4 && Math.floor(i / SIZE) % 8 === 4) return ROLES.indexOf("Light");
+    return ROLES.indexOf(before[i] === after[i] ? "Fallen" : "Normal");
   });
 
-/** マスクの画像 (SIZE x SIZE の RGBA) → マスの種類 */
-export const kindsFromMask = (rgba: Uint8ClampedArray | Uint8Array): CellKind[] => {
+/** マスクと 2 枚の絵 → マスの種類。はじめに見える絵が、いつも 1 枚目と同じになる */
+export const kindsOf = (mask: Mask, before: Picture, after: Picture): CellKind[] => Array.from(mask, (role, i) => kindOf(role, before[i] !== after[i]));
+
+export const maskOf = (kinds: readonly CellKind[]): Mask => Uint8Array.from(kinds, roleIndex);
+
+/** マスクの画像 (SIZE x SIZE の RGBA) を読む */
+export const readMask = (rgba: Uint8ClampedArray | Uint8Array): Mask => {
   const colors = CELL_KINDS.map((kind) => MASK_COLORS[kind]);
-  return Array.from({ length: AREA }, (_, i) => CELL_KINDS[closest(rgba[i * 4]!, rgba[i * 4 + 1]!, rgba[i * 4 + 2]!, colors)]!);
+  return Uint8Array.from({ length: AREA }, (_, i) => roleIndex(CELL_KINDS[closest(rgba[i * 4]!, rgba[i * 4 + 1]!, rgba[i * 4 + 2]!, colors)]!));
 };
 
-export const maskFromKinds = (kinds: readonly CellKind[]): Uint8ClampedArray<ArrayBuffer> => {
+/** 1 マスずつの色 → SIZE x SIZE の RGBA */
+export const paintRgba = (colorOf: (cell: number) => Rgb): Uint8ClampedArray<ArrayBuffer> => {
   const rgba = new Uint8ClampedArray(AREA * 4);
-  for (const [i, kind] of kinds.entries()) rgba.set([...MASK_COLORS[kind], 255], i * 4);
+  for (let i = 0; i < AREA; i++) rgba.set([...colorOf(i), 255], i * 4);
   return rgba;
 };

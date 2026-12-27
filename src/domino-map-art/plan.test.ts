@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { inflateSync } from "node:zlib";
 import { placedBlocks, topView } from "./blocks.ts";
-import { autoKinds, CELL_KINDS, type CellKind, hasPowder, kindsFromMask, maskFromKinds } from "./cells.ts";
+import { autoMask, CELL_KINDS, type CellKind, hasPowder, kindsOf, MASK_COLORS, maskOf, paintRgba, readMask } from "./cells.ts";
 import { AREA, COLORS, type Picture, SIZE, toPicture } from "./color.ts";
 import { fallTimes } from "./fall.ts";
 import { makePlan, type Plan, PlanError, type PlanOptions, random, TRIGGER_HEIGHT } from "./plan.ts";
@@ -32,10 +32,11 @@ const readRgba = (name: string): Uint8Array => {
 };
 const before = toPicture(readRgba("sample-2024"), false);
 const after = toPicture(readRgba("sample-2025"), false);
-const mask = kindsFromMask(readRgba("sample-mask"));
+const mask = readMask(readRgba("sample-mask"));
+const autoKinds = (a: Picture, b: Picture, light: boolean) => kindsOf(autoMask(a, b, light), a, b);
 
 const ROOM = 319 - 63;
-const options = { before, after, kinds: mask, room: ROOM, shape: "tall", fewer: false, seed: 1 } satisfies PlanOptions;
+const options = { before, after, kinds: kindsOf(mask, before, after), room: ROOM, shape: "tall", fewer: false, seed: 1 } satisfies PlanOptions;
 
 const DELTA: Readonly<Record<string, readonly [number, number]>> = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] };
 const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
@@ -113,7 +114,8 @@ const check = (plan: Plan, room = ROOM) => {
 test("2024→2025 のサンプルで、マスクのとおりに積み、落ちる前と後の絵が合う", () => {
   const plan = makePlan(options);
   check(plan);
-  assert.deepEqual(plan.kinds, mask, "手で描いたマスクは、変えずに使える");
+  assert.deepEqual(maskOf(plan.kinds), mask, "手で描いたマスクは、変えずに使える");
+  assert.deepEqual(topView(plan).picture, before);
   assert.ok(plan.top > 200, `高くのばしたのに ${plan.top} 段しかありません`);
 });
 
@@ -185,5 +187,6 @@ test("支えているマスが落ちてから、上が落ちる", () => {
 });
 
 test("マスクの画像は、保存して読み込むと元に戻る", () => {
-  assert.deepEqual(kindsFromMask(maskFromKinds(mask)), mask);
+  const kinds = kindsOf(mask, before, after);
+  assert.deepEqual(readMask(paintRgba((i) => MASK_COLORS[kinds[i]!])), mask);
 });

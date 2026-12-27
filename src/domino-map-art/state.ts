@@ -1,7 +1,7 @@
 // 選んだ絵と設定から、積み方を決める
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { autoKinds, kindsFromMask } from "./cells.ts";
-import { toPicture } from "./color.ts";
+import { autoMask, kindsOf, readMask } from "./cells.ts";
+import { type Picture, toPicture } from "./color.ts";
 import { type Fall, fallTimes } from "./fall.ts";
 import { type Fit, readImage, toRgba } from "./image.ts";
 import { makePlan, type Plan, PlanError, type Shape } from "./plan.ts";
@@ -12,8 +12,9 @@ export type Slot = "before" | "after" | "mask";
 
 export interface Picked {
   readonly name: string;
-  readonly image: ImageBitmap | HTMLImageElement;
   readonly sample: boolean;
+  /** 選んだ画像か、ページの中で直したあとの 1 マスずつの値 (絵なら COLORS、マスクなら ROLES の番号) */
+  readonly source: ImageBitmap | HTMLImageElement | Uint8Array;
 }
 
 export type Images = Readonly<Partial<Record<Slot, Picked>>>;
@@ -43,7 +44,7 @@ const loadSample = async (): Promise<Images> => {
   const pick = async (file: string, name: string): Promise<Picked> => {
     const res = await fetch(`${SAMPLE}${file}.png`);
     if (!res.ok) throw new Error(`${res.status} ${res.url}`);
-    return { name, image: await readImage(await res.blob()), sample: true };
+    return { name, source: await readImage(await res.blob()), sample: true };
   };
   const [before, after, mask] = await Promise.all([pick("sample-2024", "2024"), pick("sample-2025", "2025"), pick("sample-mask", "2024→2025")]);
   return { before, after, mask };
@@ -66,6 +67,8 @@ const errorText = (error: unknown): string => {
     );
 };
 
+const pictureOf = ({ source }: Picked, fit: Fit, dither: boolean): Picture => (source instanceof Uint8Array ? source : toPicture(toRgba(source, fit), dither));
+
 export const useMaker = () => {
   const [images, setImages] = useState<Images>({});
   const [settings, setSettings] = useState<Settings>(INITIAL);
@@ -82,7 +85,7 @@ export const useMaker = () => {
   const choose = async (slot: Slot, file: File) => {
     setProblem(undefined);
     try {
-      const picked: Picked = { name: file.name, image: await readImage(file), sample: false };
+      const picked: Picked = { name: file.name, source: await readImage(file), sample: false };
       setImages((now) => {
         const next: Images = { ...now, [slot]: picked };
         // サンプルのマスクは、サンプルの絵のためのもの
@@ -94,14 +97,21 @@ export const useMaker = () => {
       setProblem(t(`「${file.name}」を画像として読み込めませんでした。`, `Could not read “${file.name}” as an image.`, `Ne eblis legi “${file.name}” kiel bildon.`));
     }
   };
+  /** ページの中で直したものに置き換える */
+  const edit = (slot: Slot, cells: Uint8Array) => setImages((now) => ({ ...now, [slot]: { name: now[slot]?.name ?? "mask.png", source: cells, sample: false } }));
   const swap = () => setImages(({ before, after, ...rest }) => ({ ...rest, ...(after ? { before: after } : {}), ...(before ? { after: before } : {}) }));
   const clearMask = () => setImages(({ mask: _, ...rest }) => rest);
 
-  const beforePicture = useMemo(() => before && toPicture(toRgba(before.image, fit), dither), [before, fit, dither]);
-  const afterPicture = useMemo(() => after && toPicture(toRgba(after.image, fit), dither), [after, fit, dither]);
+  const beforePicture = useMemo(() => before && pictureOf(before, fit, dither), [before, fit, dither]);
+  const afterPicture = useMemo(() => after && pictureOf(after, fit, dither), [after, fit, dither]);
   const kinds = useMemo(() => {
     if (!beforePicture || !afterPicture) return undefined;
-    return mask ? kindsFromMask(toRgba(mask.image, "cover")) : autoKinds(beforePicture, afterPicture, light);
+    const roles = !mask
+      ? autoMask(beforePicture, afterPicture, light)
+      : mask.source instanceof Uint8Array
+      ? mask.source
+      : readMask(toRgba(mask.source, "cover"));
+    return kindsOf(roles, beforePicture, afterPicture);
   }, [beforePicture, afterPicture, mask, light]);
   const result = useMemo((): Result | undefined => {
     if (!beforePicture || !afterPicture || !kinds) return undefined;
@@ -119,10 +129,12 @@ export const useMaker = () => {
     change: (to: Partial<Settings>) => setSettings((now) => ({ ...now, ...to })),
     problem,
     choose,
+    edit,
     swap,
     clearMask,
     useSample,
     pictures: { before: beforePicture, after: afterPicture },
+    kinds,
     result,
   };
 };

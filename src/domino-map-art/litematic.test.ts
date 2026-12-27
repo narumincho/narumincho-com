@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { placedBlocks } from "./blocks.ts";
-import { autoKinds } from "./cells.ts";
+import { autoMask, kindsOf } from "./cells.ts";
 import { AREA, SIZE } from "./color.ts";
 import { gzip, litematicNbt } from "./litematic.ts";
 import { makePlan } from "./plan.ts";
@@ -52,7 +52,7 @@ const readNbt = (bytes: Uint8Array): Record<string, any> => {
 test("設計図を読み直すと、置くブロックと同じになる", async () => {
   const before = new Uint8Array(AREA).fill(0);
   const after = Uint8Array.from({ length: AREA }, (_, i) => (i * 7 + Math.floor(i / SIZE)) % 16);
-  const blocks = placedBlocks(makePlan({ before, after, kinds: autoKinds(before, after, true), room: 200, shape: "tall", fewer: true, seed: 3 }));
+  const blocks = placedBlocks(makePlan({ before, after, kinds: kindsOf(autoMask(before, after, true), before, after), room: 200, shape: "tall", fewer: true, seed: 3 }));
   const nbt = readNbt(gunzipSync(await gzip(litematicNbt({ blocks, name: "ドミノ倒し", description: "テスト", now: 1735657200000 }))));
 
   assert.equal(nbt["Version"], 6);

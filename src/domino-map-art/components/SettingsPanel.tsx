@@ -1,8 +1,6 @@
-import { Dices, Download, Upload, X } from "lucide-preact";
+import { Dices } from "lucide-preact";
 import type { ComponentChildren } from "preact";
-import { maskFromKinds } from "../cells.ts";
 import { t } from "../i18n.ts";
-import { download, pngOf } from "../image.ts";
 import { type Maker, MAX_TOP_Y, MIN_FLOOR_Y, type Settings } from "../state.ts";
 
 type ChoiceProps<T extends string> = {
@@ -75,7 +73,7 @@ function Height({ value, min, max, children, onChange }: HeightProps) {
 }
 
 export function SettingsPanel({ maker }: { readonly maker: Maker }) {
-  const { settings, images, result, choose, clearMask } = maker;
+  const { settings, images } = maker;
   const change = (to: Partial<Settings>) => maker.change(to);
   const masked = images.mask !== undefined;
   return (
@@ -133,66 +131,6 @@ export function SettingsPanel({ maker }: { readonly maker: Maker }) {
         >
           {t("床に明かりを入れる", "Light up the floor", "Lumigi la plankon")}
         </Check>
-
-        <h3>{t("マスク", "Mask", "Masko")}</h3>
-        <p className="note">
-          {t(
-            "どのマスのブロックを落とすかを、128×128 の画像で決められます。保存して描き直し、読み込んでください。つながらないところは、自動で足します。",
-            "A 128×128 image can decide which cells fall. Save it, repaint it and load it back. Cells that would not connect are added automatically.",
-            "128×128-bildo povas decidi, kiuj ĉeloj falas. Konservu ĝin, repentru kaj reŝargu. Mankantaj ligoj aldoniĝas aŭtomate.",
-          )}
-        </p>
-        <ul className="legend">
-          {([
-            ["#151515", t("色が変わる: 落とす", "Changes: falls", "Ŝanĝiĝas: falas")],
-            ["#586d2c", t("色が変わる: 床に置いておく", "Changes: already on the floor", "Ŝanĝiĝas: jam sur la planko")],
-            ["#414141", t("色が変わる: 明かり", "Changes: light", "Ŝanĝiĝas: lumo")],
-            ["#842c2c", t("同じ色: 落とす", "Same color: falls", "Sama koloro: falas")],
-            ["#ba6d2c", t("同じ色: 床に置いておく", "Same color: already on the floor", "Sama koloro: jam sur la planko")],
-            ["#c5c52c", t("同じ色: 明かり", "Same color: light", "Sama koloro: lumo")],
-          ] as const).map(([color, label]) => (
-            <li key={color}>
-              <span className="swatch" style={{ background: color }} />
-              {label}
-            </li>
-          ))}
-        </ul>
-        <div className="buttons">
-          <button
-            type="button"
-            className="btn"
-            disabled={!result || !("plan" in result)}
-            onClick={async () => {
-              if (result && "plan" in result) download(await pngOf(maskFromKinds(result.plan.kinds)), "image/png", "mask.png");
-            }}
-          >
-            <Download size={16} />
-            {t("マスクを保存", "Save the mask", "Konservi la maskon")}
-          </button>
-          <label className="btn">
-            <Upload size={16} />
-            {t("マスクを読み込む", "Load a mask", "Ŝargi maskon")}
-            <input
-              type="file"
-              accept="image/*"
-              className="visually-hidden"
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                if (file) void choose("mask", file);
-                event.currentTarget.value = "";
-              }}
-            />
-          </label>
-        </div>
-        {images.mask && (
-          <p className="mask-now">
-            {images.mask.sample ? t("サンプルのマスクを使っています", "Using the sample mask", "Uzanta la ekzemplan maskon") : images.mask.name}
-            <button type="button" className="btn btn-small" onClick={clearMask}>
-              <X size={14} />
-              {t("自動に戻す", "Back to automatic", "Reen al aŭtomata")}
-            </button>
-          </p>
-        )}
       </details>
     </section>
   );

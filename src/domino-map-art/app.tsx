@@ -1,5 +1,6 @@
 import { LANG_NAMES, langPath, LANGS } from "../i18n/lang.ts";
 import { Blueprint } from "./components/Blueprint.tsx";
+import { MaskPanel } from "./components/MaskPanel.tsx";
 import { Pictures } from "./components/Pictures.tsx";
 import { SettingsPanel } from "./components/SettingsPanel.tsx";
 import { Stage } from "./components/Stage.tsx";
@@ -37,6 +38,7 @@ export function App() {
         <div className="work">
           <div className="side">
             <Pictures maker={maker} />
+            <MaskPanel maker={maker} />
             <SettingsPanel maker={maker} />
           </div>
           <div className="view">
