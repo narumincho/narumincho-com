@@ -58,7 +58,7 @@ notionId: "be4ac90804ed42c3a4a4ccc6ef4b3e9b"
 
 中学校の技術の授業でプログラミングがあり、初めてプログラミングをした。言語はBASICだった。それと同時にプチコンmk2を見つけた。プチコンmk2はニンテンドーDSi、プチコン3号はニンテンドー3DSでプレイできるBASIC言語でゲームやツールが作れるアプリ。ゲームが作りたくてかつ数学が比較的得意なのですぐにBASIC言語をすぐにマスターした。というより数学の考え方よりプログラミングの考え方のほうがなんかよりしっくりきて、「そうだよ。これ、これ」的なことを感じた。変数を読み書き、命令を読んでゲームが作れる。シンプルでとても楽しいもの
 
-<figure><img src="/notion/b1ebde7f-8ea4-4a81-9003-1fd8a9f8971e.webp" alt="" loading="lazy" decoding="async" style="max-width: 288px"></figure>
+<figure><img src="/notion/b1ebde7f-8ea4-4a81-9003-1fd8a9f8971e.webp" alt="プチコン3号が動いている白い 3DS。上画面にゲーム、下画面にキーボードが表示されている" loading="lazy" decoding="async" style="max-width: 288px"></figure>
 
 引用 ( <a href="http://smilebasic.com/about/">http://smilebasic.com/about/</a> )
 
@@ -76,9 +76,9 @@ notionId: "be4ac90804ed42c3a4a4ccc6ef4b3e9b"
 
 ナルミンチョの様々なアカウントのプロフィール画像になっているこの3人は、上から主人公、ラフィーア、レイト。プレイヤーが操作するパーティのメンバーだ。<a href="https://twitter.com/Alone_to_Alone">キャラクターを描いてくれた人</a>は現在失踪中
 
-<figure><img src="/notion/b3c7704f-715a-4f9d-ae3a-c3722f6ca034.webp" alt="" loading="lazy" decoding="async" style="max-width: 240px"></figure>
+<figure><img src="/notion/b3c7704f-715a-4f9d-ae3a-c3722f6ca034.webp" alt="DESIRED Route の 3 人の目元の絵。上から、茶色い髪に青い目、濃い茶色の髪に赤紫の目、水色の髪に歯車の眼帯と紫の目" loading="lazy" decoding="async" style="max-width: 240px"></figure>
 
-<figure><img src="/notion/576c7284-b540-4863-bf45-9900f4ec103b.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/576c7284-b540-4863-bf45-9900f4ec103b.webp" alt="DESIRED Route のタイトル画面。星空を背景に、R の線が矢印になって伸びる白いロゴがある" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 Kish.は音楽担当。Kish.は子供の頃からゲームの音楽を作っていて、それを形にできるということで協力してくれた
 
@@ -110,7 +110,7 @@ Kish.は音楽担当。Kish.は子供の頃からゲームの音楽を作って�
 
 ### Nプチコン漢字入力 \[役に立ったものができたときの喜び\]
 
-<figure><img src="/notion/5e25d2c9-8c26-431e-b406-8eafaa31df5a.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/5e25d2c9-8c26-431e-b406-8eafaa31df5a.webp" alt="Nプチコン漢字入力の緑色のフリック入力のキーボード。上に「足」「脚」「味」「足跡」などの変換候補が並ぶ" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 ゲームよりもツールを作ることが得意だと気づいたのでプチコン3号でかなり不便な漢字の入力をかんたんにできるアプリ。<a href="http://wiki.hosiken.jp/petc3gou/html/Toukou/NPetitcomIME.html">「Nプチコン漢字入力」</a>を作った。
 

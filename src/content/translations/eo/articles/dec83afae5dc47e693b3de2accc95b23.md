@@ -12,7 +12,7 @@ HTTP-servilo estas servilo, kiu liveras diversajn datumojn al retumiloj kaj simi
 
 La ĝisnunaj ekzemploj redonis nur tekston, do ni redonu HTML-on
 
-<figure><img src="/notion/f8508309-25b6-4f0c-950e-ed3819ca833d.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/f8508309-25b6-4f0c-950e-ed3819ca833d.webp" alt="Paĝo kun helblua fono kaj &quot;やあ&quot; (Saluton) en la mezo" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 ### Redoni dinamike generitan HTML-on
 
@@ -22,7 +22,7 @@ Ni faru, ke ĝi ŝanĝiĝu dinamike
 
 <a class="link-card" href="https://cpslab-deno-handson-0gtyanxfavcg.deno.dev/"><span class="link-card-title">HTTP-servilo farita per Deno</span><span class="link-card-url">cpslab-deno-handson-0gtyanxfavcg.deno.dev</span></a>
 
-<figure><img src="/notion/41be0f72-ccb4-4c95-990d-181dabaf931d.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/41be0f72-ccb4-4c95-990d-181dabaf931d.webp" alt="Paĝo kun helblua fono kaj japana teksto &quot;Nuna tempo: 2022-12-12T01:42:19.522Z&quot; en la mezo" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 Nun oni povas ŝanĝi la koloron, la grandon ktp, sed 
 
@@ -33,15 +33,15 @@ Nun oni povas ŝanĝi la koloron, la grandon ktp, sed
 const message = `<script>console.log("Mi rulos skripton sen via permeso")</script>`;
 ```
 
-<figure><img src="/notion/3e99657f-33f0-4ad1-9897-abeda4185166.webp" alt="" loading="lazy" decoding="async" style="max-width: 583px"></figure>
+<figure><img src="/notion/3e99657f-33f0-4ad1-9897-abeda4185166.webp" alt="Kodo, kiu kreas la HTML-on kaj rekte metas ${message} en la body post la nuna tempo" loading="lazy" decoding="async" style="max-width: 583px"></figure>
 
-<figure><img src="/notion/4c934e87-3f76-4007-81a7-58f873bdf4e3.webp" alt="" loading="lazy" decoding="async" style="max-width: 905px"></figure>
+<figure><img src="/notion/4c934e87-3f76-4007-81a7-58f873bdf4e3.webp" alt="La konzolo de la retumilo montras la mesaĝon de la enŝovita skripto, do la skripto ruliĝis" loading="lazy" decoding="async" style="max-width: 905px"></figure>
 
 ### Malhelpi HTML-injekton per React
 
 <a class="link-card" href="https://github.com/cpslab/deno-handson/commit/619413d76b03e375bb4e283e883175e8c1ccd93b"><span class="link-card-title">github.com/cpslab/deno-handson/commit/619413d76b03e375bb4e283e883175e8c1ccd93b</span><span class="link-card-url">github.com</span></a>
 
-<figure><img src="/notion/2f4fc837-06a1-4801-87cc-bcf5c9a7f511.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/2f4fc837-06a1-4801-87cc-bcf5c9a7f511.webp" alt="Paĝo, en kiu la etikedo script aperas kiel simpla teksto post la nuna tempo" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 Per React ni sukcesis malhelpi la injekton
 

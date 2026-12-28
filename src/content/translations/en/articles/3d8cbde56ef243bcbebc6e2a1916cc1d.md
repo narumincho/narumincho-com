@@ -40,13 +40,13 @@ It lets you type kanji on Petitcom 3. Its features are flick input and conversio
 
 <div class="column">
 
-<figure><img src="/notion/960ee472-33ae-488a-b07a-f95469240636.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/960ee472-33ae-488a-b07a-f95469240636.webp" alt="The editor on the upper screen. On a black background, Japanese text with kanji says &quot;NPIME is software that lets you enter kanji easily&quot; and explains the button controls" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/4cd68f24-2fa9-40de-bdeb-529994eafec6.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/4cd68f24-2fa9-40de-bdeb-529994eafec6.webp" alt="The keyboard on the lower screen: green flick-input keys for the kana rows, plus Undo, Redo and Paste keys" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -114,7 +114,7 @@ Top screen, Japanese input, in the middle of typing, list of candidates, QWERTY 
 
 The supported characters are listed below. Characters that aren't supported are shown as this "tofu" box.
 
-<figure><img src="/notion/a0615202-ff21-4c74-a08c-72a3caabbd9b.webp" alt="" loading="lazy" decoding="async" style="max-width: 240px"></figure>
+<figure><img src="/notion/a0615202-ff21-4c74-a08c-72a3caabbd9b.webp" alt="The substitute symbol: a square with a cross and a question mark inside" loading="lazy" decoding="async" style="max-width: 240px"></figure>
 
 #### Fast drawing
 
@@ -173,7 +173,7 @@ Characters you can type with Petitcom's standard keyboard (not all of them are c
 
 The list is as shown in the image
 
-<figure><img src="/notion/557e4ece-8d36-42df-a9b2-b0be778d65a2.jpg" alt="" loading="lazy" decoding="async" style="max-width: 528px"></figure>
+<figure><img src="/notion/557e4ece-8d36-42df-a9b2-b0be778d65a2.jpg" alt="Petitcom's own characters shown in the editor: line-drawing symbols, dice, card suits, faces, arrows, notes, and button symbols such as A and B" loading="lazy" decoding="async" style="max-width: 528px"></figure>
 
 #### JIS level 1 kanji (2,965 characters)
 
@@ -211,13 +211,13 @@ There are no half-width versions of 、。「」・.
 
 <div class="column">
 
-<figure><img src="/notion/77acc845-2c47-42fe-91d1-0d62abc18390.webp" alt="" loading="lazy" decoding="async" style="max-width: 240px"></figure>
+<figure><img src="/notion/77acc845-2c47-42fe-91d1-0d62abc18390.webp" alt="A small image of gray keys with the first kana of each row" loading="lazy" decoding="async" style="max-width: 240px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/aa157c76-11ec-40c1-9386-5d38b4c6def8.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/aa157c76-11ec-40c1-9386-5d38b4c6def8.webp" alt="An unfinished picture of the keyboard: undo, DATA&quot;, 1, @ and A on the left, delete, space and Enter on the right, and only one row of kana keys filled in" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -227,61 +227,45 @@ There are no half-width versions of 、。「」・.
 
 <div class="column">
 
-<figure><img src="/notion/35d4abfb-8c99-472c-a273-24741cde99df.webp" alt="" loading="lazy" decoding="async" style="max-width: 213px"></figure>
+<figure><img src="/notion/35d4abfb-8c99-472c-a273-24741cde99df.webp" alt="A picture of green keys with the first kana of each row" loading="lazy" decoding="async" style="max-width: 213px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/65449044-c25a-4aca-95aa-cd38ac497197.webp" alt="" loading="lazy" decoding="async" style="max-width: 213px"></figure>
+<figure><img src="/notion/65449044-c25a-4aca-95aa-cd38ac497197.webp" alt="A picture of gray keys with the first kana of each row" loading="lazy" decoding="async" style="max-width: 213px"></figure>
 
 </div>
 
 </div>
 
-<figure><img src="/notion/74b40ff5-5d3c-4330-b969-c7d711ba1e82.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/74b40ff5-5d3c-4330-b969-c7d711ba1e82.jpg" alt="Katakana and punctuation marks that can be drawn quickly, shown in the editor" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/69cd26a2-3c54-482d-ac13-376a9a7c1396.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/69cd26a2-3c54-482d-ac13-376a9a7c1396.jpg" alt="The list of symbols shown in the editor: mathematical symbols, shapes, arrows, Greek and Cyrillic letters and more, some of them in blue" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/199a8dbf-ad94-4f68-9491-1858d8222915.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/199a8dbf-ad94-4f68-9491-1858d8222915.jpg" alt="The list of characters that can be drawn quickly, shown in the editor: letters, digits, symbols and hiragana" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/cadbde61-7799-4460-972c-b646538d4dbd.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/cadbde61-7799-4460-972c-b646538d4dbd.jpg" alt="Half-width katakana in yellow, full-width letters and digits in green, and shape symbols that look the same in white and in blue, shown in the editor" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/a8c5e3a0-f355-4fbf-afa5-607c925ddccc.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/a8c5e3a0-f355-4fbf-afa5-607c925ddccc.jpg" alt="The list of symbols in Petitcom's standard editor. The characters are small, and symbols that can't be shown appear as crossed boxes" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/270649fb-6fec-47c9-96ab-3548c76d4cb4.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/270649fb-6fec-47c9-96ab-3548c76d4cb4.jpg" alt="The list of quickly drawn characters in Petitcom's standard editor: small letters, digits, hiragana and katakana" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/e9221c2c-cccd-40d0-98d6-86cd4b2dd3eb.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/e9221c2c-cccd-40d0-98d6-86cd4b2dd3eb.jpg" alt="The list of half-width and full-width characters in Petitcom's standard editor. Half-width katakana can't be shown and all appear as crossed boxes" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/a0ce1e58-231a-4694-9b95-a0fc47df948a.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/a0ce1e58-231a-4694-9b95-a0fc47df948a.jpg" alt="The page of Petitcom's standard keyboard with mathematical symbols, units, currencies and Japanese marks" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 <div class="columns">
 
 <div class="column">
 
-<figure><img src="/notion/4311b5ec-65a8-48a4-840d-2a7219a415f4.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/4311b5ec-65a8-48a4-840d-2a7219a415f4.jpg" alt="The page of Petitcom's standard keyboard with square and triangular blocks and thick lines" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/225d2327-135d-4299-8eb8-842da476bd42.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
-
-</div>
-
-</div>
-
-<div class="columns">
-
-<div class="column">
-
-<figure><img src="/notion/bc70fcb2-b3cd-4d98-b7cd-9dcbc2df3b2b.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
-
-</div>
-
-<div class="column">
-
-<figure><img src="/notion/0bf9739b-f591-4e73-b16a-0114c9b19c11.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/225d2327-135d-4299-8eb8-842da476bd42.jpg" alt="The same keyboard with SHIFT pressed: digits in squares and double lines" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -291,13 +275,13 @@ There are no half-width versions of 、。「」・.
 
 <div class="column">
 
-<figure><img src="/notion/24e536e8-67b3-413b-90af-80107b454ab8.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/bc70fcb2-b3cd-4d98-b7cd-9dcbc2df3b2b.jpg" alt="A page of Petitcom's standard keyboard with SHIFT pressed: playback buttons, card suits, faces, dice and more" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/de698792-a413-47e6-b43e-b30e519e25fe.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/0bf9739b-f591-4e73-b16a-0114c9b19c11.jpg" alt="A page of Petitcom's standard keyboard with button symbols such as A and B, aliens, a clock, shapes, people, arrows and more" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -307,13 +291,13 @@ There are no half-width versions of 、。「」・.
 
 <div class="column">
 
-<figure><img src="/notion/f2318e7a-3676-4f5b-afa2-a45a282dd757.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/24e536e8-67b3-413b-90af-80107b454ab8.webp" alt="The flick-input screen in gray. The &quot;ya&quot; key is pressed, and conversion candidates beginning with the kanji for &quot;most&quot; are listed above" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/c0394f8f-8137-4d95-87e2-cbe3e00bc190.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/de698792-a413-47e6-b43e-b30e519e25fe.webp" alt="The editor on the top screen. After @FIRST in a program, the not yet converted kana &quot;saishi&quot; are shown in purple" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 </div>
 
@@ -323,13 +307,29 @@ There are no half-width versions of 、。「」・.
 
 <div class="column">
 
-<figure><img src="/notion/4ec622e9-d3eb-4d07-9929-13bf6e254177.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/f2318e7a-3676-4f5b-afa2-a45a282dd757.webp" alt="The flick-input keyboard in gray. The &quot;na&quot; key is pressed, and a guide with na, ni, nu, ne, no appears above the finger" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/73c1a1bf-9940-46a3-a19f-12cbb07bd08d.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/c0394f8f-8137-4d95-87e2-cbe3e00bc190.webp" alt="The QWERTY keyboard in gray. The K key is pressed, and a guide shows &lt; above and lowercase k below" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+
+</div>
+
+</div>
+
+<div class="columns">
+
+<div class="column">
+
+<figure><img src="/notion/4ec622e9-d3eb-4d07-9929-13bf6e254177.webp" alt="The editor on the top screen, scrolled sideways in a program with long lines. One line says in katakana &quot;The required file was not found(&gt;_&lt;)&quot;" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+
+</div>
+
+<div class="column">
+
+<figure><img src="/notion/73c1a1bf-9940-46a3-a19f-12cbb07bd08d.webp" alt="A font sheet with a green background, with one of Petitcom's own characters in each square" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 </div>
 

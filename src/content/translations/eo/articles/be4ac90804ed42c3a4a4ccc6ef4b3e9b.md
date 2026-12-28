@@ -51,7 +51,7 @@ Mi amas "Densetsu no Stafy" (The Legendary Starfy). La unua, kiun mi ludis, esti
 
 En la meza lernejo ni havis programadon en la leciono pri tekniko, kaj tio estis mia unua programado. La lingvo estis BASIC. Samtempe mi malkovris Petitcom mkII. Petitcom mkII (Nintendo DSi) kaj Petitcom 3 (Nintendo 3DS) estas aplikaĵoj, en kiuj oni povas fari ludojn kaj ilojn en BASIC. Ĉar mi volis fari ludojn kaj sufiĉe lertis pri matematiko, mi rapide regis la lingvon. Fakte la pensmaniero de programado eĉ pli konvenis al mi ol tiu de matematiko, kvazaŭ "jes, ĝuste ĉi tio". Oni legas kaj skribas variablojn, vokas komandojn, kaj oni povas fari ludon. Simpla kaj tre amuza afero
 
-<figure><img src="/notion/b1ebde7f-8ea4-4a81-9003-1fd8a9f8971e.webp" alt="" loading="lazy" decoding="async" style="max-width: 288px"></figure>
+<figure><img src="/notion/b1ebde7f-8ea4-4a81-9003-1fd8a9f8971e.webp" alt="Blanka 3DS kun Petitcom 3: ludo sur la supra ekrano kaj klavaro sur la malsupra" loading="lazy" decoding="async" style="max-width: 288px"></figure>
 
 Citita el ( <a href="http://smilebasic.com/about/">http://smilebasic.com/about/</a> )
 
@@ -69,9 +69,9 @@ Mi volis fari rolludon en Petitcom 3 kaj decidis fari DESIRED Route kun teamo
 
 La tri figuroj en la profilbildo de la diversaj kontoj de Narumincho estas, de supre, la ĉefrolulo, Lafia kaj Reito, la membroj de la grupo, kiun la ludanto regas. <a href="https://twitter.com/Alone_to_Alone">La homo, kiu desegnis la rolulojn</a>, nun estas malaperinta
 
-<figure><img src="/notion/b3c7704f-715a-4f9d-ae3a-c3722f6ca034.webp" alt="" loading="lazy" decoding="async" style="max-width: 240px"></figure>
+<figure><img src="/notion/b3c7704f-715a-4f9d-ae3a-c3722f6ca034.webp" alt="La okuloj de la tri roluloj de DESIRED Route. De supre: brunaj haroj kaj bluaj okuloj; malhelbrunaj haroj kaj purpuraj okuloj; helbluaj haroj kun dentrada okula bendo kaj viola okulo" loading="lazy" decoding="async" style="max-width: 240px"></figure>
 
-<figure><img src="/notion/576c7284-b540-4863-bf45-9900f4ec103b.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/576c7284-b540-4863-bf45-9900f4ec103b.webp" alt="La titola ekrano de DESIRED Route: blanka emblemo sur stelplena ĉielo, kun la linio de la R etendiĝanta en sagon" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 Kish. respondecis pri la muziko. Kish. komponis ludmuzikon jam de la infanaĝo kaj helpis, ĉar tio estis ŝanco realigi ĝin
 
@@ -103,7 +103,7 @@ Mi provis ankaŭ "speedrun", tio estas, trapasi la ludon kiel eble plej rapide p
 
 ### N Petitcom IME \[la ĝojo fari ion utilan\]
 
-<figure><img src="/notion/5e25d2c9-8c26-431e-b406-8eafaa31df5a.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/5e25d2c9-8c26-431e-b406-8eafaa31df5a.webp" alt="La verda klavaro de ŝova enigo de N Petitcom IME, kun konvertaj kandidatoj por &quot;aŝi&quot; (piedo) supre" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 Rimarkinte, ke mi pli lertas pri iloj ol pri ludoj, mi faris <a href="http://wiki.hosiken.jp/petc3gou/html/Toukou/NPetitcomIME.html">N Petitcom IME</a>, aplikaĵon por facile enigi ideogramojn en Petitcom 3, kio alie estas sufiĉe malkomforta.
 

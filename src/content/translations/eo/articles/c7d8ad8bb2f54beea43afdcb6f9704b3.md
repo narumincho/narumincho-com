@@ -2,9 +2,9 @@
 title: "Cookie Run: Carrot Cookie estas ĉarma"
 ---
 
-<figure><img src="/notion/9d057209-8fcf-433b-9c23-1ad6f0f2ab21.webp" alt="" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
+<figure><img src="/notion/9d057209-8fcf-433b-9c23-1ad6f0f2ab21.webp" alt="La hejma ekrano de Cookie Run. Karota Kuketo, kun kuirista ĉapo kaj granda spatelo, diras &quot;Atendu momenton! Mi iros kuiri la plej bonan karotan manĝaĵon&quot;" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
 
-<figure><img src="/notion/6b543c9e-420a-458d-b265-c7f7784af569.webp" alt="" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
+<figure><img src="/notion/6b543c9e-420a-458d-b265-c7f7784af569.webp" alt="Dum kuro: Karota Kuketo forte fermas la okulojn, apude estas &quot;Nun la 4-a&quot;, kaj la poentaro estas 126 380 899" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
 
 Cookie Run estas flanken rulumiĝanta agadludo por saĝtelefonoj.
 

@@ -51,7 +51,7 @@ I love "Densetsu no Stafy" (The Legendary Starfy). The first one I played was th
 
 In junior high school there was programming in technology class, and that was the first time I programmed. The language was BASIC. At the same time I discovered Petitcom mkII. Petitcom mkII (Nintendo DSi) and Petitcom 3 (Nintendo 3DS) are apps in which you can make games and tools in BASIC. As I wanted to make games and was fairly good at math, I soon mastered BASIC. In fact, the way of thinking in programming felt even more natural to me than that of math, as if to say "yes, this is it". You read and write variables, call commands, and you can make a game. Simple and really fun
 
-<figure><img src="/notion/b1ebde7f-8ea4-4a81-9003-1fd8a9f8971e.webp" alt="" loading="lazy" decoding="async" style="max-width: 288px"></figure>
+<figure><img src="/notion/b1ebde7f-8ea4-4a81-9003-1fd8a9f8971e.webp" alt="A white 3DS running Petitcom 3, with a game on the top screen and a keyboard on the bottom screen" loading="lazy" decoding="async" style="max-width: 288px"></figure>
 
 Quoted from ( <a href="http://smilebasic.com/about/">http://smilebasic.com/about/</a> )
 
@@ -69,9 +69,9 @@ I wanted to make an RPG on Petitcom 3, and decided to make DESIRED Route with a 
 
 The three in the profile picture of Narumincho's various accounts are, from the top, the hero, Lafia and Reito, the party members the player controls. <a href="https://twitter.com/Alone_to_Alone">The person who drew the characters</a> has since disappeared
 
-<figure><img src="/notion/b3c7704f-715a-4f9d-ae3a-c3722f6ca034.webp" alt="" loading="lazy" decoding="async" style="max-width: 240px"></figure>
+<figure><img src="/notion/b3c7704f-715a-4f9d-ae3a-c3722f6ca034.webp" alt="The eyes of DESIRED Route's three characters. From the top: brown hair and blue eyes; dark brown hair and magenta eyes; light blue hair with a gear eye patch and a purple eye" loading="lazy" decoding="async" style="max-width: 240px"></figure>
 
-<figure><img src="/notion/576c7284-b540-4863-bf45-9900f4ec103b.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/576c7284-b540-4863-bf45-9900f4ec103b.webp" alt="The title screen of DESIRED Route: a white logo against a starry sky, with the line of the R stretching into an arrow" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 Kish. was in charge of the music. Kish. had been composing game music since childhood, and joined in because this was a chance to give it shape
 
@@ -103,7 +103,7 @@ I also tried speedrunning, that is, clearing the game as fast as possible with a
 
 ### N Petitcom IME \[the joy of making something useful\]
 
-<figure><img src="/notion/5e25d2c9-8c26-431e-b406-8eafaa31df5a.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/5e25d2c9-8c26-431e-b406-8eafaa31df5a.webp" alt="The green flick-input keyboard of N Petitcom IME, with conversion candidates for &quot;ashi&quot; (foot) listed above" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 Having realized that I'm better at making tools than games, I made <a href="http://wiki.hosiken.jp/petc3gou/html/Toukou/NPetitcomIME.html">N Petitcom IME</a>, an app that makes it easy to type kanji on Petitcom 3, which is otherwise quite inconvenient.
 

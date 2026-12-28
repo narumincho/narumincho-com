@@ -2,9 +2,9 @@
 title: "Cookie Run: Carrot Cookie Is Cute"
 ---
 
-<figure><img src="/notion/9d057209-8fcf-433b-9c23-1ad6f0f2ab21.webp" alt="" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
+<figure><img src="/notion/9d057209-8fcf-433b-9c23-1ad6f0f2ab21.webp" alt="The home screen of Cookie Run. Carrot Cookie, in a chef's hat and holding a big spatula, says &quot;Wait a moment! I'll go make the best carrot dish&quot;" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
 
-<figure><img src="/notion/6b543c9e-420a-458d-b265-c7f7784af569.webp" alt="" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
+<figure><img src="/notion/6b543c9e-420a-458d-b265-c7f7784af569.webp" alt="During a run: Carrot Cookie has its eyes shut tight, with &quot;Now in 4th place&quot; beside it and a score of 126,380,899" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
 
 Cookie Run is a side-scrolling action game for smartphones.
 

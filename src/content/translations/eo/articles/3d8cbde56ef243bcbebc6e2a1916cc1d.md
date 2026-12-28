@@ -40,13 +40,13 @@ Per ĝi oni povas enigi ideogramojn en Petitcom 3. Ĝiaj trajtoj estas ŝova eni
 
 <div class="column">
 
-<figure><img src="/notion/960ee472-33ae-488a-b07a-f95469240636.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/960ee472-33ae-488a-b07a-f95469240636.webp" alt="La redaktilo sur la supra ekrano. Sur nigra fono japana teksto kun kanĝioj diras &quot;NPIME estas programo por facile enigi kanĝiojn&quot; kaj klarigas la butonojn" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/4cd68f24-2fa9-40de-bdeb-529994eafec6.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/4cd68f24-2fa9-40de-bdeb-529994eafec6.webp" alt="La klavaro sur la malsupra ekrano: verdaj ŝovenigaj klavoj por la kanaaj vicoj, kaj klavoj por Undo, Redo kaj gluado" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -114,7 +114,7 @@ Supra ekrano, japana enigo, dum la tajpado, listo de kandidatoj, klavaro QWERTY,
 
 La subtenataj signoj estas la jenaj. Nesubtenataj signoj estas montrataj per ĉi tiu "tofua" kesteto.
 
-<figure><img src="/notion/a0615202-ff21-4c74-a08c-72a3caabbd9b.webp" alt="" loading="lazy" decoding="async" style="max-width: 240px"></figure>
+<figure><img src="/notion/a0615202-ff21-4c74-a08c-72a3caabbd9b.webp" alt="La anstataŭa signo: kvadrato kun kruco kaj demandosigno" loading="lazy" decoding="async" style="max-width: 240px"></figure>
 
 #### Rapide desegneblaj
 
@@ -173,7 +173,7 @@ Signoj tajpeblaj per la norma klavaro de Petitcom (ne ĉiuj estas inkluzivitaj)
 
 La listo estas kiel en la bildo
 
-<figure><img src="/notion/557e4ece-8d36-42df-a9b2-b0be778d65a2.jpg" alt="" loading="lazy" decoding="async" style="max-width: 528px"></figure>
+<figure><img src="/notion/557e4ece-8d36-42df-a9b2-b0be778d65a2.jpg" alt="La propraj signoj de Petitcom en la redaktilo: liniaj signoj, ĵetkuboj, kartemblemoj, vizaĝoj, sagoj, muziknotoj kaj butonsignoj kiel A kaj B" loading="lazy" decoding="async" style="max-width: 528px"></figure>
 
 #### Ideogramoj de JIS-nivelo 1 (2965 signoj)
 
@@ -211,13 +211,13 @@ Mallarĝaj versioj de 、。「」・ ne ekzistas.
 
 <div class="column">
 
-<figure><img src="/notion/77acc845-2c47-42fe-91d1-0d62abc18390.webp" alt="" loading="lazy" decoding="async" style="max-width: 240px"></figure>
+<figure><img src="/notion/77acc845-2c47-42fe-91d1-0d62abc18390.webp" alt="Eta bildo de grizaj klavoj kun la unuaj kanaoj de ĉiu vico" loading="lazy" decoding="async" style="max-width: 240px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/aa157c76-11ec-40c1-9386-5d38b4c6def8.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/aa157c76-11ec-40c1-9386-5d38b4c6def8.webp" alt="Nefinita bildo de la klavaro: maldekstre undo, DATA&quot;, 1, @ kaj A, dekstre forigo, spaco kaj Enter, kaj nur unu vico de kanaaj klavoj plenigita" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -227,61 +227,45 @@ Mallarĝaj versioj de 、。「」・ ne ekzistas.
 
 <div class="column">
 
-<figure><img src="/notion/35d4abfb-8c99-472c-a273-24741cde99df.webp" alt="" loading="lazy" decoding="async" style="max-width: 213px"></figure>
+<figure><img src="/notion/35d4abfb-8c99-472c-a273-24741cde99df.webp" alt="Bildo de verdaj klavoj kun la unuaj kanaoj de ĉiu vico" loading="lazy" decoding="async" style="max-width: 213px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/65449044-c25a-4aca-95aa-cd38ac497197.webp" alt="" loading="lazy" decoding="async" style="max-width: 213px"></figure>
+<figure><img src="/notion/65449044-c25a-4aca-95aa-cd38ac497197.webp" alt="Bildo de grizaj klavoj kun la unuaj kanaoj de ĉiu vico" loading="lazy" decoding="async" style="max-width: 213px"></figure>
 
 </div>
 
 </div>
 
-<figure><img src="/notion/74b40ff5-5d3c-4330-b969-c7d711ba1e82.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/74b40ff5-5d3c-4330-b969-c7d711ba1e82.jpg" alt="Katakanaoj kaj interpunkcioj, kiujn eblas rapide desegni, en la redaktilo" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/69cd26a2-3c54-482d-ac13-376a9a7c1396.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/69cd26a2-3c54-482d-ac13-376a9a7c1396.jpg" alt="La listo de simboloj en la redaktilo: matematikaj signoj, figuroj, sagoj, grekaj kaj cirilaj literoj kaj pli, kelkaj bluaj" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/199a8dbf-ad94-4f68-9491-1858d8222915.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/199a8dbf-ad94-4f68-9491-1858d8222915.jpg" alt="La listo de rapide desegneblaj signoj en la redaktilo: literoj, ciferoj, simboloj kaj hiraganaoj" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/cadbde61-7799-4460-972c-b646538d4dbd.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/cadbde61-7799-4460-972c-b646538d4dbd.jpg" alt="En la redaktilo: duonlarĝaj katakanaoj flave, plenlarĝaj literoj kaj ciferoj verde, kaj figuraj simboloj samaspektaj blanke kaj blue" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/a8c5e3a0-f355-4fbf-afa5-607c925ddccc.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/a8c5e3a0-f355-4fbf-afa5-607c925ddccc.jpg" alt="La listo de simboloj en la norma redaktilo de Petitcom. La signoj estas etaj, kaj nemontreblaj simboloj aperas kiel krucitaj kvadratoj" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/270649fb-6fec-47c9-96ab-3548c76d4cb4.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/270649fb-6fec-47c9-96ab-3548c76d4cb4.jpg" alt="La listo de rapide desegneblaj signoj en la norma redaktilo de Petitcom: etaj literoj, ciferoj, hiraganaoj kaj katakanaoj" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/e9221c2c-cccd-40d0-98d6-86cd4b2dd3eb.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/e9221c2c-cccd-40d0-98d6-86cd4b2dd3eb.jpg" alt="La listo de duonlarĝaj kaj plenlarĝaj signoj en la norma redaktilo de Petitcom. Duonlarĝaj katakanaoj ne montreblas kaj ĉiuj aperas kiel krucitaj kvadratoj" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/a0ce1e58-231a-4694-9b95-a0fc47df948a.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/a0ce1e58-231a-4694-9b95-a0fc47df948a.jpg" alt="La paĝo de la norma klavaro de Petitcom kun matematikaj signoj, unuoj, valutoj kaj japanaj signoj" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 <div class="columns">
 
 <div class="column">
 
-<figure><img src="/notion/4311b5ec-65a8-48a4-840d-2a7219a415f4.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/4311b5ec-65a8-48a4-840d-2a7219a415f4.jpg" alt="La paĝo de la norma klavaro de Petitcom kun kvadrataj kaj triangulaj blokoj kaj dikaj linioj" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/225d2327-135d-4299-8eb8-842da476bd42.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
-
-</div>
-
-</div>
-
-<div class="columns">
-
-<div class="column">
-
-<figure><img src="/notion/bc70fcb2-b3cd-4d98-b7cd-9dcbc2df3b2b.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
-
-</div>
-
-<div class="column">
-
-<figure><img src="/notion/0bf9739b-f591-4e73-b16a-0114c9b19c11.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/225d2327-135d-4299-8eb8-842da476bd42.jpg" alt="La sama klavaro kun premita SHIFT: ciferoj en kvadratoj kaj duoblaj linioj" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -291,13 +275,13 @@ Mallarĝaj versioj de 、。「」・ ne ekzistas.
 
 <div class="column">
 
-<figure><img src="/notion/24e536e8-67b3-413b-90af-80107b454ab8.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/bc70fcb2-b3cd-4d98-b7cd-9dcbc2df3b2b.jpg" alt="Paĝo de la norma klavaro de Petitcom kun premita SHIFT: ludbutonoj, kartemblemoj, vizaĝoj, ĵetkuboj kaj pli" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/de698792-a413-47e6-b43e-b30e519e25fe.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/0bf9739b-f591-4e73-b16a-0114c9b19c11.jpg" alt="Paĝo de la norma klavaro de Petitcom kun butonsignoj kiel A kaj B, eksterteranoj, horloĝo, figuroj, homoj, sagoj kaj pli" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -307,13 +291,13 @@ Mallarĝaj versioj de 、。「」・ ne ekzistas.
 
 <div class="column">
 
-<figure><img src="/notion/f2318e7a-3676-4f5b-afa2-a45a282dd757.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/24e536e8-67b3-413b-90af-80107b454ab8.webp" alt="La ekrano de ŝova enigo en grizaj koloroj. La klavo &quot;ja&quot; estas premata, kaj supre vicas konvertaj kandidatoj kun la kanĝio por &quot;plej&quot;" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/c0394f8f-8137-4d95-87e2-cbe3e00bc190.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/de698792-a413-47e6-b43e-b30e519e25fe.webp" alt="La redaktilo sur la supra ekrano. Post @FIRST en programo la ankoraŭ ne konvertitaj kanaoj &quot;saiŝi&quot; estas montrataj viole" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 </div>
 
@@ -323,13 +307,29 @@ Mallarĝaj versioj de 、。「」・ ne ekzistas.
 
 <div class="column">
 
-<figure><img src="/notion/4ec622e9-d3eb-4d07-9929-13bf6e254177.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/f2318e7a-3676-4f5b-afa2-a45a282dd757.webp" alt="La klavaro de ŝova enigo en grizaj koloroj. La klavo &quot;na&quot; estas premata, kaj super la fingro aperas gvidilo kun na, ni, nu, ne, no" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/73c1a1bf-9940-46a3-a19f-12cbb07bd08d.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/c0394f8f-8137-4d95-87e2-cbe3e00bc190.webp" alt="La klavaro QWERTY en grizaj koloroj. La klavo K estas premata, kaj gvidilo montras &lt; supre kaj minusklan k malsupre" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+
+</div>
+
+</div>
+
+<div class="columns">
+
+<div class="column">
+
+<figure><img src="/notion/4ec622e9-d3eb-4d07-9929-13bf6e254177.webp" alt="La redaktilo sur la supra ekrano, rulumita flanken en programo kun longaj linioj. Unu linio diras per katakanaoj &quot;La bezonata dosiero ne troviĝis(&gt;_&lt;)&quot;" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+
+</div>
+
+<div class="column">
+
+<figure><img src="/notion/73c1a1bf-9940-46a3-a19f-12cbb07bd08d.webp" alt="Tipara bildo kun verda fono, kun po unu propra signo de Petitcom en ĉiu kvadrato" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 </div>
 
