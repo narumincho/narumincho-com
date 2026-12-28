@@ -1,7 +1,8 @@
-import { Dices } from "lucide-preact";
+import { Dices, RotateCcw } from "lucide-preact";
 import type { ComponentChildren } from "preact";
 import { t } from "../i18n.ts";
-import { type Maker, MAX_TOP_Y, MIN_FLOOR_Y, type Settings } from "../state.ts";
+import { INITIAL, MAX_TOP_Y, MIN_FLOOR_Y, type Settings } from "../settings.ts";
+import type { Maker } from "../state.ts";
 
 type ChoiceProps<T extends string> = {
   readonly title: string;
@@ -75,6 +76,7 @@ function Height({ value, min, max, children, onChange }: HeightProps) {
 export function SettingsPanel({ maker }: { readonly maker: Maker }) {
   const { settings, images } = maker;
   const change = (to: Partial<Settings>) => maker.change(to);
+  const isInitial = (Object.keys(INITIAL) as (keyof Settings)[]).every((key) => settings[key] === INITIAL[key]);
   const masked = images.mask !== undefined;
   return (
     <section className="panel">
@@ -131,6 +133,10 @@ export function SettingsPanel({ maker }: { readonly maker: Maker }) {
         >
           {t("床に明かりを入れる", "Light up the floor", "Lumigi la plankon")}
         </Check>
+        <button type="button" className="btn btn-small" disabled={isInitial} onClick={() => change(INITIAL)}>
+          <RotateCcw size={16} />
+          {t("はじめの設定に戻す", "Reset settings", "Restarigi la agordojn")}
+        </button>
       </details>
     </section>
   );

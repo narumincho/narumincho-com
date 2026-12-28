@@ -1,49 +1,37 @@
 // 選んだ絵と設定から、積み方を決める
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { autoMask, kindsOf, readMask } from "./cells.ts";
-import { type Picture, resize, SIZE, toPicture } from "./color.ts";
+import { type Picture, resize, sideOf, SIZE, toPicture } from "./color.ts";
 import { type Fall, fallTimes } from "./fall.ts";
 import { type Fit, readImage, toRgba } from "./image.ts";
-import { makePlan, type Plan, PlanError, type Shape } from "./plan.ts";
+import { makePlan, type Plan, PlanError } from "./plan.ts";
+import { browserStore, type ImageFile, loadSaved, save, type Saved, type SavedPicked, type SavedWork, type Slot, SLOTS, toSavedWork } from "./saved.ts";
+import { INITIAL, type Settings } from "./settings.ts";
 import { t } from "./i18n.ts";
 
-/** 選んだ画像。before ははじめに見える絵、after は落ちたあとの絵、mask はマスの種類 */
-export type Slot = "before" | "after" | "mask";
+/** 描けるようにした画像 */
+export interface LoadedImage extends ImageFile {
+  readonly image: ImageBitmap | HTMLImageElement;
+}
 
-export interface Picked {
-  readonly name: string;
-  /** サンプルの絵のままなら、そのサンプル */
-  readonly sample: Sample | undefined;
-  /** 選んだ画像か、ページの中で直したあとの 1 マスずつの値 (絵なら COLORS、マスクなら ROLES の番号) */
-  readonly source: ImageBitmap | HTMLImageElement | Uint8Array;
+export interface Picked extends SavedPicked {
+  readonly source: LoadedImage | Uint8Array;
 }
 
 export type Images = Readonly<Partial<Record<Slot, Picked>>>;
 
-interface Work {
+interface Work extends SavedWork {
   readonly images: Images;
-  /** できあがる絵の、1 辺のマスの数 */
-  readonly size: number;
 }
 
-export interface Settings {
-  readonly fit: Fit;
-  readonly dither: boolean;
-  readonly shape: Shape;
-  readonly fewer: boolean;
-  readonly light: boolean;
-  /** 落ちたあとの絵ができる高さ (Y 座標) */
-  readonly floorY: number;
-  /** ブロックを置ける、いちばん上の高さ (Y 座標) */
-  readonly topY: number;
-  readonly seed: number;
+/** 絵を読み込む前 */
+const EMPTY: Work = { images: {}, size: SIZE };
+
+/** 編集の画面で直しているもの。draft は、前に開いたときの直しかけ */
+export interface Editing {
+  readonly slot: Slot;
+  readonly draft?: Uint8Array;
 }
-
-/** オーバーワールドで置ける範囲。床のブロックを、絵の 1 段下に置く */
-export const MIN_FLOOR_Y = -63;
-export const MAX_TOP_Y = 319;
-
-const INITIAL: Settings = { fit: "cover", dither: false, shape: "tall", fewer: false, light: true, floorY: 63, topY: MAX_TOP_Y, seed: 1 };
 
 export interface Sample {
   readonly name: string;
@@ -63,15 +51,35 @@ export const SAMPLES: readonly [Sample, ...Sample[]] = [
   },
 ];
 
+const loadImage = async (blob: Blob): Promise<LoadedImage> => ({ image: await readImage(blob), bytes: await blob.arrayBuffer(), type: blob.type });
+
 const loadSample = async (sample: Sample): Promise<Work> => {
   const pick = async ([name, file]: readonly [name: string, file: string]): Promise<Picked> => {
     const res = await fetch(`/apps/domino-map-art/${file}.png`);
     if (!res.ok) throw new Error(`${res.status} ${res.url}`);
-    return { name, source: await readImage(await res.blob()), sample };
+    return { name, source: await loadImage(await res.blob()), sample: file };
   };
   const { files, size } = sample;
   const [before, after, mask] = await Promise.all([pick(files.before), pick(files.after), pick(files.mask)]);
   return { images: { before, after, mask }, size };
+};
+
+/** ブラウザに残した絵を、描けるようにする */
+const loadWork = async ({ images, size }: SavedWork): Promise<Work> => {
+  const sampleFiles = SAMPLES.flatMap(({ files }) => Object.values(files));
+  const loaded: Partial<Record<Slot, Picked>> = {};
+  await Promise.all(SLOTS.map(async (slot) => {
+    const picked = images[slot];
+    if (!picked) return;
+    const { source, sample } = picked;
+    loaded[slot] = {
+      // 残したときと、ページの言語が違うことがある
+      name: sampleFiles.find(([, file]) => file === sample)?.[0] ?? picked.name,
+      sample,
+      source: source instanceof Uint8Array ? source : await loadImage(new Blob([source.bytes], { type: source.type })),
+    };
+  }));
+  return { images: loaded, size };
 };
 
 export type Result = { readonly plan: Plan; readonly fall: Fall } | { readonly error: string };
@@ -91,26 +99,68 @@ const errorText = (error: unknown): string => {
     );
 };
 
-const pictureOf = ({ source }: Picked, fit: Fit, size: number, dither: boolean): Picture => (source instanceof Uint8Array ? resize(source, size) : toPicture(toRgba(source, fit, size), dither));
+const pictureOf = ({ source }: Picked, fit: Fit, size: number, dither: boolean): Picture => (source instanceof Uint8Array ? resize(source, size) : toPicture(toRgba(source.image, fit, size), dither));
 
 export const useMaker = () => {
-  const [{ images, size }, setWork] = useState<Work>({ images: {}, size: SIZE });
+  const [work, setWork] = useState(EMPTY);
+  const { images, size } = work;
   const setImages = (to: (now: Images) => Images) => setWork((now) => ({ ...now, images: to(now.images) }));
-  const [settings, setSettings] = useState<Settings>(INITIAL);
+  const [settings, setSettings] = useState(INITIAL);
+  const [editing, setEditing] = useState<Editing>();
   const [problem, setProblem] = useState<string>();
   const { before, after, mask } = images;
   const { fit, dither, shape, fewer, light, floorY, topY, seed } = settings;
 
+  /** ブラウザに残せなかったもの */
+  const [failed, setFailed] = useState<Readonly<Partial<Record<keyof Saved, boolean>>>>({});
+  const keep = async <K extends keyof Saved>(key: K, value: Saved[K]) => {
+    const ok = await save(browserStore, key, value);
+    setFailed((now) => (now[key] ?? false) === !ok ? now : { ...now, [key]: !ok });
+  };
+  // 開いたときのままなら残さない。読めなかったときに、残っているものをサンプルの絵で消さないため
+  const opened = useRef(new WeakSet<object>([EMPTY, INITIAL]));
+  useEffect(() => {
+    if (!opened.current.has(work)) void keep("work", toSavedWork(work));
+  }, [work]);
+  useEffect(() => {
+    if (!opened.current.has(settings)) void keep("settings", settings);
+  }, [settings]);
+
+  const sampleProblem = () => setProblem(t("サンプルの絵を読み込めませんでした。", "Could not load the sample pictures.", "Ne eblis ŝargi la ekzemplajn bildojn."));
   const useSample = (sample: Sample) => {
     setProblem(undefined);
-    loadSample(sample).then(setWork, () => setProblem(t("サンプルの絵を読み込めませんでした。", "Could not load the sample pictures.", "Ne eblis ŝargi la ekzemplajn bildojn.")));
+    loadSample(sample).then(setWork, sampleProblem);
   };
-  useEffect(() => useSample(SAMPLES[0]), []);
+  /** 前の続きを開く。残っていなければ、サンプルの絵を開く */
+  const open = async () => {
+    const saved = await loadSaved(browserStore);
+    if (saved.settings) {
+      const { settings } = saved;
+      opened.current.add(settings);
+      setSettings((now) => (now === INITIAL ? settings : now));
+    }
+    const restored = saved.work && await loadWork(saved.work).catch(() => undefined);
+    const lost = saved.broken || (saved.work !== undefined && !restored);
+    if (lost) {
+      setProblem(t(
+        "前の続きの絵を読み込めなかったので、サンプルの絵を開きました。",
+        "Could not load your previous pictures, so the sample is shown.",
+        "Ne eblis ŝargi viajn antaŭajn bildojn, do la ekzemplo estas montrata.",
+      ));
+    }
+    const first = restored ?? await loadSample(SAMPLES[0]).catch(() => undefined);
+    if (!first) return sampleProblem();
+    opened.current.add(first);
+    setWork((now) => (now === EMPTY ? first : now));
+    const { draft } = saved;
+    if (draft && !lost && sideOf(draft.cells) === first.size) setEditing((now) => now ?? { slot: draft.slot, draft: draft.cells });
+  };
+  useEffect(() => void open(), []);
 
   const choose = async (slot: Slot, file: File) => {
     setProblem(undefined);
     try {
-      const picked: Picked = { name: file.name, source: await readImage(file), sample: undefined };
+      const picked: Picked = { name: file.name, source: await loadImage(file), sample: undefined };
       setWork(({ images: now, size }) => {
         const next: Images = { ...now, [slot]: picked };
         if (slot === "mask") return { images: next, size };
@@ -126,6 +176,12 @@ export const useMaker = () => {
   };
   /** ページの中で直したものに置き換える */
   const edit = (slot: Slot, cells: Uint8Array) => setImages((now) => ({ ...now, [slot]: { name: now[slot]?.name ?? "mask.png", source: cells, sample: undefined } }));
+  /** 編集の画面で直すたびに残す。cells がなければ、何も直していない */
+  const keepDraft = (slot: Slot, cells: Uint8Array | undefined) => void keep("draft", cells && { slot, cells });
+  const closeEditor = () => {
+    setEditing(undefined);
+    void keep("draft", undefined);
+  };
   const swap = () => setImages(({ before, after, ...rest }) => ({ ...rest, ...(after ? { before: after } : {}), ...(before ? { after: before } : {}) }));
   const clearMask = () => setImages(({ mask: _, ...rest }) => rest);
 
@@ -137,7 +193,7 @@ export const useMaker = () => {
       ? autoMask(beforePicture, afterPicture, light)
       : mask.source instanceof Uint8Array
       ? resize(mask.source, size)
-      : readMask(toRgba(mask.source, "cover", size));
+      : readMask(toRgba(mask.source.image, "cover", size));
     return kindsOf(roles, beforePicture, afterPicture);
   }, [beforePicture, afterPicture, mask, size, light]);
   const result = useMemo((): Result | undefined => {
@@ -155,6 +211,12 @@ export const useMaker = () => {
     settings,
     change: (to: Partial<Settings>) => setSettings((now) => ({ ...now, ...to })),
     problem,
+    /** いまの内容を、ブラウザに残せていない */
+    unsaved: Object.values(failed).some(Boolean),
+    editing,
+    openEditor: (slot: Slot) => setEditing({ slot }),
+    keepDraft,
+    closeEditor,
     choose,
     edit,
     swap,
