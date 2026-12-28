@@ -171,8 +171,11 @@ function Calculated({ store }: { readonly store: GameStore }) {
       {advice.state === "running"
         ? (
           <p className="notice" role="status">
-            {t("計算しています…", "Calculating…", "Kalkulado…")}{" "}
-            ({advice.done})
+            {t(
+              `計算しています… (${advice.done}回目)`,
+              `Calculating… (step ${advice.done})`,
+              `Kalkulado… (paŝo ${advice.done})`,
+            )}
           </p>
         )
         : advice.state === "failed"
@@ -268,7 +271,7 @@ function AdviceSection({ advice, nameOf }: {
               label: joinNames(item.playerIds, nameOf),
               value: advice.isLastNight
                 ? formatPercent(Math.max(0, item.score))
-                : points(item.score),
+                : pointsBelow((advice.items[0]?.score ?? 0) - item.score),
               reasons: isAttack
                 ? attackReasons(item, advice)
                 : guardReasons(item, advice),
@@ -372,11 +375,17 @@ function AdviceSection({ advice, nameOf }: {
   }
 }
 
-/** 点は、順位を決めるための数。1 点は、ありうる配役の 1% */
-function points(score: number): string {
-  const value = Math.round(score * 100);
-  const text = value > 0 ? `+${value}` : value < 0 ? `-${-value}` : "0";
-  return t(`${text}点`, `${text} pt`, `${text} p`);
+/**
+ * 1 位との差。1 点は、ありうる配役の 1%。
+ * 点そのものは、1 位でもマイナスになることがあって、悪い手に見えるので出さない
+ */
+function pointsBelow(difference: number): string {
+  const value = Math.round(difference * 100);
+  return value === 0 ? "" : t(
+    `1位と${value}点差`,
+    `${value} pt behind #1`,
+    `${value} p. malantaŭ la 1-a`,
+  );
 }
 
 /** 1 位と 2 位の差。1 位しかなければ undefined */
@@ -422,7 +431,7 @@ function Section({ title, leads, groups, margin, children }: {
             <div>
               <p className="advice-name">
                 <b>{row.label}</b>
-                <small>{row.value}</small>
+                {row.value && <small>{row.value}</small>}
               </p>
               <ul className="pattern-reasons">
                 {row.reasons.map((reason) => <li key={reason}>{reason}</li>)}

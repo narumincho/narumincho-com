@@ -64,7 +64,7 @@ function abilityReasons(
       `${chanceOf(role, p)}${t("。", ". ", ". ")}${
         advice.kind === "ATTACK"
           ? t(
-            `残すと、これからの報告で、ありうる配役を最大${most}まで消されます`,
+            `残すと、これからの報告で、ありうる配役を最大${most}消されます`,
             `If left alive, their reports could rule out up to ${most} of the possible role assignments`,
             `Se tiu restos, ties raportoj povos forigi ĝis ${most} de la eblaj disdonoj de roloj`,
           )

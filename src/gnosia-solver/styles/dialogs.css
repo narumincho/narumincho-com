@@ -479,6 +479,10 @@
   margin-top: 0.4rem;
 }
 
+.modal-body > .note:first-child {
+  margin-top: 0;
+}
+
 .advice-list {
   display: grid;
   gap: 0.5rem;
