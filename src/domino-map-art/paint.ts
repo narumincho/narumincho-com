@@ -64,6 +64,11 @@ export class History {
   #past: Uint8Array[] = [];
   #future: Uint8Array[] = [];
 
+  /** @param first 直しかけの絵から始めるときの、直す前の絵 */
+  constructor(first?: Uint8Array) {
+    if (first) this.#past.push(first.slice());
+  }
+
   get canUndo(): boolean {
     return this.#past.length > 0;
   }

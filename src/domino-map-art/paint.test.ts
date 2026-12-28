@@ -65,3 +65,16 @@ test("元に戻す、やり直す", () => {
   assert.equal(history.canRedo, false);
   assert.equal(cells[0], 3);
 });
+
+test("直しかけの絵から始めても、直す前に戻せる", () => {
+  const given = blank();
+  const history = new History(given);
+  assert.equal(history.canUndo, true);
+  const back = history.undo(blank().fill(3));
+  assert.deepEqual(back, given);
+  // 戻した絵に塗っても、渡した絵は変わらない
+  back.fill(5);
+  assert.deepEqual(given, blank());
+  assert.equal(history.canUndo, false);
+  assert.equal(new History(undefined).canUndo, false);
+});

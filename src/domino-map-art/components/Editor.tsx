@@ -30,6 +30,8 @@ export interface Paint {
 type EditorProps = {
   readonly title: string;
   readonly cells: Uint8Array;
+  /** 前に開いたときの直しかけ。元に戻すと cells になる */
+  readonly draft: Uint8Array | undefined;
   readonly paints: readonly Paint[];
   readonly firstPaint: number;
   readonly colorOf: (value: number, cell: number) => Rgb;
@@ -38,6 +40,8 @@ type EditorProps = {
   readonly firstUnderlay?: number;
   readonly note?: string;
   readonly fileName: string;
+  /** 直すたびに呼ぶ。直す前まで戻したときは undefined */
+  readonly onDraft: (cells: Uint8Array | undefined) => void;
   readonly onDone: (cells: Uint8Array) => void;
   readonly onClose: () => void;
 };
@@ -50,13 +54,13 @@ interface Place {
 }
 
 /** 絵やマスクを 1 マスずつ直す画面 */
-export function Editor({ title, cells: given, paints, firstPaint, colorOf, underlays, firstUnderlay = -1, note, fileName, onDone, onClose }: EditorProps) {
+export function Editor({ title, cells: given, draft, paints, firstPaint, colorOf, underlays, firstUnderlay = -1, note, fileName, onDraft, onDone, onClose }: EditorProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   /** 1 辺のマスの数 */
   const side = sideOf(given);
-  const cells = useRef<Uint8Array>(given.slice());
-  const history = useRef(new History());
+  const cells = useRef<Uint8Array>((draft ?? given).slice());
+  const history = useRef(new History(draft && given));
   const place = useRef<Place>({ scale: 0, x: 0, z: 0 });
   /** 1 マスを 1 画素にした絵。塗るたびに作り直す */
   const small = useRef<HTMLCanvasElement | undefined>(undefined);
@@ -71,7 +75,11 @@ export function Editor({ title, cells: given, paints, firstPaint, colorOf, under
   const [underlay, setUnderlay] = useState(firstUnderlay);
   /** 元に戻せるかどうかなど、画面の部品を描き直すため */
   const [, setTurn] = useState(0);
-  const refresh = () => setTurn((n) => n + 1);
+  /** 直し終えるたびに呼ぶ */
+  const refresh = () => {
+    setTurn((n) => n + 1);
+    onDraft(history.current.canUndo ? cells.current.slice() : undefined);
+  };
 
   const draw = () => {
     const [target, source] = [canvas.current, small.current];

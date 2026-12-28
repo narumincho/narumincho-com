@@ -1,5 +1,5 @@
 import { Download, Pencil, Upload, X } from "lucide-preact";
-import { useMemo, useState } from "preact/hooks";
+import { useMemo } from "preact/hooks";
 import { type CellKind, kindOf, MASK_COLORS, maskOf, paintRgba, ROLES } from "../cells.ts";
 import { t } from "../i18n.ts";
 import { download, pngOf } from "../image.ts";
@@ -26,8 +26,7 @@ const LEGEND: readonly (readonly [CellKind, string])[] = [
 
 /** どのマスを落とすかを決めるところ */
 export function MaskPanel({ maker }: { readonly maker: Maker }) {
-  const { images, pictures, kinds: wanted, result, choose, edit, clearMask } = maker;
-  const [editing, setEditing] = useState(false);
+  const { images, pictures, kinds: wanted, result, choose, edit, clearMask, editing, openEditor, keepDraft, closeEditor } = maker;
   // 自動のときは、つなぐために足したマスも入れて見せる
   const kinds = !images.mask && result && "plan" in result ? result.plan.kinds : wanted;
   const rgba = useMemo(() => kinds && paintRgba(kinds.length, (i) => MASK_COLORS[kinds[i]!]), [kinds]);
@@ -54,7 +53,7 @@ export function MaskPanel({ maker }: { readonly maker: Maker }) {
         <RgbaCanvas rgba={rgba} label={`${t("マスク", "Mask", "Masko")}: ${now}`} />
         <div className="mask-text">
           <small className="file-name">{now}</small>
-          <button type="button" className="btn" onClick={() => setEditing(true)}>
+          <button type="button" className="btn" onClick={() => openEditor("mask")}>
             <Pencil size={16} />
             {t("編集する", "Edit", "Redakti")}
           </button>
@@ -97,10 +96,11 @@ export function MaskPanel({ maker }: { readonly maker: Maker }) {
           </label>
         </div>
       </details>
-      {editing && (
+      {editing?.slot === "mask" && (
         <Editor
           title={t("マスクを編集", "Edit the mask", "Redakti la maskon")}
           cells={maskOf(kinds)}
+          draft={editing.draft}
           paints={(["Normal", "Fallen", "Light"] as const).map((role) => ({ value: ROLES.indexOf(role), name: ROLE_NAMES[role], rgb: MASK_COLORS[`dual${role}`] }))}
           firstPaint={ROLES.indexOf("Normal")}
           colorOf={(role, i) => MASK_COLORS[kindOf(role, before[i] !== after[i])]}
@@ -112,11 +112,12 @@ export function MaskPanel({ maker }: { readonly maker: Maker }) {
             "Ĉeloj kun la sama koloro en ambaŭ bildoj aperas ruĝaj (falas), oranĝaj (planko) kaj flavaj (lumo).",
           )}
           fileName={FILE_NAME}
+          onDraft={(cells) => keepDraft("mask", cells)}
           onDone={(cells) => {
             edit("mask", cells);
-            setEditing(false);
+            closeEditor();
           }}
-          onClose={() => setEditing(false)}
+          onClose={closeEditor}
         />
       )}
     </section>
