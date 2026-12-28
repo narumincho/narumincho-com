@@ -45,7 +45,12 @@ export type TargetItem = {
   /** ほかの人から見た、グノーシアの確率。消えると、グノーシアではないと分かる (襲うときだけ) */
   readonly publicGnosia?: number;
   /** この人が消える前とあとの、生きている仲間への疑いの平均 (襲うときの、上のほうの人だけ) */
-  readonly team?: { readonly before: number; readonly after: number };
+  readonly team?: {
+    readonly before: number;
+    readonly after: number;
+    /** 自分しか分かっていない (仲間をまだ選んでいない) */
+    readonly isSelfOnly: boolean;
+  };
 };
 
 export type TargetAdvice = {
@@ -139,6 +144,8 @@ export type LieAdvice = {
   /** 何も言わないときの、自分への疑い */
   readonly selfBefore: number;
   readonly nowBefore: number;
+  /** 平均に、守りたい人かどうかが決まっていない人が入っている */
+  readonly isWeighted: boolean;
   /** 残りの夜に、本物のエンジニアに調べられる確率のめやす */
   readonly investigated: number;
   /** まだ名乗り出がなく、これから本物が名乗り出るものとして考えた役職 */
@@ -445,7 +452,14 @@ function adviseTarget(
         disappearedPlayerIds: item.playerIds.slice(0, 1),
       });
       return isPossible(result)
-        ? { ...item, team: { before, after: averageOf(result) } }
+        ? {
+          ...item,
+          team: {
+            before,
+            after: averageOf(result),
+            isSelfOnly: team.length === 1,
+          },
+        }
         : item;
     }),
     engineerValue,
@@ -619,6 +633,7 @@ function adviseLie(context: Context): LieAdvice {
     goal: goal as LieAdvice["goal"],
     selfBefore: suspicion(pub, me),
     nowBefore: averageOf(pub),
+    isWeighted: wards.some(({ weight }) => weight < 1 - EPSILON),
     investigated,
     assumed: [
       ...(engineer && engineer.drafts.length > 0 ? ["ENGINEER" as const] : []),

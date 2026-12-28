@@ -106,11 +106,17 @@ export function attackReasons(
   if (team && Math.abs(team.after - team.before) >= VISIBLE) {
     const numbers = change(team.before, team.after);
     reasons.push(
-      t(
-        `消えたあとの、自分と仲間への疑い (平均): ${numbers}`,
-        `Average suspicion of you and your allies afterwards: ${numbers}`,
-        `Meza suspekto pri vi kaj viaj kunuloj poste: ${numbers}`,
-      ),
+      team.isSelfOnly
+        ? t(
+          `消えたあとの、自分への疑い: ${numbers}`,
+          `Suspicion of you afterwards: ${numbers}`,
+          `Suspekto pri vi poste: ${numbers}`,
+        )
+        : t(
+          `消えたあとの、自分と分かっている仲間への疑い (平均): ${numbers}`,
+          `Average suspicion of you and your known allies afterwards: ${numbers}`,
+          `Meza suspekto pri vi kaj viaj konataj kunuloj poste: ${numbers}`,
+        ),
     );
   }
   if (bug >= VISIBLE) {
@@ -538,6 +544,15 @@ export function lieLeads(advice: LieAdvice): ReadonlyArray<string> {
         "Ordigita laŭ tio, kiom malmulte la verŝajnaj Gnosia estas suspektataj. La AC-ano ne scias, kiuj ili estas, do ĉiu persono pezas laŭ tiu probablo. “Suspekto” estas la probablo esti malamiko, kalkulita nur el tio, kion ĉiuj vidas.",
       ),
   ];
+  if (goal === "TEAM" && advice.isWeighted) {
+    leads.push(
+      t(
+        "まだ選んでいない仲間は、グノーシアの確率で重みを付けて、平均に入れています。",
+        "Allies you have not selected are included in the average, weighted by their chance of being Gnosia.",
+        "Kunuloj, kiujn vi ne elektis, estas en la mezumo, pezigitaj laŭ la probablo esti Gnosia.",
+      ),
+    );
+  }
   if (stage === "claim" && goal !== "SELF" && investigated >= VISIBLE) {
     leads.push(
       t(

@@ -115,6 +115,7 @@ test("グノーシア: 本物の役職者を先に、疑われている人をあ
   // セツが消えると、同じエンジニアを名乗る沙明が疑われる
   assert.ok(setsu?.team && setsu.team.after > setsu.team.before + 0.05);
   assert.ok(gina?.team && gina.team.after === gina.team.before);
+  assert.equal(gina.team.isSelfOnly, false);
   assert.ok((others?.score ?? 0) < 0);
   // 仲間は出さない
   assert.ok(!items.some((item) =>
@@ -402,4 +403,24 @@ test("どのサンプルのどの時点でも、おすすめと根拠を出せ�
     }
   }
   assert.ok(count > 60, `${count} 件`);
+});
+
+test("グノーシア: 仲間を選んでいないときは、襲撃の根拠を自分への疑いとして書く", () => {
+  const input = inputOf("gnosia-comrades-perspective", 3, "player", "GNOSIA");
+  const advice = attack(input);
+  const item = advice.items.find(({ team }) =>
+    team && Math.abs(team.after - team.before) >= 0.01
+  );
+  if (!item) assert.fail("疑いの変わる相手がいません");
+  assert.equal(item.team?.isSelfOnly, true);
+  assert.ok(
+    attackReasons(item, advice).some((s) => s.includes("自分への疑い")),
+  );
+  // 嘘のほうは、仲間かもしれない人も重みを付けて平均に入れる
+  assert.equal(lie(input).isWeighted, true);
+  assert.equal(
+    lie(inputOf("gnosia-comrades-perspective", 3, "player", "GNOSIA", COMRADES))
+      .isWeighted,
+    false,
+  );
 });

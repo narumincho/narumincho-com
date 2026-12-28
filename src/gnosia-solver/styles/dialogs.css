@@ -483,6 +483,10 @@
   margin-top: 0;
 }
 
+.modal-body > .note + .notice {
+  margin-top: 0.75rem;
+}
+
 .advice-list {
   display: grid;
   gap: 0.5rem;
