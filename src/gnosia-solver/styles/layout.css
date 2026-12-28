@@ -146,6 +146,10 @@
   opacity: 0.4;
 }
 
+.btn-advice {
+  border-color: var(--accent);
+}
+
 /* 分かっていること */
 
 .summary {

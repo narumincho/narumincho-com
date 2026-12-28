@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { ListOrdered, Plus, Users } from "lucide-preact";
+import { Lightbulb, ListOrdered, Plus, Users } from "lucide-preact";
 import {
   addActionsOf,
   type AddOptions,
@@ -11,6 +11,7 @@ import { useGameStore } from "./state/store.ts";
 import { useView } from "./state/view.ts";
 import type { NewGameEvent } from "./types.ts";
 import { AddEventModal, type FormTarget } from "./components/AddEventModal.tsx";
+import { AdviceModal } from "./components/AdviceModal.tsx";
 import { EventTimeline } from "./components/EventTimeline.tsx";
 import {
   ExplanationModal,
@@ -47,6 +48,7 @@ export function App() {
   const [pane, setPane] = useState<Pane>("players");
   const [openEventId, setOpenEventId] = useState<string | undefined>();
   const [isSetupOpen, setIsSetupOpen] = useState(false);
+  const [isAdviceOpen, setIsAdviceOpen] = useState(false);
   const [isWorldsOpen, setIsWorldsOpen] = useState(false);
   const [isAllInputsOpen, setIsAllInputsOpen] = useState(false);
   const [saveLoadTab, setSaveLoadTab] = useState<SaveLoadTab | undefined>();
@@ -151,6 +153,14 @@ export function App() {
       />
       <div className="overview">
         <PerspectiveBar store={store} />
+        <button
+          type="button"
+          className="btn btn-small btn-advice"
+          onClick={() => setIsAdviceOpen(true)}
+        >
+          <Lightbulb size={16} />
+          {t("有利な行動", "Best moves", "Avantaĝaj agoj")}
+        </button>
         <SummaryBar
           store={store}
           onOpen={setSheetPlayerId}
@@ -298,6 +308,11 @@ export function App() {
             ),
           );
         }}
+      />
+      <AdviceModal
+        open={isAdviceOpen}
+        store={store}
+        onClose={() => setIsAdviceOpen(false)}
       />
       <WorldListModal
         open={isWorldsOpen}
