@@ -25,6 +25,7 @@ import {
   guardReasons,
   investigateReasons,
   lieLabel,
+  lieLeads,
   lieReasons,
 } from "./reasons.ts";
 
@@ -423,4 +424,17 @@ test("グノーシア: 仲間を選んでいないときは、襲撃の根拠を
       .isWeighted,
     false,
   );
+});
+
+test("報告の嘘: 見破られる見込みを混ぜたときは、そのことを一覧の前に書く", () => {
+  const advice = lie(
+    inputOf("gnosia-comrades-perspective", 3, "sha_ming", "GNOSIA", [
+      "player",
+      "shigemichi",
+    ]),
+  );
+  assert.equal(advice.stage, "report");
+  const mixed = advice.items.find((item) => item.exposed !== undefined);
+  assert.ok(mixed && mixed.score > mixed.now);
+  assert.ok(lieLeads(advice).some((s) => s.includes("見破られる見込み")));
 });

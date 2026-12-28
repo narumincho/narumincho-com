@@ -578,6 +578,17 @@ export function lieLeads(advice: LieAdvice): ReadonlyArray<string> {
       ),
     );
   }
+  if (
+    stage === "report" && advice.items.some((item) => item.exposed !== undefined)
+  ) {
+    leads.push(
+      t(
+        "名前の横の「疑い」には、報告した相手が冷凍されて、本物のドクターに嘘を見破られる見込みも混ぜています。",
+        "The “suspicion” beside each name also mixes in the chance that the person you report is put into cold sleep and the real Doctor exposes the lie.",
+        "La “suspekto” apud ĉiu nomo enkalkulas ankaŭ la probablon, ke la raportito estos frostigita kaj la vera Doktoro malkovros la mensogon.",
+      ),
+    );
+  }
   if (stage === "report" && isNext) {
     leads.push(
       t(
