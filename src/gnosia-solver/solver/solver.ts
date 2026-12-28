@@ -32,6 +32,8 @@ export type SolverOptions = {
   gnosiaComrades?: ReadonlyArray<string> | undefined; // 仲間グノーシアのプレイヤーID配列 (自分がグノーシアの時)
   // 指定すると、この人物たちの役職の組み合わせごとの集計を SolverResult.patterns に入れる
   patternPlayerIds?: ReadonlyArray<string> | undefined;
+  // この役職である世界だけを数える。視点とちがい、その人だけが知っていることは使わない
+  assumedRoles?: Readonly<Record<string, Role>> | undefined;
 };
 
 /**
@@ -1114,6 +1116,13 @@ export class GnosiaSolver {
       }
     }
 
+    for (const [pid, role] of Object.entries(options.assumedRoles ?? {})) {
+      const candidates = candidateRoles.get(pid);
+      if (candidates) {
+        candidateRoles.set(pid, new Set(candidates.has(role) ? [role] : []));
+      }
+    }
+
     // 候補が0になったプレイヤーがいれば即破綻
     for (const pid of playerIds) {
       const count = candidateRoles.get(pid)?.size ?? 0;
@@ -1143,6 +1152,9 @@ export class GnosiaSolver {
     const involvedPlayerIds = new Set<string>();
     if (options.perspectivePlayerId) {
       involvedPlayerIds.add(options.perspectivePlayerId);
+    }
+    for (const pid of Object.keys(options.assumedRoles ?? {})) {
+      involvedPlayerIds.add(pid);
     }
     if (options.gnosiaComrades) {
       for (const cid of options.gnosiaComrades) {

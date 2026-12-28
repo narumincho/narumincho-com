@@ -1864,3 +1864,36 @@ test("GnosiaSolver - 実戦完走検証2（15人・3グノーシア・Day 1〜Da
   assert.deepEqual(objResult.definiteRoles["raqio"], undefined);
   assert.deepEqual(objResult.definiteRoles["comet"], undefined);
 });
+
+test("assumedRoles - その役職である世界だけを数える", () => {
+  const settings: GameSettings = {
+    players: ["a", "b", "c", "d", "e"].map((id) => ({ id, name: id })),
+    roles: {
+      gnosiaCount: 1,
+      hasEngineer: true,
+      hasDoctor: false,
+      hasGuardianAngel: false,
+      hasGuardDuty: false,
+      hasACFollower: false,
+      hasBug: true,
+    },
+    allowHiddenRoles: false,
+  };
+  const solver = new GnosiaSolver(settings, [
+    { id: "1", day: 1, type: "CO", playerId: "a", claimedRole: "ENGINEER" },
+    { id: "2", day: 1, type: "CO", playerId: "b", claimedRole: "ENGINEER" },
+  ]);
+  const all = solver.solve();
+  const real = solver.solve({ assumedRoles: { a: "ENGINEER" } });
+  assert.equal(
+    real.totalPossibleWorlds,
+    Math.round(
+      all.totalPossibleWorlds * (all.roleProbabilities["a"]?.ENGINEER ?? 0),
+    ),
+  );
+  assert.equal(real.definiteRoles["a"], "ENGINEER");
+  assert.equal(
+    solver.solve({ assumedRoles: { a: "CREW" } }).totalPossibleWorlds,
+    0,
+  );
+});

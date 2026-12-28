@@ -471,6 +471,87 @@
   font-size: 0.8125rem;
 }
 
+/* 有利な行動 */
+
+.advice .note,
+.advice + .note,
+.modal-body > .note + .note {
+  margin-top: 0.4rem;
+}
+
+.modal-body > .note:first-child {
+  margin-top: 0;
+}
+
+.modal-body > .note + .notice {
+  margin-top: 0.75rem;
+}
+
+.advice-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.advice-row {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.advice-row > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.advice-row.is-best {
+  border-color: var(--accent);
+  background: rgb(56 189 248 / 8%);
+}
+
+.advice-row.is-bad {
+  border-color: #ef4458;
+}
+
+.advice-rank {
+  flex: none;
+  min-width: 2rem;
+  font: 700 0.9375rem/1.7 var(--display);
+  color: var(--accent);
+}
+
+.advice-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.2rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.advice-name small {
+  flex: none;
+}
+
+.advice-sub {
+  margin: 0.9rem 0 0.3rem;
+  font-size: 0.8125rem;
+}
+
+.advice-more {
+  margin-top: 0.75rem;
+}
+
+.advice-more summary {
+  padding: 0.35rem 0;
+  font-size: 0.8125rem;
+  color: var(--accent);
+  cursor: pointer;
+}
+
 /* お知らせ */
 
 .toast-area {
