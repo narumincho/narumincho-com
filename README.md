@@ -16,7 +16,7 @@ npm install
 npm run dev      # Astro の開発サーバー
 npm run preview  # ビルドし、ローカルの D1 にテーブルを作って wrangler dev で Workers 上と同じ配信を確認
 npm run deploy   # ビルドして、本番の D1 にテーブルの変更を適用し、Cloudflare Workers にデプロイ (main にマージすれば自動で行われるので、ふだんは使わない)
-npm run test     # GNOSIA SOLVER の推理や、メガミンクスの色の計算、ドミノ倒し地上絵の積み方、Worker のいいねと転送などのテスト (node:test)
+npm run test     # GNOSIA SOLVER の推理や、メガミンクスの色の計算、ドミノ倒し地上絵の積み方、地上絵博物館の額縁、Worker のいいねと転送などのテスト (node:test)
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json に加える
 npm run link-icons  # 記事のリンクカードの先のサイトのアイコンを public/link-icons/ に取得 (カードを足したら実行)
@@ -44,6 +44,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`。アカウントを変えた人は今のアカウントにまとめ、前のものを `formerAccounts` に書く (前の URL は今のページへ転送する)。使い分けている別のアカウントも、`alt` を付けてここに書く
 - `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
 - `src/data/sightseeing-routes.ts`: 観光地紹介の動画で巡った順路。`/minecraft/places/` の地図に線と番号で出し、下に一覧を並べる。座標は動画の左上の札から読んだもの。鉄道に乗ったところの線は `src/data/railway-tracks.ts` (サーバーの地図が配信している路線の座標) に沿わせる。観光地の名前の訳は `src/i18n/names.json` に足す
+- `src/data/map-art-museum.ts`: 地上絵博物館の、どの額縁にどの地上絵が飾られているか。`/map-art/?view=map` の地図に出し、額縁の中の絵は一覧の画像にも使う。間取りと額縁の中の絵は、`src/lib/museum.ts` がビルドのときに、博物館で開いた隠れ鬼の 3D リプレイ (`public/replay/<回>/`) から取り出す。博物館でまた開いて展示が変わったら、`replay` を新しい回にして座標を直す (`npm run test` が、額縁との食い違いを知らせる)
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.mjs` の `SKIPPED`
 - `src/data/giant-labyrinth-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
 - `src/data/prismarine-labyrinth.json`: プリズマリンの迷宮の地図 (0F〜3F)。壁の元は Google スプレッドシートで、階段・エメラルド・滝などの位置と、壁の細かい違いは、隠れ鬼 #12 の 3D リプレイのブロックに合わせてある。書き方は `src/lib/prismarine-map.mjs` の先頭にあり、記事に `<div data-prismarine-map="ja"></div>` と書いたところへ、これが地図を描いて入れる
@@ -102,6 +103,7 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
   - `npm run recordings r2`: R2 がアップロードのときに計算したハッシュ値 (ETag) を、一覧の MD5 と比べる。ダウンロードはしない。分けてアップロードしたものは ETag がファイル全体の MD5 にならないので、手元の録画から同じ値を作れるかを試し、作れなければ「分からない」と出す
   - `npm run recordings download`: R2 からダウンロードして SHA-256 を比べる (全部で 1.4 GB ほど)
   - `npm run recordings update`: 一覧に無い録画を足す。前と中身が変わった録画は、`update 48` のように回を書いたときだけ直す
+- 額縁に入った地図のアイテムの名前は `public/replay/` に入れていない。見たいときは `node scripts/replay/frame-names.mjs 46` が録画から書き出す
 - ブロックの形とテクスチャは、Modrinth App が保存した Minecraft の jar から読む。スキンとマントは textures.minecraft.net から取る
 - 防具・エリトラ・マントの絵は `public/replay/gear/` (どの回でも同じものは 1 つ)。染色と装飾は `scripts/replay/gear.mjs` で 1 枚に重ねておく。エンチャントの光沢は描いていない
 - 絵画と額縁は、ブロックではなくエンティティとして録画に入っているので、`convert.mjs` が場所と種類を取り出す。絵画の絵はほかのテクスチャと同じ `blocks.webp` に入れ、`src/replay/world.ts` の `addPaintings` で壁に掛ける。だれからも見えない部屋のものは除く

@@ -1,0 +1,171 @@
+/* 地上絵博物館の、階ごとの地図 (src/components/MuseumMap.astro) と、額縁の中の絵 (src/components/MapArtPicture.astro) */
+
+.mm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  gap: 32px 20px;
+}
+
+.mm-floor {
+  min-width: 0;
+}
+
+/* 1 つの階だけを見るときは、広く使う */
+.mm.is-single .mm-floor {
+  grid-column: 1 / -1;
+}
+
+.mm-floor h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.mm-map {
+  position: relative;
+  border-radius: var(--radius-sm);
+  background: #0b100d;
+}
+
+.mm.is-single .mm-map {
+  max-width: 860px;
+}
+
+.mm-plan,
+.mm-frames {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mm-plan {
+  border-radius: inherit;
+  image-rendering: pixelated;
+}
+
+.mm-frames {
+  pointer-events: none;
+}
+
+.mm-frames rect {
+  fill: #fbbf24;
+}
+
+.mm-frames line {
+  stroke: #fbbf24;
+  stroke-width: 0.25;
+}
+
+.mm-pin {
+  position: absolute;
+  z-index: 1;
+  outline: 1.5px solid #fff;
+  background: #fff;
+}
+
+.mm-pin.is-guess {
+  outline-style: dashed;
+  outline-color: #fbbf24;
+}
+
+.mm-pin:is(:hover, :focus-visible, .is-open) {
+  z-index: 2;
+  outline: 3px solid var(--oni);
+}
+
+/* 絞り込みに合わない絵 */
+.mm-pin.is-off {
+  opacity: 0.2;
+}
+
+.mm-note .is-off {
+  display: none;
+}
+
+.mm-art {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  grid-auto-rows: 1fr;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+}
+
+.mm-art.is-turned {
+  transform: rotate(180deg);
+}
+
+/* 地図 1 枚の絵は、画面の画素が細かければ、くっきり大きくする。粗い画面では、画素の大きさがふぞろいになるので、なめらかにする */
+@media (min-resolution: 2dppx) {
+  .mm-art.is-one {
+    image-rendering: pixelated;
+  }
+}
+
+/* 一覧のカード */
+.ko-card-media > .mm-art {
+  position: absolute;
+  inset: 0;
+  width: min(100%, 100% * var(--ratio));
+  height: min(100%, 100% / var(--ratio));
+  margin: auto;
+}
+
+.mm-pin .mm-art.is-one {
+  image-rendering: auto;
+}
+
+.mm-popup .mm-art.is-one {
+  image-rendering: pixelated;
+}
+
+.mm-popup {
+  position: absolute;
+  scroll-margin: 100px 0 16px;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: 220px;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: #111a2b;
+  box-shadow: 0 8px 24px #000a;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.mm-popup .mm-art {
+  justify-self: center;
+  width: min(100%, 128px * var(--ratio));
+  margin-bottom: 4px;
+}
+
+.mm-popup strong {
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.mm-popup a {
+  color: var(--oni);
+  font-weight: 700;
+}
+
+.mm-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.mm-note.is-text {
+  display: block;
+}
+
+.mm-note a {
+  color: var(--oni);
+}

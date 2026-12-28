@@ -1,0 +1,169 @@
+---
+// 地上絵博物館の、階ごとの地図。額縁の場所に印を付け、その前に、額縁の中の絵を置く。
+// 絵を押したときの吹き出しと、階や作者での絞り込みは、下の script と src/pages/[...lang]/map-art/index.astro が動かす
+import MapArtPicture from "./MapArtPicture.astro";
+import { MUSEUM_FLOORS } from "../data/map-art-museum.ts";
+import { i18n } from "../i18n/lang.ts";
+import { nameIn } from "../i18n/names.ts";
+import { type Chijoe, chijoePath } from "../lib/entries.ts";
+import { floorPlan, MUSEUM_AREA, pinsOf } from "../lib/museum.ts";
+import { oniLabelOf, replayPath } from "../lib/replays.ts";
+import { getArticles } from "../lib/translations.ts";
+
+interface Props {
+  works: Chijoe[];
+}
+
+const { works } = Astro.props;
+const locale = i18n(Astro.url.pathname);
+const { lang, t, path, date } = locale;
+const { width, height } = MUSEUM_AREA;
+const workOf = new Map(works.map((w) => [w.data.no, w]));
+
+const eventDates = new Map((await getArticles(lang)).map((a) => [a.data.slug, a.data.eventDate]));
+const dateOf = (no: number) => {
+  const day = eventDates.get(`kakure-oni/${no}`);
+  return day ? date(day) : "";
+};
+
+const floors = MUSEUM_FLOORS.map((floor) => {
+  const placed = new Set(floor.works.map(({ no }) => no));
+  return {
+    ...floor,
+    plan: floorPlan(floor),
+    pins: pinsOf(floor).map((pin) => ({ ...pin, entry: workOf.get(pin.work.no)! })),
+    /** この階にあるはずなのに、リプレイの額縁には無い地上絵 */
+    missing: works.filter((w) => w.data.floor === floor.floor && !placed.has(w.data.no)).sort((a, b) => a.data.no - b.data.no),
+  };
+});
+
+const percent = (value: number, total: number) => `${Math.round((value / total) * 10000) / 100}%`;
+---
+
+<div class="mc-map-view mm" data-museum>
+  {
+    floors.map(({ floor, replay, plan, pins, missing }) => (
+      <section class="mm-floor" data-museum-floor={floor}>
+        <h2>{nameIn(lang, floor)}</h2>
+        <div class="mm-map" style={`aspect-ratio:${width}/${height}`}>
+          <img class="mm-plan" src={plan} width={width} height={height} alt="" />
+          <svg class="mm-frames" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+            {pins.map(({ frame: { left, top, right, bottom }, x, y }) => (
+              <>
+                <line x1={(left + right) / 2} y1={(top + bottom) / 2} x2={x.toFixed(2)} y2={y.toFixed(2)} />
+                <rect x={left} y={top} width={right - left} height={bottom - top} />
+              </>
+            ))}
+          </svg>
+          {pins.map((pin) => (
+            <a
+              class:list={["mm-pin", { "is-guess": pin.work.guessedFrom }]}
+              href={path(chijoePath(pin.work.no))}
+              title={pin.entry.data.title}
+              aria-label={pin.entry.data.title}
+              data-creators={pin.entry.data.creators.join(" ")}
+              data-at={pin.work.from.join(", ")}
+              data-guess={
+                pin.work.guessedFrom &&
+                t(
+                  `推測: #${replay} では額縁の地図に何も描かれていないので、#${pin.work.guessedFrom} で同じ額縁にあった絵を出しています`,
+                  `Guess: the map in this frame is blank in #${replay}, so the picture that was in the same frame in #${pin.work.guessedFrom} is shown`,
+                  `Supozo: la mapo en ĉi tiu kadro estas malplena en #${replay}, do videblas la bildo, kiu estis en la sama kadro en #${pin.work.guessedFrom}`,
+                )
+              }
+              style={`left:${percent(pin.x - pin.width / 2, width)};top:${percent(pin.y - pin.height / 2, height)};width:${percent(pin.width, width)};height:${percent(pin.height, height)}`}
+            >
+              <MapArtPicture picture={pin} />
+            </a>
+          ))}
+        </div>
+        <p class="mm-note is-text">
+          <a href={path(replayPath(replay))}>{t(`${oniLabelOf(replay, locale)} の 3D リプレイ`, `3D replay of ${oniLabelOf(replay, locale)}`, `3D-reludo de ${oniLabelOf(replay, locale)}`)}</a>{" "}
+          {t(`(${dateOf(replay)}) に写っていた展示。上が北`, `(${dateOf(replay)}) shows this layout. North is up`, `(${dateOf(replay)}) montras ĉi tiun aranĝon. Nordo estas supre`)}
+        </p>
+        {pins.some(({ work }) => work.guessedFrom) && (
+          <p class="mm-note">
+            {t("点線の枠は推測:", "Dashed outline, a guess:", "Streketa kadro, supozo:")}
+            {pins.filter(({ work }) => work.guessedFrom).map(({ entry }) => <a href={path(chijoePath(entry.data.no))}>{entry.data.title}</a>)}
+          </p>
+        )}
+        {missing.length > 0 && (
+          <p class="mm-note">
+            {t("このときの額縁には無く、場所が分からない地上絵:", "Not in the frames at that time, so the place is unknown:", "Ne en la kadroj tiutempe, do la loko estas nekonata:")}
+            {missing.map((w) => <a href={path(chijoePath(w.data.no))} data-creators={w.data.creators.join(" ")}>{w.data.title}</a>)}
+          </p>
+        )}
+      </section>
+    ))
+  }
+  <p class="ko-empty" data-museum-floor="未所持" hidden>
+    {t("未所持の地上絵は、博物館に飾っていません。", "Map art I do not own is not on display in the museum.", "Mapbildoj, kiujn mi ne posedas, ne estas montrataj en la muzeo.")}
+  </p>
+</div>
+
+<script>
+  import { i18n } from "../i18n/lang.ts";
+
+  const { t } = i18n(location.pathname);
+  const root = document.querySelector<HTMLElement>("[data-museum]")!;
+
+  const popup = document.createElement("div");
+  popup.className = "mm-popup";
+  let opened: HTMLAnchorElement | undefined;
+
+  const close = () => {
+    popup.remove();
+    opened?.classList.remove("is-open");
+    opened = undefined;
+  };
+
+  const open = (pin: HTMLAnchorElement) => {
+    close();
+    opened = pin;
+    pin.classList.add("is-open");
+    const title = document.createElement("strong");
+    title.textContent = pin.title;
+    const at = document.createElement("span");
+    at.textContent = `${t("額縁の座標", "Frame coordinates", "Koordinatoj de la kadro")} ${pin.dataset.at}`;
+    const link = document.createElement("a");
+    link.href = pin.href;
+    link.textContent = t("この地上絵のページ", "Page of this map art", "Paĝo de ĉi tiu mapbildo");
+    const guess = document.createElement("span");
+    guess.textContent = pin.dataset.guess ?? "";
+    popup.replaceChildren(pin.firstElementChild!.cloneNode(true), title, at, ...(pin.dataset.guess ? [guess] : []), link);
+    // キーボードでも次に進めるように、押した絵のすぐあとに入れる
+    pin.after(popup);
+
+    // 絵の上下の、広く空いているほうに出す。左右は地図の中に収める
+    const map = pin.parentElement!;
+    const left = pin.offsetLeft + (pin.offsetWidth - popup.offsetWidth) / 2;
+    popup.style.left = `${Math.max(0, Math.min(map.clientWidth - popup.offsetWidth, left))}px`;
+    const below = pin.offsetTop + pin.offsetHeight / 2 < map.clientHeight / 2;
+    popup.style.top = `${below ? pin.offsetTop + pin.offsetHeight + 8 : pin.offsetTop - popup.offsetHeight - 8}px`;
+    // 画面の外や、上に貼り付く絞り込みの下にかくれるときだけ動かす
+    popup.scrollIntoView({ block: "nearest" });
+  };
+
+  root.addEventListener("click", (event) => {
+    const pin = (event.target as Element).closest<HTMLAnchorElement>(".mm-pin");
+    if (!pin || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (pin === opened) close();
+    else open(pin);
+  });
+  document.addEventListener("click", (event) => {
+    if (opened && !(event.target as Element).closest(".mm-pin, .mm-popup")) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !opened) return;
+    const pin = opened;
+    close();
+    pin.focus();
+  });
+  // 幅が変わると場所がずれるので閉じる (スマホで上下に動かして高さだけが変わるときは、そのまま)
+  let { innerWidth } = window;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth !== innerWidth) close();
+    innerWidth = window.innerWidth;
+  });
+</script>

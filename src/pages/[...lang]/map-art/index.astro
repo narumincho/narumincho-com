@@ -1,12 +1,16 @@
 ---
-// もりのパーティ! 地上絵 の一覧。フロアと作者で絞り込める
+// もりのパーティ! 地上絵 の一覧と、地上絵博物館のどこに飾られているかの地図。フロアと作者で絞り込める
 import { getCollection } from "astro:content";
 import ResponsiveImg from "../../../components/ResponsiveImg.astro";
 import LikeButton from "../../../components/LikeButton.astro";
+import MapArtPicture from "../../../components/MapArtPicture.astro";
+import MuseumMap from "../../../components/MuseumMap.astro";
 import { i18n, langStaticPaths } from "../../../i18n/lang.ts";
 import { nameIn } from "../../../i18n/names.ts";
+import { MUSEUM_FLOORS } from "../../../data/map-art-museum.ts";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { CHIJOE_ID, chijoePath, minecraftAvatar, minecraftUserPath, thumbnailOf } from "../../../lib/entries.ts";
+import { museumPictures } from "../../../lib/museum.ts";
 import { getArticles, getChijoe } from "../../../lib/translations.ts";
 import "../../../styles/kakure-oni.css";
 
@@ -19,6 +23,8 @@ const icon = thumbnailOf(page);
 
 const users = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
 const works = (await getChijoe(lang)).sort((a, b) => b.data.no - a.data.no);
+/** 額縁が見つかった地上絵は、写真の代わりに、額縁の中の絵をそのまま出す */
+const pictures = museumPictures(MUSEUM_FLOORS);
 
 const countBy = (values: string[]) => {
   const counts = new Map<string, number>();
@@ -32,13 +38,17 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
 ---
 
 <BaseLayout title={page.data.title} image={icon} description={t(
-  `Minecraft のサーバー「もりのパーティ!」で集めた地上絵 ${works.length} 点の記録。地上絵博物館のフロアや作者で絞り込めます。`,
-  `Records of ${works.length} pieces of map art collected on the Minecraft server "Morino Party!". You can filter them by Map Art Museum floor and by creator.`,
-  `Raportoj pri ${works.length} mapbildoj kolektitaj en la Minecraft-servilo "Morino Party!". Eblas filtri ilin laŭ etaĝo de la Muzeo de Mapbildoj kaj laŭ aŭtoro.`,
+  `Minecraft のサーバー「もりのパーティ!」で集めた地上絵 ${works.length} 点の記録。地上絵博物館のフロアや作者で絞り込め、博物館のどこに飾られているかを地図で見られます。`,
+  `Records of ${works.length} pieces of map art collected on the Minecraft server "Morino Party!". You can filter them by Map Art Museum floor and by creator, and see on a map where in the museum they hang.`,
+  `Raportoj pri ${works.length} mapbildoj kolektitaj en la Minecraft-servilo "Morino Party!". Eblas filtri ilin laŭ etaĝo de la Muzeo de Mapbildoj kaj laŭ aŭtoro, kaj vidi sur mapo, kie en la muzeo ili pendas.`,
 )}>
-  <main class="page-main ko theme-chijoe">
+  <main class="page-main ko theme-chijoe" data-places="no-script">
+    {/* 違うほうの表示が一瞬見えないように、続きを読み込む前に決める。JavaScript が動かないときは一覧だけを出す */}
+    <script is:inline>
+      document.currentScript.parentElement.dataset.places = new URLSearchParams(location.search).get("view") === "map" ? "map" : "list";
+    </script>
     <header class="ko-hero" data-pagefind-body>
-      <div class="container">
+      <div class="container mc-places-head">
         <div class="ko-hero-line">
           {icon && <ResponsiveImg class="ko-hero-icon" src={icon} sizes="108px" alt="" fetchpriority="high" />}
           <div>
@@ -51,6 +61,10 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
               )}
             </p>
           </div>
+        </div>
+        <div class="ko-chips mc-view" role="group" aria-label={t("表示のしかた", "View", "Aspekto")}>
+          <button type="button" class="ko-chip" data-view="list" aria-pressed="true">{t("一覧", "List", "Listo")}</button>
+          <button type="button" class="ko-chip" data-view="map" aria-pressed="false">🗺️ {t("博物館の地図", "Museum map", "Mapo de la muzeo")}</button>
         </div>
       </div>
     </header>
@@ -69,14 +83,16 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
             <option value="">{t("作者: すべて", "Creator: all", "Aŭtoro: ĉiuj")}</option>
             {creators.map(([uuid, count]) => <option value={uuid}>{users.get(uuid) ?? uuid} ({count})</option>)}
           </select>
-          <select aria-label={t("並び順", "Sort order", "Ordo")} data-sort>
+          <select aria-label={t("並び順", "Sort order", "Ordo")} data-sort data-list-view>
             <option value="new">{t("新しい順", "Newest first", "Unue la plej novaj")}</option>
             <option value="old">{t("古い順", "Oldest first", "Unue la plej malnovaj")}</option>
             <option value="price">{t("価格の高い順", "Highest price first", "Unue la plej multekostaj")}</option>
           </select>
         </div>
 
-        <ol class="ko-grid ko-grid-arts" data-grid>
+        <MuseumMap works={works} />
+
+        <ol class="ko-grid ko-grid-arts" data-grid data-list-view>
           {
             works.map((w, i) => (
               <li
@@ -88,7 +104,9 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
               >
                 <a href={path(chijoePath(w.data.no))} class="ko-card-link">
                   <div class="ko-card-media ko-card-media-square">
-                    {w.data.image ? (
+                    {pictures.has(w.data.no) ? (
+                      <MapArtPicture picture={pictures.get(w.data.no)!} />
+                    ) : w.data.image ? (
                       <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, (min-width: 640px) calc((100vw - 76px) / 4), calc((100vw - 56px) / 3)" loading={i < 18 ? "eager" : "lazy"} />
                     ) : (
                       <div class="ko-card-noimg" aria-hidden="true">🗺️</div>
@@ -113,7 +131,7 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
             ))
           }
         </ol>
-        <p class="ko-empty" data-empty hidden>{t("条件に合う地上絵はありません。", "No map art matches these conditions.", "Neniu mapbildo kongruas kun la kondiĉoj.")}</p>
+        <p class="ko-empty" data-empty data-list-view hidden>{t("条件に合う地上絵はありません。", "No map art matches these conditions.", "Neniu mapbildo kongruas kun la kondiĉoj.")}</p>
       </section>
 
       <LikeButton id={page.id} />
@@ -128,20 +146,26 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
     const creatorSelect = document.querySelector<HTMLSelectElement>("[data-creator]");
     const sortSelect = document.querySelector<HTMLSelectElement>("[data-sort]");
     const floorButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-floor]")];
+    const root = document.querySelector<HTMLElement>("[data-places]")!;
+    const viewButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-view]")];
+    const museum = document.querySelector<HTMLElement>("[data-museum]")!;
+    const museumFloors = [...museum.querySelectorAll<HTMLElement>("[data-museum-floor]")];
+    const museumWorks = [...museum.querySelectorAll<HTMLElement>("[data-creators]")];
 
     const params = new URLSearchParams(location.search);
     const state = {
       floor: params.get("floor") ?? "",
       creator: params.get("creator") ?? "",
       sort: params.get("sort") ?? "new",
+      view: params.get("view") === "map" ? "map" : "list",
     };
+
+    const byCreator = (element: HTMLElement) => !state.creator || (element.dataset.creators ?? "").split(" ").includes(state.creator);
 
     const apply = () => {
       let shown = 0;
       for (const card of cards) {
-        const ok =
-          (!state.floor || card.dataset.floor === state.floor) &&
-          (!state.creator || (card.dataset.creators ?? "").split(" ").includes(state.creator));
+        const ok = (!state.floor || card.dataset.floor === state.floor) && byCreator(card);
         card.hidden = !ok;
         if (ok) shown++;
       }
@@ -150,6 +174,16 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
       grid?.append(...[...cards].sort((a, b) => value(b) - value(a)));
       if (countEl) countEl.textContent = String(shown);
       if (emptyEl) emptyEl.hidden = shown > 0;
+      root.dataset.places = state.view;
+      for (const b of viewButtons) b.setAttribute("aria-pressed", String(b.dataset.view === state.view));
+      museum.classList.toggle("is-single", state.floor !== "");
+      for (const floor of museumFloors) {
+        const name = floor.dataset.museumFloor;
+        // 飾っていない「未所持」の知らせは、それを選んだときだけ出す
+        floor.hidden = state.floor ? name !== state.floor : name === "未所持";
+      }
+      // 地図では、ほかの作者の絵も、薄くして残す
+      for (const work of museumWorks) work.classList.toggle("is-off", !byCreator(work));
       for (const b of floorButtons) {
         const active = (b.dataset.floor ?? "") === state.floor;
         b.classList.toggle("is-active", active);
@@ -158,11 +192,12 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
       if (creatorSelect) creatorSelect.value = state.creator;
       if (sortSelect) sortSelect.value = state.sort;
       const next = new URLSearchParams();
-      for (const [k, v] of Object.entries(state)) if (v && !(k === "sort" && v === "new")) next.set(k, v);
+      for (const [k, v] of Object.entries(state)) if (v && !(k === "sort" && v === "new") && !(k === "view" && v === "list")) next.set(k, v);
       const query = next.toString();
       history.replaceState(null, "", query ? `?${query}` : location.pathname);
     };
 
+    for (const b of viewButtons) b.addEventListener("click", () => { state.view = b.dataset.view!; apply(); });
     for (const b of floorButtons) b.addEventListener("click", () => { state.floor = b.dataset.floor ?? ""; apply(); });
     creatorSelect?.addEventListener("change", () => { state.creator = creatorSelect.value; apply(); });
     sortSelect?.addEventListener("change", () => { state.sort = sortSelect.value; apply(); });
