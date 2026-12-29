@@ -4,7 +4,8 @@ import type { ReplayData } from "./data.ts";
 import type { Player, State } from "./player.ts";
 import { TEAMS } from "./scoreboard.ts";
 import type { Row } from "./table.ts";
-import { $, time } from "./tools.ts";
+import { $, el, time } from "./tools.ts";
+import { whenOf } from "./when.ts";
 import { itemName, list, t as inLang } from "./words.ts";
 import { serverMapUrl } from "../lib/server-map.ts";
 
@@ -36,6 +37,19 @@ export class Status {
     // 全体のときは、カメラではなく見ている先を開く
     const target = overview ? { x: Math.floor(orbit.x + ox), z: Math.floor(orbit.z + oz), zoom: 4 } : { x, y, z, zoom: 5 };
     this.#map.href = serverMapUrl(target);
+  }
+
+  /** 実際の日本時間 */
+  showWhen(t: number) {
+    const { startedAt } = this.#data;
+    const root = $<HTMLTimeElement>("when");
+    root.hidden = !startedAt;
+    if (!startedAt) return;
+    const [date, clock] = whenOf(startedAt, t);
+    const iso = `${date}T${clock}+09:00`;
+    if (root.dateTime === iso) return;
+    root.dateTime = iso;
+    root.replaceChildren(date, el("i", "", "T"), `${clock}+09`);
   }
 
   /** 見ている人がかぶっているもの。鬼やチームのときは、それを出す */

@@ -24,6 +24,7 @@ import { loadCape, loadMinecraft, loadSkin, skinHash } from "./minecraft.mjs";
 import { motionOf, pack } from "./motion.mjs";
 import { accountOf, users, uuidByName } from "./names.mjs";
 import { checkFile, LOCAL_DIR, readList } from "../../src/lib/recordings.mjs";
+import { startOf } from "./when.mjs";
 import { FINE } from "../../src/replay/data.ts";
 
 const ROOT = path.join(import.meta.dirname, "../..");
@@ -946,6 +947,7 @@ async function convert(no) {
     no,
     minecraft: rec.meta.version_string,
     recorder: local?.name,
+    startedAt: startOf(rec.meta.name, rec.zip.entries.get("metadata.json").saved, rec.ticks),
     ticks,
     origin: [x0, y0, z0],
     size: [NX, NY, NZ],

@@ -174,6 +174,8 @@ export interface ReplayData {
   no: number | string;
   minecraft: string;
   recorder?: string;
+  /** 録画の始まりの日本時間 (scripts/replay/when.mjs) */
+  startedAt?: string;
   ticks: number;
   origin: [number, number, number];
   size: [number, number, number];

@@ -283,6 +283,7 @@ async function start(replay: Replay, base: string) {
       playback.show();
       if (data.slot === undefined) $("table").style.setProperty("--now", playback.percent(t));
       status.showGame(t);
+      status.showWhen(t);
       highlights.update();
       chat.update(t);
     }

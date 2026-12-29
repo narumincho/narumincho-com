@@ -129,6 +129,7 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
 - 「見せ場」のボタンと再生位置の上の印は、鬼がタッチした時刻 (`src/replay/changes.ts`) と、`camera.bin` に入っている発見の時刻。続いているものは 1 つにまとめる
 - 第38回 (闘技場) は隠れ鬼ではなく、3 人対 3 人で、相手の陣地の穴に飛び込んで得点を争う試合。会場のライトが点いた時刻から試合の時間と得点を、革の上着の色からチームを、ライトが点く直前に穴へ落ちた人から得点した人を、`scripts/replay/arena.mjs` が読み取って `data.bin` の `versus` に入れる。画面の上の得点と結果の一覧は `src/replay/scoreboard.ts`。勝ちが決まったあとに点いたライトは、薄く出して得点には数えない
 - 頂上をめざす競争では、右下に、写っている人が登り始めてからの時間を出す (`src/replay/race.ts`)。動画のカメラにだれが写っているかは、`scripts/replay/starring.mjs` が位置と向きから求め、`data.bin` の `casts` に入る
+- 左上の日本時間は `src/replay/when.ts`。録画には始まりの時刻が無いので、`scripts/replay/when.mjs` が、保存した時刻 (録画の名前か zip の中のファイルの時刻) から長さを引いて求め、`data.bin` の `startedAt` に入れる。名前を付けて保存した録画では、名前を入力していた時間だけ遅いことがある
 - 空の色・太陽・月・星は `src/replay/sky.ts` が、録画に入っているゲーム内の時刻と天気から、ゲームと同じ式で決める。花火は `src/replay/fireworks.ts`。もとは `data.bin` の `sky` と `fireworks` で、`scripts/replay/sky.mjs` が取り出す (`node scripts/replay/sky.mjs 46` で、できている回にこの 2 つだけを入れ直せる)。太陽・月・火の粉の絵は `public/replay/sky.png`。建物の明るさは時刻で変えない
 - 右下の時間と賞金の表示は `src/replay/board.ts`、額の数え方は `src/replay/prize.ts`。1 秒逃げるごとに 1 増え、違う決まりの回 (第2・16・17回など) は `RULES` に書く。終わりの額は、必ず記録の賞金と同じになる。賞金がない回は、逃げていた秒数を出す
 - 第1回の動画のカットは、`scripts/replay/video-1.json` の `player` が主役、`with` が一緒にはっきり映っている人
