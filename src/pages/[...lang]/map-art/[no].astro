@@ -5,6 +5,7 @@ import { i18n, LANG_PARAMS } from "../../../i18n/lang.ts";
 import { nameIn } from "../../../i18n/names.ts";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { chijoePath, minecraftAvatar, minecraftPlacePath, minecraftUserPath, placeByName, type Chijoe } from "../../../lib/entries.ts";
+import { hasPlaceReplay, placeReplayPath } from "../../../lib/replays.ts";
 import { parseCoordinates, serverMapUrl } from "../../../lib/server-map.ts";
 import { getChijoe, renderIn } from "../../../lib/translations.ts";
 import "../../../styles/article.css";
@@ -36,6 +37,9 @@ const places = await getCollection("minecraftPlaces");
 // 「非売品」は場所ではないのでリンクにしない
 const placeHref =
   data.place && data.place !== "非売品" ? path(minecraftPlacePath(placeByName(places, data.place).data.slug)) : undefined;
+
+/** この地上絵が描いている場所 */
+const depicted = places.filter((p) => p.data.mapArts.includes(data.no));
 
 const locations = data.coordinates ? parseCoordinates(data.coordinates) : [];
 
@@ -83,6 +87,15 @@ const props: [string, string | undefined, string?][] = [
                         🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : t("地図", "Map", "Mapo")}
                       </a>
                     ))}
+                  </td>
+                </tr>
+              ))}
+              {depicted.map(({ data: { slug, name } }) => (
+                <tr>
+                  <th>{t("描いている場所", "Place shown", "Bildigita loko")}</th>
+                  <td>
+                    <a href={path(minecraftPlacePath(slug))}>📍 {nameIn(lang, name)}</a>
+                    {hasPlaceReplay(slug) && <a class="map-link" href={path(placeReplayPath(slug))}>▶ {t("3Dリプレイ", "3D replay", "3D-reludo")}</a>}
                   </td>
                 </tr>
               ))}
