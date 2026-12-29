@@ -179,7 +179,7 @@ function filmOf(slug, { cues, cuts }, [x0, y0, z0], racers, raceEnd) {
     ...(a < raceEnd ? { casts: castsOf(scenes[scene], racers.map((r) => ({ ...r.a, climb: r.climb })), a, b).map(([t, cast]) => [t, cast.map((i) => racers[i].i)]) } : {}),
     panes: [{ lens: [70, 0, 0], keys: cameraKeys(scenes[scene], a, b).map(([t, x, y, z, yaw, pitch]) => [t, round(x - x0), round(y - y0), round(z - z0), round(yaw), round(pitch)]) }],
   }));
-  return { off: cues[0].a, len: cues.at(-1).b - cues[0].a, shots, cues };
+  return { off: cues[0].a, len: cuts.at(-1)[1] - cues[0].a, shots, cues };
 }
 
 /** 角度を、360 度をまたいでも続くようにする */
