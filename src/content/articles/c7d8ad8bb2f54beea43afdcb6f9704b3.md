@@ -10,9 +10,9 @@ updatedAt: 2022-05-04T23:22:00.001Z
 notionId: "c7d8ad8bb2f54beea43afdcb6f9704b3"
 ---
 
-<figure><img src="/notion/9d057209-8fcf-433b-9c23-1ad6f0f2ab21.webp" alt="" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
+<figure><img src="/notion/9d057209-8fcf-433b-9c23-1ad6f0f2ab21.webp" alt="クッキーランのホーム画面。コック帽をかぶり、大きなフライ返しを持ったキャロット味クッキーが、「ちょっと待ってて! 最高のにんじん料理を作ってくるから」と言っている" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
 
-<figure><img src="/notion/6b543c9e-420a-458d-b265-c7f7784af569.webp" alt="" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
+<figure><img src="/notion/6b543c9e-420a-458d-b265-c7f7784af569.webp" alt="走っている途中の画面。目をぎゅっと閉じたキャロット味クッキーの横に「現在4位」と出ていて、得点は 126,380,899" loading="lazy" decoding="async" style="max-width: 2340px"></figure>
 
 クッキーランは スマホの横スクロールアクションゲーム.
 

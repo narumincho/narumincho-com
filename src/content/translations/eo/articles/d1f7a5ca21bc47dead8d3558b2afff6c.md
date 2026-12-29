@@ -9,9 +9,9 @@ Malfermu Deno Deploy kaj faru Sign Up
 
 Kreu projekton (Project), elektante Playground
 
-<figure><img src="/notion/f2cc922e-b3e8-4447-a528-84b85a0406e6.webp" alt="" loading="lazy" decoding="async" style="max-width: 1821px"></figure>
+<figure><img src="/notion/f2cc922e-b3e8-4447-a528-84b85a0406e6.webp" alt="La paĝo &quot;New Project&quot; de Deno Deploy. La butono &quot;Play&quot; de Playground estas ruĝe ĉirkaŭita" loading="lazy" decoding="async" style="max-width: 1821px"></figure>
 
-<figure><img src="/notion/51a4aeaf-45a5-41ed-9624-32e89737fbb9.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/51a4aeaf-45a5-41ed-9624-32e89737fbb9.webp" alt="La Playground: maldekstre kodo, kiu redonas &quot;Hello World&quot;, dekstre ĝia rezulto" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 Komence tie estas la jena kodo
 

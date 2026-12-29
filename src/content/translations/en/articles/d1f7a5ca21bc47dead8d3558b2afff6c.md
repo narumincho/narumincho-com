@@ -9,9 +9,9 @@ Open Deno Deploy and Sign Up
 
 Create a Project, choosing Playground
 
-<figure><img src="/notion/f2cc922e-b3e8-4447-a528-84b85a0406e6.webp" alt="" loading="lazy" decoding="async" style="max-width: 1821px"></figure>
+<figure><img src="/notion/f2cc922e-b3e8-4447-a528-84b85a0406e6.webp" alt="The &quot;New Project&quot; page of Deno Deploy. The &quot;Play&quot; button of Playground is circled in red" loading="lazy" decoding="async" style="max-width: 1821px"></figure>
 
-<figure><img src="/notion/51a4aeaf-45a5-41ed-9624-32e89737fbb9.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/51a4aeaf-45a5-41ed-9624-32e89737fbb9.webp" alt="The Playground: code that returns &quot;Hello World&quot; on the left, and its output on the right" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 The following code is there at the beginning
 

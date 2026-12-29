@@ -12,7 +12,7 @@ An HTTP server is a server that provides all sorts of data to web browsers and t
 
 The examples so far returned plain text, so let's return HTML
 
-<figure><img src="/notion/f8508309-25b6-4f0c-950e-ed3819ca833d.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/f8508309-25b6-4f0c-950e-ed3819ca833d.webp" alt="A page with a light blue background and &quot;やあ&quot; (Hi) in the middle" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 ### Return dynamically generated HTML
 
@@ -22,7 +22,7 @@ Let's make it change dynamically
 
 <a class="link-card" href="https://cpslab-deno-handson-0gtyanxfavcg.deno.dev/"><span class="link-card-title">An HTTP server made with Deno</span><span class="link-card-url">cpslab-deno-handson-0gtyanxfavcg.deno.dev</span></a>
 
-<figure><img src="/notion/41be0f72-ccb4-4c95-990d-181dabaf931d.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/41be0f72-ccb4-4c95-990d-181dabaf931d.webp" alt="A page with a light blue background and &quot;Current time: 2022-12-12T01:42:19.522Z&quot; in Japanese in the middle" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 Now you can change the color, the size and so on, but 
 
@@ -33,15 +33,15 @@ Now you can change the color, the size and so on, but
 const message = `<script>console.log("I'll run a script without your permission")</script>`;
 ```
 
-<figure><img src="/notion/3e99657f-33f0-4ad1-9897-abeda4185166.webp" alt="" loading="lazy" decoding="async" style="max-width: 583px"></figure>
+<figure><img src="/notion/3e99657f-33f0-4ad1-9897-abeda4185166.webp" alt="Code that builds the HTML, putting ${message} straight into the body after the current time" loading="lazy" decoding="async" style="max-width: 583px"></figure>
 
-<figure><img src="/notion/4c934e87-3f76-4007-81a7-58f873bdf4e3.webp" alt="" loading="lazy" decoding="async" style="max-width: 905px"></figure>
+<figure><img src="/notion/4c934e87-3f76-4007-81a7-58f873bdf4e3.webp" alt="The browser console shows the message from the injected script, so the script has run" loading="lazy" decoding="async" style="max-width: 905px"></figure>
 
 ### Prevent HTML injection by using React
 
 <a class="link-card" href="https://github.com/cpslab/deno-handson/commit/619413d76b03e375bb4e283e883175e8c1ccd93b"><span class="link-card-title">github.com/cpslab/deno-handson/commit/619413d76b03e375bb4e283e883175e8c1ccd93b</span><span class="link-card-url">github.com</span></a>
 
-<figure><img src="/notion/2f4fc837-06a1-4801-87cc-bcf5c9a7f511.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/2f4fc837-06a1-4801-87cc-bcf5c9a7f511.webp" alt="A page where the script tag appears as plain text after the current time" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 By using React, we could prevent the injection
 

@@ -47,13 +47,13 @@ BEREV2HV
 
 <div class="column">
 
-<figure><img src="/notion/960ee472-33ae-488a-b07a-f95469240636.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/960ee472-33ae-488a-b07a-f95469240636.webp" alt="上画面のエディタ。黒い画面に「NPIMEは簡単に漢字を入力できるソフトです。」という文と、ボタンの操作方法が漢字かな交じりで表示されている" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/4cd68f24-2fa9-40de-bdeb-529994eafec6.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/4cd68f24-2fa9-40de-bdeb-529994eafec6.webp" alt="下画面のキーボード。緑色の「あかさたなはまやらわ」のフリック入力のキーと、Undo、Redo、貼り付けのキーが並ぶ" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -121,7 +121,7 @@ BEREV2HV
 
 対応文字は以下の通りです。ちなみに対応していない文字はこの豆腐で表示します。
 
-<figure><img src="/notion/a0615202-ff21-4c74-a08c-72a3caabbd9b.webp" alt="" loading="lazy" decoding="async" style="max-width: 240px"></figure>
+<figure><img src="/notion/a0615202-ff21-4c74-a08c-72a3caabbd9b.webp" alt="四角の中に×印と「?」が描かれた、文字の代わりの記号" loading="lazy" decoding="async" style="max-width: 240px"></figure>
 
 #### 高速描画可
 
@@ -180,7 +180,7 @@ PCでは入力できない場合があるが。〜は波ダッシュ(U+301C) プ
 
 一覧は画像の通り
 
-<figure><img src="/notion/557e4ece-8d36-42df-a9b2-b0be778d65a2.jpg" alt="" loading="lazy" decoding="async" style="max-width: 528px"></figure>
+<figure><img src="/notion/557e4ece-8d36-42df-a9b2-b0be778d65a2.jpg" alt="エディタに表示したプチコンの独自文字。罫線、サイコロ、トランプのマーク、顔、矢印、音符、A や B などのボタンの記号が並ぶ" loading="lazy" decoding="async" style="max-width: 528px"></figure>
 
 #### JIS第1水準漢字(2,965字)
 
@@ -218,13 +218,13 @@ PCでは入力できない場合があるが。〜は波ダッシュ(U+301C) プ
 
 <div class="column">
 
-<figure><img src="/notion/77acc845-2c47-42fe-91d1-0d62abc18390.webp" alt="" loading="lazy" decoding="async" style="max-width: 240px"></figure>
+<figure><img src="/notion/77acc845-2c47-42fe-91d1-0d62abc18390.webp" alt="「あかさたなはまやらわ」のかなを並べた、小さな灰色のキーの画像" loading="lazy" decoding="async" style="max-width: 240px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/aa157c76-11ec-40c1-9386-5d38b4c6def8.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/aa157c76-11ec-40c1-9386-5d38b4c6def8.webp" alt="作りかけのキーボードの画像。左に undo、DATA&quot;、1、@、A、右に消すキー、空白、改行が並び、かなのキーは「あ」「さ」「た」の 1 段だけ入っている" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -234,61 +234,45 @@ PCでは入力できない場合があるが。〜は波ダッシュ(U+301C) プ
 
 <div class="column">
 
-<figure><img src="/notion/35d4abfb-8c99-472c-a273-24741cde99df.webp" alt="" loading="lazy" decoding="async" style="max-width: 213px"></figure>
+<figure><img src="/notion/35d4abfb-8c99-472c-a273-24741cde99df.webp" alt="「あかさたなはまやらわ」のかなを並べた、緑色のキーの画像" loading="lazy" decoding="async" style="max-width: 213px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/65449044-c25a-4aca-95aa-cd38ac497197.webp" alt="" loading="lazy" decoding="async" style="max-width: 213px"></figure>
+<figure><img src="/notion/65449044-c25a-4aca-95aa-cd38ac497197.webp" alt="「あかさたなはまやらわ」のかなを並べた、灰色のキーの画像" loading="lazy" decoding="async" style="max-width: 213px"></figure>
 
 </div>
 
 </div>
 
-<figure><img src="/notion/74b40ff5-5d3c-4330-b969-c7d711ba1e82.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/74b40ff5-5d3c-4330-b969-c7d711ba1e82.jpg" alt="エディタに表示した、高速描画できるカタカナと、句読点などの記号" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/69cd26a2-3c54-482d-ac13-376a9a7c1396.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/69cd26a2-3c54-482d-ac13-376a9a7c1396.jpg" alt="エディタに表示した「記号」の一覧。数学の記号、図形、矢印、ギリシャ文字、キリル文字などが並び、一部は青い" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/199a8dbf-ad94-4f68-9491-1858d8222915.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/199a8dbf-ad94-4f68-9491-1858d8222915.jpg" alt="エディタに表示した「高速描画可」の文字の一覧。英数字と記号、ひらがなが並ぶ" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/cadbde61-7799-4460-972c-b646538d4dbd.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/cadbde61-7799-4460-972c-b646538d4dbd.jpg" alt="エディタに表示した、黄色の半角カタカナ、緑色の全角英数字と、「同じ見た目」の白と青の図形の記号" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/a8c5e3a0-f355-4fbf-afa5-607c925ddccc.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/a8c5e3a0-f355-4fbf-afa5-607c925ddccc.jpg" alt="プチコンの標準のエディタで見た記号の一覧。文字が小さく、表示できない記号は×印の四角になっている" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/270649fb-6fec-47c9-96ab-3548c76d4cb4.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/270649fb-6fec-47c9-96ab-3548c76d4cb4.jpg" alt="プチコンの標準のエディタで見た「高速描画可」の文字の一覧。英数字、ひらがな、カタカナが小さく並ぶ" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/e9221c2c-cccd-40d0-98d6-86cd4b2dd3eb.jpg" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/e9221c2c-cccd-40d0-98d6-86cd4b2dd3eb.jpg" alt="プチコンの標準のエディタで見た半角と全角の文字の一覧。半角カタカナは表示できず、すべて×印の四角になっている" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
-<figure><img src="/notion/a0ce1e58-231a-4694-9b95-a0fc47df948a.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/a0ce1e58-231a-4694-9b95-a0fc47df948a.jpg" alt="プチコンの標準のキーボードの、数学の記号や単位、通貨、「々」「〆」などの記号のページ" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 <div class="columns">
 
 <div class="column">
 
-<figure><img src="/notion/4311b5ec-65a8-48a4-840d-2a7219a415f4.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/4311b5ec-65a8-48a4-840d-2a7219a415f4.jpg" alt="プチコンの標準のキーボードの、四角や三角のブロックと太い罫線のページ" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/225d2327-135d-4299-8eb8-842da476bd42.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
-
-</div>
-
-</div>
-
-<div class="columns">
-
-<div class="column">
-
-<figure><img src="/notion/bc70fcb2-b3cd-4d98-b7cd-9dcbc2df3b2b.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
-
-</div>
-
-<div class="column">
-
-<figure><img src="/notion/0bf9739b-f591-4e73-b16a-0114c9b19c11.jpg" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/225d2327-135d-4299-8eb8-842da476bd42.jpg" alt="同じキーボードで SHIFT を押したときの、四角に入った数字と二重の罫線のページ" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -298,13 +282,13 @@ PCでは入力できない場合があるが。〜は波ダッシュ(U+301C) プ
 
 <div class="column">
 
-<figure><img src="/notion/24e536e8-67b3-413b-90af-80107b454ab8.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/bc70fcb2-b3cd-4d98-b7cd-9dcbc2df3b2b.jpg" alt="プチコンの標準のキーボードで SHIFT を押したときの、再生ボタン、トランプのマーク、顔、サイコロなどのページ" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/de698792-a413-47e6-b43e-b30e519e25fe.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/0bf9739b-f591-4e73-b16a-0114c9b19c11.jpg" alt="プチコンの標準のキーボードの、A や B のボタン、宇宙人、時計、図形、人、矢印などのページ" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
@@ -314,13 +298,13 @@ PCでは入力できない場合があるが。〜は波ダッシュ(U+301C) プ
 
 <div class="column">
 
-<figure><img src="/notion/f2318e7a-3676-4f5b-afa2-a45a282dd757.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/24e536e8-67b3-413b-90af-80107b454ab8.webp" alt="灰色の配色のフリック入力の画面。「や」のキーを押していて、上に「最終」「最初」「最小」などの変換候補が並ぶ" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/c0394f8f-8137-4d95-87e2-cbe3e00bc190.webp" alt="" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+<figure><img src="/notion/de698792-a413-47e6-b43e-b30e519e25fe.webp" alt="上画面のエディタ。プログラムの中の @FIRST のあとに、変換する前の「さいし」が紫色で表示されている" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 </div>
 
@@ -330,13 +314,29 @@ PCでは入力できない場合があるが。〜は波ダッシュ(U+301C) プ
 
 <div class="column">
 
-<figure><img src="/notion/4ec622e9-d3eb-4d07-9929-13bf6e254177.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/f2318e7a-3676-4f5b-afa2-a45a282dd757.webp" alt="灰色の配色のフリック入力のキーボード。「な」のキーを押していて、指の上に「なにぬねの」の案内が出ている" loading="lazy" decoding="async" style="max-width: 320px"></figure>
 
 </div>
 
 <div class="column">
 
-<figure><img src="/notion/73c1a1bf-9940-46a3-a19f-12cbb07bd08d.webp" alt="" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+<figure><img src="/notion/c0394f8f-8137-4d95-87e2-cbe3e00bc190.webp" alt="灰色の配色の QWERTY キーボード。K のキーを押していて、上に「&lt;」、下に小文字の「k」の案内が出ている" loading="lazy" decoding="async" style="max-width: 320px"></figure>
+
+</div>
+
+</div>
+
+<div class="columns">
+
+<div class="column">
+
+<figure><img src="/notion/4ec622e9-d3eb-4d07-9929-13bf6e254177.webp" alt="上画面のエディタで、横に長いプログラムの続きを見ているところ。「ヒツヨウナ ファイル ガ ミツカリマセン(&gt;_&lt;)」という文がある" loading="lazy" decoding="async" style="max-width: 400px"></figure>
+
+</div>
+
+<div class="column">
+
+<figure><img src="/notion/73c1a1bf-9940-46a3-a19f-12cbb07bd08d.webp" alt="プチコンの独自文字を 1 マスずつ並べた、緑の背景のフォントの画像" loading="lazy" decoding="async" style="max-width: 400px"></figure>
 
 </div>
 

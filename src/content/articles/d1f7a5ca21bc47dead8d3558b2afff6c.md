@@ -15,9 +15,9 @@ notionId: "d1f7a5ca21bc47dead8d3558b2afff6c"
 
 Project を作成し，Playground で作成する
 
-<figure><img src="/notion/f2cc922e-b3e8-4447-a528-84b85a0406e6.webp" alt="" loading="lazy" decoding="async" style="max-width: 1821px"></figure>
+<figure><img src="/notion/f2cc922e-b3e8-4447-a528-84b85a0406e6.webp" alt="Deno Deploy の「New Project」の画面。Playground の「Play」ボタンが赤い丸で囲まれている" loading="lazy" decoding="async" style="max-width: 1821px"></figure>
 
-<figure><img src="/notion/51a4aeaf-45a5-41ed-9624-32e89737fbb9.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/51a4aeaf-45a5-41ed-9624-32e89737fbb9.webp" alt="Playground の画面。左に「Hello World」を返すコード、右にその表示結果が並ぶ" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 次のコードが最初に入力されている
 

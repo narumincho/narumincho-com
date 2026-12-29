@@ -20,7 +20,7 @@ HTTP サーバーとは, Web ブラウザなどにいろいろとデータを提
 
 今までの例はただのテキストを返していたので HTML を返すようにしてみる
 
-<figure><img src="/notion/f8508309-25b6-4f0c-950e-ed3819ca833d.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/f8508309-25b6-4f0c-950e-ed3819ca833d.webp" alt="水色の背景の中央に「やあ」と表示されたページ" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 ### 動的に生成したHTMLを返す
 
@@ -30,7 +30,7 @@ HTTP サーバーとは, Web ブラウザなどにいろいろとデータを提
 
 <a class="link-card" href="https://cpslab-deno-handson-0gtyanxfavcg.deno.dev/"><span class="link-card-title">Deno で作成したHTTPサーバー</span><span class="link-card-url">cpslab-deno-handson-0gtyanxfavcg.deno.dev</span></a>
 
-<figure><img src="/notion/41be0f72-ccb4-4c95-990d-181dabaf931d.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/41be0f72-ccb4-4c95-990d-181dabaf931d.webp" alt="水色の背景の中央に「現在時刻: 2022-12-12T01:42:19.522Z」と表示されたページ" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 これで色とか大きさとか変更できるようになったが, 
 
@@ -41,15 +41,15 @@ HTTP サーバーとは, Web ブラウザなどにいろいろとデータを提
 const message = `<script>console.log("勝手にスクリプトを動作させてやる")</script>`;
 ```
 
-<figure><img src="/notion/3e99657f-33f0-4ad1-9897-abeda4185166.webp" alt="" loading="lazy" decoding="async" style="max-width: 583px"></figure>
+<figure><img src="/notion/3e99657f-33f0-4ad1-9897-abeda4185166.webp" alt="HTML を作るコードの body の中に、現在時刻に続けて ${message} をそのまま入れているところ" loading="lazy" decoding="async" style="max-width: 583px"></figure>
 
-<figure><img src="/notion/4c934e87-3f76-4007-81a7-58f873bdf4e3.webp" alt="" loading="lazy" decoding="async" style="max-width: 905px"></figure>
+<figure><img src="/notion/4c934e87-3f76-4007-81a7-58f873bdf4e3.webp" alt="ブラウザのコンソールに「勝手にスクリプトを動作させてやる」と出ていて、埋め込まれたスクリプトが動いたことがわかる" loading="lazy" decoding="async" style="max-width: 905px"></figure>
 
 ### React を使ってHTMLのインジェクションを防ぐ
 
 <a class="link-card" href="https://github.com/cpslab/deno-handson/commit/619413d76b03e375bb4e283e883175e8c1ccd93b"><span class="link-card-title">github.com/cpslab/deno-handson/commit/619413d76b03e375bb4e283e883175e8c1ccd93b</span><span class="link-card-url">github.com</span></a>
 
-<figure><img src="/notion/2f4fc837-06a1-4801-87cc-bcf5c9a7f511.webp" alt="" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
+<figure><img src="/notion/2f4fc837-06a1-4801-87cc-bcf5c9a7f511.webp" alt="現在時刻のあとに、script のタグがそのまま文字として表示されたページ" loading="lazy" decoding="async" style="max-width: 1920px"></figure>
 
 React を使うことによってインジェクションを防ぐことができました
 
