@@ -88,7 +88,7 @@ async function start(replay: Replay, base: string) {
     chooser.update();
     showCut();
   });
-  const stage = new Stage(camera.lens, players, link.glow, data.view !== undefined);
+  const stage = new Stage(camera.lens, players, link.glow, data, base);
   stage.scene.add(world.group, ...players.map((p) => p.root), drops.group, falls.group);
 
   // ---------- 画面の部品。3D を使えないブラウザでは、ここまで来ずに終わる

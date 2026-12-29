@@ -17,6 +17,7 @@ import { Reader } from "./buffer.mjs";
 import { readChunk } from "./chunks.mjs";
 import { plain, readFlashback } from "./flashback.mjs";
 import { EVENTS, gameInfo } from "./games.mjs";
+import { fireworksOf, skyOf } from "./sky.mjs";
 import { gearTexture } from "./gear.mjs";
 import { Looks } from "./look.mjs";
 import { loadCape, loadMinecraft, loadSkin, skinHash } from "./minecraft.mjs";
@@ -967,6 +968,8 @@ async function convert(no) {
     palette: [...index.keys()].map((v) => finished[v]),
     events: changes.map(([t, i, v]) => [t, i, index.get(v)]),
     biome: { dims: [bx, bz, by], tint: tints, names },
+    sky: skyOf(rec, ticks, dimension, names[0]),
+    fireworks: fireworksOf(rec, ticks, dimension, [x0, y0, z0], [NX, NY, NZ]),
     atlas: { w: atlas.w, h: atlas.h, cell: CELL, pad: PAD, per: PER, white, gside },
     ...(maps ? { maps: { w: Math.ceil(Math.sqrt(mapIds.length)) * 128, h: Math.ceil(mapIds.length / Math.ceil(Math.sqrt(mapIds.length))) * 128, q: maps } } : {}),
     ...(frameQuads.length ? { frames: flat(frameQuads, (tile, s, t, [a, b]) => atlas.uv({ tile }, (a + s * (b - a)) * 16, (a + t * (b - a)) * 16)) } : {}),

@@ -156,6 +156,19 @@ export interface Match {
   goals: { at: number; team: Team; by: number[]; jump: number }[];
 }
 
+export interface SkyData {
+  /** 会場のバイオームの、昼の空の色と、地平線の色 */
+  sky: number;
+  fog: number;
+  /** ゲーム内の時刻 [tick, 時刻 (1 日が 24000 で、0 が朝 6 時), 進んでいるか] */
+  time: [number, number, number][];
+  /** 雨と雷の強さ (0〜1) [tick, 値] */
+  rain: [number, number][];
+  thunder: [number, number][];
+  /** ネザーとエンド。空がなく、どこを見ても霧の色 */
+  still?: true;
+}
+
 export interface ReplayData {
   /** 隠れ鬼の回。ほかの催しでは、場所 (src/data/minecraft-places.json) の slug */
   no: number | string;
@@ -183,6 +196,15 @@ export interface ReplayData {
   arrivals?: [number, number][];
   /** はじめの全体の表示 [見ている先の x, y, z, 向き, 見下ろす角度 (度), 距離]。無ければ、参加者のいるところから決める */
   view?: [number, number, number, number, number, number];
+  /** 空の色のもと。まだ取り出していない回には無い (scripts/replay/sky.mjs) */
+  sky?: SkyData;
+  /** 打ち上げ花火 */
+  fireworks?: {
+    /** 花火の種類ごとの、星の並び [形, 色, 変わったあとの色, 尾を引くか, 点滅するか] */
+    kinds: [shape: number, colors: number[], fade: number[], trail: number, twinkle: number][][];
+    /** [打ち上げた時刻, 開くまでの時間, 種類, 打ち上げた x, y, z, 開いた x, y, z] */
+    list: number[][];
+  };
   chat: [number, string, string][];
   /** 録画に残っていた角笛の、時刻と音の番号 */
   horns?: [number, number][];

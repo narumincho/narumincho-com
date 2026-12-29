@@ -60,14 +60,29 @@ const reports = (version, cache) => {
 
 const strip = (s) => s.replace(/^minecraft:/, "");
 
-export function loadMinecraft(version, cache) {
-  const r = reports(version, cache);
+/** 番号の表だけ。モデルやテクスチャが要らないとき */
+export const loadIds = (version, cache) => idsOf(reports(version, cache));
+function idsOf(r) {
   const protocol = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [strip(k), v.protocol_id]));
   const registry = (name) => {
     const list = [];
     for (const [k, v] of Object.entries(r.registries[`minecraft:${name}`].entries)) list[v.protocol_id] = strip(k);
     return list;
   };
+  return {
+    packets: protocol(r.packets.play.clientbound),
+    configuration: protocol(r.packets.configuration.clientbound),
+    entities: registry("entity_type"),
+    components: registry("data_component_type"),
+    items: registry("item"),
+    blockEntities: registry("block_entity_type"),
+    potions: registry("potion"),
+    sounds: registry("sound_event"),
+  };
+}
+
+export function loadMinecraft(version, cache) {
+  const r = reports(version, cache);
   /** @type {{name: string, props: Record<string, string>}[]} */
   const states = [];
   for (const [name, b] of Object.entries(r.blocks)) {
@@ -79,16 +94,7 @@ export function loadMinecraft(version, cache) {
   const hash = index.objects["minecraft/lang/ja_jp.json"].hash;
   const lang = JSON.parse(fs.readFileSync(path.join(META, "assets/objects", hash.slice(0, 2), hash), "utf8"));
   return {
-    ids: {
-      packets: protocol(r.packets.play.clientbound),
-      configuration: protocol(r.packets.configuration.clientbound),
-      entities: registry("entity_type"),
-      components: registry("data_component_type"),
-      items: registry("item"),
-      blockEntities: registry("block_entity_type"),
-      potions: registry("potion"),
-      sounds: registry("sound_event"),
-    },
+    ids: idsOf(r),
     states,
     lang,
     asset: {
