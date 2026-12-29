@@ -42,7 +42,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `src/content/articles/*.md`: Notion から移植した記事・Webアプリ紹介・子ページと、移植のあとに書いたもの (ファイル名は Notion のページ ID、Notion に無いものは同じ形の 16 進数 32 文字。URL は frontmatter の `slug`)。検索結果やシェアで出す説明文は frontmatter の `description` に書き、なければ本文の始まりから作る (隠れ鬼の回は、日付・場所・参加人数から作る)
 - `src/content/chijoe/*.md`: もりのパーティ! の地上絵 (`/map-art/<番号>/`)
 - `src/data/minecraft-users.json`: Minecraft のユーザー (`/minecraft/users/<UUID>/`)。隠れ鬼の参加記録はここの `kakureOni`。アカウントを変えた人は今のアカウントにまとめ、前のものを `formerAccounts` に書く (前の URL は今のページへ転送する)。使い分けている別のアカウントも、`alt` を付けてここに書く
-- `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標
+- `src/data/minecraft-places.json`: Minecraft の場所 (`/minecraft/places/<slug>/`)。記事の `eventPlace` と地上絵の `place` はここの `name` で指す。`locations` はサーバーの地図 (seikatsumain.map.morino.party) で開く座標。`videos` に `youtube-videos.json` の動画の ID を書くと、場所のページで再生でき、一覧と地図にもサムネイルが出る
 - `src/data/sightseeing-routes.ts`: 観光地紹介の動画で巡った順路。`/minecraft/places/` の地図に線と番号で出し、下に一覧を並べる。座標は動画の左上の札から読んだもの。鉄道に乗ったところの線は `src/data/railway-tracks.ts` (サーバーの地図が配信している路線の座標) に沿わせる。観光地の名前の訳は `src/i18n/names.json` に足す
 - `src/data/map-art-museum.ts`: 地上絵博物館の、どの額縁にどの地上絵が飾られているか。`/map-art/?view=map` の地図に出し、額縁の中の絵は一覧の画像にも使う。間取りと額縁の中の絵は、`src/lib/museum.ts` がビルドのときに、博物館で開いた隠れ鬼の 3D リプレイ (`public/replay/<回>/`) から取り出す。博物館でまた開いて展示が変わったら、`replay` を新しい回にして座標を直す (`npm run test` が、額縁との食い違いを知らせる)
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.mjs` の `SKIPPED`

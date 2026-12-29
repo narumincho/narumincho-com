@@ -36,5 +36,9 @@
   { "slug": "nether", "name": "ネザー", "locations": [{ "dimension": "minecraft_the_nether", "x": -92, "y": 69, "z": -78, "zoom": 4 }] },
   { "slug": "nature-wood-village", "name": "ネイチャウド村", "locations": [{ "x": 7908, "y": 64, "z": 125, "zoom": 3 }] },
   { "slug": "smirnov0418-map-art-studio", "name": "smirnov0418 マップアート制作所", "owners": ["7b5166f9-198f-47b9-a370-3af980db8224"], "locations": [{ "x": 2245, "y": 68, "z": -3904, "zoom": 4 }] },
-  { "slug": "summer-market-2024-racecourse", "name": "2024 夏市, 競馬場", "locations": [{ "label": "2024 夏市", "x": 4770, "y": 67, "z": 4032, "zoom": 4 }, { "label": "競馬場", "x": -5208, "y": 76, "z": 493, "zoom": 3 }] }
+  { "slug": "summer-market-2024-racecourse", "name": "2024 夏市, 競馬場", "locations": [{ "label": "2024 夏市", "x": 4770, "y": 67, "z": 4032, "zoom": 4 }, { "label": "競馬場", "x": -5208, "y": 76, "z": 493, "zoom": 3 }] },
+  { "slug": "domino-map-art-2025", "name": "ドミノ倒し地上絵アート 2024→2025", "videos": ["F5QaVlqv67I"], "locations": [{ "x": -9200, "y": 64, "z": -1300, "zoom": 4 }] },
+  { "slug": "wheat-farm-1728", "name": "1728小麦畑とパン製造装置", "videos": ["J_qLUrzLBs0"], "locations": [{ "x": -5444, "y": 64, "z": -7000, "zoom": 4 }] },
+  { "slug": "cherry-tree-farm", "name": "桜の植林場", "parent": "nature-wood-village", "videos": ["Ch3V5vHksAA"], "locations": [{ "x": 8100, "y": 64, "z": 170, "zoom": 4 }] },
+  { "slug": "frederica-irving-statue", "name": "フレドリカ・アーヴィング像", "videos": ["7UnpnoZHW8s"], "locations": [{ "x": 4660, "y": 64, "z": 2850, "zoom": 4 }] }
 ]

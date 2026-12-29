@@ -1,8 +1,9 @@
 ---
-// マイクラの場所 1 か所のページ。隠れ鬼の会場としての開催歴と、そこで買った地上絵を出す
+// マイクラの場所 1 か所のページ。隠れ鬼の会場としての開催歴と、そこで買った地上絵と、そこを映した動画を出す
 import { getCollection } from "astro:content";
 import PlayerHeads from "../../../../components/PlayerHeads.astro";
 import ResponsiveImg from "../../../../components/ResponsiveImg.astro";
+import YoutubePlayer from "../../../../components/YoutubePlayer.astro";
 import { i18n, LANG_PARAMS } from "../../../../i18n/lang.ts";
 import { nameIn } from "../../../../i18n/names.ts";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
@@ -14,6 +15,8 @@ import {
   newestFirst,
   participantsOf,
   thumbnailOf,
+  videosOf,
+  youtubeThumbnail,
   type MinecraftPlace,
 } from "../../../../lib/entries.ts";
 import { serverMapUrl } from "../../../../lib/server-map.ts";
@@ -46,6 +49,7 @@ const events = allEvents.filter((e) => e.data.eventPlace === data.name);
 const works = (await getChijoe(lang))
   .filter((w) => w.data.place === data.name)
   .sort((a, b) => b.data.no - a.data.no);
+const videos = videosOf(place, await getCollection("youtubeVideos"));
 const article = articles.find((a) => a.data.slug === data.article);
 const owners = users.filter((u) => data.owners.includes(u.data.uuid));
 /** この会場の隠れ鬼に参加した人 (参加回数の多い順) */
@@ -56,16 +60,19 @@ const participants = users
   .sort((a, b) => participantCounts.get(b.id)! - participantCounts.get(a.id)! || a.data.name.localeCompare(b.data.name));
 const seeOnMap = (place: string) => t(`${place}を地図で見る`, `See ${place} on the map`, `Vidi sur la mapo: ${place}`);
 const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.image)?.data.image;
+const onlyVideos = videos.length > 0 && events.length === 0 && works.length === 0;
 ---
 
 <BaseLayout
   title={`${name} | ${listTitle}`}
-  description={t(
-    `Minecraft の場所「${name}」での隠れ鬼の開催歴や地上絵`,
-    `Hide-and-tag games and map art at the Minecraft place "${name}"`,
-    `Kaŝkaptoludoj kaj mapbildoj ĉe la Minecraft-loko "${name}"`,
-  )}
-  image={image}
+  description={onlyVideos
+    ? t(`Minecraft の場所「${name}」の座標と動画`, `Coordinates and video of the Minecraft place "${name}"`, `Koordinatoj kaj filmeto de la Minecraft-loko "${name}"`)
+    : t(
+        `Minecraft の場所「${name}」での隠れ鬼の開催歴や地上絵`,
+        `Hide-and-tag games and map art at the Minecraft place "${name}"`,
+        `Kaŝkaptoludoj kaj mapbildoj ĉe la Minecraft-loko "${name}"`,
+      )}
+  image={image ?? (videos[0] && youtubeThumbnail(videos[0].id))}
 >
   <main class="page-main ko theme-minecraft">
     <header class="ko-hero" data-pagefind-body>
@@ -96,6 +103,27 @@ const image = events.map(thumbnailOf).find(Boolean) ?? works.find((w) => w.data.
     </header>
 
     <div class="container ko-body">
+      {
+        videos.length > 0 && (
+          <section aria-labelledby="videos-title">
+            <div class="ko-list-head">
+              <h2 id="videos-title">{t("ここの動画", "Videos of this place", "Filmetoj pri ĉi tiu loko")} <span>{videos.length}{t("本", "", "")}</span></h2>
+            </div>
+            <div class="mc-videos">
+              {videos.map((v) => (
+                <figure class:list={{ "is-short": v.data.short }}>
+                  <YoutubePlayer id={v.id} title={nameIn(lang, v.data.title)} short={v.data.short} />
+                  <figcaption>
+                    {nameIn(lang, v.data.title)}
+                    <time datetime={v.data.publishedAt.toISOString()}>{shortDate(v.data.publishedAt)}</time>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
       {
         children.length > 0 && (
           <section aria-labelledby="children-title">

@@ -1336,6 +1336,34 @@ html:has(.ko-rules[open]) {
   color: inherit;
 }
 
+/* 場所のページの動画。横長と縦長 (ショート) で、高さが大きくなりすぎない幅にする */
+.mc-videos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.mc-videos figure {
+  width: min(100%, 800px);
+  margin: 0;
+}
+
+.mc-videos figure.is-short {
+  width: min(100%, 340px);
+}
+
+.mc-videos figcaption {
+  margin-top: 8px;
+  font-size: 0.88rem;
+}
+
+.mc-videos time {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
 .mc-place-owners {
   margin-top: 8px;
 }
