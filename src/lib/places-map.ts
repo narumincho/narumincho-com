@@ -1,7 +1,7 @@
 // 場所の一覧の「地図」表示。サーバーの地図の画像の上に、場所の印を並べる。地図を出すときだけ読み込む
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { chijoeCount, oniCount } from "../i18n/counts.ts";
+import { chijoeCount, oniCount, videoCount } from "../i18n/counts.ts";
 import { i18n } from "../i18n/lang.ts";
 import { MAP_ORIGIN, serverMapUrl } from "./server-map.ts";
 import { type RouteLine, timeText } from "./sightseeing.ts";
@@ -12,6 +12,7 @@ export interface PlacePoint {
   image?: string;
   oni: number;
   chijoe: number;
+  videos: number;
   x: number;
   y: number;
   z: number;
@@ -53,7 +54,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text 
   return e;
 };
 
-const counts = (p: PlacePoint) => [p.oni > 0 && oniCount(locale, p.oni), p.chijoe > 0 && chijoeCount(locale, p.chijoe)].filter(Boolean).join(t("・", ", ", ", "));
+const counts = (p: PlacePoint) => [p.oni > 0 && oniCount(locale, p.oni), p.chijoe > 0 && chijoeCount(locale, p.chijoe), p.videos > 0 && videoCount(locale, p.videos)].filter(Boolean).join(t("・", ", ", ", "));
 
 const popupOf = (p: PlacePoint) => {
   const root = el("div", "mc-popup");
@@ -120,7 +121,7 @@ export const createPlacesMap = (container: HTMLElement, points: PlacePoint[], ro
 
   /** 重なったときに優先する順。観光地の番号は、場所の写真のあと */
   const pins: Pin[] = [...points]
-    .sort((a, b) => b.oni - a.oni || b.chijoe - a.chijoe)
+    .sort((a, b) => b.oni - a.oni || b.chijoe - a.chijoe || b.videos - a.videos)
     .map((point, i) => {
       const element = el("div", "mc-pin");
       if (point.image) {

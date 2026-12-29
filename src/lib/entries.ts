@@ -18,6 +18,9 @@ export type YoutubeVideo = CollectionEntry<"youtubeVideos">;
 export const youtubeUrl = (video: YoutubeVideo): string =>
   video.data.short ? `https://www.youtube.com/shorts/${video.id}` : `https://www.youtube.com/watch?v=${video.id}`;
 
+/** YouTube の動画のサムネイル。どの動画にもある、黒い帯の付かない大きさ (320×180) */
+export const youtubeThumbnail = (id: string): string => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
 export type MinecraftPlace = CollectionEntry<"minecraftPlaces">;
 
 export const minecraftPlacePath = (slug: string): string => `/minecraft/places/${slug}/`;
@@ -28,6 +31,14 @@ export const placeByName = (places: readonly MinecraftPlace[], name: string): Mi
   if (!place) throw new Error(`src/data/minecraft-places.json に「${name}」がありません`);
   return place;
 };
+
+/** この場所を映した動画。youtube-videos.json にない ID はビルドを止める */
+export const videosOf = (place: MinecraftPlace, videos: readonly YoutubeVideo[]): YoutubeVideo[] =>
+  place.data.videos.map((id) => {
+    const video = videos.find((v) => v.id === id);
+    if (!video) throw new Error(`src/data/youtube-videos.json に ${id} がありません`);
+    return video;
+  });
 
 /** 巨大迷宮 のページ ID */
 export const GIANT_LABYRINTH_ID = "426bcc108ec94e95a8d9733b3190ad47";

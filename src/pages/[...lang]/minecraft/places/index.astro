@@ -2,12 +2,12 @@
 // マイクラの場所の一覧 (隠れ鬼の会場、地上絵の購入場所など)
 import { getCollection } from "astro:content";
 import ResponsiveImg from "../../../../components/ResponsiveImg.astro";
-import { chijoeCount, oniCount } from "../../../../i18n/counts.ts";
+import { chijoeCount, oniCount, videoCount } from "../../../../i18n/counts.ts";
 import { i18n, langStaticPaths } from "../../../../i18n/lang.ts";
 import { nameIn } from "../../../../i18n/names.ts";
 import { sightseeingRoutes } from "../../../../data/sightseeing-routes.ts";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
-import { KAKURE_ONI_ID, minecraftPlacePath, newestFirst, thumbnailOf } from "../../../../lib/entries.ts";
+import { KAKURE_ONI_ID, minecraftPlacePath, newestFirst, thumbnailOf, videosOf, youtubeThumbnail } from "../../../../lib/entries.ts";
 import type { PlacePoint, PlacesRoute } from "../../../../lib/places-map.ts";
 import { serverMapUrl } from "../../../../lib/server-map.ts";
 import { numberSights, routeLines, timeText, videoUrl } from "../../../../lib/sightseeing.ts";
@@ -23,23 +23,26 @@ const events = (await getArticles(lang))
   .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
   .sort(newestFirst);
 const works = await getChijoe(lang);
+const youtubeVideos = await getCollection("youtubeVideos");
 const places = (await getCollection("minecraftPlaces"))
   .map((place) => {
     const placeEvents = events.filter((e) => e.data.eventPlace === place.data.name);
     const placeWorks = works.filter((w) => w.data.place === place.data.name);
+    const videos = videosOf(place, youtubeVideos);
     return {
       place,
       oni: placeEvents.length,
       chijoe: placeWorks.length,
-      image: placeEvents.map(thumbnailOf).find(Boolean) ?? placeWorks.find((w) => w.data.image)?.data.image,
+      videos: videos.length,
+      image: placeEvents.map(thumbnailOf).find(Boolean) ?? placeWorks.find((w) => w.data.image)?.data.image ?? (videos[0] && youtubeThumbnail(videos[0].id)),
     };
   })
-  .sort((a, b) => b.oni - a.oni || b.chijoe - a.chijoe || a.place.data.name.localeCompare(b.place.data.name, "ja"));
+  .sort((a, b) => b.oni - a.oni || b.chijoe - a.chijoe || b.videos - a.videos || a.place.data.name.localeCompare(b.place.data.name, "ja"));
 
 const title = t("Minecraft の場所", "Minecraft Places", "Minecraft-lokoj");
 
 /** 地図に出す地点 (オーバーワールドだけ) */
-const points: PlacePoint[] = places.flatMap(({ place, oni, chijoe, image }) =>
+const points: PlacePoint[] = places.flatMap(({ place, oni, chijoe, videos, image }) =>
   place.data.locations
     .filter((l) => !l.dimension || l.dimension === "minecraft_overworld")
     .map(({ label, x, y, z, zoom }) => ({
@@ -48,6 +51,7 @@ const points: PlacePoint[] = places.flatMap(({ place, oni, chijoe, image }) =>
       image: image && (responsiveImage(image).srcset?.split(" ")[0] ?? image),
       oni,
       chijoe,
+      videos,
       x,
       y,
       z,
@@ -117,7 +121,7 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
       </section>
       <ol class="ko-grid ko-grid-dense" data-list-view>
         {
-          places.map(({ place, oni, chijoe, image }) => (
+          places.map(({ place, oni, chijoe, videos, image }) => (
             <li class="ko-card">
               <a href={path(minecraftPlacePath(place.data.slug))} class="ko-card-link">
                 <div class="ko-card-media">
@@ -128,6 +132,7 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
                   <span class="mc-users-meta">
                     {oni > 0 && <span>{oniCount(locale, oni)}</span>}
                     {chijoe > 0 && <span>{chijoeCount(locale, chijoe)}</span>}
+                    {videos > 0 && <span>{videoCount(locale, videos)}</span>}
                   </span>
                 </div>
               </a>

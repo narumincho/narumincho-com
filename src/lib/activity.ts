@@ -5,7 +5,7 @@ import { siteData } from "../data/siteData.ts";
 import type { I18n } from "../i18n/lang.ts";
 import { nameIn } from "../i18n/names.ts";
 import { articleDescription } from "./description.ts";
-import { entryPath, isInSite, thumbnailOf, youtubeUrl } from "./entries.ts";
+import { entryPath, isInSite, thumbnailOf, youtubeThumbnail, youtubeUrl } from "./entries.ts";
 import { getArticles } from "./translations.ts";
 
 export type ActivityKind = "article" | "webapp" | "zenn" | "youtube" | "oss";
@@ -56,7 +56,7 @@ export const getActivities = async (locale: I18n): Promise<Activity[]> => {
     title: nameIn(lang, v.data.title),
     href: youtubeUrl(v),
     date: v.data.publishedAt,
-    thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+    thumb: youtubeThumbnail(v.id),
     icon: "🎬",
     tags: [],
     link: v.data.speedrunUrl ? { href: v.data.speedrunUrl, label: t("speedrun.com の記録", "Record on speedrun.com", "Rekordo ĉe speedrun.com") } : undefined,
