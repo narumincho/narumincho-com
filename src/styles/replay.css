@@ -722,11 +722,12 @@
   background: #6d97ff;
 }
 
-.rp-mark-find {
+:is(.rp-mark-find, .rp-mark-arrive) {
+  border-radius: 1px;
   background: #facc15;
 }
 
-.rp-marks :is(.rp-mark-touch, .rp-mark-find, .rp-mark-red, .rp-mark-blue) {
+.rp-marks :is(.rp-mark-touch, .rp-mark-find, .rp-mark-red, .rp-mark-blue, .rp-mark-arrive) {
   width: 3px;
   margin-left: -1.5px;
 }
@@ -1230,6 +1231,11 @@ a.rp-portrait:is(:hover, :focus-visible) .rp-face {
 
 .rp-blue {
   background: var(--blue);
+}
+
+/* 頂上をめざして登っていた時間。端の数字が順位 */
+.rp-climb {
+  background: #1f7a4d;
 }
 
 /* 得点したとき。会場のライトの色 */

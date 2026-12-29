@@ -1,5 +1,6 @@
 // 隠れ鬼の Flashback の録画を、サイトの 3D リプレイ (/kakure-oni/<回>/replay/) のデータにする
 //   node scripts/replay/convert.mjs 1 2 3   (回を省くとすべて)
+//   node scripts/replay/convert.mjs domino-map-art-2025   (隠れ鬼ではない催し。games.mjs の EVENTS)
 import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -10,10 +11,12 @@ import sharp from "sharp";
 import { inArena, matchTeams, readMatches, uniformOf } from "./arena.mjs";
 import { Atlas, CELL, decode, PAD, PER } from "./atlas.mjs";
 import { Blocks } from "./blocks.mjs";
+import { cameraKeys } from "./camera-path.mjs";
+import { castsOf } from "./starring.mjs";
 import { Reader } from "./buffer.mjs";
 import { readChunk } from "./chunks.mjs";
 import { plain, readFlashback } from "./flashback.mjs";
-import { gameInfo } from "./games.mjs";
+import { EVENTS, gameInfo } from "./games.mjs";
 import { gearTexture } from "./gear.mjs";
 import { Looks } from "./look.mjs";
 import { loadCape, loadMinecraft, loadSkin, skinHash } from "./minecraft.mjs";
@@ -36,6 +39,13 @@ for (const file of fs.readdirSync(ARTICLES)) {
   const id = path.basename(file, ".md");
   if (no && zip) sessions.set(no, { key: decodeURI(zip), file: path.join(LOCAL_DIR, decodeURI(zip)), uuids: new Set(users.filter((u) => u.kakureOni.includes(id)).map((u) => u.uuid)) });
 }
+
+for (const slug of Object.keys(EVENTS)) {
+  const key = `flashback/${slug}.zip`;
+  sessions.set(slug, { key, file: path.join(LOCAL_DIR, key), uuids: new Set() });
+}
+/** 表示に使う名前 */
+const nameOf = (no) => (typeof no === "number" ? `第${no}回` : no);
 
 const MAX_SIDE = 256;
 /** 参加者のまわりに残す広さ */
@@ -139,6 +149,38 @@ function seat(people) {
   }
 }
 
+/** 落ちるブロックの高さ [tick, y] を、まっすぐつないでも tolerance より大きくずれないところだけにする */
+function thin(points, tolerance = 0.2) {
+  const keep = new Set([0, points.length - 1]);
+  const split = (a, b) => {
+    let [far, at] = [tolerance, -1];
+    for (let i = a + 1; i < b; i++) {
+      const f = (points[i][0] - points[a][0]) / (points[b][0] - points[a][0]);
+      const d = Math.abs(points[a][1] + (points[b][1] - points[a][1]) * f - points[i][1]);
+      if (d > far) [far, at] = [d, i];
+    }
+    if (at < 0) return;
+    keep.add(at);
+    split(a, at);
+    split(at, b);
+  };
+  split(0, points.length - 1);
+  return points.filter((_, i) => keep.has(i));
+}
+
+/** 編集した動画の、カメラと時刻。書き出した画面の縦の画角は 70 度 */
+function filmOf(slug, { cues, cuts }, [x0, y0, z0], racers, raceEnd) {
+  const scenes = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, `video-${slug}.json`), "utf8"));
+  const shots = cuts.map(([a, b, scene]) => ({
+    a,
+    b,
+    // 競争のあいだは、写っている人の時間を右下に出す
+    ...(a < raceEnd ? { casts: castsOf(scenes[scene], racers.map((r) => ({ ...r.a, climb: r.climb })), a, b).map(([t, cast]) => [t, cast.map((i) => racers[i].i)]) } : {}),
+    panes: [{ lens: [70, 0, 0], keys: cameraKeys(scenes[scene], a, b).map(([t, x, y, z, yaw, pitch]) => [t, round(x - x0), round(y - y0), round(z - z0), round(yaw), round(pitch)]) }],
+  }));
+  return { off: cues[0].a, len: cues.at(-1).b - cues[0].a, shots, cues };
+}
+
 /** 角度を、360 度をまたいでも続くようにする */
 const turn = (values) => {
   const out = new Float64Array(values.length);
@@ -164,11 +206,13 @@ function chatLine([tick, body, sender]) {
 
 async function convert(no) {
   const session = sessions.get(no);
-  if (!session) throw new Error(`第${no}回の録画がありません`);
+  if (!session) throw new Error(`${nameOf(no)}の録画がありません`);
   // R2 に上げたものと違う録画から作らないように、ハッシュ値の一覧と比べる。新しい回は、まだ一覧に無いことがある
   const same = await checkFile(session.file, readList()?.[session.key]);
-  if (same.status === "unlisted") console.log(`第${no}回 注意: 録画がハッシュ値の一覧にありません。npm run recordings update ${no} で足してください`);
-  else if (same.status !== "ok") throw new Error(`第${no}回の録画 (${path.relative(ROOT, session.file)}) を使えません: ${same.detail}`);
+  if (same.status === "unlisted") {
+    if (typeof no === "number") console.log(`第${no}回 注意: 録画がハッシュ値の一覧にありません。npm run recordings update ${no} で足してください`);
+  }
+  else if (same.status !== "ok") throw new Error(`${nameOf(no)}の録画 (${path.relative(ROOT, session.file)}) を使えません: ${same.detail}`);
   const info = gameInfo(no);
   let mc;
   const rec = readFlashback(session.file, (version) => (mc = loadMinecraft(version, CACHE)).ids);
@@ -176,7 +220,7 @@ async function convert(no) {
   const matches = info.arena ? readMatches(rec, states) : [];
   const games = [...info.games, ...matches.map(({ start, end }, i) => ({ start, end, label: `${i + 1} 試合目` }))].map((g) => ({ ...g, end: Math.min(g.end ?? rec.ticks, rec.ticks) }));
   const last = games.at(-1)?.end ?? rec.ticks;
-  const ticks = Math.min(rec.ticks, last + TAIL);
+  const ticks = Math.min(rec.ticks, last + (info.tail ?? TAIL));
   const playing = (t) => games.length === 0 || games.some((g) => t >= g.start && t <= g.end);
 
   // ---- どこで遊んでいたか
@@ -225,6 +269,7 @@ async function convert(no) {
     p.oni = info.marks ? p.oni.filter(([a, b]) => b > a) : [];
     p.seen = 0;
     for (let t = 0; t <= ticks; t++) if (p.a.f[t] && playing(t)) p.seen++;
+    if (EVENTS[no] && p.a.f.some((f) => f)) known.add(p.name);
     if (!info.arena) continue;
     // 闘技場の回は参加者の記録が無いので、試合に出た人と、サイトのユーザーのうち会場で見ていた人にする
     p.team = uniformOf(rec.players.get(p.profiles[0].uuid).chest, ticks);
@@ -283,6 +328,7 @@ async function convert(no) {
   let [z0, z1] = span("z");
   let y0 = Math.floor(percentile(cloud.y, 0.002)) - 14;
   let y1 = Math.ceil(percentile(cloud.y, 0.998)) + 72;
+  if (info.area) [x0, y0, z0, x1, y1, z1] = info.area;
   if (video) {
     [x0, y0, z0] = video.origin;
     [x1, y1, z1] = [x0 + 192, y0 + 186, z0 + 183];
@@ -463,6 +509,8 @@ async function convert(no) {
   };
   const used = new Set(world);
   for (const [, i, s] of events) if (i < size) used.add(s);
+  const falls = info.area ? rec.falls.filter((f) => f.dimension === dimension && f.t0 <= ticks) : [];
+  for (const f of falls) used.add(f.state);
   for (const s of used) await add(s, states[s]);
   const headUsers = new Map();
   for (const [i, textures] of skulls) {
@@ -524,6 +572,7 @@ async function convert(no) {
   // 使っていないものを詰める
   const alive = new Set([0, ...look]);
   for (const [, , v] of changes) alive.add(v);
+  for (const f of falls) alive.add(single.get(f.state));
   const index = new Map([...alive].sort((a, b) => a - b).map((v, i) => [v, i]));
   for (let i = 0; i < size; i++) look[i] = index.get(look[i]);
 
@@ -748,6 +797,15 @@ async function convert(no) {
     rows.sort((a, b) => (a.spans[0]?.[0] ?? Infinity) - (b.spans[0]?.[0] ?? Infinity) || a.name.localeCompare(b.name));
   }
 
+  /** 頂上に着いた [時刻, 名前]。順位のとおりに並ぶ */
+  const arrivals = (info.race ?? []).map(({ name, start, goal, prize }, i) => {
+    const row = rows.find((r) => r.name === name);
+    if (!row) throw new Error(`${name} が録画にいません`);
+    Object.assign(row, { prize, spans: [[start, goal, "climb"]], marks: [[goal, String(i + 1)]] });
+    return [goal, name];
+  });
+  if (arrivals.length) rows.sort((a, b) => (a.marks?.[0][0] ?? Infinity) - (b.marks?.[0][0] ?? Infinity) || a.name.localeCompare(b.name));
+
   // 映っていない人は UUID が分からないので、名前から探しておく
   for (const row of rows) {
     const uuid = visible.some((p) => p.name === row.name) ? undefined : uuidByName(row.name);
@@ -899,6 +957,11 @@ async function convert(no) {
     players: list,
     items: finishedItems,
     drops: usefulDrops,
+    ...(falls.length
+      ? { falls: falls.map(({ t0, t1, p, state }) => [index.get(single.get(state)), Math.floor(p[0][1]) - x0, Math.floor(p[0][3]) - z0, t0, Math.min(t1, ticks) - t0, ...thin(p.map(([t, , y]) => [t - t0, round(y - y0)])).flat()]) }
+      : {}),
+    ...(arrivals.length ? { arrivals: arrivals.map(([t, name]) => [t, list.findIndex((p) => p.name === name)]) } : {}),
+    ...(info.view ? { view: info.view.map((v, i) => v - ([x0, y0, z0][i] ?? 0)) } : {}),
     chat,
     horns: rec.horns.filter(([t]) => t <= ticks),
     palette: [...index.keys()].map((v) => finished[v]),
@@ -910,6 +973,7 @@ async function convert(no) {
     ...(paintings.length
       ? { paintings: { back: atlas.uv({ tile: paintingBack }, 0, 0), list: paintings.map(({ at, sheet }) => [...at, sheet.x, sheet.y, sheet.img.w, sheet.img.h]) } }
       : {}),
+    ...(info.film ? { video: filmOf(no, info.film, [x0, y0, z0], visible.flatMap(({ name, a }, i) => (arrivals.some((e) => e[1] === name) ? [{ i, a, climb: rows.find((r) => r.name === name).spans[0] }] : [])), arrivals.length ? games[0].end : 0) } : {}),
     ...(video
       ? { video: { off: video.off, len: video.len, shots: video.shots.map(({ player, with: others = [], a, b, panes }) => ({ a, b, cast: [player, ...others].map((name) => list.findIndex((p) => p.name === name)), panes })) } }
       : {}),
@@ -917,7 +981,7 @@ async function convert(no) {
   fs.writeFileSync(path.join(out, "data.bin"), gz(JSON.stringify(data)));
   const bytes = fs.readdirSync(out).reduce((a, f) => a + fs.statSync(path.join(out, f)).size, 0);
   console.log(
-    `第${no}回 ${rec.meta.version_string} ${(ticks / 1200).toFixed(1)}分 ${NX}x${NY}x${NZ} (${dimension.replace("minecraft:", "")}) 参加者 ${list.length}/${rows.length} ` +
+    `${nameOf(no)} ${rec.meta.version_string} ${(ticks / 1200).toFixed(1)}分 ${NX}x${NY}x${NZ} (${dimension.replace("minecraft:", "")}) 参加者 ${list.length}/${rows.length} ` +
       `見た目 ${alive.size} 変化 ${changes.length} 絵 ${mapIds.length}+${frameQuads.length} 絵画 ${paintings.length} 落とし物 ${usefulDrops.length} チャット ${chat.length} アイテム ${items.length} ${(bytes / 1e6).toFixed(2)}MB` +
       (blocks.missing.size ? `\n  見つからない: ${[...blocks.missing].slice(0, 8).join(", ")}` : "") +
       (rec.warnings.size ? `\n  注意: ${[...rec.warnings].map(([m, c]) => `${m} x${c}`).join(", ")}` : "") +
@@ -925,11 +989,11 @@ async function convert(no) {
   );
 }
 
-const numbers = process.argv.slice(2).map(Number);
+const numbers = process.argv.slice(2).map((v) => (EVENTS[v] ? v : Number(v)));
 if (numbers.length === 1) await convert(numbers[0]);
 else {
   // 1 回ずつ別のプロセスで、同時に進める
-  const queue = numbers.length ? numbers : [...sessions.keys()].sort((a, b) => a - b);
+  const queue = numbers.length ? numbers : [...[...sessions.keys()].filter(Number).sort((a, b) => a - b), ...Object.keys(EVENTS)];
   let failed = 0;
   const work = async () => {
     for (let no = queue.shift(); no !== undefined; no = queue.shift()) {
@@ -938,7 +1002,7 @@ else {
           process.stdout.write(stdout);
           if (error) {
             failed++;
-            console.error(`第${no}回 失敗: ${stderr.split("\n").slice(0, 8).join("\n")}`);
+            console.error(`${nameOf(no)} 失敗: ${stderr.split("\n").slice(0, 8).join("\n")}`);
           }
           done();
         }),

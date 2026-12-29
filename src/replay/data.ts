@@ -1,6 +1,8 @@
 // リプレイのデータ (scripts/replay/convert.mjs が public/replay/<回>/ に書き出したもの) を読む
 
-export type SpanKind = "oni" | "touch" | "green" | "exit" | "task" | "red" | "blue";
+import type { Cue } from "./cue.ts";
+
+export type SpanKind = "oni" | "touch" | "green" | "exit" | "task" | "red" | "blue" | "climb";
 
 export interface PaletteEntry {
   /** f: 立方体, t: 透ける立方体, l: 葉, w: 水と溶岩, b: それ以外の形 */
@@ -62,6 +64,8 @@ export interface Shot {
   who?: string;
   /** 写している人 (players の番号)。いちばん見せたい人が先。全体を写すカットでは空 */
   cast?: number[];
+  /** 長く回しているカットで、写している人の移り変わり [時刻, 人]。cast の代わり */
+  casts?: [number, number[]][];
   /** その人の目線のカットなら、その人 (体を消す) */
   eye?: number;
   /** 壁の向こうの人も、枠と名札で見せる */
@@ -153,7 +157,8 @@ export interface Match {
 }
 
 export interface ReplayData {
-  no: number;
+  /** 隠れ鬼の回。ほかの催しでは、場所 (src/data/minecraft-places.json) の slug */
+  no: number | string;
   minecraft: string;
   recorder?: string;
   ticks: number;
@@ -172,6 +177,12 @@ export interface ReplayData {
   players: ReplayPlayer[];
   items: Item[];
   drops: { i: number; n: number; t0: number; t1: number; p: [number, number, number, number][] }[];
+  /** 落ちていくブロック。[種類 (palette の番号), x, z, 落ち始めた時刻, 落ちていた長さ, 続けて [落ち始めてからの tick, 高さ] の繰り返し] */
+  falls?: number[][];
+  /** 競争で頂上に着いた [時刻, players の番号]。早い順 */
+  arrivals?: [number, number][];
+  /** はじめの全体の表示 [見ている先の x, y, z, 向き, 見下ろす角度 (度), 距離]。無ければ、参加者のいるところから決める */
+  view?: [number, number, number, number, number, number];
   chat: [number, string, string][];
   /** 録画に残っていた角笛の、時刻と音の番号 */
   horns?: [number, number][];
@@ -184,7 +195,8 @@ export interface ReplayData {
   frames?: number[];
   /** 絵画。list は [x, y, z, 向き, 幅, 高さ, テクスチャの中の x, y, 幅, 高さ]。向きは 2 北, 3 南, 4 西, 5 東。back は裏の絵の場所 */
   paintings?: { back: [number, number]; list: number[][] };
-  video?: { off: number; len: number; shots: Shot[] };
+  /** cues は、編集した動画の、動画の時刻との対応。無ければ、動画の先頭の時刻がページに書いてある */
+  video?: { off: number; len: number; shots: Shot[]; cues?: Cue[] };
 }
 
 /** tracks.bin の細かさ。1 ブロックと 1 度を、いくつに分けて書くか */

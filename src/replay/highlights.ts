@@ -1,4 +1,4 @@
-// 見せ場 (鬼がタッチしたときと、見つけたとき。試合では、得点したとき)。再生位置に印を付け、少し前へ飛べるようにする
+// 見せ場 (鬼がタッチしたときと、見つけたとき。試合では、得点したとき。競争では、頂上に着いたとき)。再生位置に印を付け、少し前へ飛べるようにする
 import type { Change } from "./changes.ts";
 import type { Match, ReplayData, Score } from "./data.ts";
 import type { Playback } from "./playback.ts";
@@ -11,8 +11,8 @@ const LEAD = 3 * TPS;
 
 interface Scene {
   at: number;
-  kind: "touch" | "find" | "red" | "blue";
-  /** 鬼。だれがタッチしたか分からなければ -1。得点では、得点した人 */
+  kind: "touch" | "find" | "red" | "blue" | "arrive";
+  /** 鬼。だれがタッチしたか分からなければ -1。得点では得点した人、頂上に着いたときは着いた人 */
   oni: number;
 }
 
@@ -37,6 +37,10 @@ export class Highlights {
       this.#previous.title = inLang("前の得点の、少し前へ戻る", "Back to just before the previous goal", "Reen al iom antaŭ la antaŭa poento");
       this.#next.title = inLang("次の得点の、少し前へ進む", "Forward to just before the next goal", "Antaŭen al iom antaŭ la sekva poento");
     }
+    if (data.arrivals) {
+      this.#previous.title = inLang("前にだれかが頂上に着いたところの、少し前へ戻る", "Back to just before the previous arrival at the top", "Reen al iom antaŭ la antaŭa alveno al la supro");
+      this.#next.title = inLang("次にだれかが頂上に着くところの、少し前へ進む", "Forward to just before the next arrival at the top", "Antaŭen al iom antaŭ la sekva alveno al la supro");
+    }
     this.#previous.addEventListener("click", () => this.#to(this.#before()));
     this.#next.addEventListener("click", () => this.#to(this.#after()));
     this.load([]);
@@ -46,6 +50,7 @@ export class Highlights {
   load(finds: Score["finds"]) {
     const all: Scene[] = [
       ...this.#changes.map(({ at, by }): Scene => ({ at, kind: "touch", oni: by })),
+      ...(this.#data.arrivals ?? []).map(([at, who]): Scene => ({ at, kind: "arrive", oni: who })),
       ...finds.map(([at, oni]): Scene => ({ at, kind: "find", oni })),
       ...this.#versus.flatMap((m) => m.goals.filter((g) => g.at <= m.end).map(({ jump, team, by }): Scene => ({ at: jump, kind: TEAMS[team].kind, oni: by[0] ?? -1 }))),
     ].sort((a, b) => a.at - b.at);

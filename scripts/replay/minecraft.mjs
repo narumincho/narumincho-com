@@ -5,12 +5,17 @@ import os from "node:os";
 import path from "node:path";
 import { Zip } from "./buffer.mjs";
 
-const META = process.env.MINECRAFT_META ?? path.join(os.homedir(), "Library/Application Support/ModrinthApp/meta");
+const APP_DATA = process.platform === "win32" ? (process.env.APPDATA ?? path.join(os.homedir(), "AppData/Roaming")) : path.join(os.homedir(), "Library/Application Support");
+const META = process.env.MINECRAFT_META ?? path.join(APP_DATA, "ModrinthApp/meta");
+
+/** 通信の番号もブロックも同じ版。手元に無いときに代わりに使う */
+const SAME = { "1.21": "1.21.1" };
 
 const findVersion = (version) => {
   const dir = path.join(META, "versions");
   const names = fs.readdirSync(dir).filter((n) => n === version || n.startsWith(`${version}-`));
   const name = names.find((n) => !n.includes("rc") && fs.existsSync(path.join(dir, n, `${n}.jar`)));
+  if (!name && SAME[version]) return findVersion(SAME[version]);
   if (!name) throw new Error(`Minecraft ${version} が ${dir} にありません`);
   return { jar: path.join(dir, name, `${name}.jar`), json: JSON.parse(fs.readFileSync(path.join(dir, name, `${name}.json`), "utf8")) };
 };
@@ -24,7 +29,7 @@ const findJava = (major) => {
       if (e.isDirectory()) {
         const r = find(p);
         if (r) return r;
-      } else if (e.name === "java" && path.basename(d) === "bin") return p;
+      } else if ((e.name === "java" || e.name === "java.exe") && path.basename(d) === "bin") return p;
     }
     return undefined;
   };
@@ -47,7 +52,7 @@ const reports = (version, cache) => {
     });
     fs.mkdirSync(out, { recursive: true });
     const java = findJava(version.startsWith("1.") ? 21 : 25);
-    execFileSync(java, ["-cp", [jar, ...libs].join(":"), "net.minecraft.data.Main", "--reports", "--output", out], { cwd: out, stdio: "ignore" });
+    execFileSync(java, ["-cp", [jar, ...libs].join(path.delimiter), "net.minecraft.data.Main", "--reports", "--output", out], { cwd: out, stdio: "ignore" });
   }
   const read = (n) => JSON.parse(fs.readFileSync(path.join(out, "reports", n), "utf8"));
   return { packets: read("packets.json"), registries: read("registries.json"), blocks: read("blocks.json") };

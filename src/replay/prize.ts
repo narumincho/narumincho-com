@@ -67,7 +67,7 @@ const present = (track: Track | undefined, start: number, end: number): Span | u
 /** 記録の賞金に合わせる前の、決まりどおりに数えた額 */
 export const counted = (data: ReplayData, row: ReplayData["rows"][number]): Amount => {
   const game = data.games[0]!;
-  const { seconds = Number.POSITIVE_INFINITY, rate = 1, oni = 0, egg = 0 } = RULES[data.no] ?? {};
+  const { seconds = Number.POSITIVE_INFINITY, rate = 1, oni = 0, egg = 0 } = RULES[Number(data.no)] ?? {};
   const end = Math.min(game.end, game.start + seconds * TPS);
   // タッチされた時刻が分かる回では、鬼の印ではなくタッチから数える
   const touched = data.rows.some((r) => r.spans.some((s) => s[2] === "touch"));
@@ -83,6 +83,8 @@ export const counted = (data: ReplayData, row: ReplayData["rows"][number]): Amou
 };
 
 export const purseOf = (data: ReplayData, tracks: readonly Track[]): Purse | undefined => {
+  // 着いた順の賞金なので、途中の額はない
+  if (data.arrivals) return undefined;
   const rowOf = (name: string) => data.rows.find((r) => r.name === name);
   if (data.rows.some((r) => r.prize !== undefined)) {
     return {

@@ -19,6 +19,7 @@ import {
   youtubeThumbnail,
   type MinecraftPlace,
 } from "../../../../lib/entries.ts";
+import { hasPlaceReplay, placeReplayPath } from "../../../../lib/replays.ts";
 import { serverMapUrl } from "../../../../lib/server-map.ts";
 import { getArticles, getChijoe } from "../../../../lib/translations.ts";
 import "../../../../styles/article.css";
@@ -103,6 +104,25 @@ const onlyVideos = videos.length > 0 && events.length === 0 && works.length === 
     </header>
 
     <div class="container ko-body">
+      {
+        hasPlaceReplay(data.slug) && (
+          <section aria-labelledby="replay-title">
+            <div class="ko-list-head">
+              <h2 id="replay-title">{t("3D リプレイ", "3D replay", "3D-reludo")}</h2>
+            </div>
+            <a class="mc-replay" href={path(placeReplayPath(data.slug))}>
+              <ResponsiveImg src={`/assets/replay-${data.slug}.webp`} sizes="(min-width: 860px) 800px, 100vw" alt="" />
+              <span>▶ {t("3Dリプレイを見る", "Watch the 3D replay", "Spekti la 3D-reludon")}</span>
+            </a>
+            <p>{t(
+              "当日の録画を、ブラウザの中で 3D で再生します。頂上をめざす競争も、ドミノ倒しも、好きなところから見られます。",
+              "Plays the recording of that day in 3D in your browser. Watch both the race to the top and the falling dominoes from anywhere you like.",
+              "Ludas la registraĵon de tiu tago en 3D en via retumilo. Rigardu kaj la konkurson al la supro kaj la falon de la domenoj de kie ajn vi volas.",
+            )}</p>
+          </section>
+        )
+      }
+
       {
         videos.length > 0 && (
           <section aria-labelledby="videos-title">

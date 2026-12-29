@@ -38,7 +38,8 @@ export class Stage {
   /** 発光表示がオフでも枠を出す人 (自動カメラが、壁の向こうにいても見せる人) */
   shining: readonly number[] = [];
 
-  constructor(lens: THREE.PerspectiveCamera, players: readonly Player[], glowing: boolean) {
+  /** tall: 高くまで積んだ会場。離れて見るので、霞を薄くする */
+  constructor(lens: THREE.PerspectiveCamera, players: readonly Player[], glowing: boolean, tall: boolean) {
     this.#lens = lens;
     this.#players = players;
     this.glowing = glowing;
@@ -51,7 +52,7 @@ export class Stage {
     this.#renderer.localClippingEnabled = true;
     const sky = new THREE.Color(0x9cc4de);
     this.scene.background = sky;
-    this.scene.fog = new THREE.Fog(sky, 90, 320);
+    this.scene.fog = tall ? new THREE.Fog(sky, 300, 700) : new THREE.Fog(sky, 90, 320);
     const resize = () => {
       const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return;

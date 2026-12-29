@@ -1,0 +1,34 @@
+---
+// 場所での催しの録画 (Flashback) を 3D で再生するページ。データは scripts/replay/ で public/replay/<場所の slug>/ に作る
+import { getCollection } from "astro:content";
+import ReplayScreen from "../../../../../components/ReplayScreen.astro";
+import { i18n, LANG_PARAMS } from "../../../../../i18n/lang.ts";
+import { nameIn } from "../../../../../i18n/names.ts";
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import { minecraftPlacePath, videosOf, youtubeThumbnail } from "../../../../../lib/entries.ts";
+import { hasPlaceReplay } from "../../../../../lib/replays.ts";
+
+export async function getStaticPaths() {
+  const places = (await getCollection("minecraftPlaces")).filter(({ data }) => hasPlaceReplay(data.slug));
+  return LANG_PARAMS.flatMap((lang) => places.map((place) => ({ params: { lang, slug: place.data.slug }, props: { place } })));
+}
+
+const { place } = Astro.props;
+const { slug } = place.data;
+const { lang, t, path } = i18n(Astro.url.pathname);
+const name = nameIn(lang, place.data.name);
+const [video] = videosOf(place, await getCollection("youtubeVideos"));
+---
+
+<BaseLayout
+  title={`${name} | ${t("3D リプレイ", "3D replay", "3D-reludo")}`}
+  description={t(
+    `マイクラの「${name}」の録画を、ブラウザの中で 3D で再生します。参加者それぞれの目線でも見られます。`,
+    `Plays the recording of the Minecraft event "${name}" in 3D in your browser. You can also watch from the view of each player.`,
+    `Ludas la registraĵon de la Minecraft-evento "${name}" en 3D en via retumilo. Vi povas rigardi ankaŭ el la vidpunkto de ĉiu ludanto.`,
+  )}
+  image={video && youtubeThumbnail(video.id)}
+  noteInPage
+>
+  <ReplayScreen replay={slug} title={name} back={{ href: path(minecraftPlacePath(slug)), text: t("この場所について", "About this place", "Pri ĉi tiu loko") }} />
+</BaseLayout>

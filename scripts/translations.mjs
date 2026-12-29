@@ -92,7 +92,7 @@ for (const { reason } of oni.skipped) checkName(reason, "kakure-oni-games.json")
 
 // 3D リプレイの、説明とゲームの名前と、画面に名前が出るアイテム
 const items = fs.readFileSync("src/replay/items.ts", "utf8").split("const ESPERANTO")[1];
-for (const no of fs.readdirSync("public/replay").filter((name) => /^\d+$/.test(name))) {
+for (const no of fs.readdirSync("public/replay").filter((name) => fs.existsSync(`public/replay/${name}/data.bin`))) {
   const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString());
   checkName(data.note, `リプレイ #${no}`);
   for (const { label } of data.games) checkName(label, `リプレイ #${no}`);

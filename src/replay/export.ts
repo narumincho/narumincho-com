@@ -14,10 +14,10 @@ export const listenExport = (world: World, camera: PerspectiveCamera, data: Repl
       try {
         const { exportGLB } = await import("./glb.ts");
         const radius = Number(b.dataset.export);
-        const blob = await exportGLB(world, camera, data.origin, radius, inLang(`第${data.no}回 隠れ鬼 リプレイ`, `Hide-and-Tag #${data.no} replay`, `Kaŝkaptoludo #${data.no}, reludo`));
+        const blob = await exportGLB(world, camera, data.origin, radius, typeof data.no === "string" ? document.title : inLang(`第${data.no}回 隠れ鬼 リプレイ`, `Hide-and-Tag #${data.no} replay`, `Kaŝkaptoludo #${data.no}, reludo`));
         const a = el("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `kakure-oni-${data.no}-${radius || "all"}.glb`;
+        a.download = `${typeof data.no === "string" ? data.no : `kakure-oni-${data.no}`}-${radius || "all"}.glb`;
         a.click();
         const saved = `${a.download} (${decimal(blob.size / 1048576, 1)} MB)`;
         setTimeout(() => URL.revokeObjectURL(a.href), 60000);

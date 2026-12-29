@@ -71,6 +71,8 @@ export function readFlashback(file, loadIds) {
     variants: [],
     /** 落ちているアイテム */
     drops: [],
+    /** 落ちていくブロック。state はブロックの状態の番号 */
+    falls: [],
     /** 地図の番号 → 128x128 の色番号 */
     maps: new Map(),
     /** @type {{name: string, data: any}[]} バイオームの一覧 (番号順) */
@@ -129,10 +131,12 @@ export function readFlashback(file, loadIds) {
       }
     }
     if (e.drop) e.drop.t1 = tick;
+    if (e.fall) e.fall.t1 = tick;
   };
   const move = (e, x, y, z, yaw, pitch) => {
     if (e.player) e.player.pos.push([tick, x, y, z, yaw, pitch, dimension]);
     if (e.drop) e.drop.p.push([tick, x, y, z]);
+    if (e.fall) e.fall.p.push([tick, x, y, z]);
   };
   const add = (id, uuid, type, x, y, z, data) => {
     remove(id);
@@ -150,6 +154,9 @@ export function readFlashback(file, loadIds) {
     } else if (type === "item") {
       e.drop = { t0: tick, t1: Infinity, p: [[tick, x, y, z]], item: undefined, dimension };
       out.drops.push(e.drop);
+    } else if (type === "falling_block") {
+      e.fall = { t0: tick, t1: Infinity, p: [[tick, x, y, z]], state: data, dimension };
+      out.falls.push(e.fall);
     } else if (type === "item_frame" || type === "glow_item_frame") {
       e.frame = { x, y, z, facing: data, item: undefined, rotation: 0, glow: type !== "item_frame", dimension };
       out.frames.set(`${dimension},${x},${y},${z},${data}`, e.frame);
@@ -454,6 +461,6 @@ export function readFlashback(file, loadIds) {
   }
   out.ticks = tick;
   for (const p of out.players.values()) if (p.open !== null) p.on.push([p.open, tick + 1]);
-  for (const d of out.drops) d.t1 = Math.min(d.t1, tick);
+  for (const d of [...out.drops, ...out.falls]) d.t1 = Math.min(d.t1, tick);
   return out;
 }

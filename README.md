@@ -98,6 +98,8 @@ node scripts/replay/convert.mjs 48  # 回を省くと全部
 npm run auto-camera -- 48           # 動きが変わったらカット割りも作り直す
 ```
 
+- 隠れ鬼ではない催しの録画も、同じ画面で再生できる。録画を `r2-upload/flashback/<場所の slug>.zip` に置き、`scripts/replay/games.mjs` の `EVENTS` に時間・範囲・説明を書いて、`node scripts/replay/convert.mjs domino-map-art-2025` のように実行すると、`/minecraft/places/<slug>/replay/` ができ、場所のページに入口が出る (入口の絵は `public/assets/replay-<slug>.webp`)。ハッシュ値の一覧と自動カメラには対応していない。落ちるブロックは `data.bin` の `falls` に入れ、`src/replay/falls.ts` が描く。画面は隠れ鬼と共通の `src/components/ReplayScreen.astro`
+- 変換は Mac と Windows の Modrinth App に対応している。別のところにあるときは、環境変数 `MINECRAFT_META` に `meta` フォルダを書く
 - 録画は git に入れない代わりに、大きさと SHA-256 と MD5 を `src/data/recordings.json` に書いておき、手元と R2 が同じかを `scripts/recordings.mjs` で確かめる。比べ方は `src/lib/recordings.mjs`。どれも、回を省くと全部を調べる
   - `npm run recordings`: 手元の録画を一覧と比べる。`convert.mjs` も、作る前に同じように比べ、違っていたら止まる (一覧に無い回は、知らせるだけ)
   - `npm run recordings r2`: R2 がアップロードのときに計算したハッシュ値 (ETag) を、一覧の MD5 と比べる。ダウンロードはしない。分けてアップロードしたものは ETag がファイル全体の MD5 にならないので、手元の録画から同じ値を作れるかを試し、作れなければ「分からない」と出す
@@ -126,8 +128,10 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
 - 曲と効果音だけを聴くページは `/kakure-oni/music/` (`src/pages/[...lang]/kakure-oni/music.astro`、動きは `src/replay/music/jukebox.ts`)。場面の題は `src/replay/music/list.ts` の `TUNES`、版ごとの長さ・小節の数・区切りの名前は `VERSIONS` にあり、楽譜もここの長さで作る。曲へのリンクは、和風が `#hide`、ほかの版が `#electronic/hide` や `#celtic/hide` の形
 - 「見せ場」のボタンと再生位置の上の印は、鬼がタッチした時刻 (`src/replay/changes.ts`) と、`camera.bin` に入っている発見の時刻。続いているものは 1 つにまとめる
 - 第38回 (闘技場) は隠れ鬼ではなく、3 人対 3 人で、相手の陣地の穴に飛び込んで得点を争う試合。会場のライトが点いた時刻から試合の時間と得点を、革の上着の色からチームを、ライトが点く直前に穴へ落ちた人から得点した人を、`scripts/replay/arena.mjs` が読み取って `data.bin` の `versus` に入れる。画面の上の得点と結果の一覧は `src/replay/scoreboard.ts`。勝ちが決まったあとに点いたライトは、薄く出して得点には数えない
+- 頂上をめざす競争では、右下に、写っている人が登り始めてからの時間を出す (`src/replay/race.ts`)。動画のカメラにだれが写っているかは、`scripts/replay/starring.mjs` が位置と向きから求め、`data.bin` の `casts` に入る
 - 右下の時間と賞金の表示は `src/replay/board.ts`、額の数え方は `src/replay/prize.ts`。1 秒逃げるごとに 1 増え、違う決まりの回 (第2・16・17回など) は `RULES` に書く。終わりの額は、必ず記録の賞金と同じになる。賞金がない回は、逃げていた秒数を出す
 - 第1回の動画のカットは、`scripts/replay/video-1.json` の `player` が主役、`with` が一緒にはっきり映っている人
 - 共有リンクは `?t=<録画の始まりからの秒数>` に、カメラを足した形 (`src/replay/link.ts`)。`cam=x,y,z,yaw,pitch` が自由カメラ、`all=…` が全体、`player=<名前>&mode=fp` が人の視点、`chase=1` が鬼を追う、何も無ければ自動カメラ。発光表示は、はじめからオンなので、オフのときだけ `glow=0` を足す。座標はゲームの中と同じ。前からある `#t=<秒数>` も読める
 - 「動画のカメラ」の位置は `scripts/replay/video-1.json`。1 行が動画の 1 カットで、`panes` が動画と重ねて合わせた位置 (画面を分けているカットは 2 つ)
+- 編集した動画 (ドミノ倒し地上絵アート) の「動画のカメラ」は、Flashback の編集画面のキーフレーム (`flashback/editor_states/<録画の uuid>.json`) を写した `scripts/replay/video-<slug>.json` を、`scripts/replay/camera-path.mjs` が Flashback と同じ式でつなぐ。動画の時刻との対応 (`cues`。早送りの区間は `rate`) とカットの切り替わり (`cuts`) は `games.mjs` の `EVENTS` の `film` に書く。時刻の換算は `src/replay/cue.ts`
 - 録画した人から見えなかったところは、サーバーが偽のブロックを送っていることがあるので、石で埋めている
