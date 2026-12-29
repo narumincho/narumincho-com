@@ -1,0 +1,24 @@
+---
+// 催しでの順位。「12 人中 3 位」と、そのもとになった賞金か秒数
+import { i18n } from "../i18n/lang.ts";
+import { nameIn } from "../i18n/names.ts";
+import type { Placing } from "../lib/results.ts";
+
+interface Props {
+  placings: readonly Placing[];
+}
+
+const { placings } = Astro.props;
+const { lang, t } = i18n(Astro.url.pathname);
+const ordinal = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+---
+
+{placings.map(({ label, rank, of, unit, amount }) => (
+  <p class:list={["mc-placing", `is-${rank}`]}>
+    {label && <span>{nameIn(lang, label)}</span>}
+    <b>{t(`${of} 人中 ${rank} 位`, `${ordinal(rank)} of ${of}`, `${rank}-a el ${of}`)}</b>
+    <small>{unit === "prize"
+      ? t(`賞金 ${amount}`, `Prize ${amount}`, `Premio ${amount}`)
+      : t(`逃げた時間 ${amount} 秒`, `${amount} s as runner`, `${amount} s de fuĝo`)}</small>
+  </p>
+))}

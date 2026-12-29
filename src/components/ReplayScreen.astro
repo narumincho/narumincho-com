@@ -69,7 +69,6 @@ const firstPerson = t("1人称にする", "First person", "Unua persono");
       <div class="rp-hud">
         <span class="rp-tag" data-r="who">{t("全体", "Overview", "Superrigardo")}</span>
         <span class="rp-tag" data-r="hat" hidden></span>
-        <time class="rp-when" data-r="when" title={t("日本時間", "Japan time", "Japana tempo")} hidden></time>
       </div>
       <div class="rp-board" data-r="board" aria-hidden="true" hidden>
         <div class="rp-others"></div>
@@ -98,7 +97,10 @@ const firstPerson = t("1人称にする", "First person", "Unua persono");
       </div>
       <div class="rp-bar">
         <button type="button" class="rp-play" data-r="play" title={t("再生と停止 (K)", "Play and pause (K)", "Ludi kaj paŭzi (K)")} aria-keyshortcuts="K">▶ {t("再生", "Play", "Ludi")}</button>
-        <span class="rp-clock"><b data-r="now">0:00</b> / <span data-r="total">0:00</span></span>
+        <span class="rp-clock">
+          <span><b data-r="now">0:00</b> / <span data-r="total">0:00</span></span>
+          <time class="rp-when" data-r="when" title={t("その場面の日本時間", "Japan time of this scene", "Japana tempo de ĉi tiu sceno")} hidden></time>
+        </span>
         <span class="rp-group">
           <button type="button" data-r="back" title={t("10 秒戻る (J)", "Back 10 seconds (J)", "Reen 10 sekundojn (J)")} aria-keyshortcuts="J">−10{t("秒", " s", " s")}</button>
           <button type="button" data-r="forward" title={t("10 秒進む (L)", "Forward 10 seconds (L)", "Antaŭen 10 sekundojn (L)")} aria-keyshortcuts="L">+10{t("秒", " s", " s")}</button>

@@ -2,6 +2,7 @@
 // Minecraft のユーザー 1 人のページ。URL は Minecraft の UUID
 import { getCollection } from "astro:content";
 import GiantLabyrinthChallenges from "../../../../components/GiantLabyrinthChallenges.astro";
+import Placing from "../../../../components/Placing.astro";
 import ResponsiveImg from "../../../../components/ResponsiveImg.astro";
 import { i18n, LANG_PARAMS } from "../../../../i18n/lang.ts";
 import { nameIn } from "../../../../i18n/names.ts";
@@ -17,6 +18,8 @@ import {
   thumbnailOf,
   type MinecraftUser,
 } from "../../../../lib/entries.ts";
+import { PLACE_REPLAYS, placeReplayPath, replayNumber, replayPath } from "../../../../lib/replays.ts";
+import { entryOf, resultsOf } from "../../../../lib/results.ts";
 import { getArticles, getChijoe } from "../../../../lib/translations.ts";
 import "../../../../styles/article.css";
 import "../../../../styles/kakure-oni.css";
@@ -42,7 +45,20 @@ const events = articles
   .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
   .sort(newestFirst);
 const eventNo = new Map(events.map((e, i) => [e.id, events.length - i]));
-const joined = events.filter((e) => data.kakureOni.includes(e.id));
+const accounts = [data.uuid, ...data.formerAccounts.map((a) => a.uuid)];
+const joined = events.filter((e) => data.kakureOni.includes(e.id)).map((event) => {
+  const no = replayNumber(event);
+  const entry = no === undefined ? undefined : entryOf(no, accounts);
+  return { event, placings: entry?.placings ?? [], replay: no === undefined ? undefined : `${path(replayPath(no))}${entry?.query ?? ""}` };
+});
+/** 隠れ鬼ではない、リプレイのある催し */
+const places = await getCollection("minecraftPlaces");
+const gatherings = PLACE_REPLAYS.flatMap((slug) => {
+  const entry = entryOf(slug, accounts);
+  const place = places.find((p) => p.data.slug === slug);
+  const { startedAt } = resultsOf(slug);
+  return entry && place ? [{ slug, name: place.data.name, date: startedAt ? new Date(startedAt) : undefined, placings: entry.placings, replay: `${path(placeReplayPath(slug))}${entry.query}` }] : [];
+});
 const works = (await getChijoe(lang))
   .filter((w) => w.data.creators.includes(data.uuid))
   .sort((a, b) => b.data.no - a.data.no);
@@ -97,8 +113,15 @@ const mentioned = articles
             <div class="ko-list-head">
               <h2 id="joined-title">{t("参加した隠れ鬼", "Hide-and-tag games joined", "Partoprenitaj kaŝkaptoludoj")} <span>{joined.length}{t("回", "", "")}</span></h2>
             </div>
+            {joined.some((e) => e.placings.length > 0) && (
+              <p class="mc-placing-note">{t(
+                "順位は賞金の多い順です。賞金のない回は、鬼にならずに逃げていた時間の長い順です。賞金の対象外だった人と、チーム戦などの順位を決められない回には出ません。",
+                "Placings are by prize. In games without prizes, they are by time spent as a runner. They are not shown for players who were not eligible for prizes, or for games without individual placings, such as team matches.",
+                "La rangoj estas laŭ la premio. En ludoj sen premioj, ili estas laŭ la tempo de fuĝo. Ili ne aperas por ludantoj sen rajto je premio, nek por ludoj sen individuaj rangoj, ekzemple teamaj matĉoj.",
+              )}</p>
+            )}
             <ol class="ko-grid ko-grid-dense">
-              {joined.map((e) => {
+              {joined.map(({ event: e, placings, replay }) => {
                 const src = thumbnailOf(e);
                 return (
                   <li class="ko-card">
@@ -110,11 +133,38 @@ const mentioned = articles
                       <div class="ko-card-body">
                         <time datetime={e.data.eventDate!.toISOString()}>{shortDate(e.data.eventDate!)}</time>
                         <h3>{e.data.title}</h3>
+                        <Placing placings={placings} />
                       </div>
                     </a>
+                    {replay && <a class="ko-card-replay" href={replay}>▶ {t("3Dリプレイ", "3D replay", "3D-reludo")}</a>}
                   </li>
                 );
               })}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        gatherings.length > 0 && (
+          <section aria-labelledby="gatherings-title">
+            <div class="ko-list-head">
+              <h2 id="gatherings-title">{t("参加したほかの催し", "Other events joined", "Aliaj partoprenitaj eventoj")} <span>{gatherings.length}{t("回", "", "")}</span></h2>
+            </div>
+            <ol class="ko-grid ko-grid-dense">
+              {gatherings.map(({ slug, name, date, placings, replay }) => (
+                <li class="ko-card">
+                  <a href={path(`/minecraft/places/${slug}/`)} class="ko-card-link">
+                    <div class="ko-card-media"><ResponsiveImg src={`/assets/replay-${slug}.webp`} sizes="(min-width: 900px) 260px, 50vw" loading="lazy" /></div>
+                    <div class="ko-card-body">
+                      {date && <time datetime={date.toISOString()}>{shortDate(date)}</time>}
+                      <h3>{nameIn(lang, name)}</h3>
+                      <Placing placings={placings} />
+                    </div>
+                  </a>
+                  <a class="ko-card-replay" href={replay}>▶ {t("3Dリプレイ", "3D replay", "3D-reludo")}</a>
+                </li>
+              ))}
             </ol>
           </section>
         )
@@ -161,7 +211,7 @@ const mentioned = articles
         )
       }
 
-      {joined.length === 0 && works.length === 0 && labyrinthChallenges.length === 0 && mentioned.length === 0 && <p class="ko-empty">{t("このユーザーの記録はまだありません。", "There are no records of this player yet.", "Ankoraŭ ne estas raportoj pri ĉi tiu ludanto.")}</p>}
+      {joined.length === 0 && gatherings.length === 0 && works.length === 0 && labyrinthChallenges.length === 0 && mentioned.length === 0 && <p class="ko-empty">{t("このユーザーの記録はまだありません。", "There are no records of this player yet.", "Ankoraŭ ne estas raportoj pri ĉi tiu ludanto.")}</p>}
     </div>
   </main>
 </BaseLayout>

@@ -816,6 +816,32 @@ html:has(.ko-rules[open]) {
 }
 
 /* ---------- Minecraft ユーザー ---------- */
+/* 催しでの順位 */
+.mc-placing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 4px 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-placing b {
+  color: var(--text-primary);
+}
+
+.mc-placing.is-1 b {
+  color: #fcd34d;
+}
+
+.mc-placing-note {
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
 .mc-user-head {
   display: flex;
   align-items: center;

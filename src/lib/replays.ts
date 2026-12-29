@@ -50,5 +50,8 @@ export const hasPlaceReplay = (slug: string): boolean => fs.existsSync(`public/r
 /** 場所のページの下に置く、そこでの催しのリプレイ */
 export const placeReplayPath = (slug: string): string => `/minecraft/places/${slug}/replay/`;
 
+/** リプレイがある、隠れ鬼ではない催しの場所の slug */
+export const PLACE_REPLAYS: readonly string[] = fs.readdirSync("public/replay").filter((name) => !Number(name) && hasPlaceReplay(name));
+
 /** リプレイの曲と効果音を聴くページ */
 export const MUSIC_PATH = "/kakure-oni/music/";
