@@ -77,9 +77,11 @@ export const chijoePath = (no: number): string => `/map-art/${no}/`;
 export const participantsOf = (event: Entry, users: readonly MinecraftUser[]): MinecraftUser[] =>
   users.filter((user) => user.data.kakureOni.includes(event.id));
 
-/** カバー画像か、本文の最初の画像 */
+/** カバー画像か、本文の最初の画像。どちらもなければ、本文の最初の動画の poster (再生する前に出す画像) */
 export const thumbnailOf = (entry: Entry): string | undefined =>
-  entry.data.cover ?? entry.body?.match(/<img src="(\/notion\/[^"]+)"/)?.[1];
+  entry.data.cover ??
+  entry.body?.match(/<img src="(\/notion\/[^"]+)"/)?.[1] ??
+  entry.body?.match(/<video [^>]*poster="(\/notion\/[^"]+)"/)?.[1];
 
 /** 新しいものが先 */
 export const newestFirst = (a: Entry, b: Entry): number =>
