@@ -212,7 +212,7 @@ async function convert(no) {
   // R2 に上げたものと違う録画から作らないように、ハッシュ値の一覧と比べる。新しい回は、まだ一覧に無いことがある
   const same = await checkFile(session.file, readList()?.[session.key]);
   if (same.status === "unlisted") {
-    if (typeof no === "number") console.log(`第${no}回 注意: 録画がハッシュ値の一覧にありません。npm run recordings update ${no} で足してください`);
+    console.log(`${nameOf(no)} 注意: 録画がハッシュ値の一覧にありません。npm run recordings update ${no} で足してください`);
   }
   else if (same.status !== "ok") throw new Error(`${nameOf(no)}の録画 (${path.relative(ROOT, session.file)}) を使えません: ${same.detail}`);
   const info = gameInfo(no);

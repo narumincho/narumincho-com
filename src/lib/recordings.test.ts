@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { checkDownload, checkFile, checkRemote, keyOf, measureFile, multipartEtag, numberOf, readList, readUrls, writeList } from "./recordings.mjs";
+import { checkDownload, checkFile, checkRemote, keyOf, measureFile, multipartEtag, numberOf, readList, readUrls, saveRemote, writeList } from "./recordings.mjs";
 
 const MIB = 1024 * 1024;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "recordings-"));
@@ -30,6 +30,7 @@ const objects: Record<string, { body: Buffer; etag?: string }> = {
   "/same.zip": { body: original, etag: `"${md5(original).toString("hex")}"` },
   "/flipped.zip": { body: flipped, etag: `"${md5(flipped).toString("hex")}"` },
   "/short.zip": { body: original.subarray(1), etag: `"${md5(original.subarray(1)).toString("hex")}"` },
+  "/wrong-etag.zip": { body: flipped, etag: `"${md5(original).toString("hex")}"` },
   "/no-etag.zip": { body: original },
   // 8 MiB と 3 MiB に分けたもの
   "/parts.zip": { body: original, etag: `"${md5(Buffer.concat([md5(original.subarray(0, 8 * MIB)), md5(original.subarray(8 * MIB))])).toString("hex")}-2"` },
@@ -98,6 +99,24 @@ test("R2 の録画をダウンロードして一覧と比べる", async () => {
   assert.equal(await status("broken"), "unknown");
 });
 
+test("R2 の録画を保存する。手元にあるものは上書きせず、違うものは残さない", async () => {
+  const entry = await measureFile(originalFile);
+  const folder = path.join(dir, "save");
+  const save = async (name: string, to: string, expected: typeof entry | undefined) => (await saveRemote(`${base}/${name}.zip`, expected, path.join(folder, to))).status;
+  assert.equal(await save("same", "a.zip", entry), "saved");
+  assert.ok(fs.readFileSync(path.join(folder, "a.zip")).equals(original));
+  assert.equal(await save("same", "a.zip", entry), "ok");
+  assert.equal(await save("same", "b.zip", undefined), "saved");
+  assert.equal(await save("flipped", "c.zip", entry), "changed");
+  assert.equal(await save("wrong-etag", "c.zip", undefined), "changed");
+  assert.equal(await save("nothing", "c.zip", entry), "missing");
+  assert.equal(await save("broken", "c.zip", entry), "unknown");
+  fs.writeFileSync(path.join(folder, "d.zip"), "手元の録画");
+  assert.equal(await save("same", "d.zip", entry), "changed");
+  assert.equal(fs.readFileSync(path.join(folder, "d.zip"), "utf8"), "手元の録画");
+  assert.deepEqual(fs.readdirSync(folder).sort(), ["a.zip", "b.zip", "d.zip"]);
+});
+
 test("一覧は回の順に書き、無ければ undefined", () => {
   const file = path.join(dir, "recordings.json");
   assert.equal(readList(file), undefined);
@@ -113,4 +132,5 @@ test("記事に書いた録画の URL は、どれも回と合っている", () 
   assert.equal(numberOf("flashback/kakure-oni-07.zip"), 7);
   assert.equal(numberOf("flashback/kakure-oni-7.zip"), undefined);
   assert.equal(numberOf("flashback/.DS_Store"), undefined);
+  assert.equal(keyOf("domino-map-art-2025"), "flashback/domino-map-art-2025.zip");
 });
