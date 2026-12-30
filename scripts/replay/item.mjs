@@ -21,12 +21,8 @@ const effect = (r) => {
   details();
   return id;
 };
-const explosion = (r) => {
-  r.varint();
-  r.list(() => r.i32());
-  r.list(() => r.i32());
-  r.bytes(2);
-};
+/** 花火の星 1 つ。形は 0 小玉, 1 大玉, 2 星形, 3 クリーパー形, 4 破裂形 */
+const explosion = (r) => ({ shape: r.varint(), colors: r.list(() => r.i32()), fade: r.list(() => r.i32()), trail: r.bool(), twinkle: r.bool() });
 const properties = (r) => r.list(() => ({ name: r.str(), value: r.str(), signature: r.opt(() => r.str()) }));
 const unit = () => true;
 const nbt = (r) => r.nbt();

@@ -157,6 +157,8 @@ const minecraftPlaces = defineCollection({
     article: z.string().optional(),
     /** この場所を映した YouTube の動画の ID (src/data/youtube-videos.json にあるもの) */
     videos: z.array(z.string()).default([]),
+    /** この場所そのものを描いた地上絵の番号 (ここで買った地上絵は、地上絵の place から出す) */
+    mapArts: z.array(z.int()).default([]),
     /** 持ち主・建てた人の Minecraft の UUID */
     owners: z.array(z.uuid()).default([]),
     /** サーバーの地図で開く地点。隠れ鬼の会場は、録画で参加者がいたあたりの真ん中 */

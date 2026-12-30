@@ -19,6 +19,7 @@ import {
   youtubeThumbnail,
   type MinecraftPlace,
 } from "../../../../lib/entries.ts";
+import { hasPlaceReplay, placeReplayPath } from "../../../../lib/replays.ts";
 import { serverMapUrl } from "../../../../lib/server-map.ts";
 import { getArticles, getChijoe } from "../../../../lib/translations.ts";
 import "../../../../styles/article.css";
@@ -46,7 +47,10 @@ const articles = await getArticles(lang);
 const allEvents = articles.filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate).sort(newestFirst);
 const eventNo = new Map(allEvents.map((e, i) => [e.id, allEvents.length - i]));
 const events = allEvents.filter((e) => e.data.eventPlace === data.name);
-const works = (await getChijoe(lang))
+const allWorks = await getChijoe(lang);
+/** この場所を描いた地上絵 */
+const depicting = allWorks.filter((w) => data.mapArts.includes(w.data.no)).sort((a, b) => a.data.no - b.data.no);
+const works = allWorks
   .filter((w) => w.data.place === data.name)
   .sort((a, b) => b.data.no - a.data.no);
 const videos = videosOf(place, await getCollection("youtubeVideos"));
@@ -103,6 +107,49 @@ const onlyVideos = videos.length > 0 && events.length === 0 && works.length === 
     </header>
 
     <div class="container ko-body">
+      {
+        hasPlaceReplay(data.slug) && (
+          <section aria-labelledby="replay-title">
+            <div class="ko-list-head">
+              <h2 id="replay-title">{t("3D リプレイ", "3D replay", "3D-reludo")}</h2>
+            </div>
+            <a class="mc-replay" href={path(placeReplayPath(data.slug))}>
+              <ResponsiveImg src={`/assets/replay-${data.slug}.webp`} sizes="(min-width: 860px) 800px, 100vw" alt="" />
+              <span>▶ {t("3Dリプレイを見る", "Watch the 3D replay", "Spekti la 3D-reludon")}</span>
+            </a>
+            <p>{t(
+              "当日の録画を、ブラウザの中で 3D で再生します。頂上をめざす競争も、ドミノ倒しも、好きなところから見られます。",
+              "Plays the recording of that day in 3D in your browser. Watch both the race to the top and the falling dominoes from anywhere you like.",
+              "Ludas la registraĵon de tiu tago en 3D en via retumilo. Rigardu kaj la konkurson al la supro kaj la falon de la domenoj de kie ajn vi volas.",
+            )}</p>
+          </section>
+        )
+      }
+
+      {
+        depicting.length > 0 && (
+          <section aria-labelledby="depicting-title">
+            <div class="ko-list-head">
+              <h2 id="depicting-title">{t("ここを描いた地上絵", "Map art of this place", "Mapbildoj de ĉi tiu loko")} <span>{depicting.length}{t("点", "", "")}</span></h2>
+            </div>
+            <ol class="ko-grid ko-grid-arts">
+              {depicting.map((w) => (
+                <li class="ko-card">
+                  <a href={path(chijoePath(w.data.no))} class="ko-card-link">
+                    <div class="ko-card-media ko-card-media-square">
+                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, 33vw" loading="lazy" />}
+                    </div>
+                    <div class="ko-card-body">
+                      <h3>{w.data.title}</h3>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
       {
         videos.length > 0 && (
           <section aria-labelledby="videos-title">

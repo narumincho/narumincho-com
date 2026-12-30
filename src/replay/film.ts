@@ -1,10 +1,12 @@
 // 当日の動画 (YouTube) をリプレイと同じ時刻で流す。
 // 流れているあいだは動画の時刻にリプレイを合わせるので、動画の中のボタンで止めたり飛ばしたりしても、リプレイがついていく
+import { type Cue, cueAt, toFilm, toTick } from "./cue.ts";
 import { t as say } from "./words.ts";
 
 const TPS = 20;
-/** YouTube で選べるいちばん速い再生速度。これより速いときは、止めたまま少しずつ進める */
-const MAX_RATE = 2;
+/** YouTube で選べる再生速度。これより遅いときと速いときは、止めたまま少しずつ進める */
+const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const [MIN_RATE, MAX_RATE] = [RATES[0]!, RATES.at(-1)!];
 /** 動画の読み込みで、リプレイを待たせる長さ [ミリ秒] */
 const PATIENCE = 8000;
 /** こちらの操作による変化とみなす長さ [ミリ秒] */
@@ -74,22 +76,27 @@ export interface Film {
 }
 
 /**
- * @param start 動画の先頭に当たる、リプレイの時刻 [秒]
+ * @param cues 動画の時刻とリプレイの時刻の対応
  * @param onFail 準備ができたあとで、再生できないと分かったとき
  */
-export const createFilm = async (container: HTMLElement, videoId: string, start: number, clock: Clock, onFail: (error: Error) => void): Promise<Film> => {
+export const createFilm = async (container: HTMLElement, videoId: string, cues: readonly Cue[], clock: Clock, onFail: (error: Error) => void): Promise<Film> => {
   const api = await loadApi();
   const element = document.createElement("div");
   container.replaceChildren(element);
   const now = () => performance.now();
-  /** 動画の中での時刻 [秒] */
-  const at = () => clock.t / TPS - start;
+  /** 動画の中での時刻 [秒]。動画に無い時刻では NaN */
+  const at = () => toFilm(cues, clock.t) ?? Number.NaN;
+  /** いまの区間の早送りの速さ */
+  const fast = () => cueAt(cues, clock.t)?.rate ?? 1;
+  /** リプレイと同じ時刻で流すための、動画の再生速度 */
+  const needed = () => clock.speed / fast();
+  const playable = () => needed() >= MIN_RATE && needed() <= MAX_RATE;
 
   /** 動画の長さ [秒]。分かるまでは無限 */
   let duration = Infinity;
   const inside = () => at() >= 0 && at() < duration - 0.5;
   /** 動画を流しておくべきか */
-  const wanted = () => clock.playing && inside() && clock.speed <= MAX_RATE;
+  const wanted = () => clock.playing && inside() && playable();
 
   /** 最後にこちらから操作した時刻 */
   let commandedAt = 0;
@@ -100,7 +107,7 @@ export const createFilm = async (container: HTMLElement, videoId: string, start:
       videoId,
       width: "100%",
       height: "100%",
-      playerVars: { playsinline: 1, rel: 0, start: Math.max(0, Math.floor(at())) },
+      playerVars: { playsinline: 1, rel: 0, start: Math.max(0, Math.floor(at() || cues[0]!.at)) },
       events: {
         onReady: () => resolve(p),
         onStateChange: ({ data }) => onChange(data),
@@ -123,8 +130,8 @@ export const createFilm = async (container: HTMLElement, videoId: string, start:
     if (now() - commandedAt < ECHO) return;
     if (state === PAUSED && wanted()) clock.setPlaying(false);
     else if (state === PLAYING && !wanted()) {
-      if (clock.speed > MAX_RATE) clock.speed = 1;
-      clock.t = lastT = (start + player.getCurrentTime()) * TPS;
+      clock.t = lastT = toTick(cues, player.getCurrentTime());
+      if (!playable()) clock.speed = fast();
       clock.setPlaying(true);
     }
   };
@@ -150,9 +157,13 @@ export const createFilm = async (container: HTMLElement, videoId: string, start:
     if (clock.t !== lastT) seekPending = true;
     const want = wanted();
     played ||= (clock.playing && inside()) || state === PLAYING;
-    if (want && rate !== clock.speed) player.setPlaybackRate((rate = clock.speed));
+    if (want) {
+      // 選べる速さのうち、いちばん近いもの
+      const nearest = RATES.reduce((a, b) => (Math.abs(b - needed()) < Math.abs(a - needed()) ? b : a));
+      if (rate !== nearest) player.setPlaybackRate((rate = nearest));
+    }
     // 流せない速さのときは、ときどき止め絵を進める
-    if (clock.playing && clock.speed > MAX_RATE && inside() && time - seekedAt > 800) seekPending = true;
+    if (clock.playing && !playable() && inside() && time - seekedAt > 800) seekPending = true;
     if (seekPending && played && time - seekedAt > 250) {
       seekPending = false;
       seekedAt = time;
@@ -169,11 +180,11 @@ export const createFilm = async (container: HTMLElement, videoId: string, start:
       }
       // 止めたまま、動画の中のシークバーで動かされた
       if (!clock.playing && state === PAUSED && inside() && !seekPending && time - seekedAt > 1500 && Math.abs(player.getCurrentTime() - at()) > 0.5) {
-        clock.t = (start + player.getCurrentTime()) * TPS;
+        clock.t = toTick(cues, player.getCurrentTime());
       }
     } else if (state === ENDED && !seekPending && time - seekedAt > ECHO) {
       // 画面が隠れているあいだに動画が終わっていた。もう一度流すと先頭に戻るので、リプレイを動画の終わりまで進める
-      moved = duration - at();
+      moved = (duration - at()) * fast();
     } else if (state !== PLAYING) {
       // 読み込みを待つ。長くかかるときはリプレイだけ先に進める
       waitingSince ||= time;
@@ -189,11 +200,15 @@ export const createFilm = async (container: HTMLElement, videoId: string, start:
       if (!seekPending && time - seekedAt > ECHO) {
         // dt には上限があるので、コマが間引かれても遅れないように、実際に経った時間で進める
         moved = elapsed * clock.speed;
-        const gap = player.getCurrentTime() - at();
+        const gap = (player.getCurrentTime() - at()) * fast();
         const drift = gap - moved;
         // 大きくずれたら、動画の中で飛ばされている。小さなずれは、進む速さを変えてならす
-        if (Math.abs(drift) > 1) moved = gap;
-        else moved += Math.min(Math.max(drift * Math.min(1, elapsed * 6), -moved / 2), moved / 2);
+        if (Math.abs(drift) > fast()) {
+          // 飛ばされた先は、別の区間のこともある
+          clock.t = lastT = toTick(cues, player.getCurrentTime());
+          return;
+        }
+        moved += Math.min(Math.max(drift * Math.min(1, elapsed * 6), -moved / 2), moved / 2);
       }
     }
     clock.t += moved * TPS;

@@ -1,10 +1,12 @@
 // 3D の場面を描くところ。カット割りでは、画面を分けて描くこともある
 import * as THREE from "three";
 import { direction } from "./camera.ts";
-import type { Shot } from "./data.ts";
+import type { ReplayData, Shot } from "./data.ts";
+import { Fireworks } from "./fireworks.ts";
 import { Glow, type GlowColor } from "./glow.ts";
 import type { Player } from "./player.ts";
 import { TEAMS } from "./scoreboard.ts";
+import { Sky } from "./sky.ts";
 import { scene as tagScene } from "./tags.ts";
 import { $, clamp, RAD } from "./tools.ts";
 
@@ -31,6 +33,9 @@ export class Stage {
   readonly #renderer: THREE.WebGLRenderer;
   readonly #lens: THREE.PerspectiveCamera;
   readonly #players: readonly Player[];
+  readonly #sky: Sky;
+  readonly #fireworks: Fireworks;
+  readonly #size = new THREE.Vector2();
   /** 発光表示 (壁の向こうの人も枠で見える) を描くもの。使うまで用意しない */
   #glow: Glow | undefined;
   /** 発光表示がオン */
@@ -38,7 +43,8 @@ export class Stage {
   /** 発光表示がオフでも枠を出す人 (自動カメラが、壁の向こうにいても見せる人) */
   shining: readonly number[] = [];
 
-  constructor(lens: THREE.PerspectiveCamera, players: readonly Player[], glowing: boolean) {
+  /** base: リプレイのデータのある場所 */
+  constructor(lens: THREE.PerspectiveCamera, players: readonly Player[], glowing: boolean, data: ReplayData, base: string) {
     this.#lens = lens;
     this.#players = players;
     this.glowing = glowing;
@@ -49,9 +55,17 @@ export class Stage {
     this.#renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.#renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.#renderer.localClippingEnabled = true;
-    const sky = new THREE.Color(0x9cc4de);
-    this.scene.background = sky;
-    this.scene.fog = new THREE.Fog(sky, 90, 320);
+    // 太陽・月・火の粉の絵
+    const sheet = new THREE.TextureLoader().load(`${base}sky.png`);
+    sheet.magFilter = sheet.minFilter = THREE.NearestFilter;
+    sheet.generateMipmaps = false;
+    this.#sky = new Sky(data.sky, sheet);
+    this.#fireworks = new Fireworks(data.fireworks, sheet);
+    this.scene.add(this.#sky.group, this.#fireworks.group);
+    const { haze } = this.#sky;
+    this.scene.background = haze;
+    // 高くまで積んだ会場は、離れて見るので、霞を薄くする
+    this.scene.fog = data.view ? new THREE.Fog(haze, 300, 700) : new THREE.Fog(haze, 90, 320);
     const resize = () => {
       const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -68,10 +82,16 @@ export class Stage {
 
   /** いまのカメラのまま描く */
   draw(t: number) {
+    this.#prepare(t);
     tagScene.pane = 0;
     this.#draw(t);
   }
+  #prepare(t: number) {
+    this.#sky.sync(t);
+    this.#fireworks.sync(t, this.#renderer.getDrawingBufferSize(this.#size).y);
+  }
   #draw(t: number) {
+    this.#sky.aim(this.#lens);
     this.#renderer.render(this.scene, this.#lens);
     if (!this.glowing && this.shining.length === 0) return;
     this.#glow ??= new Glow();
@@ -80,6 +100,7 @@ export class Stage {
 
   /** カット割りのとおりにカメラを置いて描く */
   drawShot({ panes }: Shot, t: number) {
+    this.#prepare(t);
     const renderer = this.#renderer;
     const lens = this.#lens;
     const { x: w, y: h } = renderer.getSize(new THREE.Vector2());

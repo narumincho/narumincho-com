@@ -10,11 +10,11 @@ export const replayNumber = (entry: CollectionEntry<"articles">): number | undef
   return no && fs.existsSync(`public/replay/${no}/data.bin`) ? no : undefined;
 };
 
-const readReplay = (no: number): ReplayData =>
+const readReplay = (no: number | string): ReplayData =>
   JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString()) as ReplayData;
 
 /** リプレイのページを作るのに使う、録画のデータの中身 */
-export const replayInfo = (no: number): { accounts: Map<string, string>; words: string[] } => {
+export const replayInfo = (no: number | string): { accounts: Map<string, string>; words: string[] } => {
   const { rows, players, note, games } = readReplay(no);
   return {
     /** 回の参加者の、録画の中の名前 → アカウントの UUID */
@@ -31,17 +31,27 @@ export const isVersus = (no: number): boolean => no === 38;
 export const hasAutoCamera = (no: number): boolean => fs.existsSync(`public/replay/${no}/camera.bin`);
 
 /**
- * リプレイと同じ時刻で流す、当日の動画 (YouTube)。キーは回。
- * start は、動画の先頭が録画の何秒目に当たるか
+ * リプレイと同じ時刻で流す、当日の動画 (YouTube)。キーは回か、場所の slug。
+ * start は、動画の先頭が録画の何秒目に当たるか。編集した動画では書かず、録画のデータの video.cues を使う
  */
-export const REPLAY_VIDEOS: Readonly<Record<number, { youtube: string; start: number }>> = {
+export const REPLAY_VIDEOS: Readonly<Record<string, { youtube: string; start?: number }>> = {
   1: { youtube: "Bk1cb-0M1ao", start: 269.95 },
+  "domino-map-art-2025": { youtube: "F5QaVlqv67I" },
 };
 
 /** 隠れ鬼の回の通し番号。題の「第N回」は、増やし鬼と別に数えていてずれる回があるので、どのページでも # で書く */
 export const oniLabelOf = (no: number, { t }: I18n): string => `${t("隠れ鬼", "Hide-and-Tag", "Kaŝkaptoludo")} #${no}`;
 
 export const replayPath = (no: number): string => `/kakure-oni/${no}/replay/`;
+
+/** 隠れ鬼ではない催しの録画 (scripts/replay/games.mjs の EVENTS) のリプレイがある場所か */
+export const hasPlaceReplay = (slug: string): boolean => fs.existsSync(`public/replay/${slug}/data.bin`);
+
+/** 場所のページの下に置く、そこでの催しのリプレイ */
+export const placeReplayPath = (slug: string): string => `/minecraft/places/${slug}/replay/`;
+
+/** リプレイがある、隠れ鬼ではない催しの場所の slug */
+export const PLACE_REPLAYS: readonly string[] = fs.readdirSync("public/replay").filter((name) => !Number(name) && hasPlaceReplay(name));
 
 /** リプレイの曲と効果音を聴くページ */
 export const MUSIC_PATH = "/kakure-oni/music/";

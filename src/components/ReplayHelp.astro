@@ -8,11 +8,13 @@ interface Props {
   auto: boolean;
   /** 2 チームで得点を争う試合の回 */
   versus: boolean;
+  /** 隠れ鬼ではない、頂上をめざす競争とドミノ倒し */
+  domino: boolean;
   /** 当日の動画のある回 */
   film: boolean;
 }
 
-const { auto, versus, film } = Astro.props;
+const { auto, versus, domino, film } = Astro.props;
 const { t, path } = i18n(Astro.url.pathname);
 const music = path(MUSIC_PATH);
 ---
@@ -40,7 +42,12 @@ const music = path(MUSIC_PATH);
     )}
   </li>
   <li>
-    {versus
+    {domino ? t(
+        "「見せ場 ›」は、次にだれかが頂上に着くところの 3 秒前へ移り、その人の視点になります。再生位置の上の黄色い印が、その時刻です。「ドミノ倒しへ」を押すと、カウントダウンから見られます",
+        "\"Highlight ›\" jumps to 3 seconds before the next player reaches the top, seen from that player's view. The yellow marks above the playback position show those times. Press \"To Falling dominoes\" to watch from the countdown",
+        "\"Elstaraĵo ›\" saltas al 3 sekundoj antaŭ ol la sekva ludanto atingas la supron, vidate el ties vidpunkto. La flavaj markoj super la glitilo montras tiujn tempojn. Premu \"Al: Falo de la domenoj\" por rigardi ekde la retronombrado",
+      )
+      : versus
       ? t(
         "3D 表示の上は、会場のライトと同じ得点と、試合の時間です。顔の横の数字は、その人の得点です。「見せ場 ›」は、次に得点するところの 3 秒前へ移ります。再生位置の上の赤と青の印が、その時刻です",
         "At the top of the 3D view are the score, shown like the lights in the arena, and the time of the match. The number next to a face is that player's points. \"Highlight ›\" jumps to 3 seconds before the next goal. The red and blue marks above the playback position show those times",
@@ -93,7 +100,7 @@ const music = path(MUSIC_PATH);
         )}{t("曲は、和風・電子音・ケルトから選べます。", "You can choose Japanese-style, electronic or Celtic music. ", "Vi povas elekti japanecan, elektronikan aŭ keltan muzikon. ")}<a href={music}>{t("曲だけを聴く", "Listen to the music only", "Aŭskulti nur la muzikon")}</a>
     </li>
   )}
-  {!versus && (
+  {!versus && !domino && (
     <li>
       {t(
         "右下は、ゲームの経過時間と、写している人の顔と、その時点の賞金 (賞金がない回は、逃げていた秒数) です。鬼のあいだは増えません。何人か写っているときは、時間の下の人が主役です。顔の赤い枠は、いま鬼の人です",
@@ -104,9 +111,9 @@ const music = path(MUSIC_PATH);
   )}
   <li>
     {t(
-      `はじめは「発光表示」がオンで、ゲームの発光エフェクトのように、壁の向こうにいる人も枠と名前で見えます。${versus ? "枠と名前は、チームの色です" : "鬼は赤い枠です"}。ボタンか G で消せます${auto && !versus ? "が、自動カメラが壁の向こうの人を見せるカットでは、その人の枠だけ出ます" : ""}`,
-      `At first "Glow" is on: like the glowing effect in the game, players behind walls can be seen by their outlines and names. ${versus ? "Outlines and names are in the team colors" : "The seeker has a red outline"}. Turn it off with the button or G${auto && !versus ? ", but in cuts where the auto camera shows a player behind a wall, only that player's outline still appears" : ""}`,
-      `Komence "Brilo" estas ŝaltita: same kiel ĉe la brila efekto en la ludo, ludantoj malantaŭ muroj videblas per konturo kaj nomo. ${versus ? "La konturoj kaj nomoj havas la koloron de la teamo" : "La ĉasanto havas ruĝan konturon"}. Malŝaltu ĝin per la butono aŭ G${auto && !versus ? ", sed en scenoj, kie la aŭtomata kamerao montras ludanton malantaŭ muro, aperas nur ties konturo" : ""}`,
+      `はじめは「発光表示」がオンで、ゲームの発光エフェクトのように、壁の向こうにいる人も枠と名前で見えます。${domino ? "" : versus ? "枠と名前は、チームの色です。" : "鬼は赤い枠です。"}ボタンか G で消せます${auto && !versus ? "が、自動カメラが壁の向こうの人を見せるカットでは、その人の枠だけ出ます" : ""}`,
+      `At first "Glow" is on: like the glowing effect in the game, players behind walls can be seen by their outlines and names. ${domino ? "" : versus ? "Outlines and names are in the team colors. " : "The seeker has a red outline. "}Turn it off with the button or G${auto && !versus ? ", but in cuts where the auto camera shows a player behind a wall, only that player's outline still appears" : ""}`,
+      `Komence "Brilo" estas ŝaltita: same kiel ĉe la brila efekto en la ludo, ludantoj malantaŭ muroj videblas per konturo kaj nomo. ${domino ? "" : versus ? "La konturoj kaj nomoj havas la koloron de la teamo. " : "La ĉasanto havas ruĝan konturon. "}Malŝaltu ĝin per la butono aŭ G${auto && !versus ? ", sed en scenoj, kie la aŭtomata kamerao montras ludanton malantaŭ muro, aperas nur ties konturo" : ""}`,
     )}
   </li>
   <li>
@@ -116,6 +123,24 @@ const music = path(MUSIC_PATH);
       "En la superrigardo: trenu por turni, uzu la radeton aŭ pinĉon por zomi, kaj trenu kun Shift aŭ per la dekstra butono por movi",
     )}
   </li>
+  {domino && (
+    <li>
+      {t(
+        "競争のあいだの右下は、写っている人の顔と、その人が登り始めてからの時間です。頂上に着くと時間が止まり、賞金が出ます",
+        "During the race, the lower right shows the face of the player on screen and the time since they started climbing. The time stops when they reach the top, and their prize appears",
+        "Dum la konkurso, malsupre dekstre aperas la vizaĝo de la montrata ludanto kaj la tempo ekde la komenco de ties grimpado. La tempo haltas ĉe la supro, kaj aperas la premio",
+      )}
+    </li>
+  )}
+  {film && domino && (
+    <li>
+      {t(
+        "「動画のカメラ」では、動画と同じように、競争を 5 倍速で流したあと、ドミノ倒しへ移ります",
+        "With the \"Video camera\", the race plays at 5× speed and then moves on to the falling dominoes, just like in the video",
+        "Per la \"Filma kamerao\", la konkurso ludiĝas je 5-obla rapido kaj poste sekvas la falo de la domenoj, same kiel en la filmeto",
+      )}
+    </li>
+  )}
   {film && (
     <li>
       {t(

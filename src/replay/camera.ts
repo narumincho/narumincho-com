@@ -31,6 +31,10 @@ export interface Move {
 
 /** はじめの全体の表示。みんなの真ん中のあたりを上から見る */
 const firstOrbit = (data: ReplayData, world: World, players: readonly Player[], t: number): Orbit => {
+  if (data.view) {
+    const [x, y, z, yaw, pitch, distance] = data.view;
+    return { x, y, z, distance, yaw: yaw * RAD, pitch: pitch * RAD };
+  }
   const states = players.map((p) => p.state(Math.max(t, data.games[0]?.start ?? 0)));
   const shown = states.filter((s) => s.on);
   const mean = (f: (s: State) => number) => {

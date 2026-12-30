@@ -1,6 +1,7 @@
 // Minecraft の通信と Flashback の録画に出てくる値を読む
 import fs from "node:fs";
 import zlib from "node:zlib";
+import { zipTime } from "./when.mjs";
 
 /** NBT の文字列 (Java の Modified UTF-8)。絵文字は、サロゲートの前後を 3 バイトずつに分けて書かれている */
 const modifiedUtf8 = (bytes) => {
@@ -153,7 +154,7 @@ export class Zip {
     if (end < 0) throw new Error(`${file} は zip ではありません`);
     const count = this.b.readUInt16LE(end + 10);
     let o = this.b.readUInt32LE(end + 16);
-    /** @type {Map<string, {method: number, size: number, at: number}>} */
+    /** @type {Map<string, {method: number, size: number, at: number, saved: string}>} */
     this.entries = new Map();
     for (let i = 0; i < count; i++) {
       const n = this.b.readUInt16LE(o + 28);
@@ -162,6 +163,7 @@ export class Zip {
         method: this.b.readUInt16LE(o + 10),
         size: this.b.readUInt32LE(o + 20),
         at: this.b.readUInt32LE(o + 42),
+        saved: zipTime(this.b.readUInt16LE(o + 14), this.b.readUInt16LE(o + 12)),
       });
       o += 46 + n + this.b.readUInt16LE(o + 30) + this.b.readUInt16LE(o + 32);
     }

@@ -132,7 +132,7 @@ const makeLane = (r: Person, player: number, kinds: Record<Person["spans"][numbe
   for (const g of data.games) span(g.start, g.end, "rp-game");
   /** ゲームの始まりからの時刻 */
   const from = (tick: number) => time(detached ? tick : tick - (data.games.findLast((g) => g.start <= tick)?.start ?? 0));
-  for (const kind of ["exit", "touch", "oni", "green", "task", "red", "blue"] as const) {
+  for (const kind of ["exit", "touch", "oni", "green", "task", "red", "blue", "climb"] as const) {
     for (const [a, b, k] of r.spans) if (k === kind) span(a, b, `rp-span rp-${k}`, `${r.name} ${kinds[k]} ${from(a)}〜${from(b)}`);
   }
   for (const [at, text] of r.marks ?? []) {

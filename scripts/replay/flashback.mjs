@@ -71,6 +71,15 @@ export function readFlashback(file, loadIds) {
     variants: [],
     /** 落ちているアイテム */
     drops: [],
+    /** 落ちていくブロック。state はブロックの状態の番号 */
+    falls: [],
+    /** 打ち上がった花火。burst は開いた時刻 */
+    rockets: [],
+    /** サーバーが知らせてきたゲーム内の時刻 [tick, 時刻 (1 日 24000), 進んでいるか] */
+    time: [],
+    /** 雨と雷の強さ (0〜1) [tick, 値] */
+    rain: [],
+    thunder: [],
     /** 地図の番号 → 128x128 の色番号 */
     maps: new Map(),
     /** @type {{name: string, data: any}[]} バイオームの一覧 (番号順) */
@@ -129,10 +138,13 @@ export function readFlashback(file, loadIds) {
       }
     }
     if (e.drop) e.drop.t1 = tick;
+    if (e.fall) e.fall.t1 = tick;
   };
   const move = (e, x, y, z, yaw, pitch) => {
     if (e.player) e.player.pos.push([tick, x, y, z, yaw, pitch, dimension]);
     if (e.drop) e.drop.p.push([tick, x, y, z]);
+    if (e.fall) e.fall.p.push([tick, x, y, z]);
+    if (e.rocket) e.rocket.to = [x, y, z];
   };
   const add = (id, uuid, type, x, y, z, data) => {
     remove(id);
@@ -150,6 +162,12 @@ export function readFlashback(file, loadIds) {
     } else if (type === "item") {
       e.drop = { t0: tick, t1: Infinity, p: [[tick, x, y, z]], item: undefined, dimension };
       out.drops.push(e.drop);
+    } else if (type === "falling_block") {
+      e.fall = { t0: tick, t1: Infinity, p: [[tick, x, y, z]], state: data, dimension };
+      out.falls.push(e.fall);
+    } else if (type === "firework_rocket") {
+      e.rocket = { t0: tick, burst: undefined, from: [x, y, z], to: [x, y, z], item: undefined, dimension };
+      out.rockets.push(e.rocket);
     } else if (type === "item_frame" || type === "glow_item_frame") {
       e.frame = { x, y, z, facing: data, item: undefined, rotation: 0, glow: type !== "item_frame", dimension };
       out.frames.set(`${dimension},${x},${y},${z},${data}`, e.frame);
@@ -205,6 +223,10 @@ export function readFlashback(file, loadIds) {
         return;
       } else return;
       if (type === 7 && e.drop) e.drop.item = v ?? e.drop.item;
+      if (type === 7 && e.rocket) {
+        e.rocket.item = v;
+        return;
+      }
       if (type === 7 && e.frame && index >= 8) e.frame.item = v;
       if (type === 1 && e.frame && index >= 9) e.frame.rotation = v;
       if (type === 12 && (e.frame ?? e.painting)) (e.frame ?? e.painting).facing = v;
@@ -254,7 +276,7 @@ export function readFlashback(file, loadIds) {
     set_entity_data(r) {
       const e = entities.get(r.varint());
       if (e?.player) playerData(e.player, r);
-      else if (e?.drop || e?.frame || e?.painting) metadata(e, r);
+      else if (e?.drop || e?.frame || e?.painting || e?.rocket) metadata(e, r);
     },
     set_equipment(r) {
       const e = entities.get(r.varint());
@@ -276,6 +298,28 @@ export function readFlashback(file, loadIds) {
         if (tail.subarray(-n.length).equals(n)) push(e.player.head, JSON.stringify({ id: "redstone_block" }));
         else if (tail.subarray(-2).equals(Buffer.from([5, 0]))) push(e.player.head, "");
       }
+    },
+    entity_event(r) {
+      const e = entities.get(r.i32());
+      if (e?.rocket && r.u8() === 17) e.rocket.burst = tick;
+    },
+    set_time(r) {
+      r.i64();
+      // 26.1 からは、次元ごとの時計の並び [番号, 時刻, 端数, 速さ]
+      if (pv >= 775) {
+        const [clock] = r.list(() => (r.varint(), { at: Number(r.varlong()), part: r.f32(), rate: r.f32() }));
+        if (clock) out.time.push([tick, clock.at, clock.rate > 0]);
+        return;
+      }
+      const at = Number(r.i64());
+      // 1.21.1 までは、負の数で「止まっている」ことを表す
+      out.time.push(pv >= 768 ? [tick, at, r.bool()] : [tick, Math.abs(at), at > 0]);
+    },
+    game_event(r) {
+      const id = r.u8();
+      const value = r.f32();
+      if (id === 7) push(out.rain, value);
+      else if (id === 8) push(out.thunder, value);
     },
     set_passengers(r) {
       const vehicle = r.varint();
@@ -454,6 +498,6 @@ export function readFlashback(file, loadIds) {
   }
   out.ticks = tick;
   for (const p of out.players.values()) if (p.open !== null) p.on.push([p.open, tick + 1]);
-  for (const d of out.drops) d.t1 = Math.min(d.t1, tick);
+  for (const d of [...out.drops, ...out.falls]) d.t1 = Math.min(d.t1, tick);
   return out;
 }

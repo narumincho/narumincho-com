@@ -5,12 +5,17 @@ import os from "node:os";
 import path from "node:path";
 import { Zip } from "./buffer.mjs";
 
-const META = process.env.MINECRAFT_META ?? path.join(os.homedir(), "Library/Application Support/ModrinthApp/meta");
+const APP_DATA = process.platform === "win32" ? (process.env.APPDATA ?? path.join(os.homedir(), "AppData/Roaming")) : path.join(os.homedir(), "Library/Application Support");
+const META = process.env.MINECRAFT_META ?? path.join(APP_DATA, "ModrinthApp/meta");
+
+/** 通信の番号もブロックも同じ版。手元に無いときに代わりに使う */
+const SAME = { "1.21": "1.21.1" };
 
 const findVersion = (version) => {
   const dir = path.join(META, "versions");
   const names = fs.readdirSync(dir).filter((n) => n === version || n.startsWith(`${version}-`));
   const name = names.find((n) => !n.includes("rc") && fs.existsSync(path.join(dir, n, `${n}.jar`)));
+  if (!name && SAME[version]) return findVersion(SAME[version]);
   if (!name) throw new Error(`Minecraft ${version} が ${dir} にありません`);
   return { jar: path.join(dir, name, `${name}.jar`), json: JSON.parse(fs.readFileSync(path.join(dir, name, `${name}.json`), "utf8")) };
 };
@@ -24,7 +29,7 @@ const findJava = (major) => {
       if (e.isDirectory()) {
         const r = find(p);
         if (r) return r;
-      } else if (e.name === "java" && path.basename(d) === "bin") return p;
+      } else if ((e.name === "java" || e.name === "java.exe") && path.basename(d) === "bin") return p;
     }
     return undefined;
   };
@@ -47,7 +52,7 @@ const reports = (version, cache) => {
     });
     fs.mkdirSync(out, { recursive: true });
     const java = findJava(version.startsWith("1.") ? 21 : 25);
-    execFileSync(java, ["-cp", [jar, ...libs].join(":"), "net.minecraft.data.Main", "--reports", "--output", out], { cwd: out, stdio: "ignore" });
+    execFileSync(java, ["-cp", [jar, ...libs].join(path.delimiter), "net.minecraft.data.Main", "--reports", "--output", out], { cwd: out, stdio: "ignore" });
   }
   const read = (n) => JSON.parse(fs.readFileSync(path.join(out, "reports", n), "utf8"));
   return { packets: read("packets.json"), registries: read("registries.json"), blocks: read("blocks.json") };
@@ -55,14 +60,29 @@ const reports = (version, cache) => {
 
 const strip = (s) => s.replace(/^minecraft:/, "");
 
-export function loadMinecraft(version, cache) {
-  const r = reports(version, cache);
+/** 番号の表だけ。モデルやテクスチャが要らないとき */
+export const loadIds = (version, cache) => idsOf(reports(version, cache));
+function idsOf(r) {
   const protocol = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [strip(k), v.protocol_id]));
   const registry = (name) => {
     const list = [];
     for (const [k, v] of Object.entries(r.registries[`minecraft:${name}`].entries)) list[v.protocol_id] = strip(k);
     return list;
   };
+  return {
+    packets: protocol(r.packets.play.clientbound),
+    configuration: protocol(r.packets.configuration.clientbound),
+    entities: registry("entity_type"),
+    components: registry("data_component_type"),
+    items: registry("item"),
+    blockEntities: registry("block_entity_type"),
+    potions: registry("potion"),
+    sounds: registry("sound_event"),
+  };
+}
+
+export function loadMinecraft(version, cache) {
+  const r = reports(version, cache);
   /** @type {{name: string, props: Record<string, string>}[]} */
   const states = [];
   for (const [name, b] of Object.entries(r.blocks)) {
@@ -74,16 +94,7 @@ export function loadMinecraft(version, cache) {
   const hash = index.objects["minecraft/lang/ja_jp.json"].hash;
   const lang = JSON.parse(fs.readFileSync(path.join(META, "assets/objects", hash.slice(0, 2), hash), "utf8"));
   return {
-    ids: {
-      packets: protocol(r.packets.play.clientbound),
-      configuration: protocol(r.packets.configuration.clientbound),
-      entities: registry("entity_type"),
-      components: registry("data_component_type"),
-      items: registry("item"),
-      blockEntities: registry("block_entity_type"),
-      potions: registry("potion"),
-      sounds: registry("sound_event"),
-    },
+    ids: idsOf(r),
     states,
     lang,
     asset: {

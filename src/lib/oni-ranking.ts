@@ -1,6 +1,6 @@
 // 隠れ鬼のうまさのポイント。ページに出す途中式を手で計算しても同じ答えになるように、
 // 途中の数も、表示する桁で丸めてから次の計算に使う
-import data from "../data/kakure-oni-games.json";
+import data from "../data/kakure-oni-games.json" with { type: "json" };
 
 export interface OniGame {
   no: number;

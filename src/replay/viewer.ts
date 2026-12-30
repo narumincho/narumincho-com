@@ -1,14 +1,16 @@
-// 隠れ鬼の 3D リプレイの画面。録画の時刻 t (1/20 秒) を進めながら、世界・参加者・表・チャットを合わせて動かす
+// 隠れ鬼やドミノ倒しの 3D リプレイの画面。録画の時刻 t (1/20 秒) を進めながら、世界・参加者・表・チャットを合わせて動かす
 import * as THREE from "three";
 import { Board } from "./board.ts";
 import { Camera } from "./camera.ts";
 import { changesOf } from "./changes.ts";
+import { type Cue, cueAt } from "./cue.ts";
 import { Chat } from "./chat.ts";
 import { Chooser } from "./chooser.ts";
 import { Controls } from "./controls.ts";
 import { type Cuts, loadCuts, loadReplay, type Match, type Replay, type ReplayData, type Shot } from "./data.ts";
 import { listenExport } from "./export.ts";
 import { smallFaces } from "./face.ts";
+import { Falls } from "./falls.ts";
 import type { Film } from "./film.ts";
 import { FullScreen } from "./fullscreen.ts";
 import { Highlights } from "./highlights.ts";
@@ -16,6 +18,7 @@ import { readLink } from "./link.ts";
 import { Playback } from "./playback.ts";
 import { Drops, Items, loadImage, Player, type State } from "./player.ts";
 import { purseOf } from "./prize.ts";
+import { castAt, lapsOf } from "./race.ts";
 import { Reel } from "./reel.ts";
 import { makeResults, Scoreboard, scoreAt, TEAMS } from "./scoreboard.ts";
 import { listenShare } from "./share.ts";
@@ -55,8 +58,9 @@ const listenClip = (data: ReplayData, camera: Camera) => {
   const update = () => {
     const v = Number(clip.value);
     const { y } = camera.orbit;
-    const bottom = Math.max(0, y - 16);
-    height = v >= 100 ? 1e9 : bottom + (v / 100) * (Math.min(data.size[1], y + 40) - bottom);
+    // 高くまで積んだ会場は、下から上までのどこでも切れるようにする
+    const [bottom, top] = data.view ? [0, data.size[1]] : [Math.max(0, y - 16), Math.min(data.size[1], y + 40)];
+    height = v >= 100 ? 1e9 : bottom + (v / 100) * (top - bottom);
     $("clip-value").textContent = v >= 100 ? inLang("切らない", "no cut", "sen tranĉo") : `Y ${Math.round(height + data.origin[1])}`;
   };
   clip.addEventListener("input", update);
@@ -79,31 +83,41 @@ async function start(replay: Replay, base: string) {
   const items = new Items(world, base);
   const players = data.players.map((_, i) => new Player(data, i, replay.tracks[i]!, items, base));
   const drops = new Drops(data, items);
+  const falls = new Falls(data, world);
   const camera = new Camera(replay, world, players, from, () => {
     chooser.update();
     showCut();
   });
-  const stage = new Stage(camera.lens, players, link.glow);
-  stage.scene.add(world.group, ...players.map((p) => p.root), drops.group);
+  const stage = new Stage(camera.lens, players, link.glow, data, base);
+  stage.scene.add(world.group, ...players.map((p) => p.root), drops.group, falls.group);
 
   // ---------- 画面の部品。3D を使えないブラウザでは、ここまで来ずに終わる
   const playback = new Playback(data.ticks, from, (playing) => {
     if (volume.sound) volume.sound.playing = playing;
     full.wake();
   });
-  /** ゲームの始まりの、少し前へ飛ぶ */
-  const toGame = (start: number) => { playback.t = start - 40; };
+  /** 編集した動画の区間。ほかの回では空 */
+  const cues = data.video?.cues ?? [];
+  /** ゲームの始まりの、少し前へ飛ぶ。動画のカメラのときは、動画に映っているところまで進める */
+  const toGame = (start: number) => {
+    const cue = camera.cuts && cues.find((c) => c.b > start);
+    playback.t = Math.max(start - 40, cue?.a ?? 0);
+  };
   const purse = purseOf(data, replay.tracks);
   const face = smallFaces(base, data);
   const rows = makeTable({ data, versus, purse, base, playback, select: (player) => camera.select(player) });
   const chat = new Chat(data.chat, playback);
   const volume = new Volume();
   const full = new FullScreen(playback);
-  const highlights = new Highlights(data, versus, changesOf(data, replay.tracks), playback, (oni) => camera.chaseFrom(oni, playback.t));
+  const highlights = new Highlights(data, versus, changesOf(data, replay.tracks), playback, (who) => {
+    // 頂上に着くところへ飛んだら、着く人を見せる
+    if (data.arrivals) camera.select(who);
+    else camera.chaseFrom(who, playback.t);
+  });
   const chooser = new Chooser(camera, data, rows);
   const reel = new Reel(data, rows, playback, face);
   const status = new Status(data, players, rows, camera);
-  const board = new Board($("board"), data, purse, face);
+  const board = new Board($("board"), data, purse, lapsOf(data), face);
   const scoreboard = versus.length ? new Scoreboard($("versus"), $("news"), data, versus, face) : undefined;
   if (versus.length) {
     $("versus").hidden = $("results").hidden = false;
@@ -149,7 +163,7 @@ async function start(replay: Replay, base: string) {
     filmBox.hidden = false;
     try {
       const { createFilm } = await import("./film.ts");
-      film = await createFilm(filmBox, filmBox.dataset.youtube!, Number(filmBox.dataset.start), playback, fail);
+      film = await createFilm(filmBox, filmBox.dataset.youtube!, cues.length ? cues : [{ at: 0, a: Number(filmBox.dataset.start) * TPS, b: Number.POSITIVE_INFINITY, rate: 1 }], playback, fail);
     } catch (error) {
       fail(error);
     }
@@ -174,6 +188,22 @@ async function start(replay: Replay, base: string) {
     camera.startCuts(shots);
     // 動画の無い時間からは、動画の始まりへ移る
     if (video && !timed && (playback.t < video.off || playback.t >= video.off + video.len)) playback.t = video.off;
+    // 早送りの区間は、動画と同じ速さで流す
+    const cue = cueAt(cues, playback.t);
+    if (cue) playback.speed = cue.rate;
+    lastCue = cue;
+  };
+  let lastCue: Cue | undefined;
+  /** 動画のカメラのとき、区間の終わりまで来たら、動画と同じように次の区間へ移る。速さも区間に合わせる */
+  const followCue = (before: number) => {
+    if (!camera.cuts || !cues.length) return;
+    const ended = cues.findIndex((c) => before < c.b && playback.t >= c.b);
+    const next = cues[ended + 1];
+    if (ended >= 0 && next && playback.playing && playback.t - before < 5 * TPS && playback.t < next.a) playback.t = next.a;
+    const cue = cueAt(cues, playback.t);
+    if (!cue || cue === lastCue) return;
+    if (playback.speed === (lastCue?.rate ?? 1)) playback.speed = cue.rate;
+    lastCue = cue;
   };
   const { follow } = chooser;
   follow?.addEventListener("click", async () => {
@@ -207,9 +237,11 @@ async function start(replay: Replay, base: string) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     // 動画を流しているあいだは、動画が時刻を進める
+    const before = playback.t;
     film?.step(dt);
     const moved = playback.playing && !film ? dt * TPS * playback.speed : 0;
     playback.advance(moved);
+    followCue(before);
     const { t } = playback;
     camera.followOni(t);
     world.sync(t);
@@ -224,7 +256,7 @@ async function start(replay: Replay, base: string) {
     const shot = camera.cuts?.[cut];
     const { view } = camera;
     /** 写している人。だれとも決まっていなければ undefined */
-    const cast = shot ? (shot.cast ?? []) : view >= 0 ? [view] : undefined;
+    const cast = shot ? castAt(shot, t) : view >= 0 ? [view] : undefined;
     stage.shining = shot?.glow ? (shot.cast ?? []) : [];
     let current: State | undefined;
     players.forEach((p, i) => {
@@ -236,6 +268,7 @@ async function start(replay: Replay, base: string) {
     world.clip.constant = view >= 0 || camera.cuts ? (shot?.clip ?? 1e9) : clipHeight();
     if (!shot) camera.place(current, dt, controls.move);
     drops.sync(t, camera.lens.position);
+    falls.sync(t);
     volume.sound?.step({ t, moved, cast, person: view >= 0 ? view : undefined });
     reel.scroll(t);
     if (shot) stage.drawShot(shot, t);
@@ -250,6 +283,7 @@ async function start(replay: Replay, base: string) {
       playback.show();
       if (data.slot === undefined) $("table").style.setProperty("--now", playback.percent(t));
       status.showGame(t);
+      status.showWhen(t);
       highlights.update();
       chat.update(t);
     }

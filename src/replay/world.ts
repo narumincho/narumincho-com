@@ -290,6 +290,20 @@ export class World {
     return [x / w, 1 - y / h];
   }
 
+  /** 1 ブロックの立方体。角が原点になる */
+  cube(tiles: readonly number[]): THREE.BufferGeometry {
+    const [p, c, u]: [number[], number[], number[]] = [[], [], []];
+    for (const [f, { c: corners, s }] of FACES.entries()) {
+      for (const k of CORNER_ORDER) {
+        const [x, y, z] = corners[k]!;
+        p.push(x, y, z);
+        c.push(s, s, s);
+        u.push(...this.tileUV(tiles[f]!, ...faceUV(f, x, y, z)));
+      }
+    }
+    return geometry(p, c, u);
+  }
+
   // ---------- メッシュ
   #mesh(sx: number, sy: number, sz: number) {
     const { NX, NY, NZ } = this;

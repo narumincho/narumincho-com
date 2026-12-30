@@ -109,7 +109,8 @@ const alternates = LANGS.map((to) => ({ lang: to, href: new URL(switchLang(pathn
     <footer>
       <div class="container">
         <p>&copy; {t("ナルミンチョ", "Narumincho", "Narumincho")}</p>
-        <p><a href={path("/rss.xml")}>RSS</a></p>
+        {/* ほかのページでは出さない。リーダーには、上の link からどのページでも見つけてもらえる */}
+        {isTop && <p><a href={path("/rss.xml")}>RSS</a></p>}
       </div>
     </footer>
     <SiteSearch />
