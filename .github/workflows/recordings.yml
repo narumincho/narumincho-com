@@ -1,0 +1,31 @@
+# R2 に上げた録画が、一覧 (src/data/recordings.json) と同じかを確かめる。
+# R2 の一時的な不調で、関係のない変更まで失敗にしないように、check.yml とは分けている
+name: recordings
+
+on:
+  push:
+    paths:
+      - src/data/recordings.json
+      - src/content/articles/**
+      - scripts/recordings.mjs
+      - scripts/replay/games.mjs
+      - src/lib/recordings.mjs
+  # R2 のファイルはコミットと関係なく変わるので、毎週月曜日の 9:17 (日本時間) にも調べる
+  schedule:
+    - cron: "17 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recordings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      # Node.js に入っているものだけで動くので、npm ci は要らない
+      - run: npm run recordings r2
