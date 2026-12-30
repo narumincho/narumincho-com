@@ -1,9 +1,10 @@
-// 隠れ鬼の Flashback の録画 (git には入れない大きな zip) が、手元と R2 で同じものかを、ハッシュ値の一覧と比べて確かめる。
+// 隠れ鬼と催しの Flashback の録画 (git には入れない大きな zip) が、手元と R2 で同じものかを、ハッシュ値の一覧と比べて確かめる。
 // 一覧は scripts/recordings.mjs が作る
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 
 /**
  * 一覧に書く、録画 1 つ分の値。sha256 は中身の確認に、md5 は R2 がアップロードのときに計算した値 (ETag) との比較に使う
@@ -14,8 +15,8 @@ import { Readable } from "node:stream";
  * @typedef {Record<string, Entry>} List
  */
 /**
- * unlisted は一覧に無いもの、unknown は同じかどうかを決められなかったもの
- * @typedef {{ status: "ok" | "changed" | "missing" | "unlisted" | "unknown"; detail: string }} Result
+ * saved は R2 から手元に保存したもの、unlisted は一覧に無いもの、unknown は同じかどうかを決められなかったもの
+ * @typedef {{ status: "ok" | "saved" | "changed" | "missing" | "unlisted" | "unknown"; detail: string }} Result
  */
 
 const ROOT = path.join(import.meta.dirname, "../..");
@@ -24,8 +25,8 @@ export const RECORDINGS_PATH = path.join(ROOT, "src/data/recordings.json");
 /** 手元の録画を置くところ。中は R2 のバケットと同じ形 */
 export const LOCAL_DIR = path.join(ROOT, "r2-upload");
 
-/** 回から、R2 でのパスを作る */
-export const keyOf = (/** @type {number} */ no) => `flashback/kakure-oni-${String(no).padStart(2, "0")}.zip`;
+/** 隠れ鬼の回か、催しの slug (scripts/replay/games.mjs の EVENTS) から、R2 でのパスを作る */
+export const keyOf = (/** @type {number | string} */ id) => `flashback/${typeof id === "number" ? `kakure-oni-${String(id).padStart(2, "0")}` : id}.zip`;
 /** R2 でのパスから、回を取り出す。録画でないものは undefined */
 export const numberOf = (/** @type {string} */ key) => {
   const no = Number(key.match(/^flashback\/kakure-oni-(\d+)\.zip$/)?.[1]);
@@ -171,4 +172,43 @@ export const checkDownload = async (url, expected) => {
     return response.status === 404 ? { status: "missing", detail: "R2 にありません" } : { status: "unknown", detail: `R2 から ${response.status} が返りました` };
   }
   return compare(await measure(Readable.fromWeb(/** @type {import("node:stream/web").ReadableStream} */ (response.body))), expected);
+};
+
+/**
+ * R2 の録画をダウンロードして、手元に保存する。手元にあるものは、中身が違っていても上書きしない。
+ * 途中で止まったものや、一覧や R2 のハッシュ値と違うものは残さない
+ * @param {string} url
+ * @param {Entry | undefined} expected
+ * @param {string} file 保存するところ
+ * @returns {Promise<Result>}
+ */
+export const saveRemote = async (url, expected, file) => {
+  if (fs.existsSync(file)) {
+    const result = await checkFile(file, expected);
+    if (result.status === "ok") return { status: "ok", detail: "手元にもうあります (SHA-256 が同じ)" };
+    return { ...result, detail: `手元にもうあるので、保存しませんでした (${result.detail})` };
+  }
+  const response = await fetch(url, { headers: { "accept-encoding": "identity" } });
+  if (!response.ok || !response.body) {
+    await response.body?.cancel();
+    return response.status === 404 ? { status: "missing", detail: "R2 にありません" } : { status: "unknown", detail: `R2 から ${response.status} が返りました` };
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const part = `${file}.part`;
+  try {
+    await pipeline(Readable.fromWeb(/** @type {import("node:stream/web").ReadableStream} */ (response.body)), fs.createWriteStream(part));
+    const actual = await measureFile(part);
+    if (expected) {
+      const result = compare(actual, expected);
+      if (result.status !== "ok") return { ...result, detail: `保存しませんでした。${result.detail}` };
+    } else {
+      // 一覧に無いときは、R2 が持つハッシュ値と比べて、正しくダウンロードできたことだけを確かめる
+      const md5 = response.headers.get("etag")?.match(/^(?:W\/)?"?([0-9a-f]{32})"?$/i)?.[1];
+      if (md5 && md5.toLowerCase() !== actual.md5) return { status: "changed", detail: "保存しませんでした。ダウンロードしたものの MD5 が、R2 のものと違います" };
+    }
+    fs.renameSync(part, file);
+    return { status: "saved", detail: `保存しました (${count(actual.bytes)}、${expected ? "SHA-256 が一覧と同じ" : "一覧にはありません"})` };
+  } finally {
+    fs.rmSync(part, { force: true });
+  }
 };
