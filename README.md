@@ -102,7 +102,7 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
 - 変換は Mac と Windows の Modrinth App に対応している。別のところにあるときは、環境変数 `MINECRAFT_META` に `meta` フォルダを書く
 - 録画は git に入れない代わりに、大きさと SHA-256 と MD5 を `src/data/recordings.json` に書いておき、手元と R2 が同じかを `scripts/recordings.mjs` で確かめる。比べ方は `src/lib/recordings.mjs`。どれも、回と催しの slug を省くと全部が対象になる
   - `npm run recordings`: 手元の録画を一覧と比べる。`convert.mjs` も、作る前に同じように比べ、違っていたら止まる (一覧に無い回は、知らせるだけ)
-  - `npm run recordings r2`: R2 がアップロードのときに計算したハッシュ値 (ETag) を、一覧の MD5 と比べる。ダウンロードはしない。分けてアップロードしたものは ETag がファイル全体の MD5 にならないので、手元の録画から同じ値を作れるかを試し、作れなければ「分からない」と出す。GitHub の `.github/workflows/recordings.yml` が、一覧か記事などを変えたプッシュのときと、毎週月曜日に実行する
+  - `npm run recordings r2`: R2 がアップロードのときに計算したハッシュ値 (ETag) を、一覧の MD5 と比べる。ダウンロードはしない。分けてアップロードしたものは ETag がファイル全体の MD5 にならないので、手元の録画から同じ値を作れるかを試し、作れなければ「分からない」と出す。GitHub の `.github/workflows/recordings.yml` が、一覧か記事などを変えたプッシュのときに実行する
   - `npm run recordings download`: R2 からダウンロードして SHA-256 を比べる (全部で 1.4 GB ほど。保存はしない)
   - `npm run recordings save`: 手元に無い録画を R2 からダウンロードして `r2-upload/flashback/` に保存する。手元にあるものは上書きしない。一覧にある録画は SHA-256 が、無い録画は R2 の MD5 が違ったら保存しない
   - `npm run recordings update`: 一覧に無い録画を足す。前と中身が変わった録画は、`update 48` のように回を書いたときだけ直す

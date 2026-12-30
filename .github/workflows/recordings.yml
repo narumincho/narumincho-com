@@ -10,9 +10,6 @@ on:
       - scripts/recordings.mjs
       - scripts/replay/games.mjs
       - src/lib/recordings.mjs
-  # R2 のファイルはコミットと関係なく変わるので、毎週月曜日の 9:17 (日本時間) にも調べる
-  schedule:
-    - cron: "17 0 * * 1"
   workflow_dispatch:
 
 permissions:
