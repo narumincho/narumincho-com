@@ -25,8 +25,8 @@
     "translations": "node scripts/translations.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.5.0",
-    "astro": "^7.5.2",
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "astro": "^7.5.5",
     "leaflet": "^1.9.4",
     "lucide-preact": "^1.96.0",
     "preact": "^11.3.0",
@@ -39,6 +39,6 @@
     "pagefind": "^1.6.0",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   }
 }
