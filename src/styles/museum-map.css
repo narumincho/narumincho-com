@@ -111,22 +111,6 @@
   margin: auto;
 }
 
-/* 地上絵のページ。地図 1 枚なら 3 倍、何枚か並べたものは 2 倍まで */
-.map-art-pictures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.map-art-pictures .mm-art {
-  width: min(100%, 256px * var(--columns));
-  place-content: start;
-}
-
-.map-art-pictures .mm-art:has(> i:only-child) {
-  width: min(100%, 384px);
-}
-
 /* 本に、ゲームの中で直すところがある */
 .mm-pin.has-fixes::after {
   content: "✏️";
