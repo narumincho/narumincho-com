@@ -1,9 +1,160 @@
 // Flashback (https://modrinth.com/mod/flashback) の録画を読み、プレイヤーの動き・持ち物・チャット・ブロックの変化を取り出す
 import { Reader, Zip } from "./buffer.ts";
-import { properties, readStack } from "./item.ts";
+import { properties, readStack, type Stack } from "./item.ts";
+import type { Ids } from "./minecraft.ts";
+
+/** 位置と向き。[tick, x, y, z, yaw, pitch, 次元] */
+export type Position = [tick: number, x: number, y: number, z: number, yaw: number, pitch: number, dimension: string];
+/** 値の変わった時刻と、その値 */
+export type Log<T> = [tick: number, value: T][];
+type Place = [x: number, y: number, z: number];
+
+export interface Profile {
+  uuid: string;
+  name: string;
+  textures?: string | undefined;
+  local: boolean;
+}
+
+/**
+ * プレイヤーごとの記録。on は見えていた区間。
+ * ride は乗っている人の UUID とあいだに挟まっているものの数、parts はスキンの表示設定 (1 マント, 2 上着, … 64 帽子)、
+ * arm は利き手 (0 左, 1 右)、use は手のものを使っているか (1 使っている, 2 逆の手)
+ */
+export interface Player {
+  uuid: string;
+  pos: Position[];
+  on: [from: number, to: number][];
+  head: Log<string>;
+  chest: Log<string>;
+  legs: Log<string>;
+  feet: Log<string>;
+  hand: Log<string>;
+  offhand: Log<string>;
+  parts: Log<number>;
+  arm: Log<number>;
+  use: Log<number>;
+  pose: Log<number>;
+  sit: Log<number>;
+  ride: Log<string>;
+  /** 見え始めた時刻。見えていなければ null */
+  open: number | null;
+  /** 今の entity id */
+  entity?: number;
+}
+
+/** 額縁 */
+export interface Frame {
+  x: number;
+  y: number;
+  z: number;
+  facing: number;
+  item: Stack | undefined;
+  rotation: number;
+  glow: boolean;
+  dimension: string;
+}
+
+/** 絵画。variant は variants の番号か、その場で決められたもの */
+export interface Painting {
+  x: number;
+  y: number;
+  z: number;
+  facing: number;
+  variant: number | { width: number; height: number; asset_id: string } | undefined;
+  dimension: string;
+}
+
+/** 落ちているアイテム */
+export interface Drop {
+  t0: number;
+  t1: number;
+  p: [tick: number, x: number, y: number, z: number][];
+  item: Stack | undefined;
+  dimension: string;
+}
+
+/** 落ちていくブロック。state はブロックの状態の番号 */
+export interface Fall {
+  t0: number;
+  t1: number;
+  p: [tick: number, x: number, y: number, z: number][];
+  state: number;
+  dimension: string;
+}
+
+/** 打ち上がった花火。burst は開いた時刻 */
+export interface Rocket {
+  t0: number;
+  burst: number | undefined;
+  from: Place;
+  to: Place;
+  item: Stack | undefined;
+  dimension: string;
+}
+
+interface Entity {
+  id: number;
+  uuid: string;
+  type: string;
+  /** 乗っているものの entity id */
+  vehicle?: number | undefined;
+  player?: Player;
+  drop?: Drop;
+  fall?: Fall;
+  rocket?: Rocket;
+  frame?: Frame;
+  painting?: Painting;
+}
+
+/** サーバーが番号の順に送ってくるものの 1 つ */
+export interface Registered {
+  name: string;
+  data: any;
+}
+
+/** 録画から取り出したもの */
+export interface Recording {
+  zip: Zip;
+  meta: any;
+  /** 通信の版の番号 */
+  pv: number;
+  ids: Ids;
+  ticks: number;
+  profiles: Map<string, Profile>;
+  players: Map<string, Player>;
+  /** [tick, 本文の NBT, 話した人] */
+  chat: [tick: number, body: any, sender?: string][];
+  /** [tick, 番号, 次元] キャッシュされたチャンク。Buffer のものもある */
+  chunks: [tick: number, chunk: number | Buffer, dimension: string][];
+  blocks: [tick: number, x: number, y: number, z: number, state: number, dimension: string][];
+  /** 角笛が鳴った時刻と、音の番号 */
+  horns: [tick: number, sound: number][];
+  frames: Map<string, Frame>;
+  paintings: Map<string, Painting>;
+  /** 絵画の種類 (番号順) */
+  variants: Registered[];
+  drops: Drop[];
+  falls: Fall[];
+  rockets: Rocket[];
+  /** サーバーが知らせてきたゲーム内の時刻 [tick, 時刻 (1 日 24000), 進んでいるか] */
+  time: [tick: number, at: number, runs: boolean][];
+  /** 雨と雷の強さ (0〜1) */
+  rain: Log<number>;
+  thunder: Log<number>;
+  /** 地図の番号 → 128x128 の色番号 */
+  maps: Map<number, Uint8Array>;
+  /** バイオームの一覧 (番号順) */
+  biomes: Registered[];
+  /** 防具の装飾の、素材と模様の名前 (番号順) */
+  trims: { material: string[]; pattern: string[] };
+  dimensions: [tick: number, dimension: string][];
+  warnings: Map<string, number>;
+  describe: (item: Stack, worn?: boolean) => string;
+}
 
 /** 文字の部品 (NBT) を装飾なしの文字にする */
-export function plain(c) {
+export function plain(c: any): string {
   if (c === undefined || c === null) return "";
   if (typeof c === "string") return c.replace(/§./g, "");
   if (Array.isArray(c)) return c.map(plain).join("");
@@ -17,7 +168,7 @@ export function plain(c) {
 }
 
 /** 1.21.9 からの速度の表し方を読み飛ばす */
-const skipLpVec3 = (r) => {
+const skipLpVec3 = (r: Reader) => {
   const a = r.u8();
   if (a === 0) return;
   r.bytes(5);
@@ -25,89 +176,64 @@ const skipLpVec3 = (r) => {
 };
 
 /** 装備の場所の番号 → 記録するもの */
-const WORN = { 0: "hand", 1: "offhand", 2: "feet", 3: "legs", 4: "chest", 5: "head" };
+const WORN: Record<number, "hand" | "offhand" | "feet" | "legs" | "chest" | "head"> = { 0: "hand", 1: "offhand", 2: "feet", 3: "legs", 4: "chest", 5: "head" };
 
-/**
- * @param {string} file 録画の zip
- * @param {(version: string) => { packets: Record<string, number>, configuration: Record<string, number>, entities: string[], components: string[], items: string[] }} loadIds
- */
-export function readFlashback(file, loadIds) {
+/** @param file 録画の zip */
+export function readFlashback(file: string, loadIds: (version: string) => Ids): Recording {
   const zip = new Zip(file);
   const meta = zip.json("metadata.json");
-  const pv = meta.protocol_version;
+  const pv: number = meta.protocol_version;
   const ids = loadIds(meta.version_string);
-  const packetName = [];
+  const packetName: string[] = [];
   for (const [k, v] of Object.entries(ids.packets)) packetName[v] = k;
   const registryPacket = ids.configuration.registry_data;
   const redstoneBlock = ids.items.indexOf("redstone_block");
 
-  const out = {
+  const out: Omit<Recording, "describe"> = {
     zip,
     meta,
     pv,
     ids,
     ticks: 0,
-    /** @type {Map<string, {uuid: string, name: string, textures?: string, local: boolean}>} */
     profiles: new Map(),
-    /**
-     * プレイヤーごとの記録。pos は [tick, x, y, z, yaw, pitch]、on は見えていた区間。
-     * ride は乗っている人の UUID とあいだに挟まっているものの数、parts はスキンの表示設定 (1 マント, 2 上着, … 64 帽子)、
-     * arm は利き手 (0 左, 1 右)、use は手のものを使っているか (1 使っている, 2 逆の手)
-     */
     players: new Map(),
-    /** [tick, 本文の NBT, 話した人] */
     chat: [],
-    /** [tick, 番号, 次元] キャッシュされたチャンク。Buffer のものもある */
     chunks: [],
-    /** [tick, x, y, z, 状態, 次元] */
     blocks: [],
-    /** 角笛が鳴った時刻と、音の番号 */
     horns: [],
-    /** 額縁の絵: entity id → {x,y,z,facing,item,rotation,dimension} */
     frames: new Map(),
-    /** 絵画: 場所 → {x,y,z,facing,variant,dimension}。variant は variants の番号か、その場で決められた {width, height, asset_id} */
     paintings: new Map(),
-    /** @type {{name: string, data: any}[]} 絵画の種類 (番号順) */
     variants: [],
-    /** 落ちているアイテム */
     drops: [],
-    /** 落ちていくブロック。state はブロックの状態の番号 */
     falls: [],
-    /** 打ち上がった花火。burst は開いた時刻 */
     rockets: [],
-    /** サーバーが知らせてきたゲーム内の時刻 [tick, 時刻 (1 日 24000), 進んでいるか] */
     time: [],
-    /** 雨と雷の強さ (0〜1) [tick, 値] */
     rain: [],
     thunder: [],
-    /** 地図の番号 → 128x128 の色番号 */
     maps: new Map(),
-    /** @type {{name: string, data: any}[]} バイオームの一覧 (番号順) */
     biomes: [],
-    /** 防具の装飾の、素材と模様の名前 (番号順) */
     trims: { material: [], pattern: [] },
     dimensions: [],
     warnings: new Map(),
   };
-  const warn = (m) => out.warnings.set(m, (out.warnings.get(m) ?? 0) + 1);
+  const warn = (m: string) => out.warnings.set(m, (out.warnings.get(m) ?? 0) + 1);
 
   let tick = 0;
   let dimension = "";
-  /** @type {Map<number, any>} */
-  const entities = new Map();
+  const entities = new Map<number, Entity>();
   let localId = -1;
 
-  const player = (uuid) => {
+  const player = (uuid: string): Player => {
     let p = out.players.get(uuid);
     if (!p) out.players.set(uuid, (p = { uuid, pos: [], on: [], head: [], chest: [], legs: [], feet: [], hand: [], offhand: [], parts: [], arm: [], use: [], pose: [], sit: [], ride: [], open: null }));
     return p;
   };
-  const push = (list, value) => {
-    if (list.length === 0 || list.at(-1)[1] !== value) list.push([tick, value]);
+  const push = <T>(list: Log<T>, value: T) => {
+    if (list.length === 0 || list.at(-1)![1] !== value) list.push([tick, value]);
   };
   /** 乗り降りがあったので、だれがだれに乗っているかを、この tick の終わりに調べ直す */
   let mounted = false;
-  const stand = (e) => {
+  const stand = (e: Entity) => {
     e.vehicle = undefined;
     mounted = true;
     if (e.player) push(e.player.sit, 0);
@@ -116,14 +242,14 @@ export function readFlashback(file, loadIds) {
    * 乗っている相手が人なら、その人と、あいだに挟まっているものの数。
    * 人の上に座るときは、サーバーが見えないもの (area_effect_cloud) をあいだに挟んで高さを合わせている
    */
-  const carrier = (e) => {
+  const carrier = (e: Entity): string => {
     let between = 0;
-    for (let v = entities.get(e.vehicle); v && between < 8; v = entities.get(v.vehicle), between++) {
+    for (let v = entities.get(e.vehicle!); v && between < 8; v = entities.get(v.vehicle!), between++) {
       if (v.player) return `${v.player.uuid} ${between}`;
     }
     return "";
   };
-  const remove = (id) => {
+  const remove = (id: number) => {
     const e = entities.get(id);
     if (!e) return;
     entities.delete(id);
@@ -140,15 +266,15 @@ export function readFlashback(file, loadIds) {
     if (e.drop) e.drop.t1 = tick;
     if (e.fall) e.fall.t1 = tick;
   };
-  const move = (e, x, y, z, yaw, pitch) => {
+  const move = (e: Entity, x: number, y: number, z: number, yaw: number, pitch: number) => {
     if (e.player) e.player.pos.push([tick, x, y, z, yaw, pitch, dimension]);
     if (e.drop) e.drop.p.push([tick, x, y, z]);
     if (e.fall) e.fall.p.push([tick, x, y, z]);
     if (e.rocket) e.rocket.to = [x, y, z];
   };
-  const add = (id, uuid, type, x, y, z, data) => {
+  const add = (id: number, uuid: string, type: string, x: number, y: number, z: number, data: number) => {
     remove(id);
-    const e = { id, uuid, type };
+    const e: Entity = { id, uuid, type };
     entities.set(id, e);
     if (type === "player") {
       const p = (e.player = player(uuid));
@@ -177,10 +303,10 @@ export function readFlashback(file, loadIds) {
     }
   };
 
-  const stack = (r) => readStack(r, pv, ids.components);
+  const stack = (r: Reader): Stack | undefined => readStack(r, pv, ids.components);
   /** プレイヤーの状態。値の型の番号は版で変わるので、何番目の値かで読み分ける。必要なのは姿勢・手の使い方・利き手・スキンの表示設定だけ */
-  const playerData = (p, r) => {
-    const [parts, arm] = pv >= 773 ? [16, 15] : [17, 18];
+  const playerData = (p: Player, r: Reader) => {
+    const [parts, arm] = pv >= 773 ? [16, 15] as const : [17, 18] as const;
     for (;;) {
       const index = r.u8();
       if (index > Math.max(parts, arm)) return;
@@ -200,12 +326,12 @@ export function readFlashback(file, loadIds) {
     }
   };
   /** エンティティの状態。必要なのはアイテムと、額縁と絵画の向きや種類だけなので、そこまで読む */
-  const metadata = (e, r) => {
+  const metadata = (e: Entity, r: Reader) => {
     for (;;) {
       const index = r.u8();
       if (index === 255) return;
       const type = r.varint();
-      let v;
+      let v: any;
       if (type === 0) v = r.i8();
       else if (type === 1) v = r.varint();
       else if (type === 2) v = r.varlong();
@@ -229,17 +355,17 @@ export function readFlashback(file, loadIds) {
       }
       if (type === 7 && e.frame && index >= 8) e.frame.item = v;
       if (type === 1 && e.frame && index >= 9) e.frame.rotation = v;
-      if (type === 12 && (e.frame ?? e.painting)) (e.frame ?? e.painting).facing = v;
+      if (type === 12 && (e.frame ?? e.painting)) (e.frame ?? e.painting)!.facing = v;
     }
   };
 
   /** 音。必要なのは角笛だけ */
-  const sound = (r) => {
+  const sound = (r: Reader) => {
     const id = r.varint();
     const n = (id === 0 ? r.str() : ids.sounds[id - 1])?.match(/goat_horn\.sound\.(\d)$/)?.[1];
     if (n !== undefined) out.horns.push([tick, Number(n)]);
   };
-  const packets = {
+  const packets: Record<string, (r: Reader) => void> = {
     sound,
     sound_entity: sound,
     login(r) {
@@ -262,7 +388,7 @@ export function readFlashback(file, loadIds) {
     add_entity(r) {
       const id = r.varint();
       const uuid = r.uuid();
-      const type = ids.entities[r.varint()];
+      const type = ids.entities[r.varint()]!;
       const x = r.f64();
       const y = r.f64();
       const z = r.f64();
@@ -291,7 +417,7 @@ export function readFlashback(file, loadIds) {
           if (slot < 128) return;
         }
       } catch (error) {
-        warn(`装備: ${error.message}`);
+        warn(`装備: ${(error as Error).message}`);
         // 途中の道具が読めなくても、頭は最後に来るので末尾がレッドストーンブロックかは分かる
         const tail = r.b.subarray(from);
         const n = Buffer.from([5, 1, (redstoneBlock & 127) | 128, redstoneBlock >> 7, 0, 0]);
@@ -399,48 +525,47 @@ export function readFlashback(file, loadIds) {
       const data = r.bytes(r.varint());
       let map = out.maps.get(id);
       if (!map) out.maps.set(id, (map = new Uint8Array(128 * 128)));
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) map[(y + j) * 128 + x + i] = data[j * w + i];
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) map[(y + j) * 128 + x + i] = data[j * w + i]!;
     },
   };
   /** 手に持っているものを比べやすい文字にする。名前は出さないので、見た目に関わるものだけ */
-  const describeHeld = (item) => {
+  const describeHeld = (item: Stack): string => {
     const { custom_name, item_name, profile, dyed_color, potion_contents } = item.components;
     const label = plain(custom_name ?? item_name);
     return JSON.stringify({
       id: ids.items[item.id],
       label: /パトランプ|眼鏡|メガネ|めがね|サングラス/.test(label) ? label : undefined,
-      profile: profile?.properties?.find((p) => p.name === "textures")?.value,
+      profile: profile?.properties?.find((p: { name: string }) => p.name === "textures")?.value,
       dye: dyed_color === undefined ? undefined : dyed_color & 0xffffff,
       potion: potion_contents && (potion_contents.color === undefined ? ids.potions[potion_contents.potion] : potion_contents.color & 0xffffff),
     });
   };
   /** アイテムを比べやすい文字にする。身に着けているもの (worn) は、染色と装飾も入れる */
-  const describe = (item, worn = false) => {
+  const describe = (item: Stack, worn = false): string => {
     const { custom_name, item_name, profile, trim, dyed_color } = item.components;
     return JSON.stringify({
       id: ids.items[item.id],
       label: plain(custom_name ?? item_name) || undefined,
-      profile: profile?.properties?.find((p) => p.name === "textures")?.value,
+      profile: profile?.properties?.find((p: { name: string }) => p.name === "textures")?.value,
       ...(worn && trim ? { trim: [out.trims.material[trim.material], out.trims.pattern[trim.pattern]] } : {}),
       ...(worn && dyed_color !== undefined ? { dye: dyed_color & 0xffffff } : {}),
     });
   };
-  out.describe = describe;
 
-  const actions = {
+  const actions: Record<string, (r: Reader) => void> = {
     next_tick() {
       if (mounted) for (const e of entities.values()) if (e.player) push(e.player.ride, carrier(e));
       mounted = false;
       tick++;
     },
     game_packet(r) {
-      const name = packetName[r.varint()];
+      const name = packetName[r.varint()]!;
       const f = packets[name];
       if (!f) return;
       try {
         f(r);
       } catch (error) {
-        warn(`${name}: ${error.message}`);
+        warn(`${name}: ${(error as Error).message}`);
       }
     },
     configuration_packet(r) {
@@ -450,7 +575,7 @@ export function readFlashback(file, loadIds) {
       const list = r.list(() => ({ name: r.str().replace("minecraft:", ""), data: r.opt(() => r.nbt()) }));
       if (registry === "worldgen/biome") out.biomes = list;
       else if (registry === "painting_variant") out.variants = list;
-      else out.trims[registry.replace("trim_", "")] = list.map((e) => e.name);
+      else out.trims[registry.replace("trim_", "") as "material" | "pattern"] = list.map((e) => e.name);
     },
     create_local_player(r) {
       const uuid = r.uuid();
@@ -491,7 +616,7 @@ export function readFlashback(file, loadIds) {
     if (!first) r.o += snapshot;
     first = false;
     while (r.left > 0) {
-      const action = names[r.varint()];
+      const action = names[r.varint()]!;
       const body = r.bytes(r.i32());
       actions[action]?.(new Reader(body));
     }
@@ -499,5 +624,5 @@ export function readFlashback(file, loadIds) {
   out.ticks = tick;
   for (const p of out.players.values()) if (p.open !== null) p.on.push([p.open, tick + 1]);
   for (const d of [...out.drops, ...out.falls]) d.t1 = Math.min(d.t1, tick);
-  return out;
+  return { ...out, describe };
 }

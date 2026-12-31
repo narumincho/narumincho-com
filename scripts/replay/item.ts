@@ -1,16 +1,22 @@
 // アイテム (ItemStack) を読む。バージョンごとに付加情報の並びが違うので pv (プロトコル番号) で分ける。
 // 767: 1.21, 769: 1.21.4, 770: 1.21.5, 772: 1.21.8, 774: 1.21.11, 777: 26.3
 
-/** @typedef {import("./buffer.ts").Reader} Reader */
-/** @typedef {{ id: number, count: number, components: Record<string, any> }} Stack */
+import type { Reader } from "./buffer.ts";
 
-const sound = (r) => (r.varint() === 0 ? (r.str(), r.opt(() => r.f32())) : undefined);
-const holderSet = (r) => {
+/** components は、付加情報の名前 → 値 */
+export interface Stack {
+  id: number;
+  count: number;
+  components: Record<string, any>;
+}
+
+const sound = (r: Reader) => (r.varint() === 0 ? (r.str(), r.opt(() => r.f32())) : undefined);
+const holderSet = (r: Reader) => {
   const n = r.varint();
   if (n === 0) return r.str();
   return Array.from({ length: n - 1 }, () => r.varint());
 };
-const effect = (r) => {
+const effect = (r: Reader): number => {
   const id = r.varint();
   const details = () => {
     r.varint();
@@ -22,25 +28,32 @@ const effect = (r) => {
   return id;
 };
 /** 花火の星 1 つ。形は 0 小玉, 1 大玉, 2 星形, 3 クリーパー形, 4 破裂形 */
-const explosion = (r) => ({ shape: r.varint(), colors: r.list(() => r.i32()), fade: r.list(() => r.i32()), trail: r.bool(), twinkle: r.bool() });
-const properties = (r) => r.list(() => ({ name: r.str(), value: r.str(), signature: r.opt(() => r.str()) }));
+export interface Explosion {
+  shape: number;
+  colors: number[];
+  fade: number[];
+  trail: boolean;
+  twinkle: boolean;
+}
+
+const explosion = (r: Reader): Explosion => ({ shape: r.varint(), colors: r.list(() => r.i32()), fade: r.list(() => r.i32()), trail: r.bool(), twinkle: r.bool() });
+const properties = (r: Reader) => r.list(() => ({ name: r.str(), value: r.str(), signature: r.opt(() => r.str()) }));
 const unit = () => true;
-const nbt = (r) => r.nbt();
-const varint = (r) => r.varint();
-const string = (r) => r.str();
-const enchantments = (r, pv) => {
+const nbt = (r: Reader) => r.nbt();
+const varint = (r: Reader) => r.varint();
+const string = (r: Reader) => r.str();
+const enchantments = (r: Reader, pv: number) => {
   r.list(() => (r.varint(), r.varint()));
   if (pv < 770) r.bool();
 };
-const typedNbt = (r, pv) => (pv >= 773 ? (r.varint(), r.nbt()) : r.nbt());
-const noInline = (r) => {
+const typedNbt = (r: Reader, pv: number) => (pv >= 773 ? (r.varint(), r.nbt()) : r.nbt());
+const noInline = (r: Reader) => {
   const n = r.varint();
   if (n === 0) throw new Error("登録されていない値");
   return n;
 };
 
-/** @type {Record<string, (r: Reader, pv: number, types: string[]) => any>} */
-const COMPONENTS = {
+const COMPONENTS: Record<string, (r: Reader, pv: number, types: string[]) => any> = {
   custom_data: nbt,
   max_stack_size: varint,
   max_damage: varint,
@@ -193,20 +206,14 @@ const COMPONENTS = {
   break_sound: sound,
 };
 
-/**
- * @param {Reader} r
- * @param {number} pv
- * @param {string[]} types 付加情報の番号 → 名前
- * @returns {Stack | undefined}
- */
-export function readStack(r, pv, types) {
+/** @param types 付加情報の番号 → 名前 */
+export function readStack(r: Reader, pv: number, types: string[]): Stack | undefined {
   const count = r.varint();
   if (count <= 0) return undefined;
   const id = r.varint();
   const added = r.varint();
   const removed = r.varint();
-  /** @type {Record<string, any>} */
-  const components = {};
+  const components: Record<string, any> = {};
   for (let i = 0; i < added; i++) {
     const name = types[r.varint()] ?? "?";
     const read = COMPONENTS[name] ?? (/_color$|\/(variant|color|collar|size|pattern|sound_variant)$/.test(name) ? varint : undefined);

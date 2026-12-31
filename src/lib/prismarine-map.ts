@@ -10,19 +10,26 @@
 // - arrows: 0F の天井の矢印のとおりに進む道 (マス)。pumpkins: 0F のジャック・オー・ランタン (ブロック)
 import fs from "node:fs";
 
-/** @typedef {"ja" | "en" | "eo"} Lang */
-/** @typedef {"up" | "down" | "left" | "right"} Direction */
-/** @typedef {{ cells: string; right: string; bottom: string }} Row */
-/**
- * @type {{
- *   floors: { name: string; top: string; rows: Row[] }[];
- *   stairs: { name: string; from: number; x: number; y: number; up: Direction }[];
- *   spiral: { floor: number; x: number; y: number; up?: Direction }[];
- *   arrows: [x: number, y: number][];
- *   pumpkins: [x: number, y: number][];
- * }}
- */
-const MAP = JSON.parse(fs.readFileSync(new URL("../data/prismarine-labyrinth.json", import.meta.url), "utf8"));
+type Lang = "ja" | "en" | "eo";
+type Direction = "up" | "down" | "left" | "right";
+interface Row {
+  cells: string;
+  right: string;
+  bottom: string;
+}
+interface Floor {
+  name: string;
+  top: string;
+  rows: Row[];
+}
+
+const MAP: {
+  floors: Floor[];
+  stairs: { name: string; from: number; x: number; y: number; up: Direction }[];
+  spiral: { floor: number; x: number; y: number; up?: Direction }[];
+  arrows: [x: number, y: number][];
+  pumpkins: [x: number, y: number][];
+} = JSON.parse(fs.readFileSync(new URL("../data/prismarine-labyrinth.json", import.meta.url), "utf8"));
 
 const WORDS = {
   title: { ja: "プリズマリンの迷宮の地図", en: "Map of the Prismarine Labyrinth", eo: "Mapo de la Prismarina Labirinto" },
@@ -57,40 +64,31 @@ const HEIGHT = ROWS * CELL + 1;
 /** 地図の上下の、文字を書くところ */
 const MARGIN = 3;
 
-/** @type {Record<Direction, [x: number, y: number]>} */
-const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-/** 上から見て、上を向いた三角を何度回すか @type {Record<Direction, number>} */
-const TURN = { up: 0, right: 90, down: 180, left: 270 };
-/** @type {Record<Direction, Direction>} */
-const OPPOSITE = { up: "down", down: "up", left: "right", right: "left" };
+const STEP: Record<Direction, [x: number, y: number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+/** 上から見て、上を向いた三角を何度回すか */
+const TURN: Record<Direction, number> = { up: 0, right: 90, down: 180, left: 270 };
+const OPPOSITE: Record<Direction, Direction> = { up: "down", down: "up", left: "right", right: "left" };
 
-/** マスの真ん中 @param {number} n */
-const middle = (n) => n * CELL + 2.5;
-/** @param {string} name @param {number} x @param {number} y @param {number} width @param {number} height */
-const rect = (name, x, y, width, height) => `<rect class="${name}" x="${x}" y="${y}" width="${width}" height="${height}"/>`;
-/** @param {string} text */
-const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
-/** 改行した文字は、(x, y) を真ん中にして縦に並べる @param {string} text @param {number} x @param {number} y @param {"start" | "middle" | "end"} [anchor] */
-const label = (text, x, y, anchor = "middle") =>
+/** マスの真ん中 */
+const middle = (n: number) => n * CELL + 2.5;
+const rect = (name: string, x: number, y: number, width: number, height: number) => `<rect class="${name}" x="${x}" y="${y}" width="${width}" height="${height}"/>`;
+const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+/** 改行した文字は、(x, y) を真ん中にして縦に並べる */
+const label = (text: string, x: number, y: number, anchor: "start" | "middle" | "end" = "middle") =>
   text
     .split("\n")
     .map((line, i, { length }) => `<text class="map-label" x="${x}" y="${y + (i - (length - 1) / 2) * 2.2}" text-anchor="${anchor}" dominant-baseline="central">${escape(line)}</text>`)
     .join("");
 
-/** @param {number} x @param {number} y */
-const emerald = (x, y) =>
+const emerald = (x: number, y: number) =>
   `<path class="map-emerald" d="M${x - 0.55} ${y - 1.05}h1.1l.65.65v.8l-.65.65h-1.1l-.65-.65v-.8z"/><path class="map-emerald-light" d="M${x - 0.35} ${y - 0.6}h.7v1.2h-.7z"/>`;
-/** @param {number} x @param {number} y */
-const lamp = (x, y) => `<rect class="map-lamp" x="${x - 0.8}" y="${y - 0.8}" width="1.6" height="1.6" rx=".3"/>`;
-/** @param {number} x @param {number} y */
-const sign = (x, y) => `<path class="map-sign" d="M${x - 1.1} ${y - 1}h2.2v1.3h-.9v.8h-.4v-.8h-.9z"/>`;
-/** @param {number} x @param {number} y */
-const pumpkin = (x, y) => `<rect class="map-pumpkin" x="${x - 0.5}" y="${y - 0.5}" width="1" height="1" rx=".2"/>`;
-/** @param {number} x @param {number} y */
-const waterfall = (x, y) => `<rect class="map-fall" x="${x - 0.5}" y="${y - 1.1}" width="1" height="2.2" rx=".3"/>`;
+const lamp = (x: number, y: number) => `<rect class="map-lamp" x="${x - 0.8}" y="${y - 0.8}" width="1.6" height="1.6" rx=".3"/>`;
+const sign = (x: number, y: number) => `<path class="map-sign" d="M${x - 1.1} ${y - 1}h2.2v1.3h-.9v.8h-.4v-.8h-.9z"/>`;
+const pumpkin = (x: number, y: number) => `<rect class="map-pumpkin" x="${x - 0.5}" y="${y - 0.5}" width="1" height="1" rx=".2"/>`;
+const waterfall = (x: number, y: number) => `<rect class="map-fall" x="${x - 0.5}" y="${y - 1.1}" width="1" height="2.2" rx=".3"/>`;
 
-/** 階段の段。マスの両はしの壁の線まで使って 5 段ある @param {string} name @param {number} x @param {number} y @param {Direction} up */
-const steps = (name, x, y, up) => {
+/** 階段の段。マスの両はしの壁の線まで使って 5 段ある */
+const steps = (name: string, x: number, y: number, up: Direction) => {
   const [dx, dy] = STEP[up];
   return Array.from({ length: 5 }, (_, i) => {
     const at = dx + dy > 0 ? i : 4 - i;
@@ -98,20 +96,18 @@ const steps = (name, x, y, up) => {
     return dx ? rect(shade, x * CELL + at, y * CELL + 1, 1, 3) : rect(shade, x * CELL + 1, y * CELL + at, 3, 1);
   }).join("");
 };
-/** 進む向きの三角 @param {string} name @param {number} x @param {number} y @param {Direction} to @param {number} [back] マスの真ん中から、どれだけ手前に先を置くか */
-const arrow = (name, x, y, to, back = -0.5) => `<path class="${name}" transform="translate(${middle(x)} ${middle(y)}) rotate(${TURN[to]})" d="M0 ${back}l.85.95h-1.7z"/>`;
+/** 進む向きの三角     @param back マスの真ん中から、どれだけ手前に先を置くか */
+const arrow = (name: string, x: number, y: number, to: Direction, back: number = -0.5) => `<path class="${name}" transform="translate(${middle(x)} ${middle(y)}) rotate(${TURN[to]})" d="M0 ${back}l.85.95h-1.7z"/>`;
 /** 階段の入り口に置く三角の、back の値 */
 const ENTRY = 1.4;
-/** @param {string} name @param {number} x @param {number} y */
-const badge = (name, x, y) =>
+const badge = (name: string, x: number, y: number) =>
   `<circle class="map-badge" cx="${middle(x)}" cy="${middle(y)}" r="1.3"/><text class="map-badge-name" x="${middle(x)}" y="${middle(y)}" text-anchor="middle" dominant-baseline="central">${name}</text>`;
 
-/** 壁。両はしの柱まで含めて 1 マスに 5 ブロック @param {(typeof MAP.floors)[number]} floor */
-const walls = ({ top, rows }) => {
+/** 壁。両はしの柱まで含めて 1 マスに 5 ブロック */
+const walls = ({ top, rows }: Floor) => {
   let solid = "";
   let others = "";
-  /** @param {number} x @param {number} y @param {number} width @param {number} height */
-  const add = (x, y, width, height) => (solid += `M${x} ${y}h${width}v${height}h${-width}z`);
+  const add = (x: number, y: number, width: number, height: number) => (solid += `M${x} ${y}h${width}v${height}h${-width}z`);
   [...top].forEach((mark, x) => mark === "#" && add(x * CELL, 0, CELL + 1, 1));
   rows.forEach(({ cells, right, bottom }, y) => {
     if (cells[0] !== " ") add(0, y * CELL, 1, CELL + 1);
@@ -140,8 +136,8 @@ const walls = ({ top, rows }) => {
   return `<path class="map-wall" d="${solid}"/>${others}`;
 };
 
-/** 床。となりのマスとの間も塗る @param {(typeof MAP.floors)[number]} floor */
-const ground = ({ name, rows }) =>
+/** 床。となりのマスとの間も塗る */
+const ground = ({ name, rows }: Floor) =>
   rows
     .flatMap(({ cells }, y) =>
       [...cells].map((cell, x) => (cell === " " ? "" : rect(cell === "o" || (cell === "w" && name !== "0F") ? "map-hole" : "map-floor", x * CELL, y * CELL, CELL + 1, CELL + 1))),
@@ -150,11 +146,9 @@ const ground = ({ name, rows }) =>
     .sort((a, b) => Number(a.includes("map-hole")) - Number(b.includes("map-hole")))
     .join("");
 
-/** @param {number} index @param {Lang} lang */
-const drawFloor = (index, lang) => {
-  const floor = /** @type {(typeof MAP.floors)[number]} */ (MAP.floors[index]);
-  /** @param {keyof typeof WORDS} key */
-  const word = (key) => WORDS[key][lang];
+const drawFloor = (index: number, lang: Lang) => {
+  const floor = MAP.floors[index]!;
+  const word = (key: keyof typeof WORDS) => WORDS[key][lang];
   const parts = [ground(floor)];
 
   // 中央の吹き抜けの水
@@ -175,7 +169,7 @@ const drawFloor = (index, lang) => {
     parts.push(`<path class="map-route" d="M${start}L${MAP.arrows.map(([x, y]) => `${middle(x)} ${middle(y)}`).join("L")}"/>`);
     // 曲がり角ごとに、次に進む向きを付ける
     MAP.arrows.slice(0, -1).forEach(([x, y], i) => {
-      const [nextX, nextY] = /** @type {[number, number]} */ (MAP.arrows[i + 1]);
+      const [nextX, nextY] = MAP.arrows[i + 1]!;
       const to = nextX > x ? "right" : nextX < x ? "left" : nextY > y ? "down" : "up";
       parts.push(arrow("map-route-arrow", (x + nextX) / 2, (y + nextY) / 2, to));
     });
@@ -205,10 +199,10 @@ const drawFloor = (index, lang) => {
   return `<div class="prismarine-floor"><h4>${floor.name}</h4><svg viewBox="0 ${start} ${WIDTH} ${end - start}" role="img" aria-label="${escape(`${word("title")} ${floor.name}`)}">${parts.join("")}</svg></div>`;
 };
 
-/** 地図の印の説明 @param {Lang} lang */
-const legend = (lang) => {
-  /** @type {[keyof typeof WORDS, string][]} マス 1 つ分 (0〜5) の絵 */
-  const marks = [
+/** 地図の印の説明 */
+const legend = (lang: Lang) => {
+  /** マス 1 つ分 (0〜5) の絵 */
+  const marks: [keyof typeof WORDS, string][] = [
     ["up", steps("map-up", 0, 0, "up") + arrow("map-arrow", 0, 0, "up", ENTRY) + badge("A", 0, 0)],
     ["down", steps("map-down", 0, 0, "up") + arrow("map-arrow", 0, 0, "down", ENTRY) + badge("A", 0, 0)],
     ["emerald", emerald(2.5, 2.5)],
@@ -223,8 +217,7 @@ const legend = (lang) => {
   return `<ul class="prismarine-legend">${marks.map(([key, mark]) => `<li><svg viewBox="0 0 5 5" aria-hidden="true">${rect("map-floor", 0, 0, 5, 5)}${mark}</svg>${escape(WORDS[key][lang])}</li>`).join("")}</ul>`;
 };
 
-/** @param {string} lang */
-export const prismarineMap = (lang) => {
-  const to = /** @type {Lang} */ (lang);
+export const prismarineMap = (lang: string) => {
+  const to = lang as Lang;
   return `<figure class="prismarine-map"><figcaption><b>${WORDS.title[to]}</b> ${WORDS.note[to]}</figcaption>${legend(to)}<div class="prismarine-floors">${MAP.floors.map((_, index) => drawFloor(index, to)).join("")}</div></figure>`;
 };

@@ -1,11 +1,15 @@
 // 第38回 (ルミエール闘技場) の試合。3 人ずつ 2 チームに分かれ、相手の陣地のまんなかの穴に飛び込むと、自分のチームのライトが 1 つ点く。
 // 先に 5 つ点けたチームの勝ち。チームは、革の上着の色で分かれている
+import type { Match, Team } from "../../src/replay/data.ts";
+import type { Log, Recording } from "./flashback.ts";
+import type { State } from "./minecraft.ts";
+
 const TPS = 20;
 /** 勝ちになる得点 */
 const GOAL = 5;
 
 /** 会場の、試合をするところ [x, z の範囲] */
-const ARENA = [[-1336, -1256], [-2479, -2389]];
+const ARENA = [[-1336, -1256], [-2479, -2389]] as const;
 /** 柵が開いたときに点くライト。試合の始まりになる */
 const GATE = [-1280, 82, -2433];
 /** 0: 赤チーム, 1: 青チーム。lamps は得点のライトが並ぶ z、hole は飛び込む穴 (相手の陣地) の z */
@@ -24,60 +28,76 @@ const RIM = 67.5;
 /** 飛び込んでからライトが点くまでの、長くてもこれだけ [tick] */
 const DELAY = 2 * TPS;
 
+/** 会場のライトから読んだ試合 */
+export interface Round {
+  start: number;
+  end: number;
+  winner: Team;
+  goals: { at: number; team: Team }[];
+  /** 得点のライトが消えた時刻 */
+  reset: number | undefined;
+}
+
 /** ライトの記録から、試合の時間と得点の時刻を読む */
-export function readMatches(rec, states) {
+export function readMatches(rec: Pick<Recording, "blocks">, states: State[]): Round[] {
   /** 点いたか (消えたか) の記録 */
-  const lamps = rec.blocks.filter(([, , , , v]) => states[v].name === "redstone_lamp").map(([t, x, y, z, v]) => ({ t, x, y, z, lit: states[v].props.lit === "true" }));
+  const lamps = rec.blocks.filter(([, , , , v]) => states[v]!.name === "redstone_lamp").map(([t, x, y, z, v]) => ({ t, x, y, z, lit: states[v]!.props.lit === "true" }));
   const gates = lamps.filter((e) => e.lit && e.x === GATE[0] && e.y === GATE[1] && e.z === GATE[2]).map((e) => e.t);
-  const matches = [];
+  const matches: Round[] = [];
   const scores = lamps.filter((e) => e.y === LAMP_Y && TEAMS.some((k) => k.lamps === e.z));
   gates.forEach((start, i) => {
     const until = gates[i + 1] ?? Number.POSITIVE_INFINITY;
-    const goals = scores.filter((e) => e.lit && e.t > start && e.t < until).map((e) => ({ at: e.t, team: TEAMS.findIndex((k) => k.lamps === e.z) }));
+    const goals = scores.filter((e) => e.lit && e.t > start && e.t < until).map((e) => ({ at: e.t, team: TEAMS.findIndex((k) => k.lamps === e.z) as Team }));
     const last = [0, 1].map((team) => goals.filter((g) => g.team === team)[GOAL - 1]?.at ?? Number.POSITIVE_INFINITY);
     const end = Math.min(...last);
     // 柵の仕組みを試しただけのとき
     if (end === Number.POSITIVE_INFINITY) return;
-    matches.push({ start, end, winner: last.indexOf(end), goals, /** 得点のライトが消えた時刻 */ reset: scores.find((e) => !e.lit && e.t > end)?.t });
+    matches.push({ start, end, winner: last.indexOf(end) as Team, goals, reset: scores.find((e) => !e.lit && e.t > end)?.t });
   });
   return matches;
 }
 
 /** 上着の色から分かる、チームに入っていた時間 [始まり, 終わり, チーム] */
-export const uniformOf = (log, ticks) => {
-  const spans = [];
+export const uniformOf = (log: Log<string>, ticks: number): [from: number, to: number, team: Team][] => {
+  const spans: [number, number, Team][] = [];
   log.forEach(([t, v], i) => {
     const to = Math.min(ticks, log[i + 1]?.[0] ?? ticks);
     const { id, dye } = v ? JSON.parse(v) : {};
     const team = id === "leather_chestplate" ? TEAMS.findIndex((k) => k.dye === dye) : -1;
-    if (team >= 0 && to > t) spans.push([t, to, team]);
+    if (team >= 0 && to > t) spans.push([t, to, team as Team]);
   });
   return spans;
 };
 
 /** 試合の会場にいたか */
-export const inArena = (x, z) => x >= ARENA[0][0] && x <= ARENA[0][1] && z >= ARENA[1][0] && z <= ARENA[1][1];
+export const inArena = (x: number, z: number): boolean => x >= ARENA[0][0] && x <= ARENA[0][1] && z >= ARENA[1][0] && z <= ARENA[1][1];
+
+/** 会場にいた人。a は動き、team は uniformOf の結果 */
+export interface Fighter {
+  a: { x: ArrayLike<number>; y: ArrayLike<number>; z: ArrayLike<number>; f: ArrayLike<number> };
+  team?: ReturnType<typeof uniformOf>;
+}
 
 /**
- * 試合ごとの、チームの人と、得点した人。people は { a: 動き, team: uniformOf の結果 } で、番号で返す。origin は残す範囲の角。
+ * 試合ごとの、チームの人と、得点した人。people の番号で返す。origin は残す範囲の角。
  * だれが得点したかは録画に残っていないので、ライトが点く直前に穴へ落ちた人とする
  */
-export function matchTeams({ start, end, winner, goals, reset }, people, origin) {
-  const teamAt = (p, t) => p.team.find(([a, b]) => t >= a && t < b)?.[2];
-  const members = [0, 1].map((team) => people.flatMap((p, i) => (teamAt(p, start + 5 * TPS) === team ? [i] : [])));
+export function matchTeams({ start, end, winner, goals, reset }: Round, people: Fighter[], origin: [x: number, y: number, z: number]): Match {
+  const teamAt = (p: Fighter, t: number) => p.team!.find(([a, b]) => t >= a && t < b)?.[2];
+  const members = [0, 1].map((team) => people.flatMap((p, i) => (teamAt(p, start + 5 * TPS) === team ? [i] : []))) as Match["members"];
   return {
     start,
     end,
     winner,
     ...(reset === undefined ? {} : { reset }),
     members,
-    lamps: TEAMS.map(({ lamps }) => [LAMP_X - origin[0], LAMP_Y + 0.5 - origin[1], lamps + 0.5 - origin[2]]),
+    lamps: TEAMS.map(({ lamps }) => [LAMP_X - origin[0], LAMP_Y + 0.5 - origin[1], lamps + 0.5 - origin[2]]) as Match["lamps"],
     goals: goals.map(({ at, team }) => {
       const jumps = members[team].flatMap((i) => {
-        const { x, y, z, f } = people[i].a;
+        const { x, y, z, f } = people[i]!.a;
         for (let t = at; t > at - DELAY; t--) {
-          const near = Math.abs(x[t] - HOLE_X) < EDGE && Math.abs(z[t] - TEAMS[team].hole) < EDGE;
-          if (f[t] & 1 && near && y[t] < RIM && y[t - 1] >= RIM) return [[t, i]];
+          const near = Math.abs(x[t]! - HOLE_X) < EDGE && Math.abs(z[t]! - TEAMS[team]!.hole) < EDGE;
+          if (f[t]! & 1 && near && y[t]! < RIM && y[t - 1]! >= RIM) return [[t, i] as const];
         }
         return [];
       }).sort((a, b) => a[0] - b[0]);

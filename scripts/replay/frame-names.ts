@@ -13,7 +13,7 @@ for (const no of process.argv.slice(2).map(Number)) {
   const maps = [...frames.values()].filter(({ item }) => item?.components.map_id !== undefined);
   console.log(`第${no}回: 地図の額縁 ${maps.length}`);
   for (const { x, y, z, item } of maps.sort((a, b) => a.y - b.y || a.x - b.x || a.z - b.z)) {
-    const { map_id, custom_name, item_name, lore = [] } = item.components;
+    const { map_id, custom_name, item_name, lore = [] } = item!.components;
     console.log([[x, y, z].map(Math.floor).join(", "), map_id, plain(custom_name ?? item_name) || "(名前なし)", ...lore.map(plain)].join("\t"));
   }
 }

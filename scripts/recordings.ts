@@ -8,13 +8,13 @@
 // どれも、終わりに回か催しの slug (domino-map-art-2025) を書くと、それだけになる。R2 は読むだけで、書き換えない
 import fs from "node:fs";
 import path from "node:path";
-import { checkDownload, checkFile, checkRemote, keyOf, LOCAL_DIR, measureFile, numberOf, readList, readUrls, RECORDINGS_PATH, saveRemote, writeList } from "../src/lib/recordings.ts";
+import { checkDownload, checkFile, checkRemote, keyOf, LOCAL_DIR, measureFile, numberOf, readList, readUrls, RECORDINGS_PATH, type Result, saveRemote, writeList } from "../src/lib/recordings.ts";
 import { EVENTS } from "./replay/games.ts";
 
 const args = process.argv.slice(2);
 const slugs = Object.keys(EVENTS);
-/** 回か催しの slug。どちらでもなければ undefined @returns {number | string | undefined} */
-const parseId = (/** @type {string} */ arg) => (slugs.includes(arg) ? arg : /^\d+$/.test(arg) && Number(arg) > 0 ? Number(arg) : undefined);
+/** 回か催しの slug。どちらでもなければ undefined */
+const parseId = (arg: string): number | string | undefined => (slugs.includes(arg) ? arg : /^\d+$/.test(arg) && Number(arg) > 0 ? Number(arg) : undefined);
 const command = args[0] === undefined || parseId(args[0]) !== undefined ? "local" : args.shift();
 const chosen = args.flatMap((arg) => parseId(arg) ?? []);
 if (!command || !["local", "r2", "download", "save", "update"].includes(command) || chosen.length !== args.length) {
@@ -25,18 +25,17 @@ if (!command || !["local", "r2", "download", "save", "update"].includes(command)
 const LIST_NAME = path.relative(process.cwd(), RECORDINGS_PATH);
 const FOLDER = path.join(LOCAL_DIR, "flashback");
 const list = readList();
-/** @type {Map<number | string, string>} */
-const urls = new Map(readUrls());
+const urls: Map<number | string, string> = new Map(readUrls());
 // 催しの録画は記事に URL が無いので、隠れ鬼の録画と同じバケットの URL にする
 const [someUrl] = urls.values();
 if (someUrl) for (const slug of slugs) urls.set(slug, new URL(`/${keyOf(slug)}`, someUrl).href);
 /** R2 でのパスから、回か催しの slug を取り出す */
-const idOf = (/** @type {string} */ key) => numberOf(key) ?? slugs.find((slug) => keyOf(slug) === key);
-const nameOf = (/** @type {number | string} */ id) => (typeof id === "number" ? `第${id}回` : id);
-const localFile = (/** @type {number | string} */ id) => path.join(LOCAL_DIR, keyOf(id));
+const idOf = (key: string) => numberOf(key) ?? slugs.find((slug) => keyOf(slug) === key);
+const nameOf = (id: number | string) => (typeof id === "number" ? `第${id}回` : id);
+const localFile = (id: number | string) => path.join(LOCAL_DIR, keyOf(id));
 const local = fs.existsSync(FOLDER) ? fs.readdirSync(FOLDER).flatMap((name) => idOf(`flashback/${name}`) ?? []) : [];
 /** 回の順に並べ、催しはそのあとにする */
-const sorted = (/** @type {Iterable<number | string>} */ ids) =>
+const sorted = (ids: Iterable<number | string>) =>
   [...new Set(ids)].sort((a, b) => (typeof a === "number" && typeof b === "number" ? a - b : typeof a === "number" ? -1 : typeof b === "number" ? 1 : a < b ? -1 : 1));
 
 const MARKS = { ok: "同じ", saved: "保存した", changed: "違う", missing: "無い", unlisted: "一覧に無い", unknown: "分からない" };
@@ -48,8 +47,7 @@ const update = async () => {
   const next = { ...list };
   let added = 0;
   let replaced = 0;
-  /** @type {(number | string)[]} */
-  const changed = [];
+  const changed: (number | string)[] = [];
   for (const no of sorted(chosen.length ? chosen : local)) {
     const file = localFile(no);
     if (!fs.existsSync(file)) throw new Error(`${nameOf(no)} の録画が ${path.relative(process.cwd(), file)} にありません`);
@@ -77,13 +75,11 @@ const update = async () => {
 const check = async () => {
   if (!list && command !== "save") throw new Error(`一覧 (${LIST_NAME}) がまだありません。録画のあるパソコンで npm run recordings update を実行して作り、コミットしてください`);
   const listed = Object.keys(list ?? {}).flatMap((key) => idOf(key) ?? []);
-  /** @type {Record<string, number>} */
-  const totals = {};
+  const totals: Record<string, number> = {};
   for (const no of sorted(chosen.length ? chosen : [...urls.keys(), ...listed, ...local])) {
     const entry = list?.[keyOf(no)];
     const url = urls.get(no);
-    /** @type {import("../src/lib/recordings.ts").Result} */
-    let result;
+    let result: Result;
     try {
       if (command === "local") result = await checkFile(localFile(no), entry);
       else if (!url) result = { status: "unknown", detail: "記事に録画の URL がありません" };

@@ -14,7 +14,7 @@ const CONCURRENCY = 4;
 const RETRY_DELAY = 10_000;
 const RETRIES = 6;
 
-const get = async (/** @type {string} */ url) => {
+const get = async (url: string) => {
   for (let i = 0; ; i++) {
     const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
     if (response.ok) return response;
@@ -22,22 +22,21 @@ const get = async (/** @type {string} */ url) => {
     await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY));
   }
 };
-const getImage = async (/** @type {string} */ url) => Buffer.from(await (await get(url)).arrayBuffer());
+const getImage = async (url: string) => Buffer.from(await (await get(url)).arrayBuffer());
 
 /** スキンの画像の番号。初期スキンのままなら undefined */
-const skinHash = async (/** @type {string} */ uuid) => {
+const skinHash = async (uuid: string) => {
   const profile = await (await get(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid.replaceAll("-", "")}`)).json();
-  const textures = profile.properties.find((/** @type {{ name: string }} */ p) => p.name === "textures").value;
-  /** @type {string | undefined} */
-  const url = JSON.parse(Buffer.from(textures, "base64").toString("utf8")).textures.SKIN?.url;
+  const textures = profile.properties.find((p: { name: string }) => p.name === "textures").value;
+  const url: string | undefined = JSON.parse(Buffer.from(textures, "base64").toString("utf8")).textures.SKIN?.url;
   return url?.split("/").at(-1);
 };
 
 /** スキンの画像から、正面の顔に帽子のレイヤーを重ねて切り出す */
-const drawHead = async (/** @type {Buffer} */ skin) => {
+const drawHead = async (skin: Buffer) => {
   // 1 ピクセルが 1 ドットでない (大きい) スキンもある
   const dot = ((await sharp(skin).metadata()).width ?? 64) / 64;
-  const part = (/** @type {number} */ x) =>
+  const part = (x: number) =>
     sharp(skin).ensureAlpha().extract({ left: x * dot, top: 8 * dot, width: 8 * dot, height: 8 * dot });
   const face = await part(8).flatten({ background: "#000000" }).png().toBuffer();
   // 透明なところが無い帽子は、古い形式のスキンの塗りつぶしなので、ゲームと同じように使わない
@@ -46,17 +45,13 @@ const drawHead = async (/** @type {Buffer} */ skin) => {
   return sharp(head).resize(HEAD_SIZE, HEAD_SIZE, { kernel: "nearest" }).webp({ lossless: true }).toBuffer();
 };
 
-/** @type {{ uuid: string; name: string }[]} */
-const users = JSON.parse(fs.readFileSync("src/data/minecraft-users.json", "utf8"));
-/** @type {Record<string, string>} */
-const previous = fs.existsSync(SKINS_PATH) ? JSON.parse(fs.readFileSync(SKINS_PATH, "utf8")) : {};
-/** @type {typeof previous} */
-const skins = {};
-/** @type {string[]} */
-const messages = [];
+const users: { uuid: string; name: string }[] = JSON.parse(fs.readFileSync("src/data/minecraft-users.json", "utf8"));
+const previous: Record<string, string> = fs.existsSync(SKINS_PATH) ? JSON.parse(fs.readFileSync(SKINS_PATH, "utf8")) : {};
+const skins: typeof previous = {};
+const messages: string[] = [];
 let updated = 0;
 
-const file = (/** @type {"head" | "body"} */ kind, /** @type {string} */ uuid) => path.join(SKINS_DIR, kind, `${uuid}.webp`);
+const file = (kind: "head" | "body", uuid: string) => path.join(SKINS_DIR, kind, `${uuid}.webp`);
 fs.mkdirSync(path.join(SKINS_DIR, "head"), { recursive: true });
 fs.mkdirSync(path.join(SKINS_DIR, "body"), { recursive: true });
 
@@ -90,7 +85,7 @@ await Promise.all(
   }),
 );
 
-for (const kind of /** @type {const} */ (["head", "body"])) {
+for (const kind of ["head", "body"] as const) {
   for (const name of fs.readdirSync(path.join(SKINS_DIR, kind))) {
     if (!(path.parse(name).name in skins)) fs.rmSync(path.join(SKINS_DIR, kind, name));
   }

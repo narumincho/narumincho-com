@@ -21,21 +21,29 @@ const response = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_i
 if (!response.ok) throw new Error(`YouTube: ${response.status}`);
 const xml = await response.text();
 
-const ENTITIES = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&amp;": "&" };
-const pick = (entry, tag) =>
-  entry.match(new RegExp(`<${tag}>([^<]*)</${tag}>`))?.[1].replace(/&(?:lt|gt|quot|amp|#39);/g, (e) => ENTITIES[e]);
+const ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&amp;": "&" };
+const pick = (entry: string, tag: string): string | undefined =>
+  entry.match(new RegExp(`<${tag}>([^<]*)</${tag}>`))?.[1]!.replace(/&(?:lt|gt|quot|amp|#39);/g, (e) => ENTITIES[e]!);
 
-const videos = new Map(JSON.parse(fs.readFileSync(file, "utf8")).map((v) => [v.id, v]));
+interface Video {
+  id: string;
+  title: string;
+  short?: boolean;
+  publishedAt: string;
+  speedrunUrl?: string;
+}
+
+const videos = new Map((JSON.parse(fs.readFileSync(file, "utf8")) as Video[]).map((v) => [v.id, v]));
 for (const [entry] of xml.matchAll(/<entry>.*?<\/entry>/gs)) {
-  const id = pick(entry, "yt:videoId");
+  const id = pick(entry, "yt:videoId")!;
   if (IGNORE.has(id)) continue;
   videos.set(id, {
     ...videos.get(id), // 手で足した speedrunUrl を残す
     id,
-    title: pick(entry, "title"),
+    title: pick(entry, "title")!,
     // ショートは、リンク先が /shorts/ になっている
     ...(entry.includes("youtube.com/shorts/") && { short: true }),
-    publishedAt: pick(entry, "published"),
+    publishedAt: pick(entry, "published")!,
   });
 }
 const list = [...videos.values()].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));

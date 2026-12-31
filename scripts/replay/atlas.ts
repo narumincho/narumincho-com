@@ -5,22 +5,40 @@ export const CELL = 24;
 export const PAD = 4;
 export const PER = 40;
 
-export const decode = async (png) => {
+/** 画像。data は RGBA */
+export interface Img {
+  data: Buffer;
+  w: number;
+  h: number;
+}
+
+/** タイルに収まらない画像と、置いた場所 */
+export interface Sheet {
+  key: string;
+  img: Img;
+  x: number;
+  y: number;
+}
+
+/** テクスチャの場所。tile はタイルの番号 */
+export type At = { tile: number; sheet?: undefined } | { sheet: Sheet; tile?: undefined };
+
+export const decode = async (png: Buffer): Promise<Img> => {
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return { data, w: info.width, h: info.height };
 };
 
 export class Atlas {
-  constructor() {
-    /** @type {Map<string, number>} */
-    this.keys = new Map();
-    /** @type {Buffer[]} 16x16 RGBA */
-    this.tiles = [];
-    /** @type {{key: string, img: {data: Buffer, w: number, h: number}, x: number, y: number}[]} タイルに収まらない画像 */
-    this.sheets = [];
-  }
-  /** @param {Buffer} rgba 16x16 */
-  tile(rgba) {
+  readonly keys = new Map<string, number>();
+  /** 16x16 RGBA */
+  readonly tiles: Buffer[] = [];
+  readonly sheets: Sheet[] = [];
+  /** まとめた画像の大きさ。layout() が決める */
+  w = 0;
+  h = 0;
+
+  /** @param rgba 16x16 */
+  tile(rgba: Buffer): number {
     const key = rgba.toString("latin1");
     let i = this.keys.get(key);
     if (i === undefined) {
@@ -30,7 +48,7 @@ export class Atlas {
     }
     return i;
   }
-  sheet(key, img) {
+  sheet(key: string, img: Img): Sheet {
     let s = this.sheets.find((e) => e.key === key);
     if (!s) this.sheets.push((s = { key, img, x: 0, y: 0 }));
     return s;
@@ -55,13 +73,13 @@ export class Atlas {
     this.h = Math.max(CELL, y + row);
   }
   /** 場所は { tile } か { sheet }、u と v は画像の左上からのピクセル。返す値も、まとめた画像の左上からのピクセル */
-  uv(at, u, v) {
+  uv(at: At, u: number, v: number): [x: number, y: number] {
     const [x, y] = at.sheet
       ? [at.sheet.x + u, at.sheet.y + v]
       : [(at.tile % PER) * CELL + PAD + u, Math.floor(at.tile / PER) * CELL + PAD + v];
     return [x, y];
   }
-  async png() {
+  async png(): Promise<Buffer> {
     const out = Buffer.alloc(this.w * this.h * 4);
     this.tiles.forEach((t, i) => {
       const cx = (i % PER) * CELL;

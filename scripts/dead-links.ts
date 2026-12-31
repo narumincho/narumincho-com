@@ -9,18 +9,17 @@ import { DEAD_LINKS_PATH } from "../src/lib/dead-links.ts";
 const TIMEOUT = 8_000;
 const CONCURRENCY = 24;
 
-/** @type {Set<string>} */
-const urls = new Set();
+const urls: Set<string> = new Set();
 for (const dir of ["src/content/articles", "src/content/chijoe"]) {
   for (const name of fs.readdirSync(dir)) {
     const text = fs.readFileSync(path.join(dir, name), "utf8");
     for (const [, html, markdown, app] of text.matchAll(/<a [^>]*?href="(https?:[^"]+)"|\]\((https?:[^)\s]+)\)|^url: "(https?:[^"]+)"/gm)) {
-      urls.add((html ?? markdown ?? app).replace(/&amp;/g, "&"));
+      urls.add((html ?? markdown ?? app)!.replace(/&amp;/g, "&"));
     }
   }
 }
 
-const isDead = async (/** @type {string} */ url) => {
+const isDead = async (url: string) => {
   // X は消された投稿のページも 200 で返すので、埋め込み用の API で調べる
   const target = /^https:\/\/(?:x|twitter)\.com\/\w+\/status\/\d+/.test(url)
     ? `https://publish.x.com/oembed?omit_script=1&url=${encodeURIComponent(url)}`
@@ -34,14 +33,13 @@ const isDead = async (/** @type {string} */ url) => {
     return response.status === 404 || response.status === 410;
   } catch (error) {
     // ドメインが無くなっている
-    return error instanceof Error && /** @type {{ code?: string } | undefined} */ (error.cause)?.code === "ENOTFOUND";
+    return error instanceof Error && (error.cause as { code?: string } | undefined)?.code === "ENOTFOUND";
   }
 };
 
-const findDead = async (/** @type {Iterable<string>} */ targets) => {
+const findDead = async (targets: Iterable<string>) => {
   const queue = [...targets];
-  /** @type {string[]} */
-  const dead = [];
+  const dead: string[] = [];
   await Promise.all(
     Array.from({ length: CONCURRENCY }, async () => {
       for (let url = queue.shift(); url; url = queue.shift()) if (await isDead(url)) dead.push(url);

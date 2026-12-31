@@ -14,22 +14,22 @@ const MIN_SIZE = 32;
 const TIMEOUT = 8_000;
 const CONCURRENCY = 16;
 
-const decodeEntities = (/** @type {string} */ s) =>
+const decodeEntities = (s: string) =>
   s.replace(/&quot;/g, '"').replace(/&#39;|&#x27;/gi, "'").replace(/&#x2F;/gi, "/").replace(/&amp;/g, "&");
 
-/** @type {Map<string, string>} ホスト名 → 最初のカードの URL */
-const targets = new Map();
+/** ホスト名 → 最初のカードの URL */
+const targets: Map<string, string> = new Map();
 for (const dir of ["src/content/articles", "src/content/chijoe"]) {
   for (const name of fs.readdirSync(dir)) {
     for (const [, href] of fs.readFileSync(path.join(dir, name), "utf8").matchAll(/<a class="link-card" href="(https?:[^"]+)"/g)) {
-      const url = decodeEntities(href);
+      const url = decodeEntities(href!);
       const { host } = new URL(url);
       if (!targets.has(host)) targets.set(host, url);
     }
   }
 }
 
-const get = async (/** @type {string | URL} */ url) => {
+const get = async (url: string | URL) => {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(TIMEOUT),
     headers: { "user-agent": "Mozilla/5.0 (compatible; link-icons)" },
@@ -39,10 +39,10 @@ const get = async (/** @type {string | URL} */ url) => {
 };
 
 /** HTML の <link rel="icon"> などから、アイコンの URL を良さそうな順に並べる */
-const iconUrls = (/** @type {string} */ html, /** @type {string} */ pageUrl) => {
-  const attr = (/** @type {string} */ tag, /** @type {string} */ name) => {
+const iconUrls = (html: string, pageUrl: string) => {
+  const attr = (tag: string, name: string) => {
     const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
-    return m && decodeEntities(m[1] ?? m[2] ?? m[3]);
+    return m && decodeEntities((m[1] ?? m[2] ?? m[3])!);
   };
   const baseTag = html.match(/<base\s[^>]*>/i)?.[0];
   const base = new URL((baseTag && attr(baseTag, "href")) || pageUrl, pageUrl);
@@ -65,9 +65,8 @@ const iconUrls = (/** @type {string} */ html, /** @type {string} */ pageUrl) => 
 /**
  * ICO に入っている画像から SIZE にいちばん合う 1 枚だけを取り出す (sharp は ICO を読めない)。
  * PNG と 32 ビットの画像は sharp に渡せる形にし、ほかの (小さい) 画像は 1 枚だけの ICO にする
- * @returns {{ ico: Buffer; size: number } | { input: Buffer; raw?: import("sharp").CreateRaw; size: number } | undefined}
  */
-const pickFromIco = (/** @type {Buffer} */ buffer) => {
+const pickFromIco = (buffer: Buffer): { ico: Buffer; size: number } | { input: Buffer; raw?: { width: number; height: number; channels: 4 }; size: number } | undefined => {
   if (buffer.length < 22 || buffer.readUInt32LE(0) !== 0x00010000) return undefined;
   const entries = Array.from({ length: buffer.readUInt16LE(4) }, (_, i) => 6 + i * 16)
     .filter((at) => at + 16 <= buffer.length)
@@ -92,7 +91,7 @@ const pickFromIco = (/** @type {Buffer} */ buffer) => {
     for (let y = 0; y < height; y++) {
       best.data.copy(input, y * width * 4, start + (height - 1 - y) * width * 4, start + (height - y) * width * 4);
     }
-    for (let i = 0; i < input.length; i += 4) [input[i], input[i + 2]] = [input[i + 2], input[i]];
+    for (let i = 0; i < input.length; i += 4) [input[i], input[i + 2]] = [input[i + 2]!, input[i]!];
     if (input.some((value, i) => i % 4 === 3 && value > 0)) return { input, raw: { width, height, channels: 4 }, size: width };
   }
   const header = Buffer.from([0, 0, 1, 0, 1, 0, ...best.header]);
@@ -101,7 +100,7 @@ const pickFromIco = (/** @type {Buffer} */ buffer) => {
 };
 
 /** 画像として読めたら、保存する形にして返す */
-const readIcon = async (/** @type {string} */ url) => {
+const readIcon = async (url: string) => {
   const buffer = Buffer.from(await (await get(url)).arrayBuffer());
   const ico = pickFromIco(buffer);
   if (ico && "ico" in ico) return { ext: "ico", data: ico.ico, size: ico.size };
@@ -120,9 +119,8 @@ const readIcon = async (/** @type {string} */ url) => {
   return { ext: "webp", data, size: svg ? SIZE : Math.max(width, height) };
 };
 
-const fetchIcon = async (/** @type {string} */ pageUrl) => {
-  /** @type {string[]} */
-  const urls = [];
+const fetchIcon = async (pageUrl: string) => {
+  const urls: string[] = [];
   // カードのページが消えていても、トップページにアイコンがあれば使う
   for (const page of new Set([pageUrl, new URL("/", pageUrl).href])) {
     try {
@@ -134,8 +132,7 @@ const fetchIcon = async (/** @type {string} */ pageUrl) => {
     }
   }
   urls.push(new URL("/favicon.ico", pageUrl).href);
-  /** @type {Awaited<ReturnType<typeof readIcon>> | undefined} */
-  let best;
+  let best: Awaited<ReturnType<typeof readIcon>> | undefined;
   for (const url of new Set(urls)) {
     const icon = await readIcon(url).catch(() => undefined);
     if (icon && icon.size > (best?.size ?? 0)) best = icon;
@@ -152,8 +149,7 @@ for (const name of fs.readdirSync(LINK_ICONS_DIR)) {
   changed++;
 }
 const queue = [...targets].filter(([host]) => !linkIcon(host));
-/** @type {string[]} */
-const missing = [];
+const missing: string[] = [];
 await Promise.all(
   Array.from({ length: CONCURRENCY }, async () => {
     for (let next = queue.shift(); next; next = queue.shift()) {

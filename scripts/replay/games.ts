@@ -1,18 +1,85 @@
 // 各回のゲームの始まりと終わり。鬼と賞金の表 (tables.json) がある回は、そちらに従う
 import fs from "node:fs";
 import path from "node:path";
+import type { Cue } from "../../src/replay/cue.ts";
+import type { ReplayData, SpanKind } from "../../src/replay/data.ts";
 
-const at = (s) => {
-  const [m, sec] = s.split(":").map(Number);
+/** ゲーム 1 つの時間 [tick]。end が無ければ、録画の終わりまで */
+export interface Game {
+  start: number;
+  end: number | undefined;
+  label?: string | undefined;
+}
+
+/** 記録の画像から写した表の 1 行 */
+export interface TableRow {
+  name: string;
+  prize?: number;
+  /** 鬼だった枠・鬼でも賞金が加算された枠・参加していなかった枠の番号 (枠の長さが slot の表) */
+  on?: number[];
+  green?: number[];
+  exit?: number[];
+  /** 捕まった時刻 [秒] (増やし鬼) */
+  from?: number;
+  /** [始まり, 終わり, 種類] [秒] (1 秒単位の表) */
+  spans?: [from: number, to: number, kind: SpanKind][];
+  marks?: [at: number, mark: string][];
+}
+
+/** start と end は、録画の中の時刻 [tick]。録画と時間を合わせられなければ null */
+export interface Table {
+  start: number | null;
+  end?: number | null;
+  /** 1 枠の長さ [tick] */
+  slot?: number;
+  /** 鬼の移り変わり [tick, 何人目の鬼か, 名前] */
+  oniLog?: [at: number, which: number, name: string][];
+  rows: TableRow[];
+}
+
+/** 競争の記録 [tick] */
+export interface Racer {
+  name: string;
+  start: number;
+  goal: number;
+  prize: number;
+}
+
+/** 編集した動画。cuts は [始まり, 終わり, キーフレームのあるシーン] */
+export interface Film {
+  cues: Cue[];
+  cuts: [from: number, to: number, scene: string][];
+}
+
+/** 回や催しごとに決めておくこと */
+export interface GameInfo {
+  games: Game[];
+  note: string;
+  /** 頭の印で鬼を数える回か */
+  marks: boolean;
+  table?: Table | undefined;
+  /** 闘技場での試合 (時間は、会場のライトから arena.ts が読む) */
+  arena?: boolean;
+  /** 会場が地下の回 */
+  underground?: boolean;
+  tail?: number;
+  area?: [x0: number, y0: number, z0: number, x1: number, y1: number, z1: number];
+  view?: NonNullable<ReplayData["view"]>;
+  race?: Racer[];
+  film?: Film;
+}
+
+const at = (s: string): number => {
+  const [m, sec] = s.split(":").map(Number) as [number, number];
   return (m * 60 + sec) * 20;
 };
-const game = (start, end, label) => ({ start: at(start), end: end === undefined ? undefined : at(end), label });
+const game = (start: string, end?: string, label?: string): Game => ({ start: at(start), end: end === undefined ? undefined : at(end), label });
 
 /** 記事の記録画像 (または、その画像を作った hide-and-seek-timeline のデータ) から写した表 */
-export const tables = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "tables.json"), "utf8"));
+export const tables: Record<string, Table> = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "tables.json"), "utf8"));
 
 /** 録画のチャット (start や終了の合図) から決めた時間。[録画の中の 分:秒] */
-const times = {
+const times: Record<string, Game[]> = {
   7: [game("0:02", "20:01")],
   18: [game("0:00")],
   19: [game("0:04", "10:10")],
@@ -47,7 +114,7 @@ const times = {
 };
 
 /** 隠れ鬼ではない催しの録画。キーは場所 (src/data/minecraft-places.json) の slug で、録画は r2-upload/flashback/<slug>.zip */
-export const EVENTS = {
+export const EVENTS: Record<string, Omit<GameInfo, "marks">> = {
   "domino-map-art-2025": {
     games: [game("0:07", "15:19", "頂上をめざす競争"), game("20:38", "21:27", "ドミノ倒し")],
     /** 終わったあとに残す長さ [tick] */
@@ -57,7 +124,7 @@ export const EVENTS = {
     /** はじめの全体の表示 [見ている先の x, y, z, 向き, 見下ろす角度 (度), 距離] */
     view: [-9222, 184, -1279, 35, 14, 300],
     /** 頂上をめざす競争の記録 (主催者の表) [名前, スタート時刻, ゴール時刻, 賞金]。1 位から順に並べる。エリトラで飛んで着いた人は対象外 */
-    race: [
+    race: ([
       ["MG42_", "0:27", "5:20", 2024],
       ["kasuku33", "0:38", "6:50", 1012],
       ["rokuharatandai3", "2:45", "7:13", 675],
@@ -67,7 +134,7 @@ export const EVENTS = {
       ["sabineko_427", "6:29", "10:43", 290],
       ["SAZZ2000", "7:30", "10:45", 253],
       ["Tsubumame1", "7:03", "12:31", 225],
-    ].map(([name, start, goal, prize]) => ({ name, start: at(start), goal: at(goal), prize })),
+    ] satisfies [string, string, string, number][]).map(([name, start, goal, prize]) => ({ name, start: at(start), goal: at(goal), prize })),
     /** 当日の動画。カメラは video-<slug>.json (Flashback の編集画面のキーフレーム) */
     film: {
       /** 動画の時刻 [秒] at から、録画の a から b までを rate 倍速で流している。YouTube のシーク用のサムネイル (5 秒おき) と見くらべて決めた */
@@ -86,7 +153,7 @@ export const EVENTS = {
   },
 };
 
-const notes = {
+const notes: Record<string, string> = {
   1: "鬼の表は、記事の賞金表のとおりです (20 秒ごと)。",
   2: "鬼の表は、記事の賞金表のとおりです (30 秒ごと)。緑は、鬼でも賞金が加算された時間です。",
   3: "鬼の表は、記事の賞金表のとおりです (30 秒ごと)。灰色は参加していなかった時間です。",
@@ -98,12 +165,11 @@ const notes = {
 const TIMELINE = "鬼の表は、記事の記録画像のとおりです。オレンジはタッチされてから次の人にタッチするまで、赤は鬼の印を付けていた時間です。";
 const HEAD = "鬼の時間は、録画で鬼の印のブロックを頭にかぶっていた時間です。";
 
-export const gameInfo = (no) => {
+export const gameInfo = (no: number | string): GameInfo => {
   if (EVENTS[no]) return { marks: false, ...EVENTS[no] };
   const t = tables[no];
-  /** 闘技場での試合 (時間は、会場のライトから arena.ts が読む) */
   const arena = no === 38;
   const list = t ? (t.start === null ? [] : [{ start: t.start, end: t.end ?? undefined }]) : arena ? [] : times[no];
   if (!list) throw new Error(`第${no}回の時間が決まっていません`);
-  return { games: list, table: t, arena, /** 頭の印で鬼を数える回か */ marks: !arena, /** 会場が地下の回 */ underground: no === 44, note: notes[no] ?? (t ? TIMELINE : HEAD) };
+  return { games: list, table: t, arena, marks: !arena, underground: no === 44, note: notes[no] ?? (t ? TIMELINE : HEAD) };
 };

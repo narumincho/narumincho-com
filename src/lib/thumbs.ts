@@ -16,38 +16,35 @@ export const SOURCE_DIRS = ["notion", "assets"];
 export const CACHE_DIR = path.resolve("node_modules/.astro/thumbs");
 export const MANIFEST_PATH = path.join(CACHE_DIR, "manifest.json");
 
-/**
- * hash は元の画像の中身と作り方から決まる。variants は小さい順の、幅と URL
- * @typedef {{ hash: string; width: number; height: number; variants: [width: number, url: string][] }} ThumbInfo
- * @type {Record<string, ThumbInfo> | undefined}
- */
-let manifest;
+/** hash は元の画像の中身と作り方から決まる。variants は小さい順の、幅と URL */
+export interface ThumbInfo {
+  hash: string;
+  width: number;
+  height: number;
+  variants: [width: number, url: string][];
+}
 
-/** @returns {Record<string, ThumbInfo>} */
-export const loadManifest = () => {
+let manifest: Record<string, ThumbInfo> | undefined;
+
+export const loadManifest = (): Record<string, ThumbInfo> => {
   manifest ??= fs.existsSync(MANIFEST_PATH)
     ? JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"))
     : {};
-  return /** @type {Record<string, ThumbInfo>} */ (manifest);
+  return manifest!;
 };
 
 /**
  * /notion/a.webp → /thumbs/notion/a-640.1a2b3c4d.avif
  * (中身が変われば URL も変わるので、ブラウザにずっとキャッシュさせられる。public/_headers)
- * @param {string} src
- * @param {number} width
- * @param {string} hash
  */
-export const thumbPath = (src, width, hash) =>
+export const thumbPath = (src: string, width: number, hash: string) =>
   `/thumbs${src.replace(/\.[^./]+$/, "")}-${width}.${hash}.avif`;
 
 /**
  * 画像の src から、srcset 付きの img 属性を作る。縮小画像がなければ src だけ。
  * src は元の画像のままで、AVIF を表示できない古いブラウザで使う (src/layouts/BaseLayout.astro)
- * @param {string} src
- * @returns {{ src: string; srcset?: string; width?: number; height?: number }}
  */
-export const responsiveImage = (src) => {
+export const responsiveImage = (src: string): { src: string; srcset?: string; width?: number; height?: number } => {
   const info = loadManifest()[src];
   if (!info) return { src };
   const srcset = info.variants.map(([width, url]) => `${url} ${width}w`).join(", ");

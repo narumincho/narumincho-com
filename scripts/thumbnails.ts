@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { CACHE_DIR, MANIFEST_PATH, SOURCE_DIRS, THUMB_WIDTHS, thumbPath } from "../src/lib/thumbs.ts";
+import { CACHE_DIR, MANIFEST_PATH, SOURCE_DIRS, THUMB_WIDTHS, type ThumbInfo, thumbPath } from "../src/lib/thumbs.ts";
 
 const publicDir = path.resolve("public");
 const outDir = path.join(publicDir, "thumbs");
@@ -15,19 +15,15 @@ const RASTER = /\.(webp|png|jpe?g)$/i;
 /** effort を 4 にしても大きさはほとんど変わらず、時間は 7 倍かかる */
 const AVIF = { quality: 55, effort: 2 };
 
-/** @typedef {import("../src/lib/thumbs.ts").ThumbInfo} ThumbInfo */
-
-/** @type {Record<string, ThumbInfo>} */
-const previous = fs.existsSync(MANIFEST_PATH) ? JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8")) : {};
+const previous: Record<string, ThumbInfo> = fs.existsSync(MANIFEST_PATH) ? JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8")) : {};
 let created = 0;
 const started = performance.now();
 
 /** /thumbs/… の URL から、作った画像を取っておく場所 */
-const cacheFile = (/** @type {string} */ url) => path.join(CACHE_DIR, url.slice("/thumbs/".length));
-const isThumb = (/** @type {string} */ url) => url.startsWith("/thumbs/");
+const cacheFile = (url: string) => path.join(CACHE_DIR, url.slice("/thumbs/".length));
+const isThumb = (url: string) => url.startsWith("/thumbs/");
 
-/** @returns {Promise<ThumbInfo | undefined>} */
-const makeThumbs = async (/** @type {string} */ src) => {
+const makeThumbs = async (src: string): Promise<ThumbInfo | undefined> => {
   const original = fs.readFileSync(path.join(publicDir, src));
   const hash = createHash("sha256").update(original).update(JSON.stringify([AVIF, THUMB_WIDTHS])).digest("hex").slice(0, 8);
   const prev = previous[src];
@@ -37,10 +33,9 @@ const makeThumbs = async (/** @type {string} */ src) => {
   // アニメーション画像は縮小すると動かなくなるので対象外
   if (!meta.width || !meta.height || (meta.pages ?? 1) > 1) return undefined;
   const widths = THUMB_WIDTHS.filter((w) => w < meta.width * 0.9);
-  if (!widths.includes(/** @type {number} */ (THUMB_WIDTHS.at(-1)))) widths.push(meta.width);
+  if (!widths.includes(THUMB_WIDTHS.at(-1)!)) widths.push(meta.width);
 
-  /** @type {ThumbInfo["variants"]} */
-  const variants = [];
+  const variants: ThumbInfo["variants"] = [];
   for (const width of widths) {
     const thumb = await sharp(original).resize({ width }).avif(AVIF).toBuffer();
     // 単純な絵は、ロスレスの元の画像のほうが軽いことがある
@@ -63,18 +58,16 @@ const sources = SOURCE_DIRS.filter((dir) => fs.existsSync(path.join(publicDir, d
 
 // 1 枚ずつは 1 スレッドで作り、CPU の数だけ並べる (AVIF は 1 枚の中では並列にしにくい)
 sharp.concurrency(1);
-/** @type {(ThumbInfo | undefined)[]} */
-const infos = new Array(sources.length);
+const infos: (ThumbInfo | undefined)[] = new Array(sources.length);
 let next = 0;
 await Promise.all(Array.from({ length: os.availableParallelism() }, async () => {
   while (next < sources.length) {
     const i = next++;
-    infos[i] = await makeThumbs(/** @type {string} */ (sources[i]));
+    infos[i] = await makeThumbs(sources[i]!);
   }
 }));
 
-/** @type {Record<string, ThumbInfo>} */
-const manifest = {};
+const manifest: Record<string, ThumbInfo> = {};
 sources.forEach((src, i) => {
   const info = infos[i];
   if (info) manifest[src] = info;
@@ -99,7 +92,7 @@ for (const url of urls) {
 
 // 記事の Markdown の変換結果は Astro がキャッシュしていて、画像の srcset もその中に入る。
 // 縮小画像の構成が変わったらキャッシュを消して、記事を変換し直させる
-const changed = (/** @type {string} */ src) => previous[src]?.hash !== manifest[src]?.hash;
+const changed = (src: string) => previous[src]?.hash !== manifest[src]?.hash;
 if (Object.keys({ ...previous, ...manifest }).some(changed)) {
   for (const cache of [".astro/data-store.json", "node_modules/.astro/data-store.json"]) {
     fs.rmSync(cache, { force: true });

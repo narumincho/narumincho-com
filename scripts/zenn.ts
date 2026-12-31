@@ -4,7 +4,7 @@
 import fs from "node:fs";
 
 const USERNAME = "narumincho";
-const articles = [];
+const articles: { title: string; url: string; emoji: string; publishedAt: string }[] = [];
 for (let page = 1; page; ) {
   const response = await fetch(`https://zenn.dev/api/articles?username=${USERNAME}&order=latest&page=${page}`);
   if (!response.ok) throw new Error(`Zenn API: ${response.status}`);

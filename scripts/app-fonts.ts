@@ -11,14 +11,13 @@ import { APP_FONT_CHARS_PATH, APP_FONTS, appChars } from "../src/lib/app-fonts.t
 const HEADERS = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" };
 const outDir = path.resolve("public/fonts");
 
-const get = async (/** @type {string} */ url) => {
+const get = async (url: string) => {
   const res = await fetch(url, { headers: HEADERS });
   if (!res.ok) throw new Error(`${res.status} ${url.slice(0, 200)}`);
   return Buffer.from(await res.arrayBuffer());
 };
 
-/** @type {Record<string, string>} */
-const included = {};
+const included: Record<string, string> = {};
 for (const [app, { families }] of Object.entries(APP_FONTS)) {
   const chars = appChars(app);
   const dir = path.join(outDir, app);
@@ -31,13 +30,13 @@ for (const [app, { families }] of Object.entries(APP_FONTS)) {
     const blocks = [...css.matchAll(/@font-face \{[^}]*?font-family: '([^']+)';[^}]*?font-weight: ([\d ]+);[^}]*?url\((https:[^)]+)\) format\('woff2'\);[^}]*\}/g)];
     if (blocks.length === 0) throw new Error(`${family} の CSS を読めませんでした: ${css.slice(0, 200)}`);
     return Promise.all(blocks.map(async ([, name, weight, src]) => {
-      const font = await get(/** @type {string} */ (src));
-      return { name: /** @type {string} */ (name), weight: /** @type {string} */ (weight), font };
+      const font = await get(src!);
+      return { name: name!, weight: weight!, font };
     }));
   }));
 
-  /** 可変フォントは、太さを変えても同じファイルが返るので、1 つにまとめる @type {Map<string, { name: string; weights: string[]; font: Buffer }>} */
-  const files = new Map();
+  /** 可変フォントは、太さを変えても同じファイルが返るので、1 つにまとめる */
+  const files: Map<string, { name: string; weights: string[]; font: Buffer }> = new Map();
   for (const { name, weight, font } of faces.flat()) {
     const hash = createHash("sha256").update(font).digest("hex").slice(0, 8);
     const file = files.get(name + hash);

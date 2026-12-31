@@ -9,9 +9,9 @@ const APP_DATA = process.platform === "win32" ? (process.env.APPDATA ?? path.joi
 const META = process.env.MINECRAFT_META ?? path.join(APP_DATA, "ModrinthApp/meta");
 
 /** 通信の番号もブロックも同じ版。手元に無いときに代わりに使う */
-const SAME = { "1.21": "1.21.1" };
+const SAME: Record<string, string> = { "1.21": "1.21.1" };
 
-const findVersion = (version) => {
+const findVersion = (version: string): { jar: string; json: any } => {
   const dir = path.join(META, "versions");
   const names = fs.readdirSync(dir).filter((n) => n === version || n.startsWith(`${version}-`));
   const name = names.find((n) => !n.includes("rc") && fs.existsSync(path.join(dir, n, `${n}.jar`)));
@@ -20,10 +20,10 @@ const findVersion = (version) => {
   return { jar: path.join(dir, name, `${name}.jar`), json: JSON.parse(fs.readFileSync(path.join(dir, name, `${name}.json`), "utf8")) };
 };
 
-const findJava = (major) => {
+const findJava = (major: number): string => {
   const dir = path.join(META, "java_versions");
   const name = fs.readdirSync(dir).find((n) => n.startsWith(`zulu${major}.`));
-  const find = (d) => {
+  const find = (d: string): string | undefined => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
       if (e.isDirectory()) {
@@ -38,13 +38,21 @@ const findJava = (major) => {
   return java;
 };
 
+/** 書き出した番号の表の中身 (使うところだけ) */
+type Numbers = Record<string, { protocol_id: number }>;
+interface Reports {
+  packets: Record<"play" | "configuration", { clientbound: Numbers }>;
+  registries: Record<string, { entries: Numbers }>;
+  blocks: Record<string, { states: { id: number; properties?: Record<string, string> }[] }>;
+}
+
 /** Minecraft に付いている書き出し機能で、ブロックやパケットの番号の表を作る (一度作ったら使い回す) */
-const reports = (version, cache) => {
+const reports = (version: string, cache: string): Reports => {
   const out = path.join(cache, "reports", version);
   if (!fs.existsSync(path.join(out, "reports/packets.json"))) {
     const { jar, json } = findVersion(version);
-    const libs = json.libraries.flatMap((l) => {
-      const [group, name, v, classifier] = l.name.split(":");
+    const libs = (json.libraries as { name: string; downloads?: { artifact?: { path?: string } } }[]).flatMap((l) => {
+      const [group, name, v, classifier] = l.name.split(":") as [string, string, string, string?];
       const file = l.downloads?.artifact?.path ??
         `${group.replaceAll(".", "/")}/${name}/${v}/${name}-${v}${classifier ? `-${classifier}` : ""}.jar`;
       const p = path.join(META, "libraries", file);
@@ -54,19 +62,53 @@ const reports = (version, cache) => {
     const java = findJava(version.startsWith("1.") ? 21 : 25);
     execFileSync(java, ["-cp", [jar, ...libs].join(path.delimiter), "net.minecraft.data.Main", "--reports", "--output", out], { cwd: out, stdio: "ignore" });
   }
-  const read = (n) => JSON.parse(fs.readFileSync(path.join(out, "reports", n), "utf8"));
+  const read = (n: string) => JSON.parse(fs.readFileSync(path.join(out, "reports", n), "utf8"));
   return { packets: read("packets.json"), registries: read("registries.json"), blocks: read("blocks.json") };
 };
 
-const strip = (s) => s.replace(/^minecraft:/, "");
+const strip = (s: string) => s.replace(/^minecraft:/, "");
+
+/** 番号 (または名前) から引く表 */
+export interface Ids {
+  packets: Record<string, number>;
+  configuration: Record<string, number>;
+  entities: string[];
+  components: string[];
+  items: string[];
+  blockEntities: string[];
+  potions: string[];
+  sounds: string[];
+}
+
+/** ブロックの状態 */
+export interface State {
+  name: string;
+  props: Record<string, string>;
+}
+
+/** Minecraft の中のファイル (assets/minecraft/ からの場所で引く) */
+export interface Asset {
+  has: (path: string) => boolean;
+  read: (path: string) => Buffer;
+  json: (path: string) => any;
+}
+
+export interface Minecraft {
+  ids: Ids;
+  /** 番号の順 */
+  states: State[];
+  /** 日本語の名前 */
+  lang: Record<string, string>;
+  asset: Asset;
+}
 
 /** 番号の表だけ。モデルやテクスチャが要らないとき */
-export const loadIds = (version, cache) => idsOf(reports(version, cache));
-function idsOf(r) {
-  const protocol = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [strip(k), v.protocol_id]));
-  const registry = (name) => {
-    const list = [];
-    for (const [k, v] of Object.entries(r.registries[`minecraft:${name}`].entries)) list[v.protocol_id] = strip(k);
+export const loadIds = (version: string, cache: string): Ids => idsOf(reports(version, cache));
+function idsOf(r: Reports): Ids {
+  const protocol = (o: Numbers) => Object.fromEntries(Object.entries(o).map(([k, v]) => [strip(k), v.protocol_id]));
+  const registry = (name: string) => {
+    const list: string[] = [];
+    for (const [k, v] of Object.entries(r.registries[`minecraft:${name}`]!.entries)) list[v.protocol_id] = strip(k);
     return list;
   };
   return {
@@ -81,10 +123,9 @@ function idsOf(r) {
   };
 }
 
-export function loadMinecraft(version, cache) {
+export function loadMinecraft(version: string, cache: string): Minecraft {
   const r = reports(version, cache);
-  /** @type {{name: string, props: Record<string, string>}[]} */
-  const states = [];
+  const states: State[] = [];
   for (const [name, b] of Object.entries(r.blocks)) {
     for (const s of b.states) states[s.id] = { name: strip(name), props: s.properties ?? {} };
   }
@@ -106,13 +147,13 @@ export function loadMinecraft(version, cache) {
 }
 
 /** スキンやマントの画像の番号 (texture の URL の最後)。手で作られた頭には、JSON として正しくないものもある */
-const textureHash = (textures, kind) =>
+const textureHash = (textures: string, kind: string): string | undefined =>
   Buffer.from(textures, "base64").toString("utf8")
     .match(new RegExp(`${kind}"?\\s*:\\s*\\{[^}]*?https?://textures\\.minecraft\\.net/texture/([0-9a-f]{20,64})`))?.[1];
-export const skinHash = (textures) => textureHash(textures, "SKIN");
+export const skinHash = (textures: string): string | undefined => textureHash(textures, "SKIN");
 
 /** 一度取ったものは cache に残して使い、なければ Mojang の配布元から取る */
-async function loadTexture(hash, cache) {
+async function loadTexture(hash: string, cache: string): Promise<Buffer | undefined> {
   const file = path.join(cache, "skins", `${hash}.png`);
   if (!fs.existsSync(file)) {
     const res = await fetch(`https://textures.minecraft.net/texture/${hash}`);
@@ -126,7 +167,7 @@ async function loadTexture(hash, cache) {
 }
 
 /** スキンの画像 */
-export async function loadSkin(textures, cache) {
+export async function loadSkin(textures: string, cache: string): Promise<{ png: Buffer; slim: boolean; hash: string } | undefined> {
   const hash = skinHash(textures);
   const png = hash && (await loadTexture(hash, cache));
   if (!png) return undefined;
@@ -134,7 +175,7 @@ export async function loadSkin(textures, cache) {
 }
 
 /** マントの画像。マントを持っていない人は undefined */
-export async function loadCape(textures, cache) {
+export async function loadCape(textures: string, cache: string): Promise<{ png: Buffer; hash: string } | undefined> {
   const hash = textureHash(textures, "CAPE");
   const png = hash && (await loadTexture(hash, cache));
   return png ? { png, hash } : undefined;

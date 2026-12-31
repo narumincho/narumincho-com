@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import zlib from "node:zlib";
 import { sightseeingRoutes } from "../src/data/sightseeing-routes.ts";
+import type { ReplayData } from "../src/replay/data.ts";
 
 const LANGS = ["en", "eo"];
 const JAPANESE = /[\u3040-\u30ff\u4e00-\u9fff]/;
@@ -18,25 +19,25 @@ const PARTS = {
   埋め込み: /<(?:iframe|video|audio) /g,
 };
 
-const problems = [];
+const problems: string[] = [];
 /** 形は合っているが、見直したほうがよいもの */
-const notices = [];
-const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
-const split = (file) => {
-  const [, frontmatter, body] = fs.readFileSync(file, "utf8").match(/^---\n(.*?)\n---\n(.*)$/s);
-  const field = (name) => {
+const notices: string[] = [];
+const readJson = (file: string): any => JSON.parse(fs.readFileSync(file, "utf8"));
+const split = (file: string) => {
+  const [, frontmatter, body] = fs.readFileSync(file, "utf8").match(/^---\n(.*?)\n---\n(.*)$/s) as [string, string, string];
+  const field = (name: string): string | undefined => {
     const value = frontmatter.match(new RegExp(`^${name}: (.*)$`, "m"))?.[1];
     return value?.startsWith('"') ? JSON.parse(value) : value;
   };
   return { field, body };
 };
 const names = readJson("src/i18n/names.json");
-const checkName = (name, where) => {
+const checkName = (name: string | null | undefined, where: string) => {
   if (name && JAPANESE.test(name) && !names[name.normalize()]) problems.push(`src/i18n/names.json に「${name}」の訳がありません (${where})`);
 };
 
 /** ファイル → 最後に変えたコミットの時刻 */
-const committedAt = new Map();
+const committedAt = new Map<string, number>();
 let time = 0;
 for (const line of execFileSync("git", ["log", "--format=@%ct", "--name-only", "--", "src/content"], { encoding: "utf8", maxBuffer: 2 ** 28 }).split("\n")) {
   if (line.startsWith("@")) time = Number(line.slice(1));
@@ -66,7 +67,7 @@ for (const kind of ["articles", "chijoe"]) {
         if (a !== b) problems.push(`${target}: ${name}の数が、元の記事 (${a}) と違います (${b})`);
       }
       const wrong = [...translation.body.matchAll(/ href="(\/[^"]*)"/g)]
-        .map(([, href]) => href)
+        .map(([, href]) => href!)
         .filter((href) => !href.startsWith(`/${lang}/`) && !/^\/(?:notion|assets|archive|replay)\//.test(href));
       if (wrong.length > 0) problems.push(`${target}: ほかの言語のページへのリンクがあります: ${wrong.join(", ")}`);
       if ((committedAt.get(path) ?? 0) > (committedAt.get(target) ?? Infinity)) notices.push(`${target}: 訳したあとに、元の記事が変わっています`);
@@ -83,7 +84,7 @@ for (const place of readJson("src/data/minecraft-places.json")) {
   checkName(place.name, "minecraft-places.json");
   for (const { label } of place.locations ?? []) checkName(label, "minecraft-places.json");
 }
-for (const { stops } of sightseeingRoutes) for (const { name } of stops) checkName(name, "sightseeing-routes.ts");
+for (const { stops } of sightseeingRoutes) for (const stop of stops) if ("name" in stop) checkName(stop.name, "sightseeing-routes.ts");
 for (const user of readJson("src/data/minecraft-users.json")) for (const note of user.note ?? []) checkName(note, "minecraft-users.json");
 for (const file of ["youtube-videos.json", "zenn-articles.json"]) for (const { title } of readJson(`src/data/${file}`)) checkName(title, file);
 const oni = readJson("src/data/kakure-oni-games.json");
@@ -91,15 +92,15 @@ for (const { label } of oni.games) checkName(label, "kakure-oni-games.json");
 for (const { reason } of oni.skipped) checkName(reason, "kakure-oni-games.json");
 
 // 3D リプレイの、説明とゲームの名前と、画面に名前が出るアイテム
-const items = fs.readFileSync("src/replay/items.ts", "utf8").split("const ESPERANTO")[1];
+const items = fs.readFileSync("src/replay/items.ts", "utf8").split("const ESPERANTO")[1]!;
 for (const no of fs.readdirSync("public/replay").filter((name) => fs.existsSync(`public/replay/${name}/data.bin`))) {
-  const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString());
+  const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString()) as ReplayData;
   checkName(data.note, `リプレイ #${no}`);
   for (const { label } of data.games) checkName(label, `リプレイ #${no}`);
   const shown = new Set([...data.players.flatMap((player) => (player.head ?? []).map(([, item]) => item)), ...data.drops.map(({ i }) => i)]);
   for (const item of shown) {
     const id = data.items[item]?.id;
-    if (id && !items.includes(`  ${id}: `)) problems.push(`src/replay/items.ts に ${id} (${data.items[item].n}) のエスペラント語がありません (リプレイ #${no})`);
+    if (id && !items.includes(`  ${id}: `)) problems.push(`src/replay/items.ts に ${id} (${data.items[item]!.n}) のエスペラント語がありません (リプレイ #${no})`);
   }
 }
 

@@ -5,19 +5,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import type { ReadableStream } from "node:stream/web";
 
-/**
- * 一覧に書く、録画 1 つ分の値。sha256 は中身の確認に、md5 は R2 がアップロードのときに計算した値 (ETag) との比較に使う
- * @typedef {{ bytes: number; sha256: string; md5: string }} Entry
- */
-/**
- * R2 でのパス (flashback/kakure-oni-01.zip) → 値
- * @typedef {Record<string, Entry>} List
- */
-/**
- * saved は R2 から手元に保存したもの、unlisted は一覧に無いもの、unknown は同じかどうかを決められなかったもの
- * @typedef {{ status: "ok" | "saved" | "changed" | "missing" | "unlisted" | "unknown"; detail: string }} Result
- */
+/** 一覧に書く、録画 1 つ分の値。sha256 は中身の確認に、md5 は R2 がアップロードのときに計算した値 (ETag) との比較に使う */
+export interface Entry {
+  bytes: number;
+  sha256: string;
+  md5: string;
+}
+/** R2 でのパス (flashback/kakure-oni-01.zip) → 値 */
+export type List = Record<string, Entry>;
+/** saved は R2 から手元に保存したもの、unlisted は一覧に無いもの、unknown は同じかどうかを決められなかったもの */
+export interface Result {
+  status: "ok" | "saved" | "changed" | "missing" | "unlisted" | "unknown";
+  detail: string;
+}
 
 const ROOT = path.join(import.meta.dirname, "../..");
 /** 一覧 (npm run recordings update で作る) */
@@ -26,20 +28,16 @@ export const RECORDINGS_PATH = path.join(ROOT, "src/data/recordings.json");
 export const LOCAL_DIR = path.join(ROOT, "r2-upload");
 
 /** 隠れ鬼の回か、催しの slug (scripts/replay/games.ts の EVENTS) から、R2 でのパスを作る */
-export const keyOf = (/** @type {number | string} */ id) => `flashback/${typeof id === "number" ? `kakure-oni-${String(id).padStart(2, "0")}` : id}.zip`;
+export const keyOf = (id: number | string) => `flashback/${typeof id === "number" ? `kakure-oni-${String(id).padStart(2, "0")}` : id}.zip`;
 /** R2 でのパスから、回を取り出す。録画でないものは undefined */
-export const numberOf = (/** @type {string} */ key) => {
+export const numberOf = (key: string) => {
   const no = Number(key.match(/^flashback\/kakure-oni-(\d+)\.zip$/)?.[1]);
   return no && keyOf(no) === key ? no : undefined;
 };
 
-/**
- * 記事の frontmatter に書いた録画の URL。回 → URL
- * @returns {Map<number, string>}
- */
-export const readUrls = (articles = path.join(ROOT, "src/content/articles")) => {
-  /** @type {Map<number, string>} */
-  const urls = new Map();
+/** 記事の frontmatter に書いた録画の URL。回 → URL */
+export const readUrls = (articles = path.join(ROOT, "src/content/articles")): Map<number, string> => {
+  const urls: Map<number, string> = new Map();
   for (const file of fs.readdirSync(articles)) {
     const text = fs.readFileSync(path.join(articles, file), "utf8");
     const no = Number(text.match(/^slug: "kakure-oni\/(\d+)"/m)?.[1]);
@@ -49,22 +47,14 @@ export const readUrls = (articles = path.join(ROOT, "src/content/articles")) => 
   return urls;
 };
 
-/**
- * 一覧を読む。まだ無ければ undefined
- * @returns {List | undefined}
- */
-export const readList = (file = RECORDINGS_PATH) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : undefined);
+/** 一覧を読む。まだ無ければ undefined */
+export const readList = (file = RECORDINGS_PATH): List | undefined => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : undefined);
 
-/** @param {List} list */
-export const writeList = (list, file = RECORDINGS_PATH) =>
+export const writeList = (list: List, file = RECORDINGS_PATH) =>
   fs.writeFileSync(file, `${JSON.stringify(Object.fromEntries(Object.entries(list).sort(([a], [b]) => (a < b ? -1 : 1))), null, 2)}\n`);
 
-/**
- * 中身を少しずつ読んで、大きさとハッシュ値を計算する
- * @param {AsyncIterable<Uint8Array>} chunks
- * @returns {Promise<Entry>}
- */
-const measure = async (chunks) => {
+/** 中身を少しずつ読んで、大きさとハッシュ値を計算する */
+const measure = async (chunks: AsyncIterable<Uint8Array>): Promise<Entry> => {
   const sha256 = crypto.createHash("sha256");
   const md5 = crypto.createHash("md5");
   let bytes = 0;
@@ -76,29 +66,18 @@ const measure = async (chunks) => {
   return { bytes, sha256: sha256.digest("hex"), md5: md5.digest("hex") };
 };
 
-/** @param {string} file */
-export const measureFile = (file) => measure(fs.createReadStream(file));
+export const measureFile = (file: string) => measure(fs.createReadStream(file));
 
-const count = (/** @type {number} */ bytes) => `${bytes.toLocaleString("ja-JP")} バイト`;
+const count = (bytes: number) => `${bytes.toLocaleString("ja-JP")} バイト`;
 
-/**
- * @param {Entry} actual
- * @param {Entry} expected
- * @returns {Result}
- */
-const compare = (actual, expected) => {
+const compare = (actual: Entry, expected: Entry): Result => {
   if (actual.bytes !== expected.bytes) return { status: "changed", detail: `大きさが違います (一覧 ${count(expected.bytes)}、実際 ${count(actual.bytes)})` };
   if (actual.sha256 !== expected.sha256) return { status: "changed", detail: "大きさは同じですが、中身が違います" };
   return { status: "ok", detail: "SHA-256 が同じ" };
 };
 
-/**
- * 手元の録画を一覧と比べる
- * @param {string} file
- * @param {Entry | undefined} expected
- * @returns {Promise<Result>}
- */
-export const checkFile = async (file, expected) => {
+/** 手元の録画を一覧と比べる */
+export const checkFile = async (file: string, expected: Entry | undefined): Promise<Result> => {
   if (!fs.existsSync(file)) return { status: "missing", detail: "手元にありません" };
   if (!expected) return { status: "unlisted", detail: "一覧にありません" };
   return compare(await measureFile(file), expected);
@@ -108,12 +87,8 @@ const MIB = 1024 * 1024;
 /** 分けてアップロードするときに、よく使われる 1 つ分の大きさ (R2 では、最後のほかは同じ大きさ) */
 const PART_SIZES = [5, 8, 10, 15, 16, 20, 25, 32, 50, 64, 100].map((n) => n * MIB);
 
-/**
- * 分けてアップロードしたときに R2 が付ける ETag。それぞれの MD5 をつなげたものの MD5 に、分けた数を付ける
- * @param {string} file
- * @param {number} partSize
- */
-export const multipartEtag = async (file, partSize) => {
+/** 分けてアップロードしたときに R2 が付ける ETag。それぞれの MD5 をつなげたものの MD5 に、分けた数を付ける */
+export const multipartEtag = async (file: string, partSize: number) => {
   const { size } = fs.statSync(file);
   const whole = crypto.createHash("md5");
   let parts = 0;
@@ -126,12 +101,9 @@ export const multipartEtag = async (file, partSize) => {
 
 /**
  * R2 の録画を、ダウンロードせずに一覧と比べる。R2 がアップロードのときに計算したハッシュ値 (ETag) を使う
- * @param {string} url
- * @param {Entry | undefined} expected
- * @param {string} file 手元の録画。分けてアップロードしたものを確かめるときだけ読む
- * @returns {Promise<Result>}
+ * @param file 手元の録画。分けてアップロードしたものを確かめるときだけ読む
  */
-export const checkRemote = async (url, expected, file) => {
+export const checkRemote = async (url: string, expected: Entry | undefined, file: string): Promise<Result> => {
   // 圧縮して返されると、大きさと ETag が変わることがある
   const response = await fetch(url, { method: "HEAD", headers: { "accept-encoding": "identity" }, signal: AbortSignal.timeout(30_000) });
   if (response.status === 404) return { status: "missing", detail: "R2 にありません" };
@@ -158,31 +130,23 @@ export const checkRemote = async (url, expected, file) => {
   return { status: "unknown", detail: `${parts} 個に分けてアップロードされていて、R2 のハッシュ値からは決められません` };
 };
 
-/**
- * R2 の録画をダウンロードして、一覧と比べる (ファイルには保存しない)
- * @param {string} url
- * @param {Entry | undefined} expected
- * @returns {Promise<Result>}
- */
-export const checkDownload = async (url, expected) => {
+/** R2 の録画をダウンロードして、一覧と比べる (ファイルには保存しない) */
+export const checkDownload = async (url: string, expected: Entry | undefined): Promise<Result> => {
   if (!expected) return { status: "unlisted", detail: "一覧にありません" };
   const response = await fetch(url, { headers: { "accept-encoding": "identity" } });
   if (!response.ok || !response.body) {
     await response.body?.cancel();
     return response.status === 404 ? { status: "missing", detail: "R2 にありません" } : { status: "unknown", detail: `R2 から ${response.status} が返りました` };
   }
-  return compare(await measure(Readable.fromWeb(/** @type {import("node:stream/web").ReadableStream} */ (response.body))), expected);
+  return compare(await measure(Readable.fromWeb(response.body as ReadableStream)), expected);
 };
 
 /**
  * R2 の録画をダウンロードして、手元に保存する。手元にあるものは、中身が違っていても上書きしない。
  * 途中で止まったものや、一覧や R2 のハッシュ値と違うものは残さない
- * @param {string} url
- * @param {Entry | undefined} expected
- * @param {string} file 保存するところ
- * @returns {Promise<Result>}
+ * @param file 保存するところ
  */
-export const saveRemote = async (url, expected, file) => {
+export const saveRemote = async (url: string, expected: Entry | undefined, file: string): Promise<Result> => {
   if (fs.existsSync(file)) {
     const result = await checkFile(file, expected);
     if (result.status === "ok") return { status: "ok", detail: "手元にもうあります (SHA-256 が同じ)" };
@@ -196,7 +160,7 @@ export const saveRemote = async (url, expected, file) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const part = `${file}.part`;
   try {
-    await pipeline(Readable.fromWeb(/** @type {import("node:stream/web").ReadableStream} */ (response.body)), fs.createWriteStream(part));
+    await pipeline(Readable.fromWeb(response.body as ReadableStream), fs.createWriteStream(part));
     const actual = await measureFile(part);
     if (expected) {
       const result = compare(actual, expected);

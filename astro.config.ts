@@ -1,10 +1,13 @@
 import { satteri } from "@astrojs/markdown-satteri";
+import type { AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as pagefind from "pagefind";
+import type { HastPluginDefinition } from "satteri";
+import type { Plugin } from "vite";
 import { DEAD_LINK_CLASS, isDeadLink } from "./src/lib/dead-links.ts";
 import { linkIcon } from "./src/lib/link-icons.ts";
 import { minecraftAvatar } from "./src/lib/minecraft-skins.ts";
@@ -16,9 +19,8 @@ import { responsiveImage } from "./src/lib/thumbs.ts";
  * public/ の静的 HTML を解決する (/foo/ → /foo/index.html, /foo → /foo.html)。
  * Astro の開発サーバーは public/ の中の HTML にこの解決をしないため、
  * public/archive/ の過去のサイトが 404 になってしまう
- * @returns {import("vite").Plugin}
  */
-const publicHtmlResolve = () => ({
+const publicHtmlResolve = (): Plugin => ({
   name: "public-html-resolve",
   configureServer(server) {
     const publicDir = path.resolve("public");
@@ -50,9 +52,8 @@ const publicHtmlResolve = () => ({
  * 記事の Markdown の中の画像に、縮小画像の srcset と幅・高さを付ける。
  * Notion から移植した記事の画像は HTML のまま書かれていて、Sätteri では
  * raw ノード (HTML の文字列) として渡されるので、文字列の中の <img> を書き換える
- * @type {import("satteri").HastPluginDefinition}
  */
-const responsiveImagesPlugin = {
+const responsiveImagesPlugin: HastPluginDefinition = {
   name: "responsive-images",
   raw(node) {
     if (!node.value.includes("<img")) return;
@@ -76,9 +77,8 @@ const responsiveImagesPlugin = {
 /**
  * 記事の Markdown の中の Minecraft のユーザーへのリンクに、プレイヤーヘッドを付ける
  * (URL は src/lib/entries.ts の minecraftUserPath に合わせる)
- * @type {import("satteri").HastPluginDefinition}
  */
-const minecraftUserLinksPlugin = {
+const minecraftUserLinksPlugin: HastPluginDefinition = {
   name: "minecraft-user-links",
   raw(node) {
     if (!node.value.includes("/minecraft/users/")) return;
@@ -96,9 +96,8 @@ const minecraftUserLinksPlugin = {
  * (アイコンは npm run link-icons で取得したもの。無いサイトのカードはそのまま)。
  * また、<a> の中の URL や www. で始まるサイト名は Markdown の自動リンクになり、
  * リンクの中にリンクは置けず外のリンク (カード) がそこで切れてしまうので、ただの文字に戻す
- * @type {import("satteri").HastPluginDefinition}
  */
-const linkCardsPlugin = {
+const linkCardsPlugin: HastPluginDefinition = {
   name: "link-cards",
   raw(node) {
     if (!node.value.includes('class="link-card" href="http')) return;
@@ -124,9 +123,8 @@ const linkCardsPlugin = {
 /**
  * 記事の Markdown の中のリンク切れのリンクに、「リンク切れ」と表示するためのクラスを付ける
  * (リンク切れの一覧は npm run dead-links で調べたもの)
- * @type {import("satteri").HastPluginDefinition}
  */
-const deadLinksPlugin = {
+const deadLinksPlugin: HastPluginDefinition = {
   name: "dead-links",
   raw(node) {
     if (!node.value.includes("<a ")) return;
@@ -145,11 +143,8 @@ const deadLinksPlugin = {
   },
 };
 
-/**
- * 巨大迷宮のヒントの記事の <div data-prismarine-map="<言語>"></div> を、プリズマリンの迷宮の地図に置き換える
- * @type {import("satteri").HastPluginDefinition}
- */
-const prismarineMapPlugin = {
+/** 巨大迷宮のヒントの記事の <div data-prismarine-map="<言語>"></div> を、プリズマリンの迷宮の地図に置き換える */
+const prismarineMapPlugin: HastPluginDefinition = {
   // Astro は変わっていない記事の HTML を使い回すが、プラグインの名前が変われば作り直すので、地図の中身から決める
   name: `prismarine-map-${createHash("sha256").update(prismarineMap("ja")).digest("hex").slice(0, 8)}`,
   raw(node) {
@@ -162,11 +157,9 @@ const prismarineMapPlugin = {
 /**
  * ビルドした全ページと、public/apps/ のアプリの URL を dist/sitemap.xml に書き出す (public/robots.txt から指している)。
  * public/ に置いた過去のサイトは含めない
- * @returns {import("astro").AstroIntegration}
  */
-const sitemap = () => {
-  /** @type {string | undefined} */
-  let site;
+const sitemap = (): AstroIntegration => {
+  let site: string | undefined;
   return {
     name: "sitemap",
     hooks: {
@@ -190,14 +183,12 @@ const sitemap = () => {
 /**
  * サイト内検索 (src/components/SiteSearch.astro) の索引を dist/pagefind/ に作る。
  * data-pagefind-body を付けたところだけが対象で、<html lang> ごとに索引が分かれる
- * @returns {import("astro").AstroIntegration}
  */
-const searchIndex = () => ({
+const searchIndex = (): AstroIntegration => ({
   name: "search-index",
   hooks: {
     "astro:build:done": async ({ dir, logger }) => {
-      /** @param {string[]} errors */
-      const check = (errors) => {
+      const check = (errors: string[]) => {
         if (errors.length > 0) throw new Error(`検索の索引を作れませんでした: ${errors.join(", ")}`);
       };
       // リンクカードの、ほかのサイトの説明文では見つからないようにする。日付やボタンなど、結果に出しても役に立たないものも除く
