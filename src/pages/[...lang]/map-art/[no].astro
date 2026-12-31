@@ -58,11 +58,7 @@ const summary = [
   data.status === "所有しており展示中" && data.floor ? nameIn(lang, data.floor) : nameIn(lang, data.status),
   data.maps !== undefined && data.maps > 1 && t(`地図 ${data.maps} 枚`, `${data.maps} maps`, `${data.maps} mapoj`),
 ].filter(Boolean).join(" · ");
-/** [項目名, 座標] */
-const coordinates: ReadonlyArray<[string, string | undefined, string | undefined]> = [
-  [t("売り場の座標", "Shop coordinates", "Koordinatoj de la vendejo"), t(data.coordinates, near("(approx.)"), near("(proksimume)")), data.coordinates],
-  [t("地上絵がある座標", "Where it is built", "Kie ĝi estas konstruita"), data.builtAt, data.builtAt],
-];
+const shopCoordinates = t(data.coordinates, near("(approx.)"), near("(proksimume)"));
 ---
 
 <BaseLayout
@@ -95,19 +91,31 @@ const coordinates: ReadonlyArray<[string, string | undefined, string | undefined
                 </dd>
               </div>
             )}
-            {coordinates.map(([name, value, source]) => value && (
+            {shopCoordinates && (
               <div>
-                <dt>{name}</dt>
+                <dt>{t("売り場の座標", "Shop coordinates", "Koordinatoj de la vendejo")}</dt>
                 <dd>
-                  <span>{value}</span>
-                  {locationsOf(source).map((l, _, locations) => (
+                  <span>{shopCoordinates}</span>
+                  {locationsOf(data.coordinates).map((l, _, locations) => (
                     <a href={serverMapUrl({ ...l, zoom: 5 })} aria-label={t(`${l.x}, ${l.z} を地図で見る`, `See ${l.x}, ${l.z} on the map`, `Vidi ${l.x}, ${l.z} sur la mapo`)}>
                       🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : t("地図", "Map", "Mapo")}
                     </a>
                   ))}
                 </dd>
               </div>
-            ))}
+            )}
+            {data.builtAt.length > 0 && (
+              <div>
+                <dt>{t("今も建っている場所", "Still standing at", "Ankoraŭ staras ĉe")}</dt>
+                <dd>
+                  {data.builtAt.map(({ x, z, end }) => (
+                    <a href={serverMapUrl({ x, z, dimension: end ? "minecraft_the_end" : "minecraft_overworld" })}>
+                      🗺️ {end && t("エンド ", "The End ", "La End ")}{x}, {z}
+                    </a>
+                  ))}
+                </dd>
+              </div>
+            )}
             {depicted.map(({ data: { slug, name } }) => (
               <div>
                 <dt>{t("描いている場所", "Place shown", "Bildigita loko")}</dt>
