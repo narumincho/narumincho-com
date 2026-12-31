@@ -7,9 +7,9 @@ on:
     paths:
       - src/data/recordings.json
       - src/content/articles/**
-      - scripts/recordings.mjs
-      - scripts/replay/games.mjs
-      - src/lib/recordings.mjs
+      - scripts/recordings.ts
+      - scripts/replay/games.ts
+      - src/lib/recordings.ts
   workflow_dispatch:
 
 permissions:

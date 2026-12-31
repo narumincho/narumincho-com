@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { APP_FONT_CHARS_PATH, APP_FONTS, appChars } from "./app-fonts.mjs";
+import { APP_FONT_CHARS_PATH, APP_FONTS, appChars } from "./app-fonts.ts";
 
 const included = JSON.parse(fs.readFileSync(APP_FONT_CHARS_PATH, "utf8")) as Record<string, string>;
 

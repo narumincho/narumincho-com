@@ -2,7 +2,7 @@
 import type { ReplayData, Track } from "./data.ts";
 
 const TPS = 20;
-/** 始まりと終わりから、この時間だけ映っていなくても、いたとみなす (scripts/kakure-oni-games.mjs と同じ) */
+/** 始まりと終わりから、この時間だけ映っていなくても、いたとみなす (scripts/kakure-oni-games.ts と同じ) */
 const EDGE = 60 * TPS;
 
 interface Rule {

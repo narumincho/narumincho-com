@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { castsOf, presence } from "../../scripts/replay/starring.mjs";
+import { castsOf, presence } from "../../scripts/replay/starring.ts";
 import type { ReplayData, Shot } from "./data.ts";
 import { castAt, lapsOf } from "./race.ts";
 

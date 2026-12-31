@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { startOf, zipTime } from "../../scripts/replay/when.mjs";
+import { startOf, zipTime } from "../../scripts/replay/when.ts";
 import { whenOf } from "./when.ts";
 
 test("録画の名前か zip の時刻から、始まりの日本時間を求める", () => {

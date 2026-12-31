@@ -170,7 +170,7 @@ async function start(replay: Replay, base: string) {
   };
   loadFilm?.addEventListener("click", openFilm);
 
-  // ---------- カット割り。第1回は動画のカメラに合わせ、ほかの回は scripts/auto-camera.mjs で作った自動カメラ
+  // ---------- カット割り。第1回は動画のカメラに合わせ、ほかの回は scripts/auto-camera.ts で作った自動カメラ
   const { video } = data;
   let shots: readonly Shot[] | undefined = video?.shots;
   /** リンクで時刻が決まっているか */
