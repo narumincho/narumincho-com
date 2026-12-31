@@ -18,7 +18,7 @@ export interface Link {
   glow: boolean;
 }
 
-const MODES: readonly string[] = ["fp", "tp", "front"] satisfies Mode[];
+const MODES: ReadonlyArray<Mode> = ["fp", "tp", "front"];
 const round = (v: number) => Math.round(v * 100) / 100;
 const list = (values: readonly number[]) => values.map(round).join(",");
 
@@ -31,13 +31,13 @@ export const readLink = (url: URL): Link => {
   };
   // 前からある #t=310 の形も読めるようにしておく
   const seconds = numbers("t", 1)?.[0] ?? (/^#t=\d+$/.test(url.hash) ? Number(url.hash.slice(3)) : undefined);
-  const [cam, all, name, mode] = [numbers("cam", 5), numbers("all", 6), q.get("player"), q.get("mode") ?? "tp"];
+  const [cam, all, name, mode] = [numbers("cam", 5), numbers("all", 6), q.get("player"), q.get("mode")];
   const look: Look = cam
     ? { kind: "free", at: cam }
     : all
       ? { kind: "all", at: all }
       : name
-        ? { kind: "player", name, mode: MODES.includes(mode) ? (mode as Mode) : "tp", turn: numbers("turn", 3) }
+        ? { kind: "player", name, mode: MODES.find((e) => e === mode) ?? "tp", turn: numbers("turn", 3) }
         : { kind: q.has("chase") ? "chase" : "auto" };
   return { seconds, look, glow: q.get("glow") !== "0" };
 };

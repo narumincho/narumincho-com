@@ -30,7 +30,7 @@ const EDGE = 60 * TICKS;
 const MIN_PRESENT = 120 * TICKS;
 
 // リプレイの読み込みはブラウザ用なので、ファイルを返す fetch を渡す
-globalThis.fetch = async (name) => new Response(fs.readFileSync(name as string));
+globalThis.fetch = async (name) => new Response(fs.readFileSync(String(name)));
 const seconds = (tick: number) => Math.round(tick / TICKS);
 
 type Span = [from: number, to: number];

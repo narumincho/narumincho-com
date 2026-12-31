@@ -10,8 +10,7 @@ export const replayNumber = (entry: CollectionEntry<"articles">): number | undef
   return no && fs.existsSync(`public/replay/${no}/data.bin`) ? no : undefined;
 };
 
-const readReplay = (no: number | string): ReplayData =>
-  JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString()) as ReplayData;
+const readReplay = (no: number | string): ReplayData => JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString());
 
 /** リプレイのページを作るのに使う、録画のデータの中身 */
 export const replayInfo = (no: number | string): { accounts: Map<string, string>; words: string[] } => {

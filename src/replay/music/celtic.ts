@@ -1,7 +1,6 @@
 // ケルトの版の BGM の楽譜。6 曲とも、アイルランドやスコットランドの違う踊りの形を借りている
-import type { Tune } from "../data.ts";
 import { comp, harmony, line } from "./harmony.ts";
-import { VERSIONS } from "./list.ts";
+import { type Tune, VERSIONS } from "./list.ts";
 import { repeat, rest, Song } from "./song.ts";
 import type { Sides } from "./synth.ts";
 

@@ -251,7 +251,7 @@ export class World {
     const [X, Y, Z] = [x + dx, y + dy, z + dz];
     const base = this.#lightAt(X, Y, Z);
     for (let k = 0; k < 4; k++) {
-      const [a, b] = CORNERS[f]![k]! as [number[], number[]];
+      const [a, b] = CORNERS[f]![k]!;
       const [ax, ay, az] = [X + a[0]!, Y + a[1]!, Z + a[2]!];
       const [bx, by, bz] = [X + b[0]!, Y + b[1]!, Z + b[2]!];
       const [cx, cy, cz] = [ax + b[0]!, ay + b[1]!, az + b[2]!];
@@ -481,7 +481,7 @@ export class World {
     if (!paintings) return;
     const [p, c, u]: [number[], number[], number[]] = [[], [], []];
     const [bu, bv] = paintings.back;
-    for (const [x, y, z, side, w, h, tu, tv, tw, th] of paintings.list as Painting[]) {
+    for (const [x, y, z, side, w, h, tu, tv, tw, th] of paintings.list) {
       const n = [[0, -1], [0, 1], [-1, 0], [1, 0]][side - 2]!;
       const [rx, rz] = [n[1]!, -n[0]!];
       // 幅や高さが偶数のときは、右と上に半ブロックずれる

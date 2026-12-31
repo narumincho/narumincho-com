@@ -1,6 +1,7 @@
 // 空。ゲームと同じ式で、時刻と天気から、空・地平線・朝焼けと夕焼けの色を決め、太陽・月・星を出す。
 // 式は Minecraft 1.21.1 の Level.getSkyColor, FogRenderer.setupColor, LevelRenderer.renderSky と同じ
 import * as THREE from "three";
+import { map3 } from "../lib/tuple.ts";
 import type { SkyData } from "./data.ts";
 
 // tools.ts は画面がないと動かないので、テストできるように使わない
@@ -56,16 +57,16 @@ export const lookOf = (data: SkyData, t: number): SkyLook => {
   const rain = between(data.rain, t);
   const thunder = between(data.thunder, t) * rain;
 
-  let sky = rgb(data.sky).map((v) => v * day) as Rgb;
+  let sky = map3(rgb(data.sky), (v) => v * day);
   for (const [amount, dim] of [[rain, 0.6], [thunder, 0.2]] as const) {
     const grey = (sky[0] * 0.3 + sky[1] * 0.59 + sky[2] * 0.11) * dim;
-    sky = sky.map((v) => v + (grey - v) * amount * 0.75) as Rgb;
+    sky = map3(sky, (v) => v + (grey - v) * amount * 0.75);
   }
   const base = rgb(data.fog);
-  const fog = [0.94, 0.94, 0.91].map((k, i) => {
+  const fog = map3([0.94, 0.94, 0.91], (k, i) => {
     const v = base[i]! * (day * k + 1 - k);
     return (v + (sky[i]! - v) * BLEND) * (1 - rain * (i === 2 ? 0.4 : 0.5)) * (1 - thunder * 0.5);
-  }) as Rgb;
+  });
 
   const f = (high / 0.4) * 0.5 + 0.5;
   const glow: SkyLook["glow"] = Math.abs(high) <= 0.4 ? [f * 0.3 + 0.7, f * f * 0.7 + 0.2, 0.2, (1 - (1 - Math.sin(f * Math.PI)) * 0.99) ** 2] : [0, 0, 0, 0];
@@ -83,7 +84,7 @@ export const lookOf = (data: SkyData, t: number): SkyLook => {
 /** 太陽のほうを見ているとき、地平線の色に朝焼けや夕焼けが混ざる。x はカメラの向きの東西 (東が正) */
 export const hazeOf = ({ angle, fog, glow }: SkyLook, x: number): Rgb => {
   const toward = Math.max(0, Math.sin(angle * TURN) > 0 ? -x : x) * glow[3];
-  return fog.map((v, i) => v + (glow[i as 0 | 1 | 2] - v) * toward) as Rgb;
+  return map3(fog, (v, i) => v + (glow[i]! - v) * toward);
 };
 
 /** 奥のものより先に描き、あとから描くものに隠れるようにする */

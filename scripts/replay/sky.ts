@@ -87,7 +87,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]!).href) {
       continue;
     }
     const bin = path.join(OUT, no, "data.bin");
-    const { sky: _sky, fireworks: _fireworks, ...data } = JSON.parse(zlib.gunzipSync(fs.readFileSync(bin)).toString("utf8")) as ReplayData & { biome: { names: string[] } };
+    const { sky: _sky, fireworks: _fireworks, ...data }: ReplayData & { biome: { names: string[] } } = JSON.parse(zlib.gunzipSync(fs.readFileSync(bin)).toString("utf8"));
     const rec = readFlashback(file, (version) => loadIds(version, CACHE));
     /** 遊んでいた次元。長くいたところ */
     const spent = new Map<string, number>();

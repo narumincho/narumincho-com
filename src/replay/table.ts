@@ -35,7 +35,7 @@ const lengthOf = (data: ReplayData) => (data.slot === undefined ? data.ticks : d
 const fitTicks = (ticks: HTMLElement) => {
   const width = ticks.clientWidth;
   const shown: [number, number][] = [];
-  const marks = [...ticks.children] as HTMLElement[];
+  const marks = [...ticks.children].filter((e) => e instanceof HTMLElement);
   for (const e of [...marks.filter((m) => !("minute" in m.dataset)), ...marks.filter((m) => "minute" in m.dataset)]) {
     const w = e.offsetWidth;
     if (w === 0) continue;
@@ -175,8 +175,8 @@ const makeNumbers = (r: Person, player: number, { data, versus, purse }: Options
 export const makeTable = (options: Options): Row[] => {
   const { data } = options;
   /** 参加者の名前 → その人のページ */
-  const pages = JSON.parse($("users").textContent!) as Record<string, string>;
-  const kinds = JSON.parse($("kinds").textContent!) as Record<Person["spans"][number][2], string>;
+  const pages: Readonly<Record<string, string>> = JSON.parse($("users").textContent!);
+  const kinds: Record<Person["spans"][number][2], string> = JSON.parse($("kinds").textContent!);
   const others = data.players.filter((p) => !data.rows.some((r) => r.name === p.name)).map((p): Person => ({ name: p.name, spans: [] }));
   const rows = [...data.rows, ...others].map((r): Row => {
     const player = data.players.findIndex((p) => p.name === r.name);
@@ -191,8 +191,8 @@ export const makeTable = (options: Options): Row[] => {
   body.append(...rows.map((r) => r.tr));
   $("table").replaceChildren(makeHead(options), body);
 
-  const used = new Set(data.rows.flatMap((r) => r.spans.map((s) => s[2])));
-  for (const e of root.querySelectorAll<HTMLElement>("[data-legend]")) e.hidden = !used.has(e.dataset.legend as "oni");
+  const used: ReadonlySet<string> = new Set(data.rows.flatMap((r) => r.spans.map((s) => s[2])));
+  for (const e of root.querySelectorAll<HTMLElement>("[data-legend]")) e.hidden = !used.has(e.dataset.legend!);
   $("note").textContent = data.note;
   return rows;
 };

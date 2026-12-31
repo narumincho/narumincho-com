@@ -20,7 +20,7 @@ const contextOf = (
   ...events: ReadonlyArray<NewGameEvent>
 ): AddContext => {
   const withDays = recalculateDays(
-    events.map((ev, i) => ({ ...ev, id: `e${i}`, day: 1 }) as GameEvent),
+    events.map((ev, i): GameEvent => ({ ...ev, id: `e${i}`, day: 1 })),
   );
   return {
     settings: EMPTY_SESSION.settings,

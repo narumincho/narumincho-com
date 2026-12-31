@@ -17,6 +17,14 @@ export const $ = <T extends HTMLElement = HTMLElement>(name: string): T => {
   if (!e) throw new Error(`${name} がありません`);
   return e;
 };
+/** 最初の子の要素 */
+export const firstChildOf = (parent: HTMLElement): HTMLElement => {
+  const child = parent.firstElementChild;
+  if (!(child instanceof HTMLElement)) throw new Error("子の要素がありません");
+  return child;
+};
+/** 操作したところを含む、いちばん近い要素 */
+export const closestOf = ({ target }: Event, selector: string): HTMLElement | null => (target instanceof Element ? target.closest<HTMLElement>(selector) : null);
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (className) e.className = className;

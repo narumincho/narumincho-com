@@ -1,5 +1,7 @@
 // 曲と効果音を作るための、小さなシンセサイザー。楽器はすべて計算で作り、録音した音は使わない。
 // 曲を配る代わりにブラウザの中で合成するので、軽さを優先した計算にしている
+import { map2 } from "../../lib/tuple.ts";
+
 export const RATE = 44100;
 const TAU = Math.PI * 2;
 /** 揺れや明るさなど、ゆっくり変わるものを計算し直す間隔 [標本] */
@@ -350,7 +352,7 @@ export const horn = (seconds: number, list: readonly Blow[]): Wave => {
     const size = Math.hypot(...gains);
     const table = Float64Array.from({ length: SIZE + 1 }, (_, i) => gains.reduce((v, a, k) => v + (a / size) * Math.sin((TAU * (k + 1) * i) / SIZE + k * k * 0.7), 0));
     const [breath, puff] = [biquad("band", 1500, 0.4), decay(0.05)];
-    const [first, rest] = level.map((v) => 10 ** (v / 20)) as [number, number];
+    const [first, rest] = map2(level, (v) => 10 ** (v / 20));
     const bend = Math.log2(from / f);
     let [phase, speed, loud] = [0, 0, 0];
     const wave = render(length + 0.012, (t, i) => {

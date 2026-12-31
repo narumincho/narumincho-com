@@ -58,7 +58,7 @@ interface Pile {
 }
 
 /** n 個目のブロックの行列に、大きさと場所を書く */
-const place = (array: Float32Array, n: number, scale: number, x: number, y: number, z: number): void => {
+const place = (array: Record<number, number>, n: number, scale: number, x: number, y: number, z: number): void => {
   const at = n * 16;
   array[at] = array[at + 5] = array[at + 10] = scale;
   array[at + 12] = x;
@@ -189,7 +189,7 @@ export class Viewer {
     const cells = (test: (cell: number) => boolean) => [...kinds.keys()].filter(test);
     const still = (list: readonly number[], y: number, geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number) => {
       const { mesh } = this.#pile(list, geometry, material, colorOf);
-      for (const [n, cell] of list.entries()) place(mesh.instanceMatrix.array as Float32Array, n, 1, cell % size, y, Math.floor(cell / size));
+      for (const [n, cell] of list.entries()) place(mesh.instanceMatrix.array, n, 1, cell % size, y, Math.floor(cell / size));
     };
     const afterOf = (cell: number) => after[cell]!;
     still(cells((i) => !hasPowder(kinds[i]!) && !isLight(kinds[i]!)), 0, this.#geometry.cube, this.#material.wool, afterOf);
@@ -209,8 +209,8 @@ export class Viewer {
     if (!plan || !fall || !powder || !carpet) return;
     const { size } = plan;
     this.#trigger.visible = tick <= 0;
-    const move = ({ mesh, cells }: Pile, placeOf: (cell: number, n: number, array: Float32Array) => void) => {
-      const array = mesh.instanceMatrix.array as Float32Array;
+    const move = ({ mesh, cells }: Pile, placeOf: (cell: number, n: number, array: Record<number, number>) => void) => {
+      const array = mesh.instanceMatrix.array;
       for (let n = 0; n < cells.length; n++) placeOf(cells[n]!, n, array);
       mesh.instanceMatrix.needsUpdate = true;
     };
@@ -219,7 +219,7 @@ export class Viewer {
       place(array, n, 1, cell % size, height - dropAt(tick - fall.powder[cell]!, height), Math.floor(cell / size));
     });
     /** 支えが無くなったら、小さなアイテムになって落ち、着いたら消える */
-    const item = (cell: number, n: number, array: Float32Array, height: number, from: number, ground: number) => {
+    const item = (cell: number, n: number, array: Record<number, number>, height: number, from: number, ground: number) => {
       const [x, z] = [cell % size, Math.floor(cell / size)];
       const passed = tick - from;
       if (passed <= 0) return place(array, n, 1, x, height, z);

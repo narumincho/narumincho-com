@@ -10,14 +10,14 @@ const TPS = 20;
 const clockOf = (seconds: number) => [seconds / 60, seconds % 60].map((v) => String(Math.floor(v)).padStart(2, "0")).join(":");
 
 /** 7 つの線で描く数字。幅 10、高さ 18 */
-const LINES = { a: "M2 1h6", b: "M9 2v6", c: "M9 10v6", d: "M2 17h6", e: "M1 10v6", f: "M1 2v6", g: "M2 9h6" };
+const LINES: Readonly<Record<string, string>> = { a: "M2 1h6", b: "M9 2v6", c: "M9 10v6", d: "M2 17h6", e: "M1 10v6", f: "M1 2v6", g: "M2 9h6" };
 const DIGITS = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"];
 /** 「01:35」のような時刻の線。1 文字ずつ右へずらしていく */
 const digital = (text: string) => {
   let x = 0;
   let d = "";
   for (const c of text) {
-    const lines = c === ":" ? ["M1 5.5h0", "M1 12.5h0"] : [...DIGITS[Number(c)]!].map((k) => LINES[k as keyof typeof LINES]);
+    const lines = c === ":" ? ["M1 5.5h0", "M1 12.5h0"] : [...DIGITS[Number(c)]!].map((k) => LINES[k]!);
     d += lines.map((l) => l.replace(/^M(\d+)/, (_, at: string) => `M${Number(at) + x}`)).join("");
     x += c === ":" ? 5.5 : 13.5;
   }

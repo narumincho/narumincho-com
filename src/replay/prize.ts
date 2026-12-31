@@ -51,7 +51,7 @@ export interface Purse {
 }
 
 /** 参加していた時間 (映り始めてから、映らなくなるまで) */
-const present = (track: Track | undefined, start: number, end: number): Span | undefined => {
+const present = (track: Pick<Track, "flags"> | undefined, start: number, end: number): Span | undefined => {
   if (!track) return undefined;
   let from = -1;
   let to = -1;
@@ -82,7 +82,7 @@ export const counted = (data: ReplayData, row: ReplayData["rows"][number]): Amou
   };
 };
 
-export const purseOf = (data: ReplayData, tracks: readonly Track[]): Purse | undefined => {
+export const purseOf = (data: ReplayData, tracks: ReadonlyArray<Pick<Track, "flags">>): Purse | undefined => {
   // 着いた順の賞金なので、途中の額はない
   if (data.arrivals) return undefined;
   const rowOf = (name: string) => data.rows.find((r) => r.name === name);

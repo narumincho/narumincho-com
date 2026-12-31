@@ -69,7 +69,8 @@ export class Scoreboard {
     const main = el("div");
     main.append(el("span", "rp-versus-name", name), box, members);
     root.append(main, score);
-    return { root, lamps, members, score, counts: [] as { player: number; count: HTMLElement }[] };
+    const counts: { player: number; count: HTMLElement }[] = [];
+    return { root, lamps, members, score, counts };
   });
   readonly #news: HTMLElement;
   #match = -1;
@@ -111,7 +112,7 @@ export class Scoreboard {
         // 勝ちが決まったあとの分は、会場のライトは点くが、得点には数えない
         lamp.classList.toggle("is-late", i < goals.length && goals[i]!.at > match.end);
       });
-      write(side.score, String(score[team as Team]));
+      write(side.score, String(score[team]));
       side.root.classList.toggle("is-winner", t >= match.end && match.winner === team);
       for (const { player, count } of side.counts) {
         const n = goals.filter((g) => g.at <= match.end && g.by.includes(player)).length;
@@ -154,7 +155,7 @@ export class Scoreboard {
 export const makeResults = (data: ReplayData, matches: readonly Match[], face: (player: number) => HTMLElement, open: (match: Match) => void): HTMLElement[] =>
   matches.map((match, i) => {
     const li = el("li");
-    const b = el("button") as HTMLButtonElement;
+    const b = document.createElement("button");
     b.type = "button";
     b.addEventListener("click", () => open(match));
     const score = scoreAt(match, match.end);
@@ -163,15 +164,15 @@ export const makeResults = (data: ReplayData, matches: readonly Match[], face: (
     b.append(head, ...TEAMS.map(({ kind, name }, team) => {
       const row = el("span", `rp-result-team is-${kind}${match.winner === team ? " is-winner" : ""}`);
       const { box, lamps } = lampsOf();
-      lamps.forEach((lamp, k) => lamp.classList.toggle("is-on", k < score[team as Team]));
+      lamps.forEach((lamp, k) => lamp.classList.toggle("is-on", k < score[team]));
       const members = el("span", "rp-result-members");
       members.append(...match.members[team]!.map((p) => {
         const f = face(p);
         f.title = data.players[p]!.name;
         return f;
       }));
-      const count = el("b", "", String(score[team as Team]));
-      count.setAttribute("aria-label", `${name}: ${score[team as Team]}${say(" 点", "", "")}`);
+      const count = el("b", "", String(score[team]));
+      count.setAttribute("aria-label", `${name}: ${score[team]}${say(" 点", "", "")}`);
       row.append(members, box, count);
       return row;
     }));

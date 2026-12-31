@@ -145,14 +145,14 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
   };
 
   root.addEventListener("click", (event) => {
-    const pin = (event.target as Element).closest<HTMLAnchorElement>(".mm-pin");
+    const pin = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(".mm-pin") : null;
     if (!pin || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (pin === opened) close();
     else open(pin);
   });
   document.addEventListener("click", (event) => {
-    if (opened && !(event.target as Element).closest(".mm-pin, .mm-popup")) close();
+    if (opened && !(event.target instanceof Element && event.target.closest(".mm-pin, .mm-popup"))) close();
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !opened) return;

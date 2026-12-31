@@ -33,7 +33,8 @@ interface Video {
   speedrunUrl?: string;
 }
 
-const videos = new Map((JSON.parse(fs.readFileSync(file, "utf8")) as Video[]).map((v) => [v.id, v]));
+const saved: Video[] = JSON.parse(fs.readFileSync(file, "utf8"));
+const videos = new Map(saved.map((v) => [v.id, v]));
 for (const [entry] of xml.matchAll(/<entry>.*?<\/entry>/gs)) {
   const id = pick(entry, "yt:videoId")!;
   if (IGNORE.has(id)) continue;

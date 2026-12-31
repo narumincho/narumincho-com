@@ -24,7 +24,10 @@ export const langStaticPaths = () => LANG_PARAMS.map((lang) => ({ params: { lang
 
 const PREFIX = /^\/(en|eo)(?=\/|$)/;
 
-export const langOf = (pathname: string): Lang => (pathname.match(PREFIX)?.[1] as TranslatedLang | undefined) ?? "ja";
+export const langOf = (pathname: string): Lang => {
+  const prefix = pathname.match(PREFIX)?.[1];
+  return TRANSLATED_LANGS.find((lang) => lang === prefix) ?? "ja";
+};
 
 /** 日本語のページのパス → その言語のページのパス */
 export const langPath = (lang: Lang, path: string): string => (lang === "ja" ? path : `/${lang}${path}`);

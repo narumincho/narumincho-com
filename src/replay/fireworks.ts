@@ -2,6 +2,7 @@
 // 火の粉の位置は時刻だけから決まるので、巻き戻しても、止めても、同じ形になる。
 // 式は Minecraft 1.21.1 の FireworkParticles と SimpleAnimatedParticle と同じ
 import * as THREE from "three";
+import { map2, map3 } from "../lib/tuple.ts";
 import type { ReplayData } from "./data.ts";
 
 /** 火の粉が消えるまでの、いちばん長い時間 [tick] */
@@ -33,9 +34,9 @@ export const burstOf = (shape: number, { next, gauss }: Random): Velocity[] => {
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) {
       // 立方体の表面だけ
       if (Math.max(Math.abs(i), Math.abs(j), Math.abs(k)) !== n) continue;
-      const v = [j, i, k].map((a) => a + (next() - next()) * 0.5) as Velocity;
+      const v = map3([j, i, k], (a) => a + (next() - next()) * 0.5);
       const slow = Math.hypot(...v) / speed + gauss() * 0.05;
-      out.push(v.map((a) => a / slow) as Velocity);
+      out.push(map3(v, (a) => a / slow));
     }
   } else if (shape === 2 || shape === 3) {
     const points = shape === 2 ? STAR : CREEPER;
@@ -45,7 +46,7 @@ export const burstOf = (shape: number, { next, gauss }: Random): Velocity[] => {
     for (let turn = 0; turn < 3; turn++) {
       const a = from + turn * Math.PI * step;
       for (let i = 1; i < points.length; i++) for (let f = 0.25; f <= 1; f += 0.25) {
-        const [x, y] = [0, 1].map((k) => (points[i - 1]![k]! + (points[i]![k]! - points[i - 1]![k]!) * f) * 0.5) as [number, number];
+        const [x, y] = map2([0, 1], (k) => (points[i - 1]![k]! + (points[i]![k]! - points[i - 1]![k]!) * f) * 0.5);
         for (const side of [-1, 1]) out.push([x * Math.cos(a) * side, y, x * Math.sin(a) * side]);
       }
     }

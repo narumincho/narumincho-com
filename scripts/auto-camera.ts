@@ -33,7 +33,7 @@ const thin = (keys: number[][]): number[][] => {
 
 async function make(no: number) {
   // リプレイの読み込みはブラウザ用なので、ファイルを返す fetch を渡す
-  globalThis.fetch = async (name) => new Response(fs.readFileSync(name as string));
+  globalThis.fetch = async (name) => new Response(fs.readFileSync(String(name)));
   const dir = `public/replay/${no}/`;
   const replay = await loadReplay(dir, () => {});
   const changes = changesOf(replay.data, replay.tracks);

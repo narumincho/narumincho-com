@@ -1,15 +1,32 @@
 import { t } from "./i18n.ts";
 
 // 役職の定義
-export type Role =
-  | "CREW" // 乗員 (人間陣営)
-  | "GNOSIA" // グノーシア (グノーシア陣営)
-  | "ENGINEER" // エンジニア (人間陣営)
-  | "DOCTOR" // ドクター (人間陣営)
-  | "GUARDIAN_ANGEL" // 守護天使 (人間陣営)
-  | "GUARD_DUTY" // 留守番 (人間陣営・2人ペア)
-  | "AC_FOLLOWER" // AC主義者 (グノーシア陣営・人間判定)
-  | "BUG"; // バグ (第3陣営・人間判定・調査で蒸発)
+export const ALL_ROLES = [
+  "CREW", // 乗員 (人間陣営)
+  "GNOSIA", // グノーシア (グノーシア陣営)
+  "ENGINEER", // エンジニア (人間陣営)
+  "DOCTOR", // ドクター (人間陣営)
+  "GUARDIAN_ANGEL", // 守護天使 (人間陣営)
+  "GUARD_DUTY", // 留守番 (人間陣営・2人ペア)
+  "AC_FOLLOWER", // AC主義者 (グノーシア陣営・人間判定)
+  "BUG", // バグ (第3陣営・人間判定・調査で蒸発)
+] as const;
+
+export type Role = (typeof ALL_ROLES)[number];
+
+/** 役職ごとの数 */
+export const countByRole = (
+  countOf: (role: Role) => number,
+): Record<Role, number> => ({
+  CREW: countOf("CREW"),
+  GNOSIA: countOf("GNOSIA"),
+  ENGINEER: countOf("ENGINEER"),
+  DOCTOR: countOf("DOCTOR"),
+  GUARDIAN_ANGEL: countOf("GUARDIAN_ANGEL"),
+  GUARD_DUTY: countOf("GUARD_DUTY"),
+  AC_FOLLOWER: countOf("AC_FOLLOWER"),
+  BUG: countOf("BUG"),
+});
 
 export type RoleInfo = {
   id: Role;
@@ -136,7 +153,8 @@ export const ROLE_ORDER: ReadonlyArray<Role> = [
 ];
 
 /** 名乗り出られる役職 */
-export type ClaimedRole = "ENGINEER" | "DOCTOR" | "GUARD_DUTY";
+export const CLAIMED_ROLES = ["ENGINEER", "DOCTOR", "GUARD_DUTY"] as const;
+export type ClaimedRole = (typeof CLAIMED_ROLES)[number];
 
 // 登場キャラクターのデフォルトプリセット
 export type CharacterPreset = {
@@ -276,7 +294,8 @@ export type GnosiaAttackEvent = BaseGameEvent & {
 
 /** 襲撃イベントの襲撃者 (古いデータで未設定なら主人公) */
 export function getAttackerId(event: GnosiaAttackEvent): string {
-  return (event as Partial<GnosiaAttackEvent>).attackerId ?? "player";
+  const { attackerId }: Partial<GnosiaAttackEvent> = event;
+  return attackerId ?? "player";
 }
 
 // 守護天使の夜間護衛 (守った本人だけが知る情報。推論には守った人の視点でのみ使う)
@@ -288,7 +307,8 @@ export type GuardianGuardEvent = BaseGameEvent & {
 
 /** 護衛イベントの守った人 (古いデータで未設定なら主人公) */
 export function getGuarderId(event: GuardianGuardEvent): string {
-  return (event as Partial<GuardianGuardEvent>).guarderId ?? "player";
+  const { guarderId }: Partial<GuardianGuardEvent> = event;
+  return guarderId ?? "player";
 }
 
 /**

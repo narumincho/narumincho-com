@@ -301,10 +301,10 @@ export class Camera {
   open(look: Look) {
     const [ox, oy, oz] = this.#data.origin;
     if (look.kind === "free") {
-      const [x, y, z, yaw, pitch] = look.at as [number, number, number, number, number];
+      const [x, y, z, yaw, pitch] = look.at;
       this.fly = { x: x - ox, y: y - oy, z: z - oz, yaw, pitch: clamp(pitch, -89.9, 89.9) };
     } else if (look.kind === "all") {
-      const [x, y, z, yaw, pitch, distance] = look.at as [number, number, number, number, number, number];
+      const [x, y, z, yaw, pitch, distance] = look.at;
       Object.assign(this.orbit, { x: x - ox, y: y - oy, z: z - oz, yaw: yaw * RAD, pitch: clamp(pitch * RAD, -0.2, 1.55), distance: clamp(distance, 4, 300) });
     } else if (look.kind === "chase") return this.startChase();
     else if (look.kind === "player") {

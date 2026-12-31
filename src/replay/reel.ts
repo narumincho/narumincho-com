@@ -2,7 +2,7 @@
 import type { ReplayData, Shot } from "./data.ts";
 import type { Playback } from "./playback.ts";
 import type { Row } from "./table.ts";
-import { $, el, time } from "./tools.ts";
+import { $, closestOf, el, firstChildOf, time } from "./tools.ts";
 import { t as inLang } from "./words.ts";
 
 /** カットの帯の、1 tick の幅 (px) */
@@ -15,7 +15,7 @@ export class Reel {
   readonly #face: (player: number) => HTMLElement;
   readonly #root = $("reel");
   readonly #view = $("reel-view");
-  readonly #strip = this.#view.firstElementChild as HTMLElement;
+  readonly #strip = firstChildOf(this.#view);
   /** カットごとの、帯と行の印 */
   #marks: HTMLElement[][] | undefined;
   /** いまのカットとして印を付けているもの */
@@ -27,7 +27,7 @@ export class Reel {
     this.#playback = playback;
     this.#face = face;
     this.#strip.addEventListener("click", (e) => {
-      const cut = (e.target as HTMLElement).closest<HTMLElement>("[data-at]");
+      const cut = closestOf(e, "[data-at]");
       if (cut) playback.t = Number(cut.dataset.at);
     });
   }

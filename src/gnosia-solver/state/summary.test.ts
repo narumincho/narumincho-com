@@ -28,7 +28,7 @@ const withEvents = (
 ): Session => ({
   ...session,
   events: recalculateDays(
-    events.map((ev, i) => ({ ...ev, id: `e${i}`, day: 1 }) as GameEvent),
+    events.map((ev, i): GameEvent => ({ ...ev, id: `e${i}`, day: 1 })),
   ),
 });
 

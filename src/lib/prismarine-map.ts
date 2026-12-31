@@ -9,8 +9,8 @@
 // - spiral: 中央のらせん階段。up の無いものは踊り場
 // - arrows: 0F の天井の矢印のとおりに進む道 (マス)。pumpkins: 0F のジャック・オー・ランタン (ブロック)
 import fs from "node:fs";
+import { type Lang, LANGS } from "../i18n/lang.ts";
 
-type Lang = "ja" | "en" | "eo";
 type Direction = "up" | "down" | "left" | "right";
 interface Row {
   cells: string;
@@ -218,6 +218,7 @@ const legend = (lang: Lang) => {
 };
 
 export const prismarineMap = (lang: string) => {
-  const to = lang as Lang;
+  const to = LANGS.find((e) => e === lang);
+  if (!to) throw new Error(`プリズマリンの迷宮の地図に ${lang} はありません`);
   return `<figure class="prismarine-map"><figcaption><b>${WORDS.title[to]}</b> ${WORDS.note[to]}</figcaption>${legend(to)}<div class="prismarine-floors">${MAP.floors.map((_, index) => drawFloor(index, to)).join("")}</div></figure>`;
 };

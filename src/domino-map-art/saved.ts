@@ -48,7 +48,7 @@ export interface Store {
 
 type Fields = Readonly<Record<string, unknown>>;
 const isObject = (value: unknown): value is Fields => typeof value === "object" && value !== null;
-const isWhole = (value: unknown, min: number, max: number): value is number => Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
+const isWhole = (value: unknown, min: number, max: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 
 const isCells = (value: unknown, slot: Slot): value is Uint8Array => {
   if (!(value instanceof Uint8Array) || !isWhole(sideOf(value), 1, SIZE)) return false;

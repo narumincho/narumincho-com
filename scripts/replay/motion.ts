@@ -1,6 +1,7 @@
 // 録画に残っている、とびとびの位置と向きから、なめらかな動きを作る。
 // サーバーがほかの人の位置を送ってくるのは 2 tick に 1 回 (人によっては 6 tick に 1 回) で、通信が遅れると数 tick 止まってからまとめて進む。
 // 先の位置も分かっているので、遅らせずに間を埋められる
+import { map2 } from "../../src/lib/tuple.ts";
 import { COARSE, trace } from "../../src/replay/data.ts";
 import type { Lens } from "./camera-path.ts";
 import type { Position } from "./flashback.ts";
@@ -95,7 +96,7 @@ function fill(list: Point[], axes: number[], end: number, { least, most, slow, b
     const [a, b] = [list[i - 1]!, list[i]!];
     const gap = b[0]! - a[0]!;
     const d = distance(a, b, axes);
-    const [before, after] = [-1, 1].map((dir) => speed(list, dir < 0 ? i - 1 : i, dir, axes, warps ? LIMIT : Infinity)) as [number, number];
+    const [before, after] = map2([-1, 1], (dir) => speed(list, dir < 0 ? i - 1 : i, dir, axes, warps ? LIMIT : Infinity));
     const near = Math.max(before, after);
     // 止まっていたのか、動いている途中で届かなかっただけなのかは、前後の速さで動いたときにかかる時間で決める
     // 動いている途中の 1 tick だけの止まりは、届くのが遅れただけ

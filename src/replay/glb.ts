@@ -5,8 +5,9 @@ import type { World } from "./world.ts";
 
 const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
-const png = (image: HTMLImageElement) =>
+const png = (image: unknown) =>
   new Promise<Uint8Array>((resolve, reject) => {
+    if (!(image instanceof HTMLImageElement)) throw new Error("テクスチャの画像がありません");
     const c = document.createElement("canvas");
     c.width = image.width;
     c.height = image.height;
@@ -29,15 +30,15 @@ export async function exportGLB(world: World, camera: THREE.PerspectiveCamera, o
   };
   const accessors: object[] = [];
   const bytesOf = (a: Float32Array | Uint32Array) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-  const images = [view(await png(world.atlas.image as HTMLImageElement))];
-  const maps = world.mapMaterial?.map?.image as HTMLImageElement | undefined;
+  const images = [view(await png(world.atlas.image))];
+  const maps = world.mapMaterial?.map?.image;
   if (maps) images.push(view(await png(maps)));
 
   const groups: [string, THREE.Material | undefined, number, object][] = [
     ["blocks", world.solid, 0, { alphaMode: "MASK", alphaCutoff: 0.5 }],
     ["glass", world.glass, 0, { alphaMode: "BLEND" }],
     ["water", world.water, 0, { alphaMode: "BLEND" }],
-    ["maps", maps && world.mapMaterial, 1, { alphaMode: "MASK", alphaCutoff: 0.5 }],
+    ["maps", maps ? world.mapMaterial : undefined, 1, { alphaMode: "MASK", alphaCutoff: 0.5 }],
   ];
   const primitives: object[] = [];
   const materials: object[] = [];
@@ -49,7 +50,7 @@ export async function exportGLB(world: World, camera: THREE.PerspectiveCamera, o
     const max = [-Infinity, -Infinity, -Infinity];
     for (const m of world.group.children) {
       if (!(m instanceof THREE.Mesh) || m.material !== material) continue;
-      const g = m.geometry as THREE.BufferGeometry;
+      const g: THREE.BufferGeometry = m.geometry;
       const [P, C, U] = [g.getAttribute("position"), g.getAttribute("color"), g.getAttribute("uv")];
       for (let i = 0; i < P.count; i += 3) {
         const cx = (P.getX(i) + P.getX(i + 1) + P.getX(i + 2)) / 3 - camera.position.x;

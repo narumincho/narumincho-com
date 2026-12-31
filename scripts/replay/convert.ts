@@ -117,7 +117,10 @@ function track(recording: Recording, uuids: string[], ticks: number, dimension: 
       const add = (end: number) => {
         if (part.length === 0) return;
         // 現れたときの向きは送られてこないので、次に届いた向きにする
-        if (part.length > 1) part[0] = [...part[0]!.slice(0, 4), ...part[1]!.slice(4)] as Position;
+        if (part.length > 1) {
+          const [[t, x, y, z], [, , , , yaw, pitch, dimension]] = [part[0]!, part[1]!];
+          part[0] = [t, x, y, z, yaw, pitch, dimension];
+        }
         if (part[0]![6] === dimension) motions.fill(motionOf(part, end, own), Math.min(n, part[0]![0]), Math.min(n, end));
       };
       for (const e of p.pos) {
@@ -173,7 +176,7 @@ function seat(people: Person[]) {
       if (done.has(p)) return;
       done.add(p);
       if (!(p.a.f[t]! & 1) || !p.a.ride[t]) return;
-      const [uuid, between] = p.a.ride[t]!.split(" ") as [string, string];
+      const [uuid, between] = p.a.ride[t]!.split(" ");
       const under = owner.get(uuid);
       if (!under || under === p || !(under.a.f[t]! & 1)) return;
       // 人の上に人が乗り、その上にまた人が乗ることもある
@@ -285,7 +288,7 @@ async function convert(no: No) {
     // 本人 (サイトのユーザーの UUID か、スキンの付いた UUID v4) を先に、分身をあとに重ねる
     profiles.sort((a, b) => Number(b.local) - Number(a.local) || Number(accountOf.has(b.uuid)) - Number(accountOf.has(a.uuid)) || Number(b.uuid[14] === "4") - Number(a.uuid[14] === "4"));
     const a = track(rec, profiles.map((p) => p.uuid), ticks, dimension);
-    if (a) people.push({ name, uuid: profiles[0]!.uuid, profiles, a, local: profiles.some((p) => p.local) } as Person);
+    if (a) people.push({ name, uuid: profiles[0]!.uuid, profiles, a, local: profiles.some((p) => p.local), head: [], oni: [], marked: false, seen: 0, tags: [] });
   }
   seat(people);
   const tableNames = info.table?.rows.map((r) => r.name) ?? [];
@@ -719,7 +722,7 @@ async function convert(no: No) {
       const b = await blocks.entry(states[s]!);
       if (b?.tx) {
         e.tb = b.tx.map((t) => (t === -1 ? gside[0]! : t));
-        if (b.tm) e.tm = (b.tm as number[]).map((m) => (m === 4 ? b.tf! : m ? tints[0]![m - 1]! : 0));
+        if (typeof b.tm === "object") e.tm = b.tm.map((m) => (m === 4 ? b.tf! : m ? tints[0]![m - 1]! : 0));
       }
     }
     const { hold, at, m, quads } = await itemLooks.look({ id, dye, potion }, using);
@@ -754,7 +757,7 @@ async function convert(no: No) {
   const frameBack: Record<string, { tile: number }> = {};
   for (const f of rec.frames.values()) {
     if (f.dimension !== dimension || !facing[f.facing]) continue;
-    const [px, py, pz] = [f.x, f.y, f.z].map(Math.floor) as Place;
+    const [px, py, pz] = [Math.floor(f.x), Math.floor(f.y), Math.floor(f.z)];
     if (!shows(px, py, pz)) continue;
     const n = facing[f.facing]!;
     // 額縁の面の、右と上
@@ -923,7 +926,8 @@ async function convert(no: No) {
   const inside = (x: number, y: number, z: number) => x >= x0 && x < x1 && z >= z0 && z < z1 && y >= y0 && y < y0 + NY;
   const drops: ReplayData["drops"] = [];
   for (const d of rec.drops) {
-    if (!d.item || d.dimension !== dimension || d.t0 > ticks || !inside(...(d.p[0]!.slice(1) as Place)) || d.t1 - d.t0 < 5) continue;
+    const [, ...place] = d.p[0]!;
+    if (!d.item || d.dimension !== dimension || d.t0 > ticks || !inside(...place) || d.t1 - d.t0 < 5) continue;
     const p: ReplayData["drops"][number]["p"] = [];
     for (const [t, x, y, z] of d.p) {
       const v: [number, number, number, number] = [t, round(x - x0), round(y - y0), round(z - z0)];
@@ -950,7 +954,7 @@ async function convert(no: No) {
   fs.mkdirSync(out, { recursive: true });
   const finished = palette.map((e) => blocks.finish(e));
   const finishedItems = items.map(({ at, use, ...e }) => {
-    const f = blocks.finish(e)! as Omit<ItemDraft, "at" | "quads">;
+    const f: Omit<ItemDraft, "at" | "quads"> = blocks.finish(e)!;
     if (use! >= 0) f.use = use;
     if (at?.tile !== undefined) f.ti = at.tile;
     else if (at) f.ts = [at.sheet.x, at.sheet.y];

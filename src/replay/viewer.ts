@@ -335,7 +335,7 @@ try {
   const base = root.dataset.base!;
   const replay = await loadReplay(`${base}${root.dataset.replay}/`, (bytes) => say(`${inLang("読み込んでいます…", "Loading…", "Ŝargante…")} ${decimal(bytes / 1048576, 1)} MB`));
   // 録画のデータにある日本語の説明とゲームの名前を、ページの言語にする
-  const words = JSON.parse($("words").textContent!) as Record<string, string>;
+  const words: Readonly<Record<string, string>> = JSON.parse($("words").textContent!);
   const { data } = replay;
   data.note = words[data.note] ?? data.note;
   for (const game of data.games) if (game.label) game.label = words[game.label] ?? game.label;

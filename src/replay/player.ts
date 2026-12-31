@@ -1,5 +1,6 @@
 // 参加者の体 (Minecraft のモデルにスキンを貼ったもの) と、アイテム
 import * as THREE from "three";
+import { map3 } from "../lib/tuple.ts";
 import type { Item, ReplayData, Track } from "./data.ts";
 import { TEAMS, teamAt } from "./scoreboard.ts";
 import { label, NameTag } from "./tags.ts";
@@ -239,7 +240,7 @@ export class Items {
       hat.position.y = it.k === "lamp" ? -4 / 9.2 : -0.5;
       g.add(hat);
     } else if (shape) g.add(new THREE.Mesh(shape, this.#material));
-    const [rx, ry, rz, x, y, z, sx, sy, sz] = (it.k === "lamp" ? HOLD_LAMP : it.k === "glasses" ? undefined : ((left ? it.hold?.[1] : undefined) ?? it.hold?.[0])) ?? HOLD_BLOCK as number[];
+    const [rx, ry, rz, x, y, z, sx, sy, sz] = (it.k === "lamp" ? HOLD_LAMP : it.k === "glasses" ? undefined : ((left ? it.hold?.[1] : undefined) ?? it.hold?.[0])) ?? HOLD_BLOCK;
     // 左手では、左右を反対にする
     const side = left ? -1 : 1;
     const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx! * RAD, ry! * RAD * side, rz! * RAD * side, "XYZ"));
@@ -356,7 +357,7 @@ export class Player {
       if (!this.info.cape) continue;
       const y = track.y[i]!;
       const lag = [track.x[i]! - cx, y - cy, track.z[i]! - cz];
-      [cx, cy, cz] = [cx, cy, cz].map((v, k) => v + lag[k]! * (Math.abs(lag[k]!) > 10 ? 1 : 0.25)) as [number, number, number];
+      [cx, cy, cz] = map3([cx, cy, cz], (v, k) => v + lag[k]! * (Math.abs(lag[k]!) > 10 ? 1 : 0.25));
       const step = Math.sqrt(d);
       walked += step * 0.6;
       bob += (Math.min(0.1, y === track.y[h]! ? step : 0) - bob) * 0.4;

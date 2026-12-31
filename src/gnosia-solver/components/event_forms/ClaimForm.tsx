@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 import {
+  CLAIMED_ROLES,
   type ClaimedRole,
   type COEvent,
   ROLE_DEFINITIONS,
@@ -59,7 +60,8 @@ export function ClaimForm(
           <select
             value={role}
             onChange={(e) => {
-              setRole(e.currentTarget.value as ClaimedRole);
+              const { value } = e.currentTarget;
+              setRole(CLAIMED_ROLES.find((claimed) => claimed === value)!);
               setSelected(selected.slice(0, 1));
             }}
           >

@@ -70,7 +70,7 @@ export interface GameInfo {
 }
 
 const at = (s: string): number => {
-  const [m, sec] = s.split(":").map(Number) as [number, number];
+  const [m, sec] = s.split(":").map(Number);
   return (m * 60 + sec) * 20;
 };
 const game = (start: string, end?: string, label?: string): Game => ({ start: at(start), end: end === undefined ? undefined : at(end), label });

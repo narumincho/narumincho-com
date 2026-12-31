@@ -1,6 +1,7 @@
 // リプレイのデータ (scripts/replay/convert.ts が public/replay/<回>/ に書き出したもの) を読む
 
 import type { Cue } from "./cue.ts";
+import type { Tune } from "./music/list.ts";
 
 export type SpanKind = "oni" | "touch" | "green" | "exit" | "task" | "red" | "blue" | "climb";
 
@@ -73,9 +74,6 @@ export interface Shot {
   /** 屋根を外して中を見せる。この高さより上を描かない */
   clip?: number;
 }
-
-/** 場面ごとの曲 (music/tunes.ts)。始まる前, 隠れる, 探す, 追いかけ, 残り 1 分, 終わったあと */
-export type Tune = "wait" | "hide" | "seek" | "chase" | "last" | "after";
 
 /** 音の割り振り。時刻はすべて tick */
 export interface Score {
@@ -277,7 +275,8 @@ const unpack = async (bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayB
 export async function loadCuts(base: string): Promise<Cuts> {
   const res = await fetch(`${base}camera.bin`);
   if (!res.ok) throw new Error(`camera.bin (${res.status})`);
-  return JSON.parse(new TextDecoder().decode(await unpack(new Uint8Array(await res.arrayBuffer())))) as Cuts;
+  const cuts: Cuts = JSON.parse(new TextDecoder().decode(await unpack(new Uint8Array(await res.arrayBuffer()))));
+  return cuts;
 }
 
 export async function loadReplay(base: string, progress: (bytes: number) => void): Promise<Replay> {
@@ -304,7 +303,7 @@ export async function loadReplay(base: string, progress: (bytes: number) => void
     return unpack(all);
   };
   const [json, worldBytes, trackBytes] = await Promise.all([get("data.bin"), get("world.bin"), get("tracks.bin")]);
-  const data = JSON.parse(new TextDecoder().decode(json)) as ReplayData;
+  const data: ReplayData = JSON.parse(new TextDecoder().decode(json));
 
   const cells = data.size[0] * data.size[1] * data.size[2];
   const world = new Uint16Array(cells);

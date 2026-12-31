@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { castsOf, presence } from "../../scripts/replay/starring.ts";
-import type { ReplayData, Shot } from "./data.ts";
 import { castAt, lapsOf } from "./race.ts";
 
 test("登り始めてから数え、着いたら止まり、競争のあとは出さない", () => {
-  const data = {
+  const data: Parameters<typeof lapsOf>[0] = {
     arrivals: [[300, 0]],
     games: [{ start: 0, end: 1000 }, { start: 2000, end: 2100 }],
     players: [{ name: "a" }, { name: "b" }],
     rows: [{ name: "a", prize: 50, spans: [[100, 300, "climb"]] }, { name: "b", spans: [] }],
-  } as unknown as ReplayData;
+  };
   const [a, b] = lapsOf(data)!;
   assert.equal(a!(99), undefined);
   assert.deepEqual(a!(160), { seconds: 3 });
@@ -18,7 +17,7 @@ test("登り始めてから数え、着いたら止まり、競争のあとは�
   assert.equal(a!(1000), undefined);
   assert.equal(a!(2050), undefined);
   assert.equal(b!(160), undefined);
-  assert.equal(lapsOf({ ...data, arrivals: undefined } as unknown as ReplayData), undefined);
+  assert.equal(lapsOf({ ...data, arrivals: undefined }), undefined);
 });
 test("写っている人を、カメラの向きから決める", () => {
   // yaw 0 は +z を向く。+x は画面の左
@@ -31,5 +30,5 @@ test("写っている人を、カメラの向きから決める", () => {
   const keys = [[0, 0, 0, 0, 0, 0], [399, 0, 0, 0, 0, 0], [400, 0, 0, 0, 180, 0], [800, 0, 0, 0, 180, 0]];
   const casts = castsOf(keys, [still(0, 10), still(0, -10)], 0, 800);
   assert.deepEqual(casts, [[0, [0]], [400, [1]]]);
-  assert.deepEqual(castAt({ a: 0, b: 800, panes: [], casts } as Shot, 500), [1]);
+  assert.deepEqual(castAt({ casts }, 500), [1]);
 });

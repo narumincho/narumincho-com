@@ -328,9 +328,11 @@ export function advise(
     drafts: ReadonlyArray<Draft>,
     solverOptions: SolverOptions,
   ): SolverResult => {
-    const added = drafts.map((draft, i) =>
-      ({ ...draft, id: `advice-${i}`, day: 0 }) as GameEvent
-    );
+    const added = drafts.map((draft, i): GameEvent => ({
+      ...draft,
+      id: `advice-${i}`,
+      day: 0,
+    }));
     const result = new GnosiaSolver(settings, [...base, ...added])
       .solve(solverOptions);
     done += 1;
@@ -582,7 +584,11 @@ function realClaimant(
  */
 function adviseLie(context: Context): LieAdvice {
   const { own, pub, me, role, alive, others, pubEvents, settings } = context;
-  const goal = role === "GNOSIA" ? "TEAM" : role === "BUG" ? "SELF" : "GNOSIA";
+  const goal: LieAdvice["goal"] = role === "GNOSIA"
+    ? "TEAM"
+    : role === "BUG"
+    ? "SELF"
+    : "GNOSIA";
 
   const engineer = settings.roles.hasEngineer
     ? realClaimant(context, "ENGINEER")
@@ -630,7 +636,7 @@ function adviseLie(context: Context): LieAdvice {
     : 0;
   const base = {
     kind: "LIE" as const,
-    goal: goal as LieAdvice["goal"],
+    goal,
     selfBefore: suspicion(pub, me),
     nowBefore: averageOf(pub),
     isWeighted: wards.some(({ weight }) => weight < 1 - EPSILON),

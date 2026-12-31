@@ -8,7 +8,7 @@ import {
   type Session,
   statusesOf,
 } from "../state/session.ts";
-import type { GameEvent, Role } from "../types.ts";
+import type { GameEvent, NewGameEvent, Role } from "../types.ts";
 import {
   type Advice,
   type AdviceInput,
@@ -68,22 +68,29 @@ function fromSession(
   };
 }
 
-function adviceOf<K extends Advice["kind"]>(
-  input: AdviceInput,
-  kind: K,
-): Extract<Advice, { readonly kind: K }> {
+function adviceOf(input: AdviceInput, kind: Advice["kind"]): Advice {
   const result = advise(input);
   if (result.status !== "ok") assert.fail(result.status);
   const advice = result.advices.find((a) => a.kind === kind);
   if (!advice) assert.fail(`${kind} がありません`);
-  return advice as Extract<Advice, { readonly kind: K }>;
+  return advice;
 }
-const attack = (input: AdviceInput) =>
-  adviceOf(input, "ATTACK") as TargetAdvice;
-const guard = (input: AdviceInput) => adviceOf(input, "GUARD") as TargetAdvice;
-const lie = (input: AdviceInput): LieAdvice => adviceOf(input, "LIE");
-const investigate = (input: AdviceInput): InvestigateAdvice =>
-  adviceOf(input, "INVESTIGATE");
+function attack(input: AdviceInput): TargetAdvice {
+  const advice = adviceOf(input, "ATTACK");
+  return advice.kind === "ATTACK" ? advice : assert.fail(advice.kind);
+}
+function guard(input: AdviceInput): TargetAdvice {
+  const advice = adviceOf(input, "GUARD");
+  return advice.kind === "GUARD" ? advice : assert.fail(advice.kind);
+}
+function lie(input: AdviceInput): LieAdvice {
+  const advice = adviceOf(input, "LIE");
+  return advice.kind === "LIE" ? advice : assert.fail(advice.kind);
+}
+function investigate(input: AdviceInput): InvestigateAdvice {
+  const advice = adviceOf(input, "INVESTIGATE");
+  return advice.kind === "INVESTIGATE" ? advice : assert.fail(advice.kind);
+}
 
 const close = (actual: number | undefined, expected: number) =>
   assert.ok(
@@ -222,8 +229,8 @@ test("嘘の報告の疑いは、その報告を足してはじめから解い�
     for (const { lie, self, target } of items) {
       if (lie.kind !== "REPORT") assert.fail("報告ではありません");
       for (const targetId of lie.targetIds) {
-        const added = [
-          ...(isNext ? [{ type: "DAY_CHANGE" }] : []),
+        const drafts: ReadonlyArray<NewGameEvent> = [
+          ...(isNext ? [{ type: "DAY_CHANGE" as const }] : []),
           lie.role === "ENGINEER"
             ? {
               type: "INVESTIGATION",
@@ -237,7 +244,12 @@ test("嘘の報告の疑いは、その報告を足してはじめから解い�
               targetId,
               result: lie.result,
             },
-        ].map((ev, i) => ({ ...ev, id: `${i}`, day: 9 }) as GameEvent);
+        ];
+        const added = drafts.map((ev, i): GameEvent => ({
+          ...ev,
+          id: `${i}`,
+          day: 9,
+        }));
         const solved = new GnosiaSolver(input.settings, [
           ...publicEventsOf(input.events),
           ...added,

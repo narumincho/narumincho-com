@@ -1,7 +1,7 @@
 // リプレイのデータから、参加者ごとの順位を求める。賞金のある回は賞金の順、ない回は鬼にならずに逃げていた秒数の順
 import fs from "node:fs";
 import zlib from "node:zlib";
-import type { ReplayData, Track } from "../replay/data.ts";
+import type { ReplayData } from "../replay/data.ts";
 import { makeLink } from "../replay/link.ts";
 import { purseOf } from "../replay/prize.ts";
 import { ONI_GAMES } from "./oni-ranking.ts";
@@ -49,7 +49,7 @@ export const eligible = (data: Pick<ReplayData, "games" | "slot" | "slots">, row
 
 const read = (no: number | string): Results => {
   const unzip = (name: string) => zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/${name}`));
-  const data = JSON.parse(unzip("data.bin").toString()) as ReplayData;
+  const data: ReplayData = JSON.parse(unzip("data.bin").toString());
   const placings = new Map<string, Placing[]>();
   const add = (unit: Placing["unit"], list: { name: string; amount: number }[], label?: string) => {
     const ranks = rank(list);
@@ -64,7 +64,7 @@ const read = (no: number | string): Results => {
       const bytes = unzip("tracks.bin");
       const n = data.ticks + 1;
       // 1 人分は、位置と向きの 5 つの列 (3 バイトずつ) と、映っていたかの列。ここでは最後の列だけを使う
-      const tracks = data.players.map((_, i) => ({ flags: bytes.subarray((i * 16 + 15) * n, (i + 1) * 16 * n) }) as unknown as Track);
+      const tracks = data.players.map((_, i) => ({ flags: bytes.subarray((i * 16 + 15) * n, (i + 1) * 16 * n) }));
       const ran = purseOf(data, tracks)?.ran;
       for (const game of games) {
         const index = Math.max(0, data.games.findIndex((g) => g.label === game.label));

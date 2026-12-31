@@ -96,8 +96,10 @@ const translations = defineCollection({
  */
 const minecraftUsers = defineCollection({
   loader: file("src/data/minecraft-users.json", {
-    parser: (text) =>
-      (JSON.parse(text) as { uuid: string }[]).map((user) => ({ id: user.uuid, ...user })),
+    parser: (text) => {
+      const users: ReadonlyArray<{ uuid: string }> = JSON.parse(text);
+      return users.map((user) => ({ id: user.uuid, ...user }));
+    },
   }),
   schema: z.object({
     uuid: z.uuid(),
@@ -116,7 +118,10 @@ const minecraftUsers = defineCollection({
 /** Zenn に書いた記事 (npm run zenn で更新)。中身は移さず zenn.dev へのリンクとして並べる */
 const zennArticles = defineCollection({
   loader: file("src/data/zenn-articles.json", {
-    parser: (text) => (JSON.parse(text) as { url: string }[]).map((article) => ({ id: article.url, ...article })),
+    parser: (text) => {
+      const articles: ReadonlyArray<{ url: string }> = JSON.parse(text);
+      return articles.map((article) => ({ id: article.url, ...article }));
+    },
   }),
   schema: z.object({
     title: z.string(),
@@ -145,7 +150,10 @@ const youtubeVideos = defineCollection({
  */
 const minecraftPlaces = defineCollection({
   loader: file("src/data/minecraft-places.json", {
-    parser: (text) => (JSON.parse(text) as { slug: string }[]).map((place) => ({ id: place.slug, ...place })),
+    parser: (text) => {
+      const places: ReadonlyArray<{ slug: string }> = JSON.parse(text);
+      return places.map((place) => ({ id: place.slug, ...place }));
+    },
   }),
   schema: z.object({
     /** URL に使う名前 (/minecraft/places/<slug>/) */
@@ -184,8 +192,10 @@ const minecraftPlaces = defineCollection({
  */
 const giantLabyrinthChallenges = defineCollection({
   loader: file("src/data/giant-labyrinth-challenges.json", {
-    parser: (text) =>
-      (JSON.parse(text) as { notionId: string }[]).map((challenge, i) => ({ id: String(i + 1), ...challenge })),
+    parser: (text) => {
+      const challenges: ReadonlyArray<{ notionId: string }> = JSON.parse(text);
+      return challenges.map((challenge, i) => ({ id: String(i + 1), ...challenge }));
+    },
   }),
   schema: z.object({
     notionId: z.string(),

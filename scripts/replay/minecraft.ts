@@ -51,8 +51,9 @@ const reports = (version: string, cache: string): Reports => {
   const out = path.join(cache, "reports", version);
   if (!fs.existsSync(path.join(out, "reports/packets.json"))) {
     const { jar, json } = findVersion(version);
-    const libs = (json.libraries as { name: string; downloads?: { artifact?: { path?: string } } }[]).flatMap((l) => {
-      const [group, name, v, classifier] = l.name.split(":") as [string, string, string, string?];
+    const libraries: { name: string; downloads?: { artifact?: { path?: string } } }[] = json.libraries;
+    const libs = libraries.flatMap((l) => {
+      const [group, name, v, classifier] = l.name.split(":");
       const file = l.downloads?.artifact?.path ??
         `${group.replaceAll(".", "/")}/${name}/${v}/${name}-${v}${classifier ? `-${classifier}` : ""}.jar`;
       const p = path.join(META, "libraries", file);

@@ -202,7 +202,9 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
           opened = false;
           return;
         }
-        placesMap = createPlacesMap(container, JSON.parse(mapView.dataset.points!) as PlacePoint[], JSON.parse(mapView.dataset.routes!) as PlacesRoute[]);
+        const points: PlacePoint[] = JSON.parse(mapView.dataset.points!);
+        const routes: PlacesRoute[] = JSON.parse(mapView.dataset.routes!);
+        placesMap = createPlacesMap(container, points, routes);
       } catch (error) {
         console.error(error);
         opened = false;

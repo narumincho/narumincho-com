@@ -1,5 +1,5 @@
 // 音のボタン・音量・曲の版。どれも第1回には無い
-import type { Version } from "./music/list.ts";
+import { versionOf } from "./music/list.ts";
 import type { Sound } from "./sound.ts";
 import { find } from "./tools.ts";
 
@@ -18,7 +18,8 @@ export class Volume {
       this.#show();
     });
     this.#version?.addEventListener("change", () => {
-      if (this.#sound) this.#sound.version = this.#version!.value as Version;
+      const version = versionOf(this.#version!.value);
+      if (this.#sound && version) this.#sound.version = version;
       // 選んだあともキーで操作できるようにする
       this.#version!.blur();
     });

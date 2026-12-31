@@ -1,4 +1,5 @@
 import { Check, Download, Eraser, Hand, type LucideIcon, Maximize, PaintBucket, Pencil, Pipette, Redo2, Square, Undo2, X, ZoomIn, ZoomOut } from "lucide-preact";
+import type { TargetedPointerEvent } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { paintRgba } from "../cells.ts";
 import { COLORS, type Picture, type Rgb, sideOf } from "../color.ts";
@@ -232,9 +233,8 @@ export function Editor({ title, cells: given, draft, paints, firstPaint, colorOf
     refresh();
   };
 
-  const onPointerDown = (event: PointerEvent) => {
-    const target = event.currentTarget as HTMLCanvasElement;
-    target.setPointerCapture(event.pointerId);
+  const onPointerDown = (event: TargetedPointerEvent<HTMLCanvasElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
     if (pointers.current.size > 1 || tool === "move" || event.button === 1) {
       // 2 本目の指が触れたら、塗らずに、動かすことと大きさを変えることにする

@@ -1,11 +1,10 @@
 // 角笛・場面ごとの曲・発見や得点の音。どれも music/ の楽譜からブラウザの中で合成し、いつ鳴らすかは camera.bin に入っている
 import { actionOf } from "./action.ts";
-import type { ReplayData, Score, Tune } from "./data.ts";
+import type { ReplayData, Score } from "./data.ts";
 import { Deck } from "./music/deck.ts";
-import { type Piece, timeAt, type Version, VERSIONS } from "./music/list.ts";
+import { type Effect, type Piece, timeAt, type Tune, type Version, VERSIONS } from "./music/list.ts";
 import { Maker } from "./music/maker.ts";
 import { readSetting, saveSetting } from "./music/setting.ts";
-import type { Effect } from "./music/tunes.ts";
 
 const TPS = 20;
 /** 再生していないとき、時刻がこれだけ動かなければ、そこから再生するための音を先に作る [ミリ秒] */

@@ -76,7 +76,8 @@ function Height({ value, min, max, children, onChange }: HeightProps) {
 export function SettingsPanel({ maker }: { readonly maker: Maker }) {
   const { settings, images } = maker;
   const change = (to: Partial<Settings>) => maker.change(to);
-  const isInitial = (Object.keys(INITIAL) as (keyof Settings)[]).every((key) => settings[key] === INITIAL[key]);
+  const values: ReadonlyMap<string, unknown> = new Map(Object.entries(settings));
+  const isInitial = Object.entries(INITIAL).every(([key, value]) => values.get(key) === value);
   const masked = images.mask !== undefined;
   return (
     <section className="panel">

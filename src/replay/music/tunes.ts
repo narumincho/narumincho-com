@@ -1,15 +1,12 @@
 // 和風の版の BGM と、効果音の楽譜。ほかの版は electronic.ts と celtic.ts
-import type { Tune } from "../data.ts";
 import { CELTIC } from "./celtic.ts";
 import { ELECTRONIC } from "./electronic.ts";
 import { normalize } from "./loudness.ts";
 import { comp, harmony, line, midi } from "./harmony.ts";
-import { type Piece, type Version, VERSIONS } from "./list.ts";
+import { type Effect, effectOf, type Piece, type Tune, tuneOf, type Version, versionOf, VERSIONS } from "./list.ts";
 import { Mixer } from "./mixer.ts";
 import { repeat, rest, Song } from "./song.ts";
 import { drums, hertz, horn, instruments, reseed, type Sides, sting } from "./synth.ts";
-
-export type Effect = "ponder" | "sing" | "find" | "goal";
 
 const FORMS = VERSIONS.japanese.tunes;
 
@@ -330,8 +327,11 @@ const MUSIC: Record<Version, Record<Tune, () => Sides>> = { japanese: { wait, hi
 /** 効果音の作り方と、大きさ [LUFS] */
 const EFFECTS: Record<Effect, [() => Sides, number]> = { ponder: [ponder, -15], sing: [sing, -15], find: [find, -14], goal: [goal, -16] };
 const partsOf = (name: Piece | Effect): [name: string, compose: () => Sides, lufs: number] => {
-  if (name in EFFECTS) return [name, ...EFFECTS[name as Effect]];
-  const [version, tune] = name.split("/") as [Version, Tune];
+  const effect = effectOf(name);
+  if (effect) return [effect, ...EFFECTS[effect]];
+  const [versionName, tuneName] = name.split("/");
+  const [version, tune] = [versionOf(versionName), tuneOf(tuneName)];
+  if (!version || !tune) throw new Error(`${name} という曲はありません`);
   return [tune, MUSIC[version][tune], LEVELS[tune]];
 };
 /** 曲や効果音を合成する。曲は、終わりから始まりへそのままつながる */

@@ -3,9 +3,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import type { ReadableStream } from "node:stream/web";
 
 /** 一覧に書く、録画 1 つ分の値。sha256 は中身の確認に、md5 は R2 がアップロードのときに計算した値 (ETag) との比較に使う */
 export interface Entry {
@@ -138,7 +136,7 @@ export const checkDownload = async (url: string, expected: Entry | undefined): P
     await response.body?.cancel();
     return response.status === 404 ? { status: "missing", detail: "R2 にありません" } : { status: "unknown", detail: `R2 から ${response.status} が返りました` };
   }
-  return compare(await measure(Readable.fromWeb(response.body as ReadableStream)), expected);
+  return compare(await measure(response.body), expected);
 };
 
 /**
@@ -160,7 +158,7 @@ export const saveRemote = async (url: string, expected: Entry | undefined, file:
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const part = `${file}.part`;
   try {
-    await pipeline(Readable.fromWeb(response.body as ReadableStream), fs.createWriteStream(part));
+    await pipeline(response.body, fs.createWriteStream(part));
     const actual = await measureFile(part);
     if (expected) {
       const result = compare(actual, expected);

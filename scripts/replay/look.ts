@@ -1,4 +1,5 @@
 // アイテムの見た目 (絵か形) と、手に持ったときの置き方を、Minecraft のアイテムの定義から決める
+import { map3 } from "../../src/lib/tuple.ts";
 import { type At, type Atlas, decode, type Img } from "./atlas.ts";
 import type { Blocks, Display, Face, Quad, Vec } from "./blocks.ts";
 import type { Minecraft } from "./minecraft.ts";
@@ -152,8 +153,8 @@ export class Looks {
     const faces: Face[] = [];
     for (const part of parts) {
       const { display } = this.blocks.model((part.model ?? part.base)!);
-      out.hold ??= [placement(display[HAND]) ?? placement({}), placement(display.thirdperson_lefthand)].filter(Boolean) as number[][];
-      const move = (list: Face[]): Face[] => (part.move ? list.map((f) => ({ ...f, pts: f.pts.map((p) => p.map((v, i) => v + part.move![i]!) as Vec) })) : list);
+      out.hold ??= [placement(display[HAND]) ?? placement({}), placement(display.thirdperson_lefthand)].filter((e) => e !== undefined);
+      const move = (list: Face[]): Face[] => (part.move ? list.map((f) => ({ ...f, pts: f.pts.map((p) => map3(p, (v, i) => v + part.move![i]!)) })) : list);
       if (part.special) {
         // 顔のスキンはビューアーで貼る
         if (part.special === "player_head" || id === "player_head") continue;

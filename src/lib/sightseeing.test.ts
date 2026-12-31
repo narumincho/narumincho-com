@@ -9,7 +9,7 @@ interface Place {
   slug: string;
   locations?: { x: number; z: number }[];
 }
-const places = JSON.parse(readFileSync(new URL("../data/minecraft-places.json", import.meta.url), "utf8")) as Place[];
+const places: ReadonlyArray<Place> = JSON.parse(readFileSync(new URL("../data/minecraft-places.json", import.meta.url), "utf8"));
 
 test("引き返すところだけを、別の線にする", () => {
   assert.deepEqual(

@@ -47,8 +47,11 @@ const replays = new Map<number, { data: ReplayData; world: Uint8Array }>();
 
 const readReplay = (no: number) => {
   const read = (name: string) => zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/${name}`));
-  let replay = replays.get(no);
-  if (!replay) replays.set(no, (replay = { data: JSON.parse(read("data.bin").toString()) as ReplayData, world: read("world.bin") }));
+  const known = replays.get(no);
+  if (known) return known;
+  const data: ReplayData = JSON.parse(read("data.bin").toString());
+  const replay = { data, world: read("world.bin") };
+  replays.set(no, replay);
   return replay;
 };
 

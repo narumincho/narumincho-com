@@ -1,7 +1,6 @@
 // 曲と効果音を、裏 (Web Worker) で合成して貯めておく
-import type { Piece } from "./list.ts";
+import type { Effect, Piece } from "./list.ts";
 import { RATE, type Sides } from "./synth.ts";
-import type { Effect } from "./tunes.ts";
 
 /** 同時に合成する数 */
 const HANDS = 2;

@@ -1,8 +1,7 @@
 // 電子音の版の BGM の楽譜。シンセサイザーとドラムマシンで、どれも現代のダンス音楽の形を借りている
-import type { Tune } from "../data.ts";
 import { crackle, wind } from "./electric.ts";
 import { comp, type Harmony, harmony, line } from "./harmony.ts";
-import { VERSIONS } from "./list.ts";
+import { type Tune, VERSIONS } from "./list.ts";
 import { repeat, rest, Song } from "./song.ts";
 import type { Sides } from "./synth.ts";
 
