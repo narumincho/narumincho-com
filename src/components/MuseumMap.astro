@@ -7,24 +7,15 @@ import { i18n } from "../i18n/lang.ts";
 import { nameIn } from "../i18n/names.ts";
 import { type Chijoe, chijoePath } from "../lib/entries.ts";
 import { floorPlan, MUSEUM_AREA, pinsOf } from "../lib/museum.ts";
-import { oniLabelOf, replayPath } from "../lib/replays.ts";
-import { getArticles } from "../lib/translations.ts";
 
 interface Props {
   works: ReadonlyArray<Chijoe>;
 }
 
 const { works } = Astro.props;
-const locale = i18n(Astro.url.pathname);
-const { lang, t, path, date } = locale;
+const { lang, t, path } = i18n(Astro.url.pathname);
 const { width, height } = MUSEUM_AREA;
 const workOf: ReadonlyMap<number, Chijoe> = new Map(works.map((w) => [w.data.no, w]));
-
-const eventDates: ReadonlyMap<string, Date | undefined> = new Map((await getArticles(lang)).map((a) => [a.data.slug, a.data.eventDate]));
-const dateOf = (no: number) => {
-  const day = eventDates.get(`kakure-oni/${no}`);
-  return day ? date(day) : "";
-};
 
 const floors = MUSEUM_FLOORS.map((floor) => {
   const placed: ReadonlySet<number> = new Set(floor.works.map(({ no }) => no));
@@ -32,8 +23,6 @@ const floors = MUSEUM_FLOORS.map((floor) => {
     ...floor,
     plan: floorPlan(floor),
     pins: pinsOf(floor).map((pin) => ({ ...pin, entry: workOf.get(pin.work.no)! })),
-    /** リプレイより後に飾ったものを読んだ、録画の日付 */
-    recordings: [...new Set(floor.works.flatMap(({ recording }) => recording ?? []))],
     /** この階にあるはずなのに、リプレイの額縁には無い地上絵 */
     missing: works.filter((w) => w.data.floor === floor.floor && !placed.has(w.data.no)).sort((a, b) => a.data.no - b.data.no),
   };
@@ -48,7 +37,7 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
 
 <div class="mc-map-view mm" data-museum>
   {
-    floors.map(({ floor, replay, plan, pins, recordings, missing }) => (
+    floors.map(({ floor, plan, pins, missing }) => (
       <section class="mm-floor" data-museum-floor={floor}>
         <h2>{nameIn(lang, floor)}</h2>
         <div class="mm-map" style={`aspect-ratio:${width}/${height}`}>
@@ -63,45 +52,21 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
           </svg>
           {pins.map((pin) => (
             <a
-              class:list={["mm-pin", { "is-guess": pin.work.guessedFrom, "has-fixes": pin.entry.data.bookFixes.length > 0 }]}
+              class:list={["mm-pin", { "has-fixes": pin.entry.data.bookFixes.length > 0 }]}
               href={path(chijoePath(pin.work.no))}
               title={pin.entry.data.title}
               aria-label={pin.entry.data.bookFixes.length > 0 ? `${pin.entry.data.title} (${t("要修正", "needs fixing", "korektenda")})` : pin.entry.data.title}
               data-creators={pin.entry.data.creators.join(" ")}
               data-at={pin.work.from.join(", ")}
               data-fixes={pin.entry.data.bookFixes.length > 0 ? pin.entry.data.bookFixes.map(fixText).join("\n✎") : undefined}
-              data-guess={
-                pin.work.guessedFrom &&
-                t(
-                  `推測: #${replay} では額縁の地図に何も描かれていないので、#${pin.work.guessedFrom} で同じ額縁にあった絵を出しています`,
-                  `Guess: the map in this frame is blank in #${replay}, so the picture that was in the same frame in #${pin.work.guessedFrom} is shown`,
-                  `Supozo: la mapo en ĉi tiu kadro estas malplena en #${replay}, do videblas la bildo, kiu estis en la sama kadro en #${pin.work.guessedFrom}`,
-                )
-              }
               style={`left:${percent(pin.x - pin.width / 2, width)};top:${percent(pin.y - pin.height / 2, height)};width:${percent(pin.width, width)};height:${percent(pin.height, height)}`}
             >
               <MapArtPicture picture={pin} />
             </a>
           ))}
         </div>
-        <p class="mm-note is-text">
-          <a href={path(replayPath(replay))}>{t(`${oniLabelOf(replay, locale)} の 3D リプレイ`, `3D replay of ${oniLabelOf(replay, locale)}`, `3D-reludo de ${oniLabelOf(replay, locale)}`)}</a>{" "}
-          {t(`(${dateOf(replay)}) に写っていた展示。上が北`, `(${dateOf(replay)}) shows this layout. North is up`, `(${dateOf(replay)}) montras ĉi tiun aranĝon. Nordo estas supre`)}
-        </p>
         {pins.some(({ entry }) => entry.data.bookFixes.length > 0) && (
           <p class="mm-note is-text">{t("✏️ は、本の文章やアイテム名に、ゲームの中で直すところがある地上絵。このサイトの文章は直してある", "✏️ marks map art whose in-game book or item name still needs fixing. The text on this site is already corrected", "✏️ montras mapbildojn, kies libro aŭ nomo en la ludo ankoraŭ estas korektenda. La teksto en ĉi tiu retejo jam estas korektita")}</p>
-        )}
-        {recordings.map((day) => (
-          <p class="mm-note">
-            {t(`このあとに飾り、${date(new Date(day))}の録画で場所を確かめた地上絵:`, `Hung later, with the place confirmed in a recording from ${date(new Date(day))}:`, `Pendigitaj poste, kun la loko konfirmita en registraĵo de ${date(new Date(day))}:`)}
-            {pins.filter(({ work }) => work.recording === day).map(({ entry }) => <a href={path(chijoePath(entry.data.no))} data-creators={entry.data.creators.join(" ")}>{entry.data.title}</a>)}
-          </p>
-        ))}
-        {pins.some(({ work }) => work.guessedFrom) && (
-          <p class="mm-note">
-            {t("点線の枠は推測:", "Dashed outline, a guess:", "Streketa kadro, supozo:")}
-            {pins.filter(({ work }) => work.guessedFrom).map(({ entry }) => <a href={path(chijoePath(entry.data.no))}>{entry.data.title}</a>)}
-          </p>
         )}
         {missing.length > 0 && (
           <p class="mm-note">
@@ -147,8 +112,6 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
     const link = document.createElement("a");
     link.href = pin.href;
     link.textContent = t("この地上絵のページ", "Page of this map art", "Paĝo de ĉi tiu mapbildo");
-    const guess = document.createElement("span");
-    guess.textContent = pin.dataset.guess ?? "";
     const fixes = document.createElement("ul");
     fixes.className = "mm-fixes";
     fixes.append(...(pin.dataset.fixes?.split("\n✎") ?? []).map((text) => {
@@ -156,7 +119,7 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
       item.textContent = `✏️ ${text}`;
       return item;
     }));
-    popup.replaceChildren(pin.firstElementChild!.cloneNode(true), title, at, ...(pin.dataset.fixes ? [fixes] : []), ...(pin.dataset.guess ? [guess] : []), link);
+    popup.replaceChildren(pin.firstElementChild!.cloneNode(true), title, at, ...(pin.dataset.fixes ? [fixes] : []), link);
     // キーボードでも次に進めるように、押した絵のすぐあとに入れる
     pin.after(popup);
 

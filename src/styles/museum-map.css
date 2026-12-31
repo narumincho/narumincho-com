@@ -64,11 +64,6 @@
   background: #fff;
 }
 
-.mm-pin.is-guess {
-  outline-style: dashed;
-  outline-color: #fbbf24;
-}
-
 .mm-pin:is(:hover, :focus-visible, .is-open) {
   z-index: 2;
   outline: 3px solid var(--oni);

@@ -108,11 +108,10 @@ const PIN_GAP = 0.5;
 
 /** その地上絵の額縁を、正面から見て左上から並べたもの */
 const framesFor = ({ replay }: MuseumFloor, work: MuseumWork) => {
-  const no = work.guessedFrom ?? replay;
-  const source = work.recording ? recordedFrames(work.recording) : { sheet: sheetOf(no), frames: framesOf(no) };
+  const source = work.recording ? recordedFrames(work.recording) : { sheet: sheetOf(replay), frames: framesOf(replay) };
   const frames = source.frames.filter((f) => holds(work, f));
   const first = frames[0];
-  if (!first) throw new Error(`地上絵 ${work.no} の額縁が、${work.recording ? `${work.recording} の録画` : `第${no}回のリプレイ`}にありません`);
+  if (!first) throw new Error(`地上絵 ${work.no} の額縁が、${work.recording ? `${work.recording} の録画` : `第${replay}回のリプレイ`}にありません`);
   // 床の額縁は北を上にする
   const across = (f: Frame) => (f.side === "north" ? -f.x : f.side === "east" ? -f.z : f.side === "west" ? f.z : f.x);
   const down = (f: Frame) => (f.side === "up" || f.side === "down" ? f.z : -f.y);

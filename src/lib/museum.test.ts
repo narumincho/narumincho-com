@@ -7,7 +7,9 @@ import { floorPlan, framesOf, holds, MUSEUM_AREA, museumPictures, museumVariants
 for (const floor of MUSEUM_FLOORS) {
   test(`${floor.floor}: 第${floor.replay}回のリプレイと、そのあとの録画の額縁に、地上絵が 1 つずつ合う`, () => {
     const recordings: ReadonlySet<string> = new Set(floor.works.flatMap(({ recording }) => recording ?? []));
-    const frames = [...framesOf(floor.replay), ...[...recordings].flatMap((date) => recordedFrames(date).frames)].filter(({ y }) => y >= floor.y[0] && y <= floor.y[1]);
+    // リプレイでは絵が空白の額縁は、録画のほうだけを数える
+    const replayed = framesOf(floor.replay).filter((frame) => !floor.works.some((work) => work.recording && holds(work, frame)));
+    const frames = [...replayed, ...[...recordings].flatMap((date) => recordedFrames(date).frames)].filter(({ y }) => y >= floor.y[0] && y <= floor.y[1]);
     for (const frame of frames) {
       assert.equal(floor.works.filter((work) => holds(work, frame)).length, 1, `額縁 ${frame.x}, ${frame.y}, ${frame.z}`);
     }

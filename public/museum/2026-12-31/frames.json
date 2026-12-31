@@ -1,6 +1,6 @@
 {
   "width": 384,
-  "height": 256,
+  "height": 384,
   "frames": [
     {
       "x": 3181,
@@ -58,14 +58,36 @@
       ]
     },
     {
+      "x": 3213,
+      "y": 87,
+      "z": -2018,
+      "side": "south",
+      "turned": false,
+      "image": [
+        256,
+        128
+      ]
+    },
+    {
+      "x": 3213,
+      "y": 88,
+      "z": -2018,
+      "side": "south",
+      "turned": false,
+      "image": [
+        0,
+        256
+      ]
+    },
+    {
       "x": 3183,
       "y": 92,
       "z": -2042,
       "side": "south",
       "turned": false,
       "image": [
-        256,
-        128
+        128,
+        256
       ]
     }
   ]

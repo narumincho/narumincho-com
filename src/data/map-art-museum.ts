@@ -13,9 +13,7 @@ export interface MuseumWork {
   to?: Position;
   /** 同じ絵を並べて飾っている */
   copies?: true;
-  /** そのリプレイでは絵が見えない額縁。前の回に同じ額縁にあった絵から推測した、その回 */
-  guessedFrom?: number;
-  /** リプレイより後に飾ったもの。額縁と絵を読んだ、隠れ鬼ではない録画の日付。public/museum/<日付>/ にあり、scripts/museum-frames.ts が作る */
+  /** リプレイより後に飾ったか、リプレイでは絵が空白のもの。額縁と絵を読んだ、隠れ鬼ではない録画の日付。public/museum/<日付>/ にあり、scripts/museum-frames.ts が作る */
   recording?: string;
 }
 
@@ -92,7 +90,7 @@ export const MUSEUM_FLOORS: ReadonlyArray<MuseumFloor> = [
       { no: 15, from: [3209, 88, -1999] },
       { no: 17, from: [3169, 88, -2023] },
       { no: 18, from: [3169, 88, -2017] },
-      { no: 21, from: [3213, 87, -2018], to: [3213, 88, -2018], guessedFrom: 17 },
+      { no: 21, from: [3213, 87, -2018], to: [3213, 88, -2018], recording: "2026-12-31" },
       { no: 22, from: [3189, 87, -2025], to: [3189, 88, -2025] },
       { no: 23, from: [3195, 87, -2025], to: [3195, 88, -2025] },
       { no: 24, from: [3181, 88, -2023] },
