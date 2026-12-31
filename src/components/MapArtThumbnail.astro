@@ -1,0 +1,25 @@
+---
+// カードに出す地上絵。額縁が見つかったものは、写真の代わりに、額縁の中の絵をそのまま出す
+import type { Chijoe } from "../lib/entries.ts";
+import { MUSEUM_PICTURES } from "../lib/museum-pictures.ts";
+import MapArtPicture from "./MapArtPicture.astro";
+import ResponsiveImg from "./ResponsiveImg.astro";
+
+interface Props {
+  work: Chijoe;
+  loading?: "eager" | "lazy";
+}
+
+const { work: { data }, loading = "lazy" } = Astro.props;
+const picture = MUSEUM_PICTURES.get(data.no);
+---
+
+{
+  picture ? (
+    <MapArtPicture picture={picture} />
+  ) : data.image ? (
+    <ResponsiveImg src={data.image} sizes="(min-width: 900px) 170px, (min-width: 640px) calc((100vw - 76px) / 4), calc((100vw - 56px) / 3)" loading={loading} />
+  ) : (
+    <div class="ko-card-noimg" aria-hidden="true">🗺️</div>
+  )
+}

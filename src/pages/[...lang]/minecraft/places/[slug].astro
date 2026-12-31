@@ -2,6 +2,7 @@
 // マイクラの場所 1 か所のページ。隠れ鬼の会場としての開催歴と、そこで買った地上絵と、そこを映した動画を出す
 import { getCollection } from "astro:content";
 import PlayerHeads from "../../../../components/PlayerHeads.astro";
+import MapArtThumbnail from "../../../../components/MapArtThumbnail.astro";
 import ResponsiveImg from "../../../../components/ResponsiveImg.astro";
 import YoutubePlayer from "../../../../components/YoutubePlayer.astro";
 import { i18n, LANG_PARAMS } from "../../../../i18n/lang.ts";
@@ -137,7 +138,7 @@ const onlyVideos = videos.length > 0 && events.length === 0 && works.length === 
                 <li class="ko-card">
                   <a href={path(chijoePath(w.data.no))} class="ko-card-link">
                     <div class="ko-card-media ko-card-media-square">
-                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, 33vw" loading="lazy" />}
+                      <MapArtThumbnail work={w} />
                     </div>
                     <div class="ko-card-body">
                       <h3>{w.data.title}</h3>
@@ -242,7 +243,7 @@ const onlyVideos = videos.length > 0 && events.length === 0 && works.length === 
                 <li class="ko-card">
                   <a href={path(chijoePath(w.data.no))} class="ko-card-link">
                     <div class="ko-card-media ko-card-media-square">
-                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, 33vw" loading="lazy" />}
+                      <MapArtThumbnail work={w} />
                     </div>
                     <div class="ko-card-body">
                       <h3>{w.data.title}</h3>

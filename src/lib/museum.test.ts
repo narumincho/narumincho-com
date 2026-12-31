@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { MUSEUM_FLOORS } from "../data/map-art-museum.ts";
-import { floorPlan, framesOf, holds, MUSEUM_AREA, museumPictures, pinsOf, recordedFrames } from "./museum.ts";
+import { floorPlan, framesOf, holds, MUSEUM_AREA, museumPictures, museumVariants, pinsOf, recordedFrames } from "./museum.ts";
 
 for (const floor of MUSEUM_FLOORS) {
   test(`${floor.floor}: 第${floor.replay}回のリプレイと、そのあとの録画の額縁に、地上絵が 1 つずつ合う`, () => {
@@ -38,6 +38,25 @@ for (const floor of MUSEUM_FLOORS) {
     }
   });
 }
+
+test("地上絵のページには、少しだけ違う絵も出す", () => {
+  const variants = museumVariants(MUSEUM_FLOORS);
+  // 畳 (12 枚とも同じ), Happy Birthday !!! (2 種類), Merry Christmas (2 x 2 で 1 つの絵)
+  assert.deepEqual([12, 52, 57].map((no) => variants.get(no)?.length), [1, 2, 1]);
+});
+
+test("本の直すところは、本文では直してある", () => {
+  for (const name of fs.readdirSync("src/content/chijoe")) {
+    const text = fs.readFileSync(`src/content/chijoe/${name}`, "utf8");
+    const fixes: ReadonlyArray<{ page?: number; from: string; to: string }> = JSON.parse(text.match(/^bookFixes: (.*)$/m)?.[1] ?? "[]");
+    const pages = [...text.matchAll(/^```book\n([\s\S]*?)^```$/gm)].map(([, page]) => page!);
+    for (const { page, from, to } of fixes) {
+      if (page === undefined) continue;
+      assert.ok(pages[page - 1]?.includes(to), `${name} の ${page} ページに「${to}」がありません`);
+      assert.ok(!pages[page - 1]!.replaceAll(to, "").includes(from), `${name} の ${page} ページに「${from}」が残っています`);
+    }
+  }
+});
 
 test("間取りは PNG になる", () => {
   for (const floor of MUSEUM_FLOORS) {

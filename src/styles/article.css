@@ -155,6 +155,43 @@
   font-size: inherit;
 }
 
+/* Minecraft の本 (```book)。1 つが 1 ページで、続けて書くと、幅の許すかぎり横に並ぶ */
+.prose {
+  counter-reset: book-page;
+}
+
+.prose pre:has(> code.language-book) {
+  counter-increment: book-page;
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: top;
+  /* ゲームの本は、全角で 1 行 12 文字あまり、14 行 */
+  width: calc(12.7em + 44px);
+  max-width: 100%;
+  min-height: calc(15 * 1.5em + 40px);
+  margin: 14px 8px 2px 0;
+  padding: 14px 22px 26px;
+  border: 4px solid #6b3a1e;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e6d9b8, #fdf6e0 12%, #fdf6e0 88%, #e6d9b8);
+  box-shadow: inset 0 0 0 2px #c9b68a, var(--shadow-sm);
+  color: #1a1208;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.prose pre:has(> code.language-book)::before {
+  content: counter(book-page);
+  text-align: right;
+  color: #6b5a3a;
+}
+
+.prose pre > code.language-book {
+  font-family: var(--font-sans);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .prose blockquote {
   border-left: 3px solid var(--text-muted);
   padding-left: 1em;

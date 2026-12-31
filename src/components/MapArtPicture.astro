@@ -8,13 +8,54 @@ interface Props {
 }
 
 const { sheet: { url, width, height }, images, columns, turned } = Astro.props.picture;
-const percent = (value: number, total: number) => `${Math.round((value / total) * 10000) / 100}%`;
+// 丸めすぎると、切り出すところがずれて、隣の地図の画素が端に出る
+const percent = (value: number, total: number) => `${Math.round((value / total) * 100000000) / 1000000}%`;
 const sheet = `background-image:url(${url});background-size:${percent(width, 128)} ${percent(height, 128)}`;
 ---
 
-<span
-  class:list={["mm-art", { "is-turned": turned, "is-one": images.length === 1 }]}
+<map-art
+  class:list={["mm-art", { "is-turned": turned }]}
   style={`--columns:${columns};--ratio:${Math.round((columns * columns * 1000) / images.length) / 1000}`}
 >
   {images.map(([x, y]) => <i style={`${sheet};background-position:${percent(x, width - 128)} ${percent(y, height - 128)}`} />)}
-</span>
+</map-art>
+
+<script>
+  /** 地図の 1 画素を、画面の画素の整数倍にする。1 倍にも足りないところでは、画素が抜けないように、なめらかに縮める */
+  const fit = (art: HTMLElement, width: number) => {
+    const columns = Number(art.style.getPropertyValue("--columns"));
+    // わずかに足りないだけなら、端の 1 画素ほどがはみ出しても、1 段大きいほうにする (拡大率 150% の一覧は 1.97 倍になる)
+    const scale = Math.floor((width * devicePixelRatio) / columns / 128 + 0.035);
+    art.classList.toggle("is-pixelated", scale >= 1);
+    // ブラウザは長さを 1/64px ごとに切り捨てるので、切り上げておかないと、絵の継ぎ目に線が出る
+    if (scale >= 1) art.style.setProperty("--tile", `${Math.ceil(((128 * scale) / devicePixelRatio) * 64) / 64}px`);
+    else art.style.removeProperty("--tile");
+    // 置くところも、画面の画素の境目にそろえる。途中から始まると、何枚かを並べた絵の継ぎ目に線が出る
+    art.style.setProperty("--x", "0px");
+    art.style.setProperty("--y", "0px");
+    const tile = art.firstElementChild;
+    if (scale < 1 || !tile) return;
+    const { left, top } = tile.getBoundingClientRect();
+    const sign = art.classList.contains("is-turned") ? -1 : 1;
+    const gap = (at: number) => `${(sign * (Math.round(at * devicePixelRatio) - at * devicePixelRatio)) / devicePixelRatio}px`;
+    art.style.setProperty("--x", gap(left + scrollX));
+    art.style.setProperty("--y", gap(top + scrollY));
+  };
+  const observer = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) if (target instanceof HTMLElement && contentRect.width > 0) fit(target, contentRect.width);
+  });
+  // 地図の吹き出しでは絵を複製して出すので、あとから足されたものにも効くようにする
+  class MapArt extends HTMLElement {
+    connectedCallback() {
+      observer.observe(this);
+    }
+    disconnectedCallback() {
+      observer.unobserve(this);
+    }
+  }
+  customElements.define("map-art", MapArt);
+  // 拡大率を変えても、幅が変わらないことがある
+  window.addEventListener("resize", () => {
+    for (const art of document.querySelectorAll<HTMLElement>("map-art")) if (art.clientWidth > 0) fit(art, art.getBoundingClientRect().width);
+  });
+</script>

@@ -1,10 +1,12 @@
 ---
 // 地上絵 1 点のページ
 import { getCollection } from "astro:content";
+import MapArtPicture from "../../../components/MapArtPicture.astro";
 import { i18n, LANG_PARAMS } from "../../../i18n/lang.ts";
 import { nameIn } from "../../../i18n/names.ts";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { chijoePath, minecraftAvatar, minecraftPlacePath, minecraftUserPath, placeByName, type Chijoe } from "../../../lib/entries.ts";
+import { MUSEUM_VARIANTS } from "../../../lib/museum-pictures.ts";
 import { hasPlaceReplay, placeReplayPath } from "../../../lib/replays.ts";
 import { parseCoordinates, serverMapUrl } from "../../../lib/server-map.ts";
 import { getChijoe, renderIn } from "../../../lib/translations.ts";
@@ -38,21 +40,24 @@ const places = await getCollection("minecraftPlaces");
 const placeHref =
   data.place && data.place !== "非売品" ? path(minecraftPlacePath(placeByName(places, data.place).data.slug)) : undefined;
 
+/** 額縁の中の絵。画面を撮った画像と違って、地図の 1 画素が 1 画素 */
+const pictures = MUSEUM_VARIANTS.get(data.no) ?? [];
+
 /** この地上絵が描いている場所 */
 const depicted = places.filter((p) => p.data.mapArts.includes(data.no));
 
-const locations = data.coordinates ? parseCoordinates(data.coordinates) : [];
+const locationsOf = (coordinates: string | undefined) => (coordinates ? parseCoordinates(coordinates) : []);
 
-/** [項目名, 値, リンク先] */
+/** [項目名, 値, リンク先, サーバーの地図で開く座標] */
 /** 座標の「付近」だけを訳す */
 const near = (word: string) => data.coordinates?.replace(/ ?付近/, ` ${word}`);
-const coordinatesLabel = t("座標", "Coordinates", "Koordinatoj");
-const props: ReadonlyArray<[string, string | undefined, string?]> = [
+const props: ReadonlyArray<[string, string | undefined, string?, string?]> = [
   [t("状態", "Status", "Stato"), nameIn(lang, data.status)],
   [t("地上絵博物館", "Map Art Museum", "Muzeo de Mapbildoj"), data.floor && nameIn(lang, data.floor)],
   [t("購入価格", "Price", "Prezo"), data.price !== undefined ? `${number(data.price)} ${t("どんぐり", "acorns", "glanoj")}` : undefined],
   [t("購入場所", "Bought at", "Aĉetita ĉe"), data.place && nameIn(lang, data.place), placeHref],
-  [coordinatesLabel, t(data.coordinates, near("(approx.)"), near("(proksimume)"))],
+  [t("座標", "Coordinates", "Koordinatoj"), t(data.coordinates, near("(approx.)"), near("(proksimume)")), undefined, data.coordinates],
+  [t("地上絵がある座標", "Where it is built", "Kie ĝi estas konstruita"), data.builtAt, undefined, data.builtAt],
   [t("使っている地図", "Maps used", "Uzitaj mapoj"), data.maps !== undefined ? t(`${data.maps} 枚`, String(data.maps), String(data.maps)) : undefined],
 ];
 ---
@@ -77,12 +82,12 @@ const props: ReadonlyArray<[string, string | undefined, string?]> = [
         <div class="table-wrap">
           <table class="page-props">
             <tbody>
-              {props.filter(([, value]) => value).map(([name, value, href]) => (
+              {props.filter(([, value]) => value).map(([name, value, href, coordinates]) => (
                 <tr>
                   <th>{name}</th>
                   <td>
                     {href ? <a href={href}>📍 {value}</a> : value}
-                    {name === coordinatesLabel && locations.map((l) => (
+                    {locationsOf(coordinates).map((l, _, locations) => (
                       <a class="map-link" href={serverMapUrl({ ...l, zoom: 5 })} aria-label={t(`${l.x}, ${l.z} を地図で見る`, `See ${l.x}, ${l.z} on the map`, `Vidi ${l.x}, ${l.z} sur la mapo`)}>
                         🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : t("地図", "Map", "Mapo")}
                       </a>
@@ -117,6 +122,11 @@ const props: ReadonlyArray<[string, string | undefined, string?]> = [
             </tbody>
           </table>
         </div>
+        {pictures.length > 0 && (
+          <figure class="map-art-pictures">
+            {pictures.map((picture) => <MapArtPicture picture={picture} />)}
+          </figure>
+        )}
         <Content />
       </div>
 

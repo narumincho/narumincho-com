@@ -131,6 +131,15 @@ const singlePictureOf = (floor: MuseumFloor, work: MuseumWork): Picture => {
 export const museumPictures = (floors: ReadonlyArray<MuseumFloor>): ReadonlyMap<number, Picture> =>
   new Map(floors.flatMap((floor) => floor.works.map((work) => [work.no, singlePictureOf(floor, work)] as const)));
 
+/** 地上絵の番号 → その地上絵のページに出す絵。同じものを並べているところに、少しだけ違う絵があれば、それも出す */
+export const museumVariants = (floors: ReadonlyArray<MuseumFloor>): ReadonlyMap<number, ReadonlyArray<Picture>> =>
+  new Map(floors.flatMap((floor) => floor.works.map((work): [number, ReadonlyArray<Picture>] => {
+    const { picture } = framesFor(floor, work);
+    if (!work.copies) return [work.no, [picture]];
+    const images: ReadonlyMap<string, [x: number, y: number]> = new Map(picture.images.map((image) => [image.join(), image] as const));
+    return [work.no, [...images.values()].map((image) => ({ ...picture, images: [image], columns: 1 }))];
+  })));
+
 const pinOf = (floor: MuseumFloor, work: MuseumWork): Pin => {
   const { frames, side, picture } = framesFor(floor, work);
   const { columns } = picture;

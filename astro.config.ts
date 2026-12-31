@@ -214,6 +214,8 @@ export default defineConfig({
     plugins: [publicHtmlResolve()],
   },
   markdown: {
+    // ```book は、Minecraft の本の 1 ページ (src/styles/article.css)
+    syntaxHighlight: { type: "shiki", excludeLangs: ["math", "book"] },
     processor: satteri({ hastPlugins: [responsiveImagesPlugin, minecraftUserLinksPlugin, linkCardsPlugin, deadLinksPlugin, prismarineMapPlugin] }),
   },
 });
