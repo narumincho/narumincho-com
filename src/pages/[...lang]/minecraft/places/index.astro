@@ -42,7 +42,7 @@ const places = (await getCollection("minecraftPlaces"))
 const title = t("Minecraft の場所", "Minecraft Places", "Minecraft-lokoj");
 
 /** 地図に出す地点 (オーバーワールドだけ) */
-const points: PlacePoint[] = places.flatMap(({ place, oni, chijoe, videos, image }) =>
+const points: ReadonlyArray<PlacePoint> = places.flatMap(({ place, oni, chijoe, videos, image }) =>
   place.data.locations
     .filter((l) => !l.dimension || l.dimension === "minecraft_overworld")
     .map(({ label, x, y, z, zoom }) => ({
@@ -60,7 +60,7 @@ const points: PlacePoint[] = places.flatMap(({ place, oni, chijoe, videos, image
 );
 /** 観光地紹介の動画の順路 */
 const numberedSights = numberSights(sightseeingRoutes);
-const routes: PlacesRoute[] = sightseeingRoutes.map(({ youtube, stops }, i) => ({
+const routes: ReadonlyArray<PlacesRoute> = sightseeingRoutes.map(({ youtube, stops }, i) => ({
   name: i === 0 ? t("動画 前編", "Video, part 1", "Filmeto, parto 1") : t("動画 後編", "Video, part 2", "Filmeto, parto 2"),
   lines: routeLines(stops),
   sights: numberedSights[i]!.map(({ no, name, x, z, at, place }) => ({
@@ -202,8 +202,8 @@ const offMap = places.filter(({ place }) => !place.data.locations.some((l) => !l
           opened = false;
           return;
         }
-        const points: PlacePoint[] = JSON.parse(mapView.dataset.points!);
-        const routes: PlacesRoute[] = JSON.parse(mapView.dataset.routes!);
+        const points: ReadonlyArray<PlacePoint> = JSON.parse(mapView.dataset.points!);
+        const routes: ReadonlyArray<PlacesRoute> = JSON.parse(mapView.dataset.routes!);
         placesMap = createPlacesMap(container, points, routes);
       } catch (error) {
         console.error(error);

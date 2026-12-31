@@ -43,7 +43,7 @@ type Numbers = Record<string, { protocol_id: number }>;
 interface Reports {
   packets: Record<"play" | "configuration", { clientbound: Numbers }>;
   registries: Record<string, { entries: Numbers }>;
-  blocks: Record<string, { states: { id: number; properties?: Record<string, string> }[] }>;
+  blocks: Record<string, { states: ReadonlyArray<{ id: number; properties?: Record<string, string> }> }>;
 }
 
 /** Minecraft に付いている書き出し機能で、ブロックやパケットの番号の表を作る (一度作ったら使い回す) */
@@ -51,7 +51,7 @@ const reports = (version: string, cache: string): Reports => {
   const out = path.join(cache, "reports", version);
   if (!fs.existsSync(path.join(out, "reports/packets.json"))) {
     const { jar, json } = findVersion(version);
-    const libraries: { name: string; downloads?: { artifact?: { path?: string } } }[] = json.libraries;
+    const libraries: ReadonlyArray<{ name: string; downloads?: { artifact?: { path?: string } } }> = json.libraries;
     const libs = libraries.flatMap((l) => {
       const [group, name, v, classifier] = l.name.split(":");
       const file = l.downloads?.artifact?.path ??
@@ -73,12 +73,12 @@ const strip = (s: string) => s.replace(/^minecraft:/, "");
 export interface Ids {
   packets: Record<string, number>;
   configuration: Record<string, number>;
-  entities: string[];
+  entities: ReadonlyArray<string>;
   components: string[];
-  items: string[];
-  blockEntities: string[];
-  potions: string[];
-  sounds: string[];
+  items: ReadonlyArray<string>;
+  blockEntities: ReadonlyArray<string>;
+  potions: ReadonlyArray<string>;
+  sounds: ReadonlyArray<string>;
 }
 
 /** ブロックの状態 */
@@ -97,7 +97,7 @@ export interface Asset {
 export interface Minecraft {
   ids: Ids;
   /** 番号の順 */
-  states: State[];
+  states: ReadonlyArray<State>;
   /** 日本語の名前 */
   lang: Record<string, string>;
   asset: Asset;

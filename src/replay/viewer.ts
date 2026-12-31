@@ -33,7 +33,7 @@ import { caption, decimal, t as inLang } from "./words.ts";
 import { World } from "./world.ts";
 
 /** ゲームの始まりへ飛ぶボタン */
-const makeJumps = (data: ReplayData, versus: readonly Match[], open: (start: number) => void) => {
+const makeJumps = (data: ReplayData, versus: ReadonlyArray<Match>, open: (start: number) => void) => {
   const jumps = $("jumps");
   const { games } = data;
   if (versus.length) {
@@ -172,7 +172,7 @@ async function start(replay: Replay, base: string) {
 
   // ---------- カット割り。第1回は動画のカメラに合わせ、ほかの回は scripts/auto-camera.ts で作った自動カメラ
   const { video } = data;
-  let shots: readonly Shot[] | undefined = video?.shots;
+  let shots: ReadonlyArray<Shot> | undefined = video?.shots;
   /** リンクで時刻が決まっているか */
   let timed = link.seconds !== undefined;
   const readCuts = async () => {

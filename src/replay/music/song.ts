@@ -26,20 +26,20 @@ interface Part {
   pan?: number;
   wet?: number;
   /** 強さの移り変わり。始まりから終わりまでを等しく分け、あいだはなめらかにつなぐ */
-  swell?: number[];
+  swell?: ReadonlyArray<number>;
   /** pump の拍で沈む深さ (0〜1) */
   duck?: number;
   /** やまびこ。何拍おきに、どれだけの大きさで、何回返すか。左右から交互に返る */
   echo?: readonly [beats: number, keep: number, times: number];
 }
-const shapeOf = (swell: number[] | undefined) => (x: number) => {
+const shapeOf = (swell: ReadonlyArray<number> | undefined) => (x: number) => {
   if (!swell || swell.length < 2) return swell?.[0] ?? 1;
   const p = Math.min(0.9999, Math.max(0, x)) * (swell.length - 1);
   const i = Math.floor(p);
   return swell[i]! + (swell[i + 1]! - swell[i]!) * (p - i);
 };
 
-export const repeat = <T>(list: T[], times: number): T[] => Array.from({ length: times }, () => list).flat();
+export const repeat = <T>(list: ReadonlyArray<T>, times: number): ReadonlyArray<T> => Array.from({ length: times }, () => list).flat();
 /** 休みの小節 */
 export const rest = (bars: number) => repeat(["-"], bars);
 
@@ -104,7 +104,7 @@ export class Song {
    * bars は小節ごとの文字、shift は高さのずれ [半音]、wide は重ねた音の左右の広がり、both は同じものを 2 組で弾いて左右に離す幅、
    * strum は、重ねた音をかき鳴らすときの弦と弦の間 [秒] (拍の頭は低いほうから、裏は高いほうから)
    */
-  play(instrument: keyof typeof PLAYERS, bars: string[], { from = 0, gain = 0.3, pan = 0, wet = 0.2, power = 0.7, legato = 0.95, shift = 0, wide = 0, both = 0, strum = 0, swell, duck, echo }: Part & { power?: number; legato?: number; shift?: number; wide?: number; both?: number; strum?: number }) {
+  play(instrument: keyof typeof PLAYERS, bars: ReadonlyArray<string>, { from = 0, gain = 0.3, pan = 0, wet = 0.2, power = 0.7, legato = 0.95, shift = 0, wide = 0, both = 0, strum = 0, swell, duck, echo }: Part & { power?: number; legato?: number; shift?: number; wide?: number; both?: number; strum?: number }) {
     const make = PLAYERS[instrument];
     const shape = shapeOf(swell);
     const tokens = bars.flatMap((text, n) => {
@@ -149,7 +149,7 @@ export class Song {
     });
   }
   /** 打楽器。x 強, o 中, . 弱, - 休み */
-  beatOn(name: keyof typeof BEATERS, bars: string[], { from = 0, gain = 0.3, pan = 0, wet = 0.15, swell, duck, echo }: Part) {
+  beatOn(name: keyof typeof BEATERS, bars: ReadonlyArray<string>, { from = 0, gain = 0.3, pan = 0, wet = 0.15, swell, duck, echo }: Part) {
     const shape = shapeOf(swell);
     bars.forEach((text, n) => {
       const hits = text.replace(/\s+/g, "");
@@ -162,7 +162,7 @@ export class Song {
     });
   }
   /** duck を付けた楽器を、x の拍で沈ませ、back 拍かけて戻す。その楽器を鳴らす前に呼ぶ。キックが前に出て、曲が脈を打つ */
-  pump(bars: string[], { from = 0, back = 0.8 }: { from?: number; back?: number } = {}) {
+  pump(bars: ReadonlyArray<string>, { from = 0, back = 0.8 }: { from?: number; back?: number } = {}) {
     bars.forEach((text, n) => {
       const hits = text.replace(/\s+/g, "");
       [...hits].forEach((c, i) => {

@@ -64,7 +64,7 @@ export class Glow {
   }
 
   /** 描き終わった画面の上に、枠を重ねる */
-  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, people: readonly { model: THREE.Object3D; color: GlowColor }[]) {
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, people: ReadonlyArray<{ model: THREE.Object3D; color: GlowColor }>) {
     const size = renderer.getDrawingBufferSize(this.#size);
     if (this.#target.width !== size.x || this.#target.height !== size.y) this.#target.setSize(size.x, size.y);
     const r = WIDTH * renderer.getPixelRatio();

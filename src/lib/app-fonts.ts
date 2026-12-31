@@ -7,7 +7,7 @@ import path from "node:path";
 export const APP_FONT_CHARS_PATH = path.resolve("src/data/app-font-chars.json");
 
 /** sources はアプリの文が入っているファイル (ディレクトリなら中のもの全部)、families は Google Fonts の css2 の family の書き方 */
-export const APP_FONTS: Record<string, { sources: string[]; families: string[] }> = {
+export const APP_FONTS: Record<string, { sources: ReadonlyArray<string>; families: ReadonlyArray<string> }> = {
   "large-number-battle": {
     sources: ["public/apps/large-number-battle/index.html", "src/i18n/apps/large-number-battle.txt"],
     families: ["BIZ UDPGothic:wght@700", "Klee One:wght@400;600", "Inter:wght@500;800", "Zen Kaku Gothic New:wght@500;700", "Source Sans 3:wght@400;500;600;700"],
@@ -22,7 +22,7 @@ export const APP_FONTS: Record<string, { sources: string[]; families: string[] }
   },
 };
 
-const filesOf = (source: string): string[] =>
+const filesOf = (source: string): ReadonlyArray<string> =>
   fs.statSync(source).isFile()
     ? [source]
     : fs.readdirSync(source, { recursive: true, encoding: "utf8" })

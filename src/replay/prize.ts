@@ -27,7 +27,7 @@ const RULES: Readonly<Record<number, Rule>> = {
 
 type Span = readonly [number, number];
 /** 重なりをまとめる。鬼の印とタッチの時間、参加していない時間は、重なっていることがある */
-const union = (spans: readonly Span[]): Span[] => {
+const union = (spans: ReadonlyArray<Span>): ReadonlyArray<Span> => {
   const out: [number, number][] = [];
   for (const [a, b] of spans.toSorted((x, y) => x[0] - y[0])) {
     const last = out.at(-1);
@@ -37,7 +37,7 @@ const union = (spans: readonly Span[]): Span[] => {
   return out;
 };
 /** 時刻 a から b までのうち、spans に入っている長さ */
-const inside = (spans: readonly Span[], a: number, b: number) => spans.reduce((n, [x, y]) => n + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0);
+const inside = (spans: ReadonlyArray<Span>, a: number, b: number) => spans.reduce((n, [x, y]) => n + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0);
 
 /** いつ呼んでも、その時刻の額が返る */
 export type Amount = (t: number) => number;
@@ -45,9 +45,9 @@ export interface Purse {
   /** 賞金か、逃げていた秒数か */
   unit: "prize" | "seconds";
   /** players と同じ並び。数えられない人は undefined */
-  amounts: (Amount | undefined)[];
+  amounts: ReadonlyArray<Amount | undefined>;
   /** 賞金がない回の、ゲームごとの逃げていた秒数。players と同じ並び。いなかったゲームは undefined */
-  ran?: (number | undefined)[][];
+  ran?: ReadonlyArray<ReadonlyArray<number | undefined>>;
 }
 
 /** 参加していた時間 (映り始めてから、映らなくなるまで) */
@@ -71,7 +71,7 @@ export const counted = (data: ReplayData, row: ReplayData["rows"][number]): Amou
   const end = Math.min(game.end, game.start + seconds * TPS);
   // タッチされた時刻が分かる回では、鬼の印ではなくタッチから数える
   const touched = data.rows.some((r) => r.spans.some((s) => s[2] === "touch"));
-  const of = (...kinds: string[]) => union(row.spans.filter((s) => kinds.includes(s[2])).map(([a, b]): Span => [a, b]));
+  const of = (...kinds: ReadonlyArray<string>) => union(row.spans.filter((s) => kinds.includes(s[2])).map(([a, b]): Span => [a, b]));
   const lost = of(touched ? "touch" : "oni", "exit");
   return (t) => {
     const now = Math.min(t, end);

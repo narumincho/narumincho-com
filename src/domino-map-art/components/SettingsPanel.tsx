@@ -7,7 +7,7 @@ import type { Maker } from "../state.ts";
 type ChoiceProps<T extends string> = {
   readonly title: string;
   readonly value: T;
-  readonly options: readonly (readonly [value: T, label: string])[];
+  readonly options: ReadonlyArray<readonly [value: T, label: string]>;
   readonly onChange: (value: T) => void;
 };
 

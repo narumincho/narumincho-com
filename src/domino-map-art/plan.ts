@@ -14,7 +14,7 @@ export type Shape = "tall" | "low";
 export interface PlanOptions {
   readonly before: Picture;
   readonly after: Picture;
-  readonly kinds: readonly CellKind[];
+  readonly kinds: ReadonlyArray<CellKind>;
   /** 床の絵の段から数えて、ブロックを置ける段の数 */
   readonly room: number;
   readonly shape: Shape;
@@ -28,7 +28,7 @@ export interface Plan {
   readonly size: number;
   readonly before: Picture;
   readonly after: Picture;
-  readonly kinds: readonly CellKind[];
+  readonly kinds: ReadonlyArray<CellKind>;
   /**
    * 松明の上のブロック (コンクリートパウダーか、それが無いマスではカーペット) の、床の絵の段からの高さ。
    * 空中に何も無いマスは 0
@@ -205,7 +205,7 @@ const connect = (kinds: CellKind[]): void => {
 };
 
 /** コンクリートパウダーのマスだけを通って start から広げたときの、段の数とその最大。届かないマスは -1 */
-const depthsFrom = (kinds: readonly CellKind[], start: number): { depths: Int16Array; farthest: number; max: number } => {
+const depthsFrom = (kinds: ReadonlyArray<CellKind>, start: number): { depths: Int16Array; farthest: number; max: number } => {
   const size = sideOf(kinds);
   const depths = new Int16Array(kinds.length).fill(-1);
   depths[start] = 0;
@@ -223,7 +223,7 @@ const depthsFrom = (kinds: readonly CellKind[], start: number): { depths: Int16A
 };
 
 /** 道のりで測った、だいたいまんなかのマスと、そこからいちばん遠いマスまでの段の数 */
-const middle = (kinds: readonly CellKind[]): { center: number; max: number } => {
+const middle = (kinds: ReadonlyArray<CellKind>): { center: number; max: number } => {
   let center = kinds.findIndex(hasPowder);
   let { farthest, max } = depthsFrom(kinds, center);
   /** はしのマスのうち、いちばん遠いものまでの段の数 */
@@ -283,7 +283,7 @@ interface Tree {
 }
 
 /** 決まったところの隣を、でたらめな順に 1 マスずつ決めていく。limit を超えたら undefined */
-const growRandomly = (kinds: readonly CellKind[], start: number, limit: number, rng: () => number): Tree | undefined => {
+const growRandomly = (kinds: ReadonlyArray<CellKind>, start: number, limit: number, rng: () => number): Tree | undefined => {
   const size = sideOf(kinds);
   const depths = new Int16Array(kinds.length).fill(-1);
   const supports = new Int8Array(kinds.length).fill(-1);
@@ -315,7 +315,7 @@ const growRandomly = (kinds: readonly CellKind[], start: number, limit: number, 
 };
 
 /** マスごとにでたらめな手間を付けて、近い順に決めていく。wobble が 0 なら、段の数がいちばん少なくなる */
-const growNearest = (kinds: readonly CellKind[], start: number, wobble: number, rng: () => number): Tree => {
+const growNearest = (kinds: ReadonlyArray<CellKind>, start: number, wobble: number, rng: () => number): Tree => {
   const size = sideOf(kinds);
   const costs = Float64Array.from(kinds, (kind) => (hasPowder(kind) ? 1 + wobble * rng() : Infinity));
   const { from } = spread(size, [start], (to) => costs[to]!);
@@ -339,7 +339,7 @@ const growNearest = (kinds: readonly CellKind[], start: number, wobble: number, 
 /** 高い積み方を探す回数 */
 const ATTEMPTS = 24;
 
-const grow = (kinds: readonly CellKind[], shape: Shape, limit: number, rng: () => number): Tree => {
+const grow = (kinds: ReadonlyArray<CellKind>, shape: Shape, limit: number, rng: () => number): Tree => {
   const powders = kinds.flatMap((kind, i) => (hasPowder(kind) ? [i] : []));
   if (shape === "tall") {
     let best: Tree | undefined;

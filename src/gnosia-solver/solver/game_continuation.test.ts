@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { GnosiaSolver } from "./solver.ts";
 import type { GameEvent, GameSettings } from "../types.ts";
 
-const players = [
+const players: GameSettings["players"] = [
   { id: "setsu", name: "セツ" },
   { id: "gina", name: "ジナ" },
   { id: "sq", name: "SQ" },

@@ -11,14 +11,14 @@ import { serverMapUrl } from "../lib/server-map.ts";
 
 export class Status {
   readonly #data: ReplayData;
-  readonly #players: readonly Player[];
-  readonly #rows: readonly Row[];
+  readonly #players: ReadonlyArray<Player>;
+  readonly #rows: ReadonlyArray<Row>;
   readonly #camera: Camera;
   readonly #coordinate = $("coordinate");
   readonly #map = $<HTMLAnchorElement>("map");
   readonly #hat = $("hat");
 
-  constructor(data: ReplayData, players: readonly Player[], rows: readonly Row[], camera: Camera) {
+  constructor(data: ReplayData, players: ReadonlyArray<Player>, rows: ReadonlyArray<Row>, camera: Camera) {
     this.#data = data;
     this.#players = players;
     this.#rows = rows;

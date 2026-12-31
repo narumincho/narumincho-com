@@ -45,7 +45,7 @@ const children = places.filter((p) => p.data.parent === data.slug);
 const users = await getCollection("minecraftUsers");
 const articles = await getArticles(lang);
 const allEvents = articles.filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate).sort(newestFirst);
-const eventNo = new Map(allEvents.map((e, i) => [e.id, allEvents.length - i]));
+const eventNo: ReadonlyMap<string, number> = new Map(allEvents.map((e, i) => [e.id, allEvents.length - i]));
 const events = allEvents.filter((e) => e.data.eventPlace === data.name);
 const allWorks = await getChijoe(lang);
 /** この場所を描いた地上絵 */

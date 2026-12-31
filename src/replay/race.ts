@@ -11,7 +11,7 @@ export interface Lap {
 }
 
 /** players と同じ並び。記録のない人は undefined、登り始める前と、競争が終わったあとも undefined になる。競争でない回では undefined */
-export const lapsOf = (data: Pick<ReplayData, "arrivals" | "games" | "rows"> & { readonly players: ReadonlyArray<Pick<ReplayPlayer, "name">> }): ((t: number) => Lap | undefined)[] | undefined => {
+export const lapsOf = (data: Pick<ReplayData, "arrivals" | "games" | "rows"> & { readonly players: ReadonlyArray<Pick<ReplayPlayer, "name">> }): ReadonlyArray<(t: number) => Lap | undefined> | undefined => {
   if (!data.arrivals) return undefined;
   const end = data.games[0]!.end;
   return data.players.map(({ name }) => {
@@ -26,4 +26,4 @@ export const lapsOf = (data: Pick<ReplayData, "arrivals" | "games" | "rows"> & {
 };
 
 /** そのカットで、その時刻に写している人 */
-export const castAt = (shot: Pick<Shot, "cast" | "casts">, t: number): readonly number[] => shot.casts?.findLast(([at]) => t >= at)?.[1] ?? shot.cast ?? [];
+export const castAt = (shot: Pick<Shot, "cast" | "casts">, t: number): ReadonlyArray<number> => shot.casts?.findLast(([at]) => t >= at)?.[1] ?? shot.cast ?? [];

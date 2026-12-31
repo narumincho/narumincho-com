@@ -34,7 +34,7 @@ export const numberOf = (key: string) => {
 };
 
 /** 記事の frontmatter に書いた録画の URL。回 → URL */
-export const readUrls = (articles = path.join(ROOT, "src/content/articles")): Map<number, string> => {
+export const readUrls = (articles = path.join(ROOT, "src/content/articles")): ReadonlyMap<number, string> => {
   const urls: Map<number, string> = new Map();
   for (const file of fs.readdirSync(articles)) {
     const text = fs.readFileSync(path.join(articles, file), "utf8");

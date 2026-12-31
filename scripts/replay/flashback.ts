@@ -135,7 +135,7 @@ export interface Recording {
   frames: Map<string, Frame>;
   paintings: Map<string, Painting>;
   /** 絵画の種類 (番号順) */
-  variants: Registered[];
+  variants: ReadonlyArray<Registered>;
   drops: Drop[];
   falls: Fall[];
   rockets: Rocket[];
@@ -147,9 +147,9 @@ export interface Recording {
   /** 地図の番号 → 128x128 の色番号 */
   maps: Map<number, Uint8Array>;
   /** バイオームの一覧 (番号順) */
-  biomes: Registered[];
+  biomes: ReadonlyArray<Registered>;
   /** 防具の装飾の、素材と模様の名前 (番号順) */
-  trims: { material: string[]; pattern: string[] };
+  trims: { material: ReadonlyArray<string>; pattern: ReadonlyArray<string> };
   dimensions: [tick: number, dimension: string][];
   warnings: Map<string, number>;
   describe: (item: Stack, worn?: boolean) => string;
@@ -451,7 +451,7 @@ export function readFlashback(file: string, loadIds: (version: string) => Ids): 
     },
     set_passengers(r) {
       const vehicle = r.varint();
-      const riders = new Set(r.list(() => r.varint()));
+      const riders: ReadonlySet<number> = new Set(r.list(() => r.varint()));
       // 知らないものに乗ったという知らせは、ゲームと同じように無視する
       if (!entities.has(vehicle)) return warn("知らないものに乗った");
       mounted = true;

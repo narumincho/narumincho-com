@@ -21,12 +21,12 @@ const page = (await getArticles(lang)).find((a) => a.id === CHIJOE_ID);
 if (!page) throw new Error("地上絵のページがありません");
 const icon = thumbnailOf(page);
 
-const users = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
-const works = (await getChijoe(lang)).sort((a, b) => b.data.no - a.data.no);
+const users: ReadonlyMap<string, string> = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
+const works = (await getChijoe(lang)).toSorted((a, b) => b.data.no - a.data.no);
 /** 額縁が見つかった地上絵は、写真の代わりに、額縁の中の絵をそのまま出す */
 const pictures = museumPictures(MUSEUM_FLOORS);
 
-const countBy = (values: string[]) => {
+const countBy = (values: ReadonlyArray<string>) => {
   const counts = new Map<string, number>();
   for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
   return [...counts];

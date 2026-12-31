@@ -13,7 +13,7 @@ type Dir = "east" | "west" | "up" | "down" | "south" | "north";
 /** モデルのファイルから読んだもの。親のモデルの中身も入っている */
 interface Model {
   textures: Record<string, string>;
-  elements?: Element[] | undefined;
+  elements?: ReadonlyArray<Element> | undefined;
   display: Record<string, Display>;
   /** 絵 1 枚で描くアイテム */
   flat: boolean;
@@ -44,9 +44,9 @@ export interface Part {
 /** 形の面 1 つ */
 export interface Face {
   /** 左上・左下・右下・右上 (外から見て) */
-  pts: Vec[];
+  pts: ReadonlyArray<Vec>;
   /** pts の順の、画像のピクセル (16 で 1 枚分) */
-  uv: UV[];
+  uv: ReadonlyArray<UV>;
   img: Img;
   /** 向いている方 (NORMALS の番号) */
   side: number;
@@ -76,17 +76,17 @@ export interface Quad {
 
 /** ビューアーのパレットの 1 つ。面の一覧 (quads) は、finish で数の並び (q) にする */
 export type Entry = Omit<PaletteEntry, "q" | "qc" | "qt" | "tm"> & {
-  quads?: Quad[];
+  quads?: ReadonlyArray<Quad>;
   /** 水だけは、面ごとに分けずに 1 つの数 */
-  tm?: number[] | number;
+  tm?: ReadonlyArray<number> | number;
 };
 
 /** 頭のスキンのように、Minecraft の中に無い画像を使うブロックは、skin に入れる */
 export type Look = State & { skin?: { key: string; img: Img } | undefined };
 
 /** 面の番号はビューアーの FACES と同じ順: +x, -x, +y, -y, +z, -z */
-const DIRS: string[] = ["east", "west", "up", "down", "south", "north"];
-const NORMALS: Vec[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+const DIRS: ReadonlyArray<string> = ["east", "west", "up", "down", "south", "north"];
+const NORMALS: ReadonlyArray<Vec> = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 /** 立方体の面の角と、ビューアーの faceUV と同じ向きのテクスチャの座標 (左上が 0,0) */
 const faceUV = (f: number, [x, y, z]: Vec): UV => {
   switch (f) {
@@ -112,9 +112,9 @@ const HEADS: Readonly<Record<string, string>> = {
   zombie: "entity/zombie/zombie", creeper: "entity/creeper/creeper", piglin: "entity/piglin/piglin", dragon: "entity/enderdragon/dragon",
 };
 
-const INVISIBLE = new Set(["air", "cave_air", "void_air", "barrier", "light", "structure_void", "moving_piston"]);
-const GRASS = new Set(["grass_block", "short_grass", "tall_grass", "fern", "large_fern", "potted_fern", "sugar_cane", "bush", "pink_petals", "wildflowers"]);
-const FOLIAGE = new Set(["oak_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "vine"]);
+const INVISIBLE: ReadonlySet<string> = new Set(["air", "cave_air", "void_air", "barrier", "light", "structure_void", "moving_piston"]);
+const GRASS: ReadonlySet<string> = new Set(["grass_block", "short_grass", "tall_grass", "fern", "large_fern", "potted_fern", "sugar_cane", "bush", "pink_petals", "wildflowers"]);
+const FOLIAGE: ReadonlySet<string> = new Set(["oak_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "vine"]);
 
 /** 光る強さ (ブロックの番号の表には入っていないので、主なものを書く) */
 const lightOf = (name: string, p: State["props"]): number => {
@@ -230,7 +230,7 @@ export class Blocks {
   }
 
   /** 状態に合うモデルと回し方 */
-  parts({ name, props }: State): Part[] {
+  parts({ name, props }: State): ReadonlyArray<Part> {
     if (!this.stateFiles.has(name)) {
       const file = `blockstates/${name}.json`;
       this.stateFiles.set(name, this.mc.asset.has(file) ? this.mc.asset.json(file) : { variants: {} });
@@ -248,17 +248,17 @@ export class Blocks {
       if (w.AND) return w.AND.every(match);
       return Object.entries(w).every(([k, v]) => String(v).split("|").includes(props[k]!));
     };
-    const multipart: { when?: unknown; apply: Part | Part[] }[] = j.multipart;
+    const multipart: ReadonlyArray<{ when?: unknown; apply: Part | Part[] }> = j.multipart;
     return multipart.filter((m) => !m.when || match(m.when)).map((m) => first(m.apply));
   }
 
   /** ブロックの面の一覧 */
-  faces(state: State): Promise<Face[]> {
+  faces(state: State): Promise<ReadonlyArray<Face>> {
     return this.facesOf(this.parts(state));
   }
 
   /** モデルの面の一覧。uv は画像のピクセル (16 で 1 枚分) */
-  async facesOf(parts: Part[]): Promise<Face[]> {
+  async facesOf(parts: ReadonlyArray<Part>): Promise<ReadonlyArray<Face>> {
     const out: Face[] = [];
     for (const part of parts) {
       const model = this.model(part.model);
@@ -290,15 +290,15 @@ export class Blocks {
             return [p[0] * 16, p[1] * 16, q[0] * 16, q[1] * 16];
           };
           const [u0, v0, u1, v1] = face.uv ?? auto();
-          let uv: UV[] = [[u0, v0], [u0, v1], [u1, v1], [u1, v0]];
+          let uv: ReadonlyArray<UV> = [[u0, v0], [u0, v1], [u1, v1], [u1, v0]];
           const turn = (face.rotation ?? 0) / 90;
           uv = uv.map((_, i) => uv[(i + turn) % 4]!);
-          let pts: Vec[] = c;
+          let pts: ReadonlyArray<Vec> = c;
           if (e.rotation) {
             const o = map3(e.rotation.origin, (v) => v / 16);
-            const turns: [axis: Axis, angle: number][] = e.rotation.axis
+            const turns: ReadonlyArray<[axis: Axis, angle: number]> = e.rotation.axis
               ? [[e.rotation.axis, e.rotation.angle!]]
-              : (["x", "y", "z"] as const).flatMap((k): [Axis, number][] => (e.rotation![k] ? [[k, e.rotation![k]]] : []));
+              : (["x", "y", "z"] as const).flatMap((k): ReadonlyArray<[Axis, number]> => (e.rotation![k] ? [[k, e.rotation![k]]] : []));
             for (const [axis, angle] of turns) {
               pts = pts.map((p) => rotate(p, axis, angle, o));
               if (e.rotation.rescale) {
@@ -434,7 +434,7 @@ export class Blocks {
   }
 
   /** 面の一覧に、テクスチャの置き場所と色を付ける */
-  quads(faces: Face[], tint?: number | Color): Quad[] {
+  quads(faces: ReadonlyArray<Face>, tint?: number | Color): ReadonlyArray<Quad> {
     return faces.map((f) => ({
       f,
       at: f.sheet ? { sheet: f.sheet } : { tile: this.atlas.tile(this.square(f.img)) },
@@ -455,7 +455,7 @@ export class Blocks {
   }
 
   /** 並べる場所が決まったあとで、面の一覧を数の並びにする */
-  finish<E extends { quads?: Quad[] }>(entry: E | null): (Omit<E, "quads"> & Pick<PaletteEntry, "q" | "qc" | "qt">) | null {
+  finish<E extends { quads?: ReadonlyArray<Quad> }>(entry: E | null): (Omit<E, "quads"> & Pick<PaletteEntry, "q" | "qc" | "qt">) | null {
     if (!entry?.quads) return entry;
     const { quads, ...rest } = entry;
     const q: number[] = [];
@@ -476,7 +476,7 @@ export class Blocks {
    * チェストや看板のように、モデルが絵だけで形を持たないブロック。
    * Minecraft の中の箱の置き方 (ModelPart) をそのまま使う
    */
-  async entity(state: Look): Promise<Face[] | undefined> {
+  async entity(state: Look): Promise<ReadonlyArray<Face> | undefined> {
     const { name, props } = state;
     const out: Face[] = [];
     /** 箱 1 つ。place は箱の座標 (px) → ブロックの中の座標 */
@@ -485,16 +485,16 @@ export class Blocks {
       if (!img) return;
       const sheet = this.atlas.sheet(typeof texture === "string" ? texture : texture.key, img);
       const [X, Y, Z] = [x + w, y + h, z + d];
-      const p: Vec[] = [[x, y, z], [X, y, z], [X, Y, z], [x, Y, z], [x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]];
+      const p: ReadonlyArray<Vec> = [[x, y, z], [X, y, z], [X, Y, z], [x, Y, z], [x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]];
       const [j, k, l, m, n, o] = [u, u + d, u + d + w, u + d + w + w, u + d + w + d, u + d + w + d + w];
       const [a, b, c] = [v, v + d, v + d + h];
       const center = place([(x + X) / 2, (y + Y) / 2, (z + Z) / 2]);
       for (const [c0, u1, v1, u2, v2] of [
         [[5, 4, 0, 1], k, a, l, b], [[2, 3, 7, 6], l, b, m, a], [[0, 4, 7, 3], j, b, k, c],
         [[1, 0, 3, 2], k, b, l, c], [[5, 1, 2, 6], l, b, n, c], [[4, 5, 6, 7], n, b, o, c],
-      ] satisfies [number[], number, number, number, number][]) {
+      ] satisfies ReadonlyArray<[ReadonlyArray<number>, number, number, number, number]>) {
         let pts = c0.map((i) => place(p[i]!));
-        let uv: UV[] = [[u2, v1], [u1, v1], [u1, v2], [u2, v2]];
+        let uv: ReadonlyArray<UV> = [[u2, v1], [u1, v1], [u1, v2], [u2, v2]];
         let normal = cross(pts[0]!, pts[1]!, pts[2]!);
         if (Math.hypot(...normal) < 1e-9) continue;
         if (normal.reduce((s, e, i) => s + e * (pts[0]![i]! - center[i]!), 0) < 0) {
@@ -628,7 +628,7 @@ export class Blocks {
       if (!img) return undefined;
       const faces = { east: 0, west: 1, south: 4, north: 5 };
       const [a, b] = [1 / 16, 15 / 16];
-      const c: Record<string, Vec[]> = { east: [[b, 1, b], [b, 0, b], [b, 0, a], [b, 1, a]], west: [[a, 1, a], [a, 0, a], [a, 0, b], [a, 1, b]], south: [[a, 1, b], [a, 0, b], [b, 0, b], [b, 1, b]], north: [[b, 1, a], [b, 0, a], [a, 0, a], [a, 1, a]] };
+      const c: Record<string, ReadonlyArray<Vec>> = { east: [[b, 1, b], [b, 0, b], [b, 0, a], [b, 1, a]], west: [[a, 1, a], [a, 0, a], [a, 0, b], [a, 1, b]], south: [[a, 1, b], [a, 0, b], [b, 0, b], [b, 1, b]], north: [[b, 1, a], [b, 0, a], [a, 0, a], [a, 1, a]] };
       for (const [k, side] of Object.entries(faces)) out.push({ pts: c[k]!, uv: [[1, 0], [1, 16], [15, 16], [15, 0]], img, side, shade: true, cull: -1 });
       out.push({ pts: [[a, 1, a], [a, 1, b], [b, 1, b], [b, 1, a]], uv: [[1, 1], [1, 15], [15, 15], [15, 1]], img, side: 2, shade: true, cull: -1 });
       return out;

@@ -15,7 +15,7 @@ interface Now {
   /** 前に描いたときから、再生で進んだ時間 [tick]。止まっているときは 0 */
   moved: number;
   /** カメラが写している人。だれとも決まっていなければ undefined */
-  cast: readonly number[] | undefined;
+  cast: ReadonlyArray<number> | undefined;
   /** 1 人だけを見ているとき、その人 */
   person: number | undefined;
 }
@@ -23,7 +23,7 @@ interface Now {
 export class Sound {
   readonly #score: Score;
   /** 鳴らす角笛。0 番が「沈思」(Ponder), 1 番が「歌声」(Sing) */
-  readonly #horns: [at: number, name: Effect][];
+  readonly #horns: ReadonlyArray<[at: number, name: Effect]>;
   readonly #setting = readSetting();
   readonly #maker = new Maker();
   #playing = false;
@@ -156,7 +156,7 @@ export class Sound {
     const jumped = this.#jumped;
     this.#jumped = false;
     if (!jumped) {
-      const crossed = ([at]: readonly [number, ...unknown[]]) => at >= before && at < t;
+      const crossed = ([at]: readonly [number, ...ReadonlyArray<unknown>]) => at >= before && at < t;
       const horn = this.#horns.find(crossed);
       if (horn) void this.#hit(horn[1]);
       const found = this.#score.finds.some((f) => crossed(f) && (!cast || cast.includes(f[1]) || cast.includes(f[2])));

@@ -11,23 +11,23 @@ import { oniLabelOf, replayPath } from "../lib/replays.ts";
 import { getArticles } from "../lib/translations.ts";
 
 interface Props {
-  works: Chijoe[];
+  works: ReadonlyArray<Chijoe>;
 }
 
 const { works } = Astro.props;
 const locale = i18n(Astro.url.pathname);
 const { lang, t, path, date } = locale;
 const { width, height } = MUSEUM_AREA;
-const workOf = new Map(works.map((w) => [w.data.no, w]));
+const workOf: ReadonlyMap<number, Chijoe> = new Map(works.map((w) => [w.data.no, w]));
 
-const eventDates = new Map((await getArticles(lang)).map((a) => [a.data.slug, a.data.eventDate]));
+const eventDates: ReadonlyMap<string, Date | undefined> = new Map((await getArticles(lang)).map((a) => [a.data.slug, a.data.eventDate]));
 const dateOf = (no: number) => {
   const day = eventDates.get(`kakure-oni/${no}`);
   return day ? date(day) : "";
 };
 
 const floors = MUSEUM_FLOORS.map((floor) => {
-  const placed = new Set(floor.works.map(({ no }) => no));
+  const placed: ReadonlySet<number> = new Set(floor.works.map(({ no }) => no));
   return {
     ...floor,
     plan: floorPlan(floor),

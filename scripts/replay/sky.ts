@@ -63,7 +63,7 @@ export const fireworksOf = (rec: Pick<Recording, "rockets">, ticks: number, dime
   const index = new Map<string, number>();
   const list: Fireworks["list"] = [];
   for (const { t0, burst, from, to, item, dimension: d } of rec.rockets) {
-    const stars: Explosion[] | undefined = item?.components.fireworks;
+    const stars: ReadonlyArray<Explosion> | undefined = item?.components.fireworks;
     if (burst === undefined || burst > ticks || d !== dimension || !stars?.length) continue;
     const [x, , z] = [to[0] - x0, 0, to[2] - z0];
     if (x < -FAR || z < -FAR || x > nx + FAR || z > nz + FAR) continue;
@@ -87,7 +87,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]!).href) {
       continue;
     }
     const bin = path.join(OUT, no, "data.bin");
-    const { sky: _sky, fireworks: _fireworks, ...data }: ReplayData & { biome: { names: string[] } } = JSON.parse(zlib.gunzipSync(fs.readFileSync(bin)).toString("utf8"));
+    const { sky: _sky, fireworks: _fireworks, ...data }: ReplayData & { biome: { names: ReadonlyArray<string> } } = JSON.parse(zlib.gunzipSync(fs.readFileSync(bin)).toString("utf8"));
     const rec = readFlashback(file, (version) => loadIds(version, CACHE));
     /** 遊んでいた次元。長くいたところ */
     const spent = new Map<string, number>();

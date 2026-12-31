@@ -5,7 +5,7 @@ import type { Playback } from "./playback.ts";
 import { $, closestOf, firstChildOf } from "./tools.ts";
 
 /** 自由カメラを動かすキー */
-const FLY = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyE", "KeyQ"];
+const FLY: ReadonlyArray<string> = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyE", "KeyQ"];
 
 /** キーで動かすもの */
 interface Parts {

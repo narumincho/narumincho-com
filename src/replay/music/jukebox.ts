@@ -14,9 +14,9 @@ const wave = get<HTMLCanvasElement>("wave");
 const pen = wave.getContext("2d")!;
 const [seek, volume] = [get<HTMLInputElement>("seek"), get<HTMLInputElement>("volume")];
 const [play, repeat] = [get<HTMLButtonElement>("play"), get<HTMLButtonElement>("repeat")];
-const rows = [...root.querySelectorAll<HTMLButtonElement>("[data-tune]")];
-const lists = [...root.querySelectorAll<HTMLElement>("[data-list]")];
-const versions = [...root.querySelectorAll<HTMLButtonElement>("[data-version]")];
+const rows: ReadonlyArray<HTMLButtonElement> = [...root.querySelectorAll<HTMLButtonElement>("[data-tune]")];
+const lists: ReadonlyArray<HTMLElement> = [...root.querySelectorAll<HTMLElement>("[data-list]")];
+const versions: ReadonlyArray<HTMLButtonElement> = [...root.querySelectorAll<HTMLButtonElement>("[data-version]")];
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 /** URL の # の後ろ → 曲。和風の版は場面の名前だけ (#hide)、ほかの版は #electronic/hide */

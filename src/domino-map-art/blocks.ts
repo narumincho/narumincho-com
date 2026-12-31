@@ -21,15 +21,15 @@ const FLOOR: Block = { id: "smooth_stone" };
 const LAMP: Block = { id: "verdant_froglight", properties: { axis: "y" } };
 const TRIGGER: Block = { id: "stone" };
 /** 松明の facing は、付いているブロックと反対の向き */
-const TORCHES: readonly Block[] = [0, 1, 2, 3].map((k) => ({ id: "wall_torch", properties: { facing: DIRECTIONS[k ^ 1]! } }));
-const dyed = (type: string): readonly Block[] => COLORS.map(({ id }) => ({ id: `${id}_${type}` }));
+const TORCHES: ReadonlyArray<Block> = [0, 1, 2, 3].map((k) => ({ id: "wall_torch", properties: { facing: DIRECTIONS[k ^ 1]! } }));
+const dyed = (type: string): ReadonlyArray<Block> => COLORS.map(({ id }) => ({ id: `${id}_${type}` }));
 const WOOL = dyed("wool");
 const POWDER = dyed("concrete_powder");
 const CARPET = dyed("carpet");
 const GLASS = dyed("stained_glass");
 
 /** 壊すと始まるブロックのほかに、落ちるものを受け止める床も含む */
-export const placedBlocks = (plan: Plan): PlacedBlock[] => {
+export const placedBlocks = (plan: Plan): ReadonlyArray<PlacedBlock> => {
   const { size, before, after, kinds, heights, supports, trigger } = plan;
   const blocks: PlacedBlock[] = [];
   for (const [i, kind] of kinds.entries()) {
@@ -60,7 +60,7 @@ export const topView = (plan: Plan): { picture: Picture; heights: Int16Array } =
 };
 
 /** ID ごとの数 */
-export const countBlocks = (blocks: readonly PlacedBlock[]): Map<string, number> => {
+export const countBlocks = (blocks: ReadonlyArray<PlacedBlock>): ReadonlyMap<string, number> => {
   const counts = new Map<string, number>();
   for (const { block } of blocks) counts.set(block.id, (counts.get(block.id) ?? 0) + 1);
   return counts;

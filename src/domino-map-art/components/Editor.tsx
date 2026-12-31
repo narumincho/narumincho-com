@@ -9,7 +9,7 @@ import { drawBox, drawLine, fillArea, History, type Point } from "../paint.ts";
 
 type Tool = "pen" | "box" | "fill" | "pick" | "move";
 
-const TOOLS: readonly (readonly [Tool, string, LucideIcon])[] = [
+const TOOLS: ReadonlyArray<readonly [Tool, string, LucideIcon]> = [
   ["pen", t("ペン", "Pen", "Plumo"), Pencil],
   ["box", t("四角", "Box", "Kesto"), Square],
   ["fill", t("塗りつぶし", "Fill", "Plenigi"), PaintBucket],
@@ -33,11 +33,11 @@ type EditorProps = {
   readonly cells: Uint8Array;
   /** 前に開いたときの直しかけ。元に戻すと cells になる */
   readonly draft: Uint8Array | undefined;
-  readonly paints: readonly Paint[];
+  readonly paints: ReadonlyArray<Paint>;
   readonly firstPaint: number;
   readonly colorOf: (value: number, cell: number) => Rgb;
   /** 下に透かして見られる絵 */
-  readonly underlays: readonly { readonly name: string; readonly picture: Picture }[];
+  readonly underlays: ReadonlyArray<{ readonly name: string; readonly picture: Picture }>;
   readonly firstUnderlay?: number;
   readonly note?: string;
   readonly fileName: string;

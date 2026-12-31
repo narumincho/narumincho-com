@@ -7,7 +7,7 @@ import zlib from "node:zlib";
 import { sightseeingRoutes } from "../src/data/sightseeing-routes.ts";
 import type { ReplayData } from "../src/replay/data.ts";
 
-const LANGS = ["en", "eo"];
+const LANGS: ReadonlyArray<string> = ["en", "eo"];
 const JAPANESE = /[\u3040-\u30ff\u4e00-\u9fff]/;
 /** 訳しても数が変わらない、HTML と Markdown の部品 */
 const PARTS = {
@@ -99,7 +99,7 @@ for (const no of fs.readdirSync("public/replay").filter((name) => fs.existsSync(
   const data: ReplayData = JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString());
   checkName(data.note, `リプレイ #${no}`);
   for (const { label } of data.games) checkName(label, `リプレイ #${no}`);
-  const shown = new Set([...data.players.flatMap((player) => (player.head ?? []).map(([, item]) => item)), ...data.drops.map(({ i }) => i)]);
+  const shown: ReadonlySet<number> = new Set([...data.players.flatMap((player) => (player.head ?? []).map(([, item]) => item)), ...data.drops.map(({ i }) => i)]);
   for (const item of shown) {
     const id = data.items[item]?.id;
     if (id && !items.includes(`  ${id}: `)) problems.push(`src/replay/items.ts に ${id} (${data.items[item]!.n}) のエスペラント語がありません (リプレイ #${no})`);

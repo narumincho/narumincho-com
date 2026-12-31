@@ -41,7 +41,7 @@ const events = articles
   .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
   .sort(newestFirst);
 
-const countBy = (values: string[]) => {
+const countBy = (values: ReadonlyArray<string>) => {
   const counts = new Map<string, number>();
   for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja"));
@@ -51,7 +51,7 @@ const places = countBy(events.flatMap((e) => (e.data.eventPlace ? [e.data.eventP
 const placeEntries = await getCollection("minecraftPlaces");
 /** 会場の名前 → 場所のページ */
 const placePaths = Object.fromEntries(places.map(([name]) => [name, path(minecraftPlacePath(placeByName(placeEntries, name).data.slug))]));
-const participants = new Map(events.map((e) => [e.id, participantsOf(e, users)]));
+const participants: ReadonlyMap<string, ReturnType<typeof participantsOf>> = new Map(events.map((e) => [e.id, participantsOf(e, users)]));
 /** 参加回数の多い順 */
 const players = users
   .map((user) => ({ user, count: user.data.kakureOni.length }))

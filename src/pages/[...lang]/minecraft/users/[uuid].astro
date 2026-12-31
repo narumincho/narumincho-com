@@ -44,7 +44,7 @@ const articles = await getArticles(lang);
 const events = articles
   .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
   .sort(newestFirst);
-const eventNo = new Map(events.map((e, i) => [e.id, events.length - i]));
+const eventNo: ReadonlyMap<string, number> = new Map(events.map((e, i) => [e.id, events.length - i]));
 const accounts = [data.uuid, ...data.formerAccounts.map((a) => a.uuid)];
 const joined = events.filter((e) => data.kakureOni.includes(e.id)).map((event) => {
   const no = replayNumber(event);

@@ -10,18 +10,18 @@ const TICK = 1.6;
 
 export class Reel {
   readonly #data: ReplayData;
-  readonly #rows: readonly Row[];
+  readonly #rows: ReadonlyArray<Row>;
   readonly #playback: Playback;
   readonly #face: (player: number) => HTMLElement;
   readonly #root = $("reel");
   readonly #view = $("reel-view");
   readonly #strip = firstChildOf(this.#view);
   /** カットごとの、帯と行の印 */
-  #marks: HTMLElement[][] | undefined;
+  #marks: ReadonlyArray<ReadonlyArray<HTMLElement>> | undefined;
   /** いまのカットとして印を付けているもの */
   #marked = -1;
 
-  constructor(data: ReplayData, rows: readonly Row[], playback: Playback, face: (player: number) => HTMLElement) {
+  constructor(data: ReplayData, rows: ReadonlyArray<Row>, playback: Playback, face: (player: number) => HTMLElement) {
     this.#data = data;
     this.#rows = rows;
     this.#playback = playback;
@@ -32,7 +32,7 @@ export class Reel {
     });
   }
 
-  #make(shots: readonly Shot[]): HTMLElement[][] {
+  #make(shots: ReadonlyArray<Shot>): ReadonlyArray<ReadonlyArray<HTMLElement>> {
     const { end } = this.#playback;
     this.#strip.style.width = `${end * TICK}px`;
     return shots.map(({ a, b, who = "", cast = [] }, i) => {
@@ -61,7 +61,7 @@ export class Reel {
   }
 
   /** カットが替わったときや、自動カメラを始めたりやめたりしたときの、印の更新。cut はいまのカットの番号 */
-  update(cuts: readonly Shot[] | undefined, cut: number) {
+  update(cuts: ReadonlyArray<Shot> | undefined, cut: number) {
     // 動画のカメラのカットには、名前 (who) がない
     const auto = cuts?.[0]?.who !== undefined;
     if (auto) this.#marks ??= this.#make(cuts!);

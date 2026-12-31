@@ -24,7 +24,7 @@ export const scoreAt = ({ goals, end }: Match, t: number): [number, number] => {
 };
 
 /** その時刻に見せる試合。終わったあとも会場のライトが消えるまでは残し、消えたら次の試合を待つ表示にする */
-export const matchAt = (matches: readonly Match[], t: number): number => {
+export const matchAt = (matches: ReadonlyArray<Match>, t: number): number => {
   const i = matches.findIndex((m, k) => {
     const next = matches[k + 1];
     return !next || t < Math.min(m.reset ?? next.start, next.start);
@@ -57,7 +57,7 @@ const lampsOf = () => {
 
 export class Scoreboard {
   readonly #data: ReplayData;
-  readonly #matches: readonly Match[];
+  readonly #matches: ReadonlyArray<Match>;
   readonly #face: (player: number) => HTMLElement;
   readonly #label = el("small");
   readonly #clock = el("b");
@@ -69,7 +69,7 @@ export class Scoreboard {
     const main = el("div");
     main.append(el("span", "rp-versus-name", name), box, members);
     root.append(main, score);
-    const counts: { player: number; count: HTMLElement }[] = [];
+    const counts: ReadonlyArray<{ player: number; count: HTMLElement }> = [];
     return { root, lamps, members, score, counts };
   });
   readonly #news: HTMLElement;
@@ -77,7 +77,7 @@ export class Scoreboard {
   #shown = "";
 
   /** root は得点の表示、news は得点や勝ちの知らせを入れるところ。face は、その人の顔の絵を作る */
-  constructor(root: HTMLElement, news: HTMLElement, data: ReplayData, matches: readonly Match[], face: (player: number) => HTMLElement) {
+  constructor(root: HTMLElement, news: HTMLElement, data: ReplayData, matches: ReadonlyArray<Match>, face: (player: number) => HTMLElement) {
     this.#news = news;
     this.#data = data;
     this.#matches = matches;
@@ -152,7 +152,7 @@ export class Scoreboard {
 }
 
 /** 試合ごとの結果の一覧。押すと、その試合の始まりへ移る */
-export const makeResults = (data: ReplayData, matches: readonly Match[], face: (player: number) => HTMLElement, open: (match: Match) => void): HTMLElement[] =>
+export const makeResults = (data: ReplayData, matches: ReadonlyArray<Match>, face: (player: number) => HTMLElement, open: (match: Match) => void): ReadonlyArray<HTMLElement> =>
   matches.map((match, i) => {
     const li = el("li");
     const b = document.createElement("button");

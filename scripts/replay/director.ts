@@ -18,9 +18,9 @@ const FOV = 65;
 const ASPECT = 16 / 9;
 /** 1 カットの長さの範囲 [tick] */
 const SHORTEST = 50;
-const LENGTHS = [50, 70, 90, 120, 160, 210];
+const LENGTHS: ReadonlyArray<number> = [50, 70, 90, 120, 160, 210];
 /** カットの長さが同じにならないようにつける、長短の変化 */
-const RHYTHM = [1, 0.75, 1.5, 0.85, 1.2, 0.7, 1.7];
+const RHYTHM: ReadonlyArray<number> = [1, 0.75, 1.5, 0.85, 1.2, 0.7, 1.7];
 /** 発見の音に合わせて、見つかった人へ寄る長さ [tick] と、寄ったあとの背の高さ (画面の高さに対する割合) */
 const SNAP = 6;
 const CLOSE = 0.48;
@@ -126,11 +126,11 @@ interface Take {
   hidden: number;
   /** まんなかの時刻に、カメラが向いている yaw */
   bearing: number;
-  keys: number[][];
+  keys: ReadonlyArray<ReadonlyArray<number>>;
 }
 /** これから撮るもの */
 interface Subject {
-  who: number[];
+  who: ReadonlyArray<number>;
   /** ここがいちばん大事な時刻 (タッチや発見の瞬間) */
   peak?: number;
   /** 鬼が見つける、少し前から見つけた瞬間まで */
@@ -147,7 +147,7 @@ interface Subject {
 
 export interface AutoShot extends Shot {
   who: string;
-  cast: number[];
+  cast: ReadonlyArray<number>;
   kind: Kind;
   /** 見えていた割合 */
   seen: number;
@@ -155,7 +155,7 @@ export interface AutoShot extends Shot {
   touch: boolean;
 }
 
-export function direct(replay: Replay, world: World, sight: Sight, changes: readonly Change[], hunts: Pick<ReturnType<typeof huntsOf>, "finds" | "chases">): AutoShot[] {
+export function direct(replay: Replay, world: World, sight: Sight, changes: ReadonlyArray<Change>, hunts: Pick<ReturnType<typeof huntsOf>, "finds" | "chases">): ReadonlyArray<AutoShot> {
   const { data, tracks } = replay;
   const T = data.ticks;
   /** 試合では、だれかを見つけたところではなく、得点を見せる */
@@ -287,7 +287,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     return offset(Math.atan2(hx[i]!, hz[i]!) / RAD + rig.yaw, rig.pitch);
   };
   /** ついていくカメラの、壁に当たらない距離。前後の時刻も見て、急に近づかないようにする */
-  const distances = (rig: Rig, subject: Subject, times: number[], centers: Point[]) => {
+  const distances = (rig: Rig, subject: Subject, times: ReadonlyArray<number>, centers: ReadonlyArray<Point>) => {
     const free = times.map((t, i) => Math.max(0, sight.reach(...centers[i]!, ...direction(rig, subject, t), rig.distance + 0.7) - 0.7));
     const low = free.map((_, i) => Math.min(...free.slice(Math.max(0, i - 1), i + 2)));
     return low.map((v, i) => (v + (low[i - 1] ?? v) + (low[i + 1] ?? v)) / 3);
@@ -302,7 +302,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   const from = (c: Point, d: Point, r: number): Point => [c[0] + d[0] * r, c[1] + d[1] * r, c[2] + d[2] * r];
 
   /** その人の目線の動き。首を振る速さは、少しだけゆるめる */
-  const eyeKeys = (p: number, times: number[]): number[][] => {
+  const eyeKeys = (p: number, times: ReadonlyArray<number>): ReadonlyArray<number[]> => {
     const { yaw, pitch, flags } = tracks[p]!;
     const q = paths[p]!;
     const mean = (values: Float32Array, t: number, base: number) => {
@@ -329,7 +329,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   const ROUGH = [[0, HEAD, 0.6], [0, CHEST, 0.4]] as const;
   const FINE = [[0, HEAD, 0.35], [0, CHEST, 0.25], [0.28, 1.25, 0.15], [-0.28, 1.25, 0.15], [0, 0.4, 0.1]] as const;
   /** カメラの動きに点数をつける */
-  const judge = ({ who, peak, find, found, through }: Subject, rig: Rig, keys: number[][], points: typeof ROUGH | typeof FINE, still: boolean): Take | undefined => {
+  const judge = ({ who, peak, find, found, through }: Subject, rig: Rig, keys: ReadonlyArray<ReadonlyArray<number>>, points: typeof ROUGH | typeof FINE, still: boolean): Take | undefined => {
     const wide = Math.tan((rig.fov * RAD) / 2);
     const start = keys[0]![0]!;
     let [seen, weights, size, wall, face, swing, crowd, empty, hidden] = [0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -429,7 +429,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   const snapped = (range: number) => clamp((2 * Math.atan(1.8 / 2 / (CLOSE * range))) / RAD, 12, 58);
 
   /** 前のカットと似た絵や、向きが急に入れ替わる絵を避ける */
-  let previous: { who: number[]; take: Take } | undefined;
+  let previous: { who: ReadonlyArray<number>; take: Take } | undefined;
   /** これまでに使った構図 */
   const used: { who: number; bearing: number; distance: number }[] = [];
   const recent: Kind[] = [];
@@ -459,7 +459,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** 決めた置き方で、カメラの動きを書き出す */
-  const write = (rig: Rig, subject: Subject, a: number, b: number, still: boolean): number[][] => {
+  const write = (rig: Rig, subject: Subject, a: number, b: number, still: boolean): ReadonlyArray<number[]> => {
     const n = Math.ceil((b - a) / KEY) + 1;
     const times = Array.from({ length: n }, (_, i) => Math.min(b, a + i * KEY));
     if (rig.eye !== undefined) return eyeKeys(rig.eye, times);
@@ -493,7 +493,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** ほとんど動かない場面か */
-  const isStill = (centers: Point[]) => {
+  const isStill = (centers: ReadonlyArray<Point>) => {
     const m = centers[centers.length >> 1]!;
     return centers.every((c) => Math.hypot(c[0] - m[0], c[1] - m[1], c[2] - m[2]) < 1.5);
   };
@@ -505,11 +505,11 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     const times = Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
     /** 全員が入る距離 */
     const wide = Math.max(0, ...who.slice(1).map((p) => Math.max(...times.map((t) => Math.min(18, distance(who[0]!, p, t))))));
-    const ranges = (list: number[]) => (wide > 5 ? list.map((d) => d + (wide - 5) * 0.55) : list);
+    const ranges = (list: ReadonlyArray<number>) => (wide > 5 ? list.map((d) => d + (wide - 5) * 0.55) : list);
 
     // まず、粗く全部試す
     const takes: Take[] = [];
-    const judged = (rig: Rig, keys: number[][], still: boolean) => {
+    const judged = (rig: Rig, keys: ReadonlyArray<number[]>, still: boolean) => {
       const take = judge(subject, rig, keys, ROUGH, still);
       if (!take) return;
       take.score -= connect(subject, take);
@@ -613,7 +613,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** 必ず写すところ: タッチや発見の前後 */
-  const touches: { a: number; b: number; who: number[]; peak?: number; find?: boolean; found?: boolean; goal?: Team; /** 会場の得点のライトが点くところ */ lamp?: Match["lamps"][number]; count?: number }[] = [];
+  const touches: { a: number; b: number; who: ReadonlyArray<number>; peak?: number; find?: boolean; found?: boolean; goal?: Team; /** 会場の得点のライトが点くところ */ lamp?: Match["lamps"][number]; count?: number }[] = [];
   for (const { at, by, to } of changes) {
     // 増やし鬼では、鬼をやめる人がいない。そのとき近くにいた鬼がタッチしたことにする
     const from = by >= 0 ? by : everyone.filter((p) => p !== to && isOni(p, at - 20) && on(p, at)).sort((p, q) => distance(p, to, at) - distance(q, to, at)).find((p) => distance(p, to, at) < 8);
@@ -700,7 +700,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** 引きの絵。鬼と、そのまわりに隠れている人たちが、どこにいるかを上から見せる。隠れるときは屋根を外し、それでも見えない人は枠で見せる */
-  const mapShot = (who: number[], a: number, b: number, chase = false): boolean => {
+  const mapShot = (who: ReadonlyArray<number>, a: number, b: number, chase = false): boolean => {
     const times: [number, number, number] = [a, (a + b) >> 1, b];
     /** 全員のまんなか */
     const [from0, , to0] = map3(times, (t): Point => {
@@ -854,7 +854,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       }
     }
     const ahead = t + 100;
-    const again = (who: number[]) => (previous && who.length === previous.who.length && who.every((p) => previous!.who.includes(p)) ? 1 : 0);
+    const again = (who: ReadonlyArray<number>) => (previous && who.length === previous.who.length && who.every((p) => previous!.who.includes(p)) ? 1 : 0);
     /** 隠れ鬼の最中か */
     const playing = !data.versus && !free && inGame(t) && inGame(t + 40);
     // 追いかけているあいだは、終わるまでその 2 人から離れない。いくつもあるときは、同じ追いかけを続ける

@@ -6,7 +6,7 @@ import { INITIAL, MAX_TOP_Y, MIN_FLOOR_Y, type Settings } from "./settings.ts";
 
 /** 選んだ画像。before ははじめに見える絵、after は落ちたあとの絵、mask はマスの種類 */
 export type Slot = "before" | "after" | "mask";
-export const SLOTS = ["before", "after", "mask"] as const satisfies readonly Slot[];
+export const SLOTS = ["before", "after", "mask"] as const satisfies ReadonlyArray<Slot>;
 
 /** 画像ファイルの中身。Blob のまま残せないブラウザがあるので、バイト列にする */
 export interface ImageFile {

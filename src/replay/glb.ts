@@ -16,7 +16,7 @@ const png = (image: unknown) =>
   });
 
 /** radius: カメラのまわりのブロック数。0 ならすべて */
-export async function exportGLB(world: World, camera: THREE.PerspectiveCamera, origin: readonly number[], radius: number, title: string): Promise<Blob> {
+export async function exportGLB(world: World, camera: THREE.PerspectiveCamera, origin: ReadonlyArray<number>, radius: number, title: string): Promise<Blob> {
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   const views: object[] = [];
   let offset = 0;
@@ -34,7 +34,7 @@ export async function exportGLB(world: World, camera: THREE.PerspectiveCamera, o
   const maps = world.mapMaterial?.map?.image;
   if (maps) images.push(view(await png(maps)));
 
-  const groups: [string, THREE.Material | undefined, number, object][] = [
+  const groups: ReadonlyArray<[string, THREE.Material | undefined, number, object]> = [
     ["blocks", world.solid, 0, { alphaMode: "MASK", alphaCutoff: 0.5 }],
     ["glass", world.glass, 0, { alphaMode: "BLEND" }],
     ["water", world.water, 0, { alphaMode: "BLEND" }],
@@ -76,7 +76,7 @@ export async function exportGLB(world: World, camera: THREE.PerspectiveCamera, o
       }
     }
     if (index.length === 0) continue;
-    const attribute = (data: number[], type: string, extra = {}) => {
+    const attribute = (data: ReadonlyArray<number>, type: string, extra = {}) => {
       accessors.push({ bufferView: view(bytesOf(new Float32Array(data)), 34962), componentType: 5126, count: known.size, type, ...extra });
       return accessors.length - 1;
     };

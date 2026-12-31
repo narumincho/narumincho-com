@@ -22,7 +22,7 @@ const lay = (a: Buffer, b: Buffer) => {
 /** 身に着けたときのテクスチャ (64x32)。防具でもエリトラでもなければ undefined */
 export async function gearTexture(asset: Asset, { id, trim, dye }: { id: string; trim?: [metal: string, pattern: string]; dye?: number }): Promise<Img | undefined> {
   // 1.21.2 で置き場所が変わったので、新しいほうから探す
-  const image = async (...paths: string[]) => {
+  const image = async (...paths: ReadonlyArray<string>) => {
     const p = paths.map((e) => `textures/${e}.png`).find(asset.has);
     return p ? decode(asset.read(p)) : undefined;
   };

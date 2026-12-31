@@ -13,14 +13,14 @@ export interface Cue {
 
 const TPS = 20;
 
-export const cueAt = (cues: readonly Cue[], tick: number): Cue | undefined => cues.find((c) => tick >= c.a && tick < c.b);
+export const cueAt = (cues: ReadonlyArray<Cue>, tick: number): Cue | undefined => cues.find((c) => tick >= c.a && tick < c.b);
 /** 録画の時刻 → 動画の時刻 [秒]。動画に無ければ undefined */
-export const toFilm = (cues: readonly Cue[], tick: number): number | undefined => {
+export const toFilm = (cues: ReadonlyArray<Cue>, tick: number): number | undefined => {
   const c = cueAt(cues, tick);
   return c && c.at + (tick - c.a) / TPS / c.rate;
 };
 /** 動画の時刻 [秒] → 録画の時刻。どの区間より前なら、はじめの区間の始まり */
-export const toTick = (cues: readonly Cue[], seconds: number): number => {
+export const toTick = (cues: ReadonlyArray<Cue>, seconds: number): number => {
   const c = cues.findLast((e) => seconds >= e.at) ?? cues[0]!;
   return Math.min(c.b - 1e-6, Math.max(c.a, c.a + (seconds - c.at) * TPS * c.rate));
 };

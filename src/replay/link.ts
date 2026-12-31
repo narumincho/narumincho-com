@@ -4,12 +4,12 @@ export type Look =
   /** カット割り (自動カメラか、動画のカメラ)。時刻が同じなら同じところが映るので、URL には何も入れない */
   | { kind: "auto" }
   /** 人の視点。turn は、まわりを回したときの向きと距離 [yaw, pitch, distance] */
-  | { kind: "player"; name: string; mode: Mode; turn?: number[] }
+  | { kind: "player"; name: string; mode: Mode; turn?: ReadonlyArray<number> }
   | { kind: "chase" }
   /** 自由カメラ [x, y, z, yaw, pitch] */
-  | { kind: "free"; at: number[] }
+  | { kind: "free"; at: ReadonlyArray<number> }
   /** 全体。見ている先と、向きと距離 [x, y, z, yaw, pitch, distance] */
-  | { kind: "all"; at: number[] };
+  | { kind: "all"; at: ReadonlyArray<number> };
 export interface Link {
   /** 録画の始まりからの秒数。無ければ、いつもの始まりから */
   seconds?: number;
@@ -20,11 +20,11 @@ export interface Link {
 
 const MODES: ReadonlyArray<Mode> = ["fp", "tp", "front"];
 const round = (v: number) => Math.round(v * 100) / 100;
-const list = (values: readonly number[]) => values.map(round).join(",");
+const list = (values: ReadonlyArray<number>) => values.map(round).join(",");
 
 export const readLink = (url: URL): Link => {
   const q = url.searchParams;
-  const numbers = (name: string, length: number): number[] | undefined => {
+  const numbers = (name: string, length: number): ReadonlyArray<number> | undefined => {
     const text = q.get(name);
     const values = text?.split(",").map((v) => (v.trim() === "" ? Number.NaN : Number(v)));
     return values?.length === length && values.every((v) => Number.isFinite(v) && Math.abs(v) < 1e7) ? values : undefined;

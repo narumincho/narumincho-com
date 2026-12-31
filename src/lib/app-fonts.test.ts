@@ -7,7 +7,7 @@ const included: Readonly<Record<string, string>> = JSON.parse(fs.readFileSync(AP
 
 for (const app of Object.keys(APP_FONTS)) {
   test(`${app} のフォントに、アプリに出てくる文字が全部入っている`, () => {
-    const chars = new Set(included[app]);
+    const chars: ReadonlySet<string> = new Set(included[app]);
     const missing = [...appChars(app)].filter((char) => !chars.has(char));
     assert.equal(missing.join(""), "", "足りない文字があります。npm run app-fonts を実行してください");
   });

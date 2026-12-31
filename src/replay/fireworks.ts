@@ -14,8 +14,8 @@ const SPARK = 0;
 const FLASH = 1;
 
 /** 形ごとの、とがったところの並び。左右対称 */
-const STAR = [[0, 1], [0.3455, 0.309], [0.9511, 0.309], [0.3795918367346939, -0.12653061224489795], [0.6122448979591837, -0.8040816326530612], [0, -0.35918367346938773]];
-const CREEPER = [[0, 0.2], [0.2, 0.2], [0.2, 0.6], [0.6, 0.6], [0.6, 0.2], [0.2, 0.2], [0.2, 0], [0.4, 0], [0.4, -0.6], [0.2, -0.6], [0.2, -0.4], [0, -0.4]];
+const STAR: ReadonlyArray<ReadonlyArray<number>> = [[0, 1], [0.3455, 0.309], [0.9511, 0.309], [0.3795918367346939, -0.12653061224489795], [0.6122448979591837, -0.8040816326530612], [0, -0.35918367346938773]];
+const CREEPER: ReadonlyArray<ReadonlyArray<number>> = [[0, 0.2], [0.2, 0.2], [0.2, 0.6], [0.6, 0.6], [0.6, 0.2], [0.2, 0.2], [0.2, 0], [0.4, 0], [0.4, -0.6], [0.2, -0.6], [0.2, -0.4], [0, -0.4]];
 
 const randomOf = (seed: number) => {
   let s = (seed * 48271 + 11) % 2147483647 || 1;
@@ -27,7 +27,7 @@ type Random = ReturnType<typeof randomOf>;
 type Velocity = [number, number, number];
 
 /** 星 1 つが散るときの、火の粉の速さの並び */
-export const burstOf = (shape: number, { next, gauss }: Random): Velocity[] => {
+export const burstOf = (shape: number, { next, gauss }: Random): ReadonlyArray<Velocity> => {
   const out: Velocity[] = [];
   if (shape === 0 || shape === 1) {
     const [speed, n] = shape ? [0.5, 4] : [0.25, 2];
@@ -125,8 +125,8 @@ interface Shell {
 export class Fireworks {
   readonly group = new THREE.Group();
   readonly #material: THREE.ShaderMaterial;
-  readonly #shells: Shell[];
-  #lit = new Set<Shell>();
+  readonly #shells: ReadonlyArray<Shell>;
+  #lit: ReadonlySet<Shell> = new Set<Shell>()
   /** 前に調べた時刻 (整数)。同じなら、出ている花火は変わらない */
   #tick = -1;
 
@@ -141,11 +141,11 @@ export class Fireworks {
     this.#shells = (data?.list ?? []).map((shell, i) => ({ from: shell[0]!, to: shell[0]! + shell[1]! + LIFE + 8, make: () => this.#make(shell, data!.kinds[shell[2]!]!, i) }));
   }
 
-  #make([start, flight, , x0, y0, z0, x1, y1, z1]: number[], stars: NonNullable<ReplayData["fireworks"]>["kinds"][number], seed: number): THREE.Points {
+  #make([start, flight, , x0, y0, z0, x1, y1, z1]: ReadonlyArray<number>, stars: NonNullable<ReplayData["fireworks"]>["kinds"][number], seed: number): THREE.Points {
     const random = randomOf(seed + 1);
     const list: Record<"position" | "speed" | "life" | "kind" | "tint" | "fade", number[]> = { position: [], speed: [], life: [], kind: [], tint: [], fade: [] };
     const color = (c: number) => [((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255];
-    const add = (at: number[], speed: number[], life: number[], kind: number[], tint: number[], fade: number[]) => {
+    const add = (at: ReadonlyArray<number>, speed: ReadonlyArray<number>, life: ReadonlyArray<number>, kind: ReadonlyArray<number>, tint: ReadonlyArray<number>, fade: ReadonlyArray<number>) => {
       list.position.push(...at);
       list.speed.push(...speed);
       list.life.push(...life);
@@ -195,7 +195,7 @@ export class Fireworks {
     const tick = Math.floor(t);
     if (tick === this.#tick) return;
     this.#tick = tick;
-    const lit = new Set(this.#shells.filter((s) => t >= s.from && t < s.to));
+    const lit: ReadonlySet<Shell> = new Set(this.#shells.filter((s) => t >= s.from && t < s.to));
     for (const shell of this.#lit) {
       if (lit.has(shell)) continue;
       this.group.remove(shell.points!);

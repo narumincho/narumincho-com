@@ -9,16 +9,16 @@ export interface OniGame {
   /** 長さ [秒] */
   length: number;
   /** いた時間 [秒]。exits は途中で抜けていた時間 */
-  players: { uuid?: string; name: string; from: number; to: number; exits?: number[][] }[];
+  players: ReadonlyArray<{ uuid?: string; name: string; from: number; to: number; exits?: ReadonlyArray<ReadonlyArray<number>> }>;
   /** 鬼だった時間 [誰, から, まで] */
-  oni: number[][];
+  oni: ReadonlyArray<ReadonlyArray<number>>;
   /** 鬼の交代 [時刻, 捕まえた人, 捕まった人] */
-  catches: number[][];
+  catches: ReadonlyArray<ReadonlyArray<number>>;
 }
 
-const games: readonly OniGame[] = data.games;
+const games: ReadonlyArray<OniGame> = data.games;
 export const ONI_GAMES = games;
-export const SKIPPED_ROUNDS: readonly { no: number; reason: string }[] = data.skipped;
+export const SKIPPED_ROUNDS: ReadonlyArray<{ no: number; reason: string }> = data.skipped;
 
 /** 参加が少ない人の点が運で大きく動かないように足す、平均どおりの回数 */
 export const PRIOR = 10;
@@ -28,7 +28,7 @@ export const MIN_ROUNDS = 5;
 const round = (value: number, digits: number): number => Math.round(value * 10 ** digits) / 10 ** digits;
 
 /** 捕まった瞬間に、逃げていた人 (捕まった本人を含む) */
-export const runnersAt = (game: OniGame, [time, by, who]: readonly number[]): number[] =>
+export const runnersAt = (game: OniGame, [time, by, who]: ReadonlyArray<number>): ReadonlyArray<number> =>
   game.players.flatMap((player, i) => {
     if (i === who) return [i];
     const here = player.from <= time! && time! <= player.to && !player.exits?.some(([a, b]) => a! <= time! && time! < b!);
@@ -54,7 +54,7 @@ export interface GameScore {
 }
 
 /** 1 ゲームの、参加者ごとの数 (game.players と同じ順) */
-export const scoreGame = (game: OniGame): GameScore[] => {
+export const scoreGame = (game: OniGame): ReadonlyArray<GameScore> => {
   const perCatch = secondsPerCatch(game);
   const runners = game.catches.map((c) => runnersAt(game, c));
   return game.players.map((_, i) => {
@@ -75,7 +75,7 @@ export interface OniScore {
   uuid: string;
   /** 数えた回数 (1 つの回に 2 ゲームあっても 1 回) */
   rounds: number;
-  games: GameScore[];
+  games: ReadonlyArray<GameScore>;
   caught: number;
   expectedCaught: number;
   catches: number;
@@ -86,7 +86,7 @@ export interface OniScore {
   total: number;
 }
 
-const scoreOf = (uuid: string, list: GameScore[]): OniScore => {
+const scoreOf = (uuid: string, list: ReadonlyArray<GameScore>): OniScore => {
   const sum = (key: "caught" | "expectedCaught" | "catches" | "expectedCatches") => round(list.reduce((s, g) => s + g[key], 0), 2);
   const [caught, expectedCaught, catches, expectedCatches] = [sum("caught"), sum("expectedCaught"), sum("catches"), sum("expectedCatches")];
   const runner = round(((expectedCaught + PRIOR) / (caught + PRIOR)) * 100, 1);
@@ -107,7 +107,7 @@ const scoreOf = (uuid: string, list: GameScore[]): OniScore => {
 };
 
 /** 総合ポイントの高い順。minecraft-users.json にいない人は含まない */
-export const oniRanking = (): OniScore[] => {
+export const oniRanking = (): ReadonlyArray<OniScore> => {
   const byPlayer = Map.groupBy(
     games.flatMap((game) => scoreGame(game).map((score, i) => ({ uuid: game.players[i]!.uuid, score }))),
     ({ uuid }) => uuid,

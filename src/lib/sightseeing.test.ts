@@ -7,7 +7,7 @@ import { numberSights, routeLines, timeText, videoUrl } from "./sightseeing.ts";
 
 interface Place {
   slug: string;
-  locations?: { x: number; z: number }[];
+  locations?: ReadonlyArray<{ x: number; z: number }>;
 }
 const places: ReadonlyArray<Place> = JSON.parse(readFileSync(new URL("../data/minecraft-places.json", import.meta.url), "utf8"));
 

@@ -98,7 +98,7 @@ const close = (actual: number | undefined, expected: number) =>
     `${actual} ≠ ${expected}`,
   );
 
-const COMRADES = ["sha_ming", "shigemichi"];
+const COMRADES: ReadonlyArray<string> = ["sha_ming", "shigemichi"];
 const comradeGame = (count: number, role: Role) =>
   inputOf(
     "gnosia-comrades-perspective",

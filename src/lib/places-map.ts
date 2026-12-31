@@ -37,8 +37,8 @@ export interface RouteSight {
 /** 観光地紹介の動画 1 本ぶんの順路 */
 export interface PlacesRoute {
   name: string;
-  lines: RouteLine[];
-  sights: RouteSight[];
+  lines: ReadonlyArray<RouteLine>;
+  sights: ReadonlyArray<RouteSight>;
 }
 
 const locale = i18n(location.pathname);
@@ -102,7 +102,7 @@ interface Pin {
   dotRadius: number;
 }
 
-export const createPlacesMap = (container: HTMLElement, points: PlacePoint[], routes: PlacesRoute[]) => {
+export const createPlacesMap = (container: HTMLElement, points: ReadonlyArray<PlacePoint>, routes: ReadonlyArray<PlacesRoute>) => {
   const map = L.map(container, { crs: L.CRS.Simple, minZoom: -3, maxZoom: 5, zoomSnap: 1, maxBoundsViscosity: 0.8 });
   map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
   L.tileLayer(`${MAP_ORIGIN}tiles/minecraft_overworld/{z}/{x}_{y}.png`, {

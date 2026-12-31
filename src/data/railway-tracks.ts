@@ -2,7 +2,7 @@
 // サーバーの地図 https://seikatsumain.map.morino.party が配信している路線の座標 (2026-12-27 時点の markers.json) から、
 // 乗った区間を切り出したもの。見た目が変わらない 1.5 ブロック以内の折れは省いた。見出しは地図の路線名
 
-type Track = readonly (readonly [x: number, z: number])[];
+type Track = ReadonlyArray<readonly [x: number, z: number]>;
 
 /** 乗った向きに並べた、線路の曲がり角の座標 */
 export const railwayTracks = {

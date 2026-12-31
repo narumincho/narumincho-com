@@ -8,7 +8,7 @@ export type Lang = (typeof LANGS)[number];
 /** 訳したページのある言語 */
 export type TranslatedLang = Exclude<Lang, "ja">;
 
-export const TRANSLATED_LANGS = ["en", "eo"] as const satisfies readonly TranslatedLang[];
+export const TRANSLATED_LANGS = ["en", "eo"] as const satisfies ReadonlyArray<TranslatedLang>;
 
 /** その言語での、言語の名前 */
 export const LANG_NAMES: Readonly<Record<Lang, string>> = { ja: "日本語", en: "English", eo: "Esperanto" };

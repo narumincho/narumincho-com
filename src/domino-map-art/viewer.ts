@@ -54,7 +54,7 @@ const torchGeometry = (support: number): THREE.BufferGeometry => {
 /** たくさん並べる同じ形のブロックと、それぞれのマス */
 interface Pile {
   readonly mesh: THREE.InstancedMesh;
-  readonly cells: readonly number[];
+  readonly cells: ReadonlyArray<number>;
 }
 
 /** n 個目のブロックの行列に、大きさと場所を書く */
@@ -83,7 +83,7 @@ export class Viewer {
   #fall?: Fall;
   #powder?: Pile;
   #carpet?: Pile;
-  #torches: Pile[] = [];
+  #torches: ReadonlyArray<Pile> = [];
   #frame = 0;
 
   /** WebGL を使えないブラウザでは、例外を投げる */
@@ -159,7 +159,7 @@ export class Viewer {
     this.#flat.updateProjectionMatrix();
   }
 
-  #pile(cells: readonly number[], geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number): Pile {
+  #pile(cells: ReadonlyArray<number>, geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number): Pile {
     const mesh = new THREE.InstancedMesh(geometry, material, cells.length);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // 落ちて形が変わるので、画面の外かどうかを調べて省くことはしない
@@ -187,7 +187,7 @@ export class Viewer {
     this.#floor.material.map!.repeat.set(size, size);
     this.#fitFlat();
     const cells = (test: (cell: number) => boolean) => [...kinds.keys()].filter(test);
-    const still = (list: readonly number[], y: number, geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number) => {
+    const still = (list: ReadonlyArray<number>, y: number, geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number) => {
       const { mesh } = this.#pile(list, geometry, material, colorOf);
       for (const [n, cell] of list.entries()) place(mesh.instanceMatrix.array, n, 1, cell % size, y, Math.floor(cell / size));
     };

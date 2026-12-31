@@ -266,7 +266,9 @@ export class GnosiaSolver {
           ),
         );
       }
-      const guarders = new Set(guardEvents.map(getGuarderId));
+      const guarders: ReadonlySet<string> = new Set(
+        guardEvents.map(getGuarderId),
+      );
       if (guarders.size > 1) {
         return contradiction(
           t(
@@ -455,7 +457,7 @@ export class GnosiaSolver {
       );
       const confirmedGnosiaCount = 1 + comrades.length;
       if (confirmedGnosiaCount >= targetRoleCounts.GNOSIA) {
-        const gnosiaSet = new Set([
+        const gnosiaSet: ReadonlySet<string | undefined> = new Set([
           options.perspectivePlayerId,
           ...comrades,
         ]);

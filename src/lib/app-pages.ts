@@ -21,7 +21,7 @@ const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff\u{20000}-\u{2ffff}]/u;
 interface Dictionary {
   /** 日本語 → 訳 */
   entries: ReadonlyMap<string, Readonly<Record<TranslatedLang, string>>>;
-  skip: readonly (readonly [from: string, to: string])[];
+  skip: ReadonlyArray<readonly [from: string, to: string]>;
 }
 
 /** 訳のファイルを読む */
@@ -53,9 +53,9 @@ const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/
 interface AppPage {
   html: string;
   /** 使わなかった訳 (元の文が変わったもの) */
-  unused: readonly string[];
+  unused: ReadonlyArray<string>;
   /** 日本語が残っている行 */
-  untranslated: readonly string[];
+  untranslated: ReadonlyArray<string>;
 }
 
 /** アプリの HTML を、その言語のページにする */

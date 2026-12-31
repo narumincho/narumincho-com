@@ -2,7 +2,7 @@
 import { biquad, both, crowd, cycle, decay, type Drum, drum, dust, ensemble, exp, gate, type Instrument, look, noise, pluck, RATE, reed, render, sine, slide, STEP, tones } from "./synth.ts";
 
 /** 縦笛。harmonics は倍音の強さ、breath は混ざる息、chiff は吹き始めの息、depth はビブラートの深さ */
-const blown = ({ harmonics, breath, chiff, attack, release, depth }: { harmonics: number[] } & Record<"breath" | "chiff" | "attack" | "release" | "depth", number>): Instrument => {
+const blown = ({ harmonics, breath, chiff, attack, release, depth }: { harmonics: ReadonlyArray<number> } & Record<"breath" | "chiff" | "attack" | "release" | "depth", number>): Instrument => {
   const table = cycle(harmonics);
   return (f, length, power, from) => {
     const [air, hiss, puff] = [biquad("band", f * 2, 1.2), biquad("band", 5200, 0.7), decay(0.014)];

@@ -16,14 +16,14 @@ export interface TableRow {
   name: string;
   prize?: number;
   /** 鬼だった枠・鬼でも賞金が加算された枠・参加していなかった枠の番号 (枠の長さが slot の表) */
-  on?: number[];
-  green?: number[];
-  exit?: number[];
+  on?: ReadonlyArray<number>;
+  green?: ReadonlyArray<number>;
+  exit?: ReadonlyArray<number>;
   /** 捕まった時刻 [秒] (増やし鬼) */
   from?: number;
   /** [始まり, 終わり, 種類] [秒] (1 秒単位の表) */
-  spans?: [from: number, to: number, kind: SpanKind][];
-  marks?: [at: number, mark: string][];
+  spans?: ReadonlyArray<[from: number, to: number, kind: SpanKind]>;
+  marks?: ReadonlyArray<[at: number, mark: string]>;
 }
 
 /** start と end は、録画の中の時刻 [tick]。録画と時間を合わせられなければ null */
@@ -33,8 +33,8 @@ export interface Table {
   /** 1 枠の長さ [tick] */
   slot?: number;
   /** 鬼の移り変わり [tick, 何人目の鬼か, 名前] */
-  oniLog?: [at: number, which: number, name: string][];
-  rows: TableRow[];
+  oniLog?: ReadonlyArray<[at: number, which: number, name: string]>;
+  rows: ReadonlyArray<TableRow>;
 }
 
 /** 競争の記録 [tick] */
@@ -47,13 +47,13 @@ export interface Racer {
 
 /** 編集した動画。cuts は [始まり, 終わり, キーフレームのあるシーン] */
 export interface Film {
-  cues: Cue[];
-  cuts: [from: number, to: number, scene: string][];
+  cues: ReadonlyArray<Cue>;
+  cuts: ReadonlyArray<[from: number, to: number, scene: string]>;
 }
 
 /** 回や催しごとに決めておくこと */
 export interface GameInfo {
-  games: Game[];
+  games: ReadonlyArray<Game>;
   note: string;
   /** 頭の印で鬼を数える回か */
   marks: boolean;
@@ -65,7 +65,7 @@ export interface GameInfo {
   tail?: number;
   area?: [x0: number, y0: number, z0: number, x1: number, y1: number, z1: number];
   view?: NonNullable<ReplayData["view"]>;
-  race?: Racer[];
+  race?: ReadonlyArray<Racer>;
   film?: Film;
 }
 
@@ -79,7 +79,7 @@ const game = (start: string, end?: string, label?: string): Game => ({ start: at
 export const tables: Record<string, Table> = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "tables.json"), "utf8"));
 
 /** 録画のチャット (start や終了の合図) から決めた時間。[録画の中の 分:秒] */
-const times: Record<string, Game[]> = {
+const times: Record<string, ReadonlyArray<Game>> = {
   7: [game("0:02", "20:01")],
   18: [game("0:00")],
   19: [game("0:04", "10:10")],
@@ -134,7 +134,7 @@ export const EVENTS: Record<string, Omit<GameInfo, "marks">> = {
       ["sabineko_427", "6:29", "10:43", 290],
       ["SAZZ2000", "7:30", "10:45", 253],
       ["Tsubumame1", "7:03", "12:31", 225],
-    ] satisfies [string, string, string, number][]).map(([name, start, goal, prize]) => ({ name, start: at(start), goal: at(goal), prize })),
+    ] satisfies ReadonlyArray<[string, string, string, number]>).map(([name, start, goal, prize]) => ({ name, start: at(start), goal: at(goal), prize })),
     /** 当日の動画。カメラは video-<slug>.json (Flashback の編集画面のキーフレーム) */
     film: {
       /** 動画の時刻 [秒] at から、録画の a から b までを rate 倍速で流している。YouTube のシーク用のサムネイル (5 秒おき) と見くらべて決めた */

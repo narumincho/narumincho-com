@@ -49,9 +49,9 @@ export interface Arrangement {
   seconds: number;
   bars: number;
   /** 曲の中の区切り [始まる小節, 名前] */
-  parts: [bar: number, name: Localized][];
+  parts: ReadonlyArray<[bar: number, name: Localized]>;
   /** 曲を始められるところ [小節]。追いかけの曲は、追いかけのたびに違うところから始める */
-  starts?: number[];
+  starts?: ReadonlyArray<number>;
   /** 終わりの速さが、始まりの何倍か。書かなければ、ずっと同じ速さ */
   rush?: number;
 }

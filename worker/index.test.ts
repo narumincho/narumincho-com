@@ -133,7 +133,7 @@ test("D1 の無いプレビューでは、いいねだけが使えない", async
   assert.equal((await get("/article/")).status, 200);
 });
 
-const REDIRECTS: [from: string, to: string][] = [
+const REDIRECTS: ReadonlyArray<[from: string, to: string]> = [
   [`/${ARTICLE}`, "/article/"],
   [`/${encodeURIComponent("記事の題")}-${ARTICLE}`, "/article/"],
   ["/01234567-89ab-cdef-0123-456789abcdef", "/article/"],

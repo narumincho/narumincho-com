@@ -239,7 +239,7 @@ const last = () => {
   const run = ["a! b, c, a, b! c, d, b, c! d, e, c, d! c, b, c,", "e! d, c, d, c! b, c, a, b! c, d, b, c! d, e, d,"];
   for (const [n, from, shift] of [[0, 6, 0], [1, 14, 0], [2, 22, 2]] as const) {
     // 最後の小節は、音を止めて時報だけを残す
-    const cut = (list: string[]) => (n < 2 ? list : list.slice(0, 7));
+    const cut = (list: ReadonlyArray<string>) => (n < 2 ? list : list.slice(0, 7));
     s.play("synthbass", cut(line(a, "E1", bounce)), { from, shift, gain: 0.44, wet: 0.06, power: 0.6 + n * 0.17, legato: 0.8, duck: 0.3 });
     s.play("sub", cut(line(a, "E1", "1 _ _ _ 1 _ _ _")), { from, shift, gain: 0.21, wet: 0, power: 0.75, duck: 0.8 });
     s.play("glow", cut(comp(a, "E4", 3, "x")), { from, shift, gain: 0.15, wide: 1, wet: 0.45, legato: 1.04, duck: 0.75, power: 0.6 + n * 0.15 });

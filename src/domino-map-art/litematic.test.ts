@@ -87,7 +87,7 @@ for (const size of [SIZE, 7]) {
       }
       assert.ok(Position.y + Size.y <= nbt["Metadata"].EnclosingSize.y);
     }
-    const wanted = new Map(blocks.map(({ x, y, z, block }) => [`${x},${y + 1},${z}`, JSON.stringify([`minecraft:${block.id}`, block.properties ?? {}])]));
+    const wanted: ReadonlyMap<string, string> = new Map(blocks.map(({ x, y, z, block }) => [`${x},${y + 1},${z}`, JSON.stringify([`minecraft:${block.id}`, block.properties ?? {}])]));
     assert.equal(read.size, blocks.length);
     assert.deepEqual(read, wanted);
   });

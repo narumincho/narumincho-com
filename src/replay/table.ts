@@ -18,7 +18,7 @@ export interface Row {
 interface Options {
   data: ReplayData;
   /** 2 チームで得点を争う試合。ほかの回では空 */
-  versus: readonly Match[];
+  versus: ReadonlyArray<Match>;
   purse: Purse | undefined;
   base: string;
   playback: Playback;
@@ -155,10 +155,10 @@ const makeLane = (r: Person, player: number, kinds: Record<Person["spans"][numbe
   return lane;
 };
 /** その人の得点。勝ちが決まったあとのものは数えない */
-const goalsOf = (versus: readonly Match[], player: number) => versus.flatMap((m) => m.goals.filter((g) => g.at <= m.end && g.by.includes(player)));
+const goalsOf = (versus: ReadonlyArray<Match>, player: number) => versus.flatMap((m) => m.goals.filter((g) => g.at <= m.end && g.by.includes(player)));
 
 /** 帯の右の、賞金・逃げた秒数・得点 */
-const makeNumbers = (r: Person, player: number, { data, versus, purse }: Options): HTMLElement[] => {
+const makeNumbers = (r: Person, player: number, { data, versus, purse }: Options): ReadonlyArray<HTMLElement> => {
   const cells: HTMLElement[] = [];
   if (hasPrize(data)) cells.push(el("td", "rp-prize", r.prize === undefined ? "" : number(r.prize)));
   if (purse?.ran) {
@@ -172,7 +172,7 @@ const makeNumbers = (r: Person, player: number, { data, versus, purse }: Options
   return cells;
 };
 
-export const makeTable = (options: Options): Row[] => {
+export const makeTable = (options: Options): ReadonlyArray<Row> => {
   const { data } = options;
   /** 参加者の名前 → その人のページ */
   const pages: Readonly<Record<string, string>> = JSON.parse($("users").textContent!);

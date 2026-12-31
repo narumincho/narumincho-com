@@ -23,15 +23,15 @@ export interface Activity {
   thumb?: string;
   icon: string;
   /** 日本語のままのタグの名前 */
-  tags: readonly string[];
+  tags: ReadonlyArray<string>;
   /** 題名とは別に置くリンク (Webアプリを開く、RTA の記録を見る、リリースのブログを読む) */
   link?: { href: string; label: string };
 }
 
 /** 新しい順 */
-export const getActivities = async (locale: I18n): Promise<Activity[]> => {
+export const getActivities = async (locale: I18n): Promise<ReadonlyArray<Activity>> => {
   const { lang, t, path } = locale;
-  const entries = (await getArticles(lang)).flatMap((e): Activity[] => e.data.kind === "subpage" ? [] : [{
+  const entries = (await getArticles(lang)).flatMap((e): ReadonlyArray<Activity> => e.data.kind === "subpage" ? [] : [{
     kind: e.data.kind,
     likeId: e.id,
     title: e.data.title,

@@ -19,7 +19,7 @@ const SIZE = 100;
 const rgb = (c: number): Rgb => [((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255];
 
 /** その時刻の値。間はまっすぐつなぐ */
-const between = (log: readonly [number, number][], t: number): number => {
+const between = (log: ReadonlyArray<[number, number]>, t: number): number => {
   const i = log.findLastIndex((e) => e[0] <= t);
   const a = log[i];
   const b = log[i + 1];

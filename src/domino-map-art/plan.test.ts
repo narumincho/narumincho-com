@@ -74,7 +74,7 @@ const simulate = (plan: Plan) => {
     const [x, y, z] = placeOf(at);
     assert.ok(stays(x, y, z), `${at} の ${world.get(at)} は、置いたときに支えがありません`);
   }
-  const seen = (): string[] => {
+  const seen = (): ReadonlyArray<string> => {
     const tops = new Map<number, [number, string]>();
     for (const [at, id] of world) {
       const [x, y, z] = placeOf(at);
@@ -187,7 +187,7 @@ for (const [name, differs] of Object.entries(shapes)) {
 
 test("どんなマスクでも、足りないところを補って積める", () => {
   const rng = random(7);
-  const noise = (values: readonly CellKind[]) => Array.from({ length: AREA }, () => values[Math.floor(rng() * values.length)]!);
+  const noise = (values: ReadonlyArray<CellKind>) => Array.from({ length: AREA }, () => values[Math.floor(rng() * values.length)]!);
   for (const kinds of [noise(CELL_KINDS), noise(["dualFallen", "dualLight"]), noise(["singleLight", "dualLight", "singleFallen"])]) check(makePlan({ ...options, kinds }));
 });
 

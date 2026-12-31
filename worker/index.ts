@@ -58,7 +58,7 @@ const assetJson = <T extends object>(path: string) => {
 };
 
 /** いいねできるページ ID の一覧 */
-const loadLikeTargets = assetJson<string[]>("/like-targets.json");
+const loadLikeTargets = assetJson<ReadonlyArray<string>>("/like-targets.json");
 /** Notion のページ ID → 今のページの URL */
 const loadRedirectMap = assetJson<Record<string, string>>("/redirect-map.json");
 

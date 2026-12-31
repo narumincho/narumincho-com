@@ -18,7 +18,7 @@ interface Hand {
 }
 
 export class Maker {
-  readonly #hands: Hand[] = Array.from({ length: HANDS }, () => ({}));
+  readonly #hands: ReadonlyArray<Hand> = Array.from({ length: HANDS }, () => ({}));
   /** これから合成する音。先に要るものから順 */
   readonly #queue: Making[] = [];
   readonly #ready = new Set<Piece | Effect>();
