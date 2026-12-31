@@ -209,6 +209,8 @@ const searchIndex = (): AstroIntegration => ({
 
 export default defineConfig({
   site: "https://narumincho.com",
+  // 地上絵 No.56 (はじまりはじまり) は、隣のめでたしめでたしと合わせて No.55 の 1 ページにした
+  redirects: Object.fromEntries(["", "/en", "/eo"].map((lang) => [`${lang}/map-art/56`, `${lang}/map-art/55/`])),
   integrations: [sitemap(), searchIndex()],
   vite: {
     plugins: [publicHtmlResolve()],

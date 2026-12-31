@@ -70,8 +70,7 @@ export const MUSEUM_FLOORS: ReadonlyArray<MuseumFloor> = [
       { no: 48, from: [3203, 81, -1999] },
       { no: 49, from: [3177, 81, -1997] },
       { no: 50, from: [3183, 81, -1997] },
-      { no: 55, from: [3228, 82, -2006] },
-      { no: 56, from: [3228, 82, -2007] },
+      { no: 55, from: [3228, 82, -2007], to: [3228, 82, -2006] },
       { no: 63, from: [3211, 82, -2010] },
       { no: 66, from: [3211, 82, -2011] },
       { no: 67, from: [3211, 82, -2012] },
@@ -85,7 +84,8 @@ export const MUSEUM_FLOORS: ReadonlyArray<MuseumFloor> = [
   {
     floor: "2F マークと3D地上絵",
     replay: 46,
-    y: [87, 89],
+    // 92 は I WANT YOU。ほかの絵より高いところにある
+    y: [87, 92],
     cut: 88,
     works: [
       { no: 3, from: [3200, 88, -2018] },
@@ -104,6 +104,7 @@ export const MUSEUM_FLOORS: ReadonlyArray<MuseumFloor> = [
       { no: 62, from: [3177, 88, -2042] },
       { no: 64, from: [3188, 88, -2042], to: [3189, 89, -2042] },
       { no: 65, from: [3196, 88, -2042], to: [3197, 88, -2042] },
+      { no: 69, from: [3183, 92, -2042], recording: "2026-12-31" },
     ],
   },
   {
