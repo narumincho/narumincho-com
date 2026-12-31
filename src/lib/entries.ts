@@ -1,7 +1,7 @@
 import type { CollectionEntry } from "astro:content";
 
 // ページのパスは、どれも日本語のページのもの。ほかの言語のページからは i18n() の path() に通して使う
-export { minecraftAvatar, minecraftBody } from "./minecraft-skins.mjs";
+export { minecraftAvatar, minecraftBody } from "./minecraft-skins.ts";
 
 export type Entry = CollectionEntry<"articles">;
 

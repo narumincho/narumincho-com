@@ -1,7 +1,7 @@
 ---
 // 縮小画像があれば srcset を付けて、表示サイズに合った画像をブラウザに選ばせる
 import type { HTMLAttributes } from "astro/types";
-import { responsiveImage } from "../lib/thumbs.mjs";
+import { responsiveImage } from "../lib/thumbs.ts";
 
 interface Props extends Omit<HTMLAttributes<"img">, "src" | "srcset"> {
   src: string;
