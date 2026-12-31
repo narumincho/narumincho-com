@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { MUSEUM_FLOORS } from "../data/map-art-museum.ts";
-import { floorPlan, framesOf, holds, MUSEUM_AREA, museumPictures, pinsOf } from "./museum.ts";
+import { floorPlan, framesOf, holds, MUSEUM_AREA, museumPictures, pinsOf, recordedFrames } from "./museum.ts";
 
 for (const floor of MUSEUM_FLOORS) {
-  test(`${floor.floor}: 第${floor.replay}回のリプレイの額縁と、地上絵が 1 つずつ合う`, () => {
-    const frames = framesOf(floor.replay).filter(({ y }) => y >= floor.y[0] && y <= floor.y[1]);
+  test(`${floor.floor}: 第${floor.replay}回のリプレイと、そのあとの録画の額縁に、地上絵が 1 つずつ合う`, () => {
+    const recordings: ReadonlySet<string> = new Set(floor.works.flatMap(({ recording }) => recording ?? []));
+    const frames = [...framesOf(floor.replay), ...[...recordings].flatMap((date) => recordedFrames(date).frames)].filter(({ y }) => y >= floor.y[0] && y <= floor.y[1]);
     for (const frame of frames) {
       assert.equal(floor.works.filter((work) => holds(work, frame)).length, 1, `額縁 ${frame.x}, ${frame.y}, ${frame.z}`);
     }
@@ -49,7 +50,7 @@ test("間取りは PNG になる", () => {
 test("一覧の絵は、同じ絵を並べているものだけ 1 枚にする", () => {
   const pictures = museumPictures(MUSEUM_FLOORS);
   const shape = (no: number) => [pictures.get(no)?.columns, pictures.get(no)?.images.length];
-  assert.equal(pictures.size, 53);
+  assert.equal(pictures.size, 58);
   // 畳, 神森神社の御札 (縦に 3 枚), Merry Christmas (2 x 2), AR15ポスター (横に 2 枚)
   assert.deepEqual([12, 11, 57, 65].map(shape), [[1, 1], [1, 3], [2, 4], [2, 2]]);
 });

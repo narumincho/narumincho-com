@@ -32,6 +32,8 @@ const floors = MUSEUM_FLOORS.map((floor) => {
     ...floor,
     plan: floorPlan(floor),
     pins: pinsOf(floor).map((pin) => ({ ...pin, entry: workOf.get(pin.work.no)! })),
+    /** リプレイより後に飾ったものを読んだ、録画の日付 */
+    recordings: [...new Set(floor.works.flatMap(({ recording }) => recording ?? []))],
     /** この階にあるはずなのに、リプレイの額縁には無い地上絵 */
     missing: works.filter((w) => w.data.floor === floor.floor && !placed.has(w.data.no)).sort((a, b) => a.data.no - b.data.no),
   };
@@ -42,7 +44,7 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
 
 <div class="mc-map-view mm" data-museum>
   {
-    floors.map(({ floor, replay, plan, pins, missing }) => (
+    floors.map(({ floor, replay, plan, pins, recordings, missing }) => (
       <section class="mm-floor" data-museum-floor={floor}>
         <h2>{nameIn(lang, floor)}</h2>
         <div class="mm-map" style={`aspect-ratio:${width}/${height}`}>
@@ -81,6 +83,12 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
           <a href={path(replayPath(replay))}>{t(`${oniLabelOf(replay, locale)} の 3D リプレイ`, `3D replay of ${oniLabelOf(replay, locale)}`, `3D-reludo de ${oniLabelOf(replay, locale)}`)}</a>{" "}
           {t(`(${dateOf(replay)}) に写っていた展示。上が北`, `(${dateOf(replay)}) shows this layout. North is up`, `(${dateOf(replay)}) montras ĉi tiun aranĝon. Nordo estas supre`)}
         </p>
+        {recordings.map((day) => (
+          <p class="mm-note">
+            {t(`このあとに飾り、${date(new Date(day))}の録画で場所を確かめた地上絵:`, `Hung later, with the place confirmed in a recording from ${date(new Date(day))}:`, `Pendigitaj poste, kun la loko konfirmita en registraĵo de ${date(new Date(day))}:`)}
+            {pins.filter(({ work }) => work.recording === day).map(({ entry }) => <a href={path(chijoePath(entry.data.no))} data-creators={entry.data.creators.join(" ")}>{entry.data.title}</a>)}
+          </p>
+        ))}
         {pins.some(({ work }) => work.guessedFrom) && (
           <p class="mm-note">
             {t("点線の枠は推測:", "Dashed outline, a guess:", "Streketa kadro, supozo:")}
