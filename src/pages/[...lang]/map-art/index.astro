@@ -3,14 +3,12 @@
 import { getCollection } from "astro:content";
 import ResponsiveImg from "../../../components/ResponsiveImg.astro";
 import LikeButton from "../../../components/LikeButton.astro";
-import MapArtPicture from "../../../components/MapArtPicture.astro";
+import MapArtThumbnail from "../../../components/MapArtThumbnail.astro";
 import MuseumMap from "../../../components/MuseumMap.astro";
 import { i18n, langStaticPaths } from "../../../i18n/lang.ts";
 import { nameIn } from "../../../i18n/names.ts";
-import { MUSEUM_FLOORS } from "../../../data/map-art-museum.ts";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { CHIJOE_ID, chijoePath, minecraftAvatar, minecraftUserPath, thumbnailOf } from "../../../lib/entries.ts";
-import { museumPictures } from "../../../lib/museum.ts";
 import { getArticles, getChijoe } from "../../../lib/translations.ts";
 import "../../../styles/kakure-oni.css";
 
@@ -23,8 +21,6 @@ const icon = thumbnailOf(page);
 
 const users: ReadonlyMap<string, string> = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
 const works = (await getChijoe(lang)).toSorted((a, b) => b.data.no - a.data.no);
-/** 額縁が見つかった地上絵は、写真の代わりに、額縁の中の絵をそのまま出す */
-const pictures = museumPictures(MUSEUM_FLOORS);
 
 const countBy = (values: ReadonlyArray<string>) => {
   const counts = new Map<string, number>();
@@ -55,9 +51,9 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
             <h1 class="ko-title" data-pagefind-weight="10">{page.data.title}</h1>
             <p class="ko-lead">
               {t(
-                "マイクラのサーバー「もりのパーティ!」で買ったりもらったりした地上絵 (マップアート) の記録。所有分は、まだ飾っていないものを除いて、地上絵博物館に展示中。",
-                "Records of map art I bought or was given on the Minecraft server \"Morino Party!\". Map art is a picture drawn with blocks on the ground, seen on an in-game map. The pieces I own are on display in the Map Art Museum, except for a few I have not hung yet.",
-                "Raportoj pri mapbildoj, kiujn mi aĉetis aŭ ricevis en la Minecraft-servilo \"Morino Party!\". Mapbildo estas bildo farita el blokoj sur la tero kaj vidata sur enluda mapo. Tiuj, kiujn mi posedas, estas montrataj en la Muzeo de Mapbildoj, krom kelkaj ankoraŭ ne pendigitaj.",
+                "マイクラのサーバー「もりのパーティ!」で買ったりもらったりした地上絵 (マップアート) の記録。所有分は地上絵博物館に展示中。",
+                "Records of map art I bought or was given on the Minecraft server \"Morino Party!\". Map art is a picture drawn with blocks on the ground, seen on an in-game map. The pieces I own are on display in the Map Art Museum.",
+                "Raportoj pri mapbildoj, kiujn mi aĉetis aŭ ricevis en la Minecraft-servilo \"Morino Party!\". Mapbildo estas bildo farita el blokoj sur la tero kaj vidata sur enluda mapo. Tiuj, kiujn mi posedas, estas montrataj en la Muzeo de Mapbildoj.",
               )}
             </p>
           </div>
@@ -104,13 +100,7 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
               >
                 <a href={path(chijoePath(w.data.no))} class="ko-card-link">
                   <div class="ko-card-media ko-card-media-square">
-                    {pictures.has(w.data.no) ? (
-                      <MapArtPicture picture={pictures.get(w.data.no)!} />
-                    ) : w.data.image ? (
-                      <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, (min-width: 640px) calc((100vw - 76px) / 4), calc((100vw - 56px) / 3)" loading={i < 18 ? "eager" : "lazy"} />
-                    ) : (
-                      <div class="ko-card-noimg" aria-hidden="true">🗺️</div>
-                    )}
+                    <MapArtThumbnail work={w} loading={i < 18 ? "eager" : "lazy"} />
                     {w.data.status === "未所持" && <span class="ko-card-no">{nameIn(lang, w.data.status)}</span>}
                   </div>
                   <div class="ko-card-body">

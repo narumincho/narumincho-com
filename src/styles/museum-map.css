@@ -64,11 +64,6 @@
   background: #fff;
 }
 
-.mm-pin.is-guess {
-  outline-style: dashed;
-  outline-color: #fbbf24;
-}
-
 .mm-pin:is(:hover, :focus-visible, .is-open) {
   z-index: 2;
   outline: 3px solid var(--oni);
@@ -85,8 +80,10 @@
 
 .mm-art {
   display: grid;
-  grid-template-columns: repeat(var(--columns), 1fr);
-  grid-auto-rows: 1fr;
+  /* --tile は、地図 1 枚の大きさ。画面の画素に合わせて MapArtPicture.astro が決める */
+  grid-template-columns: repeat(var(--columns), var(--tile, 1fr));
+  grid-auto-rows: var(--tile, 1fr);
+  place-content: center;
   width: 100%;
   aspect-ratio: var(--ratio);
 }
@@ -95,11 +92,14 @@
   transform: rotate(180deg);
 }
 
-/* 地図 1 枚の絵は、画面の画素が細かければ、くっきり大きくする。粗い画面では、画素の大きさがふぞろいになるので、なめらかにする */
-@media (min-resolution: 2dppx) {
-  .mm-art.is-one {
-    image-rendering: pixelated;
-  }
+.mm-art.is-pixelated {
+  image-rendering: pixelated;
+}
+
+.mm-art.is-pixelated > i {
+  position: relative;
+  left: var(--x);
+  top: var(--y);
 }
 
 /* 一覧のカード */
@@ -111,12 +111,32 @@
   margin: auto;
 }
 
-.mm-pin .mm-art.is-one {
-  image-rendering: auto;
+/* 本に、ゲームの中で直すところがある */
+.mm-pin.has-fixes::after {
+  content: "✏️";
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #dc2626;
+  box-shadow: 0 0 0 1.5px #fff;
+  font-size: 11px;
+  line-height: 1;
 }
 
-.mm-popup .mm-art.is-one {
-  image-rendering: pixelated;
+.mm-fixes {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: #dc262633;
+  color: var(--text-primary);
+  list-style: none;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .mm-popup {

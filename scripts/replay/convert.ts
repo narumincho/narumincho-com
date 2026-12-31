@@ -20,6 +20,7 @@ import { EVENTS, type Film, gameInfo } from "./games.ts";
 import { fireworksOf, skyOf } from "./sky.ts";
 import { gearTexture } from "./gear.ts";
 import { type ItemLook, Looks } from "./look.ts";
+import { drawMaps } from "./map-colors.ts";
 import { loadCape, loadMinecraft, loadSkin, type Minecraft, skinHash } from "./minecraft.ts";
 import { motionOf, pack } from "./motion.ts";
 import { accountOf, users, uuidByName } from "./names.ts";
@@ -90,14 +91,6 @@ const MAX_SIDE = 256;
 /** 参加者のまわりに残す広さ */
 const MARGIN = 28;
 const TAIL = 3 * 60 * 20;
-
-const MAP_COLORS: ReadonlyArray<number> = [
-  0, 0x7fb238, 0xf7e9a3, 0xc7c7c7, 0xff0000, 0xa0a0ff, 0xa7a7a7, 0x007c00, 0xffffff, 0xa4a8b8, 0x976d4d, 0x707070, 0x4040ff, 0x8f7748, 0xfffcf5, 0xd87f33,
-  0xb24cd8, 0x6699d8, 0xe5e533, 0x7fcc19, 0xf27fa5, 0x4c4c4c, 0x999999, 0x4c7f99, 0x7f3fb2, 0x334cb2, 0x664c33, 0x667f33, 0x993333, 0x191919, 0xfaee4d, 0x5cdbd5,
-  0x4a80ff, 0x00d93a, 0x815631, 0x700200, 0xd1b1a1, 0x9f5224, 0x95576c, 0x706c8a, 0xba8524, 0x677535, 0xa04d4e, 0x392923, 0x876b62, 0x575c5c, 0x7a4958, 0x4c3e5c,
-  0x4c3223, 0x4c522a, 0x8e3c2e, 0x251610, 0xbd3031, 0x943f61, 0x5c191d, 0x167e86, 0x3a8e8c, 0x562c3e, 0x14b485, 0x646464, 0xd8af93, 0x7fa796,
-];
-const MAP_SHADES: ReadonlyArray<number> = [180, 220, 255, 135];
 
 const gz = (data: Buffer | string) => zlib.gzipSync(data, { level: 9 });
 const round = (v: number, n = 100) => Math.round(v * n) / n;
@@ -964,22 +957,8 @@ async function convert(no: No) {
   let maps: ReadonlyArray<number> | undefined;
   if (mapIds.length) {
     const per = Math.ceil(Math.sqrt(mapIds.length));
-    const [w, h] = [per * 128, Math.ceil(mapIds.length / per) * 128];
-    const img = Buffer.alloc(w * h * 4);
-    mapIds.forEach((id, k) => {
-      const m = rec.maps.get(id)!;
-      for (let i = 0; i < 16384; i++) {
-        const c = MAP_COLORS[m[i]! >> 2] ?? 0;
-        if (m[i]! < 4) continue;
-        const o = ((Math.floor(k / per) * 128 + (i >> 7)) * w + (k % per) * 128 + (i & 127)) * 4;
-        const s = MAP_SHADES[m[i]! & 3]!;
-        img[o] = (((c >> 16) & 255) * s) / 255;
-        img[o + 1] = (((c >> 8) & 255) * s) / 255;
-        img[o + 2] = ((c & 255) * s) / 255;
-        img[o + 3] = 255;
-      }
-    });
-    fs.writeFileSync(path.join(out, "maps.webp"), await sharp(img, { raw: { width: w, height: h, channels: 4 } }).webp({ lossless: true, effort: 6 }).toBuffer());
+    const { data, width, height } = drawMaps(mapIds.map((id) => rec.maps.get(id)!), per);
+    fs.writeFileSync(path.join(out, "maps.webp"), await sharp(data, { raw: { width, height, channels: 4 } }).webp({ lossless: true, effort: 6 }).toBuffer());
     maps = flat(mapQuads, (k, s, t) => [((k % per) + s) * 128, (Math.floor(k / per) + t) * 128]);
   }
   const png = await atlas.png();

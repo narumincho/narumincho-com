@@ -1,14 +1,18 @@
 ---
 // 地上絵 1 点のページ
 import { getCollection } from "astro:content";
+import MapArtPicture from "../../../components/MapArtPicture.astro";
+import ResponsiveImg from "../../../components/ResponsiveImg.astro";
 import { i18n, LANG_PARAMS } from "../../../i18n/lang.ts";
 import { nameIn } from "../../../i18n/names.ts";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { chijoePath, minecraftAvatar, minecraftPlacePath, minecraftUserPath, placeByName, type Chijoe } from "../../../lib/entries.ts";
+import { MUSEUM_VARIANTS } from "../../../lib/museum-pictures.ts";
 import { hasPlaceReplay, placeReplayPath } from "../../../lib/replays.ts";
 import { parseCoordinates, serverMapUrl } from "../../../lib/server-map.ts";
 import { getChijoe, renderIn } from "../../../lib/translations.ts";
 import "../../../styles/article.css";
+import "../../../styles/map-art-page.css";
 
 export async function getStaticPaths() {
   const pages = await Promise.all(LANG_PARAMS.map(async (lang) => {
@@ -38,23 +42,23 @@ const places = await getCollection("minecraftPlaces");
 const placeHref =
   data.place && data.place !== "非売品" ? path(minecraftPlacePath(placeByName(places, data.place).data.slug)) : undefined;
 
+/** 額縁の中の絵。画面を撮った画像と違って、地図の 1 画素が 1 画素 */
+const pictures = MUSEUM_VARIANTS.get(data.no) ?? [];
+
 /** この地上絵が描いている場所 */
 const depicted = places.filter((p) => p.data.mapArts.includes(data.no));
 
-const locations = data.coordinates ? parseCoordinates(data.coordinates) : [];
+const locationsOf = (coordinates: string | undefined) => (coordinates ? parseCoordinates(coordinates) : []);
 
-/** [項目名, 値, リンク先] */
 /** 座標の「付近」だけを訳す */
 const near = (word: string) => data.coordinates?.replace(/ ?付近/, ` ${word}`);
-const coordinatesLabel = t("座標", "Coordinates", "Koordinatoj");
-const props: ReadonlyArray<[string, string | undefined, string?]> = [
-  [t("状態", "Status", "Stato"), nameIn(lang, data.status)],
-  [t("地上絵博物館", "Map Art Museum", "Muzeo de Mapbildoj"), data.floor && nameIn(lang, data.floor)],
-  [t("購入価格", "Price", "Prezo"), data.price !== undefined ? `${number(data.price)} ${t("どんぐり", "acorns", "glanoj")}` : undefined],
-  [t("購入場所", "Bought at", "Aĉetita ĉe"), data.place && nameIn(lang, data.place), placeHref],
-  [coordinatesLabel, t(data.coordinates, near("(approx.)"), near("(proksimume)"))],
-  [t("使っている地図", "Maps used", "Uzitaj mapoj"), data.maps !== undefined ? t(`${data.maps} 枚`, String(data.maps), String(data.maps)) : undefined],
-];
+/** 展示中のものは階だけで分かるので、状態は出さない */
+const summary = [
+  `${t("地上絵", "Map Art", "Mapbildo")} #${data.no}`,
+  data.status === "所有しており展示中" && data.floor ? nameIn(lang, data.floor) : nameIn(lang, data.status),
+  data.maps !== undefined && data.maps > 1 && t(`地図 ${data.maps} 枚`, `${data.maps} maps`, `${data.maps} mapoj`),
+].filter(Boolean).join(" · ");
+const shopCoordinates = t(data.coordinates, near("(approx.)"), near("(proksimume)"));
 ---
 
 <BaseLayout
@@ -64,59 +68,81 @@ const props: ReadonlyArray<[string, string | undefined, string?]> = [
   untranslated={untranslated}
 >
   <main class="container page-main">
-    <article class="article" data-pagefind-body>
-      <header class="article-header">
-        <a class="article-parent" href={path("/map-art/")}>← 🗺️ {t("もりのパーティ! 地上絵", "Morino Party! Map Art", "Mapbildoj de Morino Party!")}</a>
-        <h1 class="article-title">{data.title}</h1>
-        <div class="article-meta">
-          <span class="article-kind">{t("地上絵", "Map Art", "Mapbildo")} #{data.no}</span>
+    <article class="article map-art-page" data-pagefind-body>
+      <a class="article-parent" href={path("/map-art/")}>← 🗺️ {t("もりのパーティ! 地上絵", "Morino Party! Map Art", "Mapbildoj de Morino Party!")}</a>
+      <header class="map-art-top">
+        {pictures.length > 0 ? (
+          <div class:list={["map-art-pictures", { "is-many": pictures.length > 1 }]}>
+            {pictures.map((picture) => <MapArtPicture picture={picture} />)}
+          </div>
+        ) : data.image && (
+          <div class="map-art-photo"><ResponsiveImg src={data.image} sizes="(min-width: 720px) 512px, 100vw" loading="eager" /></div>
+        )}
+        <div class="map-art-info">
+          <h1 class="article-title">{data.title}</h1>
+          <p class="article-kind">{summary}</p>
+          <dl>
+            {(data.price !== undefined || data.place) && (
+              <div>
+                <dt>{t("購入", "Bought", "Aĉetita")}</dt>
+                <dd>
+                  {data.price !== undefined && <span>{number(data.price)} {t("どんぐり", "acorns", "glanoj")}</span>}
+                  {data.place && (placeHref ? <a href={placeHref}>📍 {nameIn(lang, data.place)}</a> : <span>{nameIn(lang, data.place)}</span>)}
+                </dd>
+              </div>
+            )}
+            {shopCoordinates && (
+              <div>
+                <dt>{t("売り場の座標", "Shop coordinates", "Koordinatoj de la vendejo")}</dt>
+                <dd>
+                  <span>{shopCoordinates}</span>
+                  {locationsOf(data.coordinates).map((l, _, locations) => (
+                    <a href={serverMapUrl({ ...l, zoom: 5 })} aria-label={t(`${l.x}, ${l.z} を地図で見る`, `See ${l.x}, ${l.z} on the map`, `Vidi ${l.x}, ${l.z} sur la mapo`)}>
+                      🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : t("地図", "Map", "Mapo")}
+                    </a>
+                  ))}
+                </dd>
+              </div>
+            )}
+            {data.builtAt.length > 0 && (
+              <div>
+                <dt>{t("今も建っている場所", "Still standing at", "Ankoraŭ staras ĉe")}</dt>
+                <dd>
+                  {data.builtAt.map(({ x, z, end }) => (
+                    <a href={serverMapUrl({ x, z, dimension: end ? "minecraft_the_end" : "minecraft_overworld" })}>
+                      🗺️ {end && t("エンド ", "The End ", "La End ")}{x}, {z}
+                    </a>
+                  ))}
+                </dd>
+              </div>
+            )}
+            {depicted.map(({ data: { slug, name } }) => (
+              <div>
+                <dt>{t("描いている場所", "Place shown", "Bildigita loko")}</dt>
+                <dd>
+                  <a href={path(minecraftPlacePath(slug))}>📍 {nameIn(lang, name)}</a>
+                  {hasPlaceReplay(slug) && <a href={path(placeReplayPath(slug))}>▶ {t("3Dリプレイ", "3D replay", "3D-reludo")}</a>}
+                </dd>
+              </div>
+            ))}
+            {data.creators.length > 0 && (
+              <div>
+                <dt>{t("作者・販売者", "Creators and sellers", "Aŭtoroj kaj vendistoj")}</dt>
+                <dd class="user-chips">
+                  {data.creators.map((uuid) => (
+                    <a class="user-chip" href={path(minecraftUserPath(uuid))}>
+                      <img src={minecraftAvatar(uuid)} alt="" width="20" height="20" loading="lazy" />
+                      {users.get(uuid) ?? uuid}
+                    </a>
+                  ))}
+                </dd>
+              </div>
+            )}
+          </dl>
         </div>
       </header>
 
       <div class="prose">
-        <div class="table-wrap">
-          <table class="page-props">
-            <tbody>
-              {props.filter(([, value]) => value).map(([name, value, href]) => (
-                <tr>
-                  <th>{name}</th>
-                  <td>
-                    {href ? <a href={href}>📍 {value}</a> : value}
-                    {name === coordinatesLabel && locations.map((l) => (
-                      <a class="map-link" href={serverMapUrl({ ...l, zoom: 5 })} aria-label={t(`${l.x}, ${l.z} を地図で見る`, `See ${l.x}, ${l.z} on the map`, `Vidi ${l.x}, ${l.z} sur la mapo`)}>
-                        🗺️ {locations.length > 1 ? `${l.x}, ${l.z}` : t("地図", "Map", "Mapo")}
-                      </a>
-                    ))}
-                  </td>
-                </tr>
-              ))}
-              {depicted.map(({ data: { slug, name } }) => (
-                <tr>
-                  <th>{t("描いている場所", "Place shown", "Bildigita loko")}</th>
-                  <td>
-                    <a href={path(minecraftPlacePath(slug))}>📍 {nameIn(lang, name)}</a>
-                    {hasPlaceReplay(slug) && <a class="map-link" href={path(placeReplayPath(slug))}>▶ {t("3Dリプレイ", "3D replay", "3D-reludo")}</a>}
-                  </td>
-                </tr>
-              ))}
-              {data.creators.length > 0 && (
-                <tr>
-                  <th>{t("作者・販売者", "Creators and sellers", "Aŭtoroj kaj vendistoj")}</th>
-                  <td>
-                    <div class="user-chips">
-                    {data.creators.map((uuid) => (
-                      <a class="user-chip" href={path(minecraftUserPath(uuid))}>
-                        <img src={minecraftAvatar(uuid)} alt="" width="20" height="20" loading="lazy" />
-                        {users.get(uuid) ?? uuid}
-                      </a>
-                    ))}
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
         <Content />
       </div>
 
@@ -127,3 +153,15 @@ const props: ReadonlyArray<[string, string | undefined, string?]> = [
     </article>
   </main>
 </BaseLayout>
+
+<script>
+  // 本文の写真は小さく並べているので、押すと元の大きさで開く
+  for (const img of document.querySelectorAll<HTMLImageElement>(".map-art-page .prose figure > img")) {
+    const link = document.createElement("a");
+    link.href = img.getAttribute("src") ?? "";
+    link.target = "_blank";
+    link.ariaLabel = img.alt || document.title;
+    img.replaceWith(link);
+    link.append(img);
+  }
+</script>

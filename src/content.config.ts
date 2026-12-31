@@ -63,6 +63,10 @@ const chijoe = defineCollection({
     place: z.string().optional(),
     /** 購入場所の座標 */
     coordinates: z.string().optional(),
+    /** 今も建っている地上絵の中心。サーバーの地図の画像で、2026-12-31 に確かめたもの。離れて建っているものは、それぞれ書く */
+    builtAt: z.array(z.object({ x: z.number(), z: z.number(), end: z.boolean().default(false) })).default([]),
+    /** 博物館の本の、ゲームの中でまだ直していない間違い。本文には直したあとの文を書く。page が無いものは、地図のアイテム名。ゲームの中で直したら消す */
+    bookFixes: z.array(z.object({ page: z.number().optional(), from: z.string(), to: z.string() })).default([]),
     /** 構成する地図の数 */
     maps: z.number().optional(),
     /** 作成者・販売者の Minecraft の UUID */
