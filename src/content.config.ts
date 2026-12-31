@@ -53,7 +53,7 @@ const chijoe = defineCollection({
   schema: z.object({
     no: z.number(),
     title: z.string(),
-    /** 所有しており展示中 / 未所持 */
+    /** 所有しており展示中 / 所有しており未展示 / 未所持。floor は展示中のものだけに付ける */
     status: z.string(),
     /** 地上絵博物館のフロア */
     floor: z.string().optional(),

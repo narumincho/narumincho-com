@@ -96,7 +96,10 @@ const percent = (value: number, total: number) => `${Math.round((value / total) 
       </section>
     ))
   }
-  <p class="ko-empty" data-museum-floor="未所持" hidden>
+  <p class="ko-empty" data-museum-floor="所有しており未展示" data-museum-notice hidden>
+    {t("持っていますが、まだ博物館に飾っていません。", "I own these pieces, but they are not on display in the museum yet.", "Mi posedas ĉi tiujn mapbildojn, sed ili ankoraŭ ne estas montrataj en la muzeo.")}
+  </p>
+  <p class="ko-empty" data-museum-floor="未所持" data-museum-notice hidden>
     {t("未所持の地上絵は、博物館に飾っていません。", "Map art I do not own is not on display in the museum.", "Mapbildoj, kiujn mi ne posedas, ne estas montrataj en la muzeo.")}
   </p>
 </div>
