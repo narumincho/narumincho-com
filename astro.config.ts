@@ -188,7 +188,7 @@ const searchIndex = (): AstroIntegration => ({
   name: "search-index",
   hooks: {
     "astro:build:done": async ({ dir, logger }) => {
-      const check = (errors: string[]) => {
+      const check = (errors: ReadonlyArray<string>) => {
         if (errors.length > 0) throw new Error(`検索の索引を作れませんでした: ${errors.join(", ")}`);
       };
       // リンクカードの、ほかのサイトの説明文では見つからないようにする。日付やボタンなど、結果に出しても役に立たないものも除く

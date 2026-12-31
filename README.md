@@ -16,6 +16,7 @@ npm install
 npm run dev      # Astro の開発サーバー
 npm run preview  # ビルドし、ローカルの D1 にテーブルを作って wrangler dev で Workers 上と同じ配信を確認
 npm run deploy   # ビルドして、本番の D1 にテーブルの変更を適用し、Cloudflare Workers にデプロイ (main にマージすれば自動で行われるので、ふだんは使わない)
+npm run lint     # 型の as と、書きかえないのに読み取り専用でない型 (Array, Map, Set) が無いかを調べる (ESLint。設定は eslint.config.ts)
 npm run test     # GNOSIA SOLVER の推理や、メガミンクスの色の計算、ドミノ倒し地上絵の積み方、地上絵博物館の額縁、Worker のいいねと転送などのテスト (node:test)
 npm run zenn     # Zenn の記事一覧を取り直して src/data/zenn-articles.json を更新
 npm run youtube  # YouTube の新しい動画を src/data/youtube-videos.json に加える
