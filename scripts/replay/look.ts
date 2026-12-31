@@ -1,5 +1,5 @@
 // アイテムの見た目 (絵か形) と、手に持ったときの置き方を、Minecraft のアイテムの定義から決める
-import { decode } from "./atlas.mjs";
+import { decode } from "./atlas.ts";
 
 const strip = (s) => s.replace(/^minecraft:/, "");
 const HAND = "thirdperson_righthand";
@@ -49,7 +49,7 @@ const placement = (display) => {
 };
 
 export class Looks {
-  /** @param {import("./blocks.mjs").Blocks} blocks */
+  /** @param {import("./blocks.ts").Blocks} blocks */
   constructor(mc, atlas, blocks, tintOf) {
     this.mc = mc;
     this.atlas = atlas;

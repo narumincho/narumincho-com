@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { APP_FONT_CHARS_PATH, APP_FONTS, appChars } from "../src/lib/app-fonts.mjs";
+import { APP_FONT_CHARS_PATH, APP_FONTS, appChars } from "../src/lib/app-fonts.ts";
 
 /** ブラウザを名乗らないと、woff2 ではなく TrueType が返る */
 const HEADERS = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" };

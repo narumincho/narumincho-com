@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { checkDownload, checkFile, checkRemote, keyOf, measureFile, multipartEtag, numberOf, readList, readUrls, saveRemote, writeList } from "./recordings.mjs";
+import { checkDownload, checkFile, checkRemote, keyOf, measureFile, multipartEtag, numberOf, readList, readUrls, saveRemote, writeList } from "./recordings.ts";
 
 const MIB = 1024 * 1024;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "recordings-"));

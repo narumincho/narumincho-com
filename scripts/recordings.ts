@@ -1,4 +1,4 @@
-// 隠れ鬼と、催し (ドミノ倒しなど。scripts/replay/games.mjs の EVENTS) の録画 (r2-upload/flashback/ と R2 にあり、git には入れない) が、一覧 (src/data/recordings.json) と同じかを確かめる
+// 隠れ鬼と、催し (ドミノ倒しなど。scripts/replay/games.ts の EVENTS) の録画 (r2-upload/flashback/ と R2 にあり、git には入れない) が、一覧 (src/data/recordings.json) と同じかを確かめる
 //   npm run recordings               手元の録画を一覧と比べる
 //   npm run recordings r2            R2 の録画を、R2 が持つハッシュ値で一覧と比べる (ダウンロードしない)
 //   npm run recordings download      R2 の録画をダウンロードして一覧と比べる (全部で 1.4 GB ほど。保存はしない)
@@ -8,8 +8,8 @@
 // どれも、終わりに回か催しの slug (domino-map-art-2025) を書くと、それだけになる。R2 は読むだけで、書き換えない
 import fs from "node:fs";
 import path from "node:path";
-import { checkDownload, checkFile, checkRemote, keyOf, LOCAL_DIR, measureFile, numberOf, readList, readUrls, RECORDINGS_PATH, saveRemote, writeList } from "../src/lib/recordings.mjs";
-import { EVENTS } from "./replay/games.mjs";
+import { checkDownload, checkFile, checkRemote, keyOf, LOCAL_DIR, measureFile, numberOf, readList, readUrls, RECORDINGS_PATH, saveRemote, writeList } from "../src/lib/recordings.ts";
+import { EVENTS } from "./replay/games.ts";
 
 const args = process.argv.slice(2);
 const slugs = Object.keys(EVENTS);
@@ -82,7 +82,7 @@ const check = async () => {
   for (const no of sorted(chosen.length ? chosen : [...urls.keys(), ...listed, ...local])) {
     const entry = list?.[keyOf(no)];
     const url = urls.get(no);
-    /** @type {import("../src/lib/recordings.mjs").Result} */
+    /** @type {import("../src/lib/recordings.ts").Result} */
     let result;
     try {
       if (command === "local") result = await checkFile(localFile(no), entry);

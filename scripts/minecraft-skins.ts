@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { SKINS_DIR, SKINS_PATH } from "../src/lib/minecraft-skins.mjs";
+import { SKINS_DIR, SKINS_PATH } from "../src/lib/minecraft-skins.ts";
 
 const HEAD_SIZE = 64;
 const BODY_WIDTH = 240;

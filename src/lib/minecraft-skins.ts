@@ -1,4 +1,4 @@
-// Minecraft のユーザーの顔と全身の画像。scripts/minecraft-skins.mjs が取得したものを使う。
+// Minecraft のユーザーの顔と全身の画像。scripts/minecraft-skins.ts が取得したものを使う。
 // まだ取得していないユーザーは mc-heads.net の画像にする (本人のスキンでなく初期スキンが返ることがある)
 import fs from "node:fs";
 import path from "node:path";

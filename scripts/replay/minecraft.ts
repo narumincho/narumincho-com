@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Zip } from "./buffer.mjs";
+import { Zip } from "./buffer.ts";
 
 const APP_DATA = process.platform === "win32" ? (process.env.APPDATA ?? path.join(os.homedir(), "AppData/Roaming")) : path.join(os.homedir(), "Library/Application Support");
 const META = process.env.MINECRAFT_META ?? path.join(APP_DATA, "ModrinthApp/meta");

@@ -1,10 +1,10 @@
 // 隠れ鬼の Flashback の録画から、額縁に入った地図の、場所とアイテムの名前を書き出す (public/replay/ のデータには名前を入れていない)。
 // 会場の外の額縁や、だれからも見えなかった額縁も出る
-//   node scripts/replay/frame-names.mjs 17 46
+//   node scripts/replay/frame-names.ts 17 46
 import path from "node:path";
-import { keyOf, LOCAL_DIR } from "../../src/lib/recordings.mjs";
-import { plain, readFlashback } from "./flashback.mjs";
-import { loadMinecraft } from "./minecraft.mjs";
+import { keyOf, LOCAL_DIR } from "../../src/lib/recordings.ts";
+import { plain, readFlashback } from "./flashback.ts";
+import { loadMinecraft } from "./minecraft.ts";
 
 const CACHE = path.join(import.meta.dirname, "../../node_modules/.cache/replay");
 

@@ -1,5 +1,5 @@
 // 動画のカメラに、だれが写っているかを、位置と向きから求める。長く回しっぱなしのカットで、右下に出す人を決めるのに使う
-import { cameraAt } from "./camera-path.mjs";
+import { cameraAt } from "./camera-path.ts";
 
 const RAD = Math.PI / 180;
 /** 調べる間隔 [tick] */

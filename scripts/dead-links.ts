@@ -4,7 +4,7 @@
 // 使い方: npm run dead-links
 import fs from "node:fs";
 import path from "node:path";
-import { DEAD_LINKS_PATH } from "../src/lib/dead-links.mjs";
+import { DEAD_LINKS_PATH } from "../src/lib/dead-links.ts";
 
 const TIMEOUT = 8_000;
 const CONCURRENCY = 24;

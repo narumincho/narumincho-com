@@ -1,4 +1,4 @@
-// 鬼の交代。ビューアーの「次の交代」、自動カメラ (scripts/replay/director.ts)、うまさランキングの元のデータ (scripts/kakure-oni-games.mjs) で使う
+// 鬼の交代。ビューアーの「次の交代」、自動カメラ (scripts/replay/director.ts)、うまさランキングの元のデータ (scripts/kakure-oni-games.ts) で使う
 import type { ReplayData, Track } from "./data.ts";
 
 const TPS = 20;

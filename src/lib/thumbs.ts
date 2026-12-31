@@ -1,5 +1,5 @@
-// 縮小画像 (サムネイル) の情報を扱う。scripts/thumbnails.mjs が作った manifest を読む。
-// astro.config.mjs (記事の Markdown) とトップページの両方から使う
+// 縮小画像 (サムネイル) の情報を扱う。scripts/thumbnails.ts が作った manifest を読む。
+// astro.config.ts (記事の Markdown) とトップページの両方から使う
 import fs from "node:fs";
 import path from "node:path";
 

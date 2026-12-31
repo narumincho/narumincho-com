@@ -1,5 +1,5 @@
 // ブロックの状態を、ビューアーが描ける形 (立方体か、面の一覧) にする。形とテクスチャは Minecraft のモデルから作る
-import { decode } from "./atlas.mjs";
+import { decode } from "./atlas.ts";
 
 /** 面の番号はビューアーの FACES と同じ順: +x, -x, +y, -y, +z, -z */
 const DIRS = ["east", "west", "up", "down", "south", "north"];

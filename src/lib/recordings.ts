@@ -1,5 +1,5 @@
 // 隠れ鬼と催しの Flashback の録画 (git には入れない大きな zip) が、手元と R2 で同じものかを、ハッシュ値の一覧と比べて確かめる。
-// 一覧は scripts/recordings.mjs が作る
+// 一覧は scripts/recordings.ts が作る
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +25,7 @@ export const RECORDINGS_PATH = path.join(ROOT, "src/data/recordings.json");
 /** 手元の録画を置くところ。中は R2 のバケットと同じ形 */
 export const LOCAL_DIR = path.join(ROOT, "r2-upload");
 
-/** 隠れ鬼の回か、催しの slug (scripts/replay/games.mjs の EVENTS) から、R2 でのパスを作る */
+/** 隠れ鬼の回か、催しの slug (scripts/replay/games.ts の EVENTS) から、R2 でのパスを作る */
 export const keyOf = (/** @type {number | string} */ id) => `flashback/${typeof id === "number" ? `kakure-oni-${String(id).padStart(2, "0")}` : id}.zip`;
 /** R2 でのパスから、回を取り出す。録画でないものは undefined */
 export const numberOf = (/** @type {string} */ key) => {

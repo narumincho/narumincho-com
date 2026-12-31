@@ -1,4 +1,4 @@
-// リンクカードに付けるサイトのアイコン。scripts/link-icons.mjs が取得したファイルを探す
+// リンクカードに付けるサイトのアイコン。scripts/link-icons.ts が取得したファイルを探す
 import fs from "node:fs";
 import path from "node:path";
 

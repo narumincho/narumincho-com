@@ -1,4 +1,4 @@
-// リプレイのデータ (scripts/replay/convert.mjs が public/replay/<回>/ に書き出したもの) を読む
+// リプレイのデータ (scripts/replay/convert.ts が public/replay/<回>/ に書き出したもの) を読む
 
 import type { Cue } from "./cue.ts";
 
@@ -93,7 +93,7 @@ export interface Score {
   horns: [number, "start" | "end"][];
 }
 
-/** 自動カメラのカット割りと音 (scripts/auto-camera.mjs が camera.bin に書き出したもの) */
+/** 自動カメラのカット割りと音 (scripts/auto-camera.ts が camera.bin に書き出したもの) */
 export interface Cuts {
   shots: Shot[];
   score: Score;
@@ -174,7 +174,7 @@ export interface ReplayData {
   no: number | string;
   minecraft: string;
   recorder?: string;
-  /** 録画の始まりの日本時間 (scripts/replay/when.mjs) */
+  /** 録画の始まりの日本時間 (scripts/replay/when.ts) */
   startedAt?: string;
   ticks: number;
   origin: [number, number, number];
@@ -198,7 +198,7 @@ export interface ReplayData {
   arrivals?: [number, number][];
   /** はじめの全体の表示 [見ている先の x, y, z, 向き, 見下ろす角度 (度), 距離]。無ければ、参加者のいるところから決める */
   view?: [number, number, number, number, number, number];
-  /** 空の色のもと。まだ取り出していない回には無い (scripts/replay/sky.mjs) */
+  /** 空の色のもと。まだ取り出していない回には無い (scripts/replay/sky.ts) */
   sky?: SkyData;
   /** 打ち上げ花火 */
   fireworks?: {
@@ -230,7 +230,7 @@ export const COARSE = 4;
 
 /**
  * 位置や向きの 1 列を、tracks.bin に並んでいる順にたどって元に戻す。COARSE ごとの値 (1 つ前との差) が先で、あいだの値は、間隔の広いものから順に並ぶ。
- * read は、その tick に書いてある数を返す。書くとき (scripts/replay/motion.mjs) も同じものを使い、補完した値 guess から、書く数を決める
+ * read は、その tick に書いてある数を返す。書くとき (scripts/replay/motion.ts) も同じものを使い、補完した値 guess から、書く数を決める
  */
 export const trace = (n: number, scale: number, read: (tick: number, guess: number) => number): Float32Array => {
   const v = new Float32Array(n);

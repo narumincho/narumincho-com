@@ -101,7 +101,7 @@ const HEAD = "鬼の時間は、録画で鬼の印のブロックを頭にかぶ
 export const gameInfo = (no) => {
   if (EVENTS[no]) return { marks: false, ...EVENTS[no] };
   const t = tables[no];
-  /** 闘技場での試合 (時間は、会場のライトから arena.mjs が読む) */
+  /** 闘技場での試合 (時間は、会場のライトから arena.ts が読む) */
   const arena = no === 38;
   const list = t ? (t.start === null ? [] : [{ start: t.start, end: t.end ?? undefined }]) : arena ? [] : times[no];
   if (!list) throw new Error(`第${no}回の時間が決まっていません`);

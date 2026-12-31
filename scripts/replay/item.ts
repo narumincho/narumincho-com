@@ -1,7 +1,7 @@
 // アイテム (ItemStack) を読む。バージョンごとに付加情報の並びが違うので pv (プロトコル番号) で分ける。
 // 767: 1.21, 769: 1.21.4, 770: 1.21.5, 772: 1.21.8, 774: 1.21.11, 777: 26.3
 
-/** @typedef {import("./buffer.mjs").Reader} Reader */
+/** @typedef {import("./buffer.ts").Reader} Reader */
 /** @typedef {{ id: number, count: number, components: Record<string, any> }} Stack */
 
 const sound = (r) => (r.varint() === 0 ? (r.str(), r.opt(() => r.f32())) : undefined);

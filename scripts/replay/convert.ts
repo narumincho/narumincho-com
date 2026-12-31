@@ -1,6 +1,6 @@
 // 隠れ鬼の Flashback の録画を、サイトの 3D リプレイ (/kakure-oni/<回>/replay/) のデータにする
-//   node scripts/replay/convert.mjs 1 2 3   (回を省くとすべて)
-//   node scripts/replay/convert.mjs domino-map-art-2025   (隠れ鬼ではない催し。games.mjs の EVENTS)
+//   node scripts/replay/convert.ts 1 2 3   (回を省くとすべて)
+//   node scripts/replay/convert.ts domino-map-art-2025   (隠れ鬼ではない催し。games.ts の EVENTS)
 import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -8,23 +8,23 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import sharp from "sharp";
-import { inArena, matchTeams, readMatches, uniformOf } from "./arena.mjs";
-import { Atlas, CELL, decode, PAD, PER } from "./atlas.mjs";
-import { Blocks } from "./blocks.mjs";
-import { cameraKeys } from "./camera-path.mjs";
-import { castsOf } from "./starring.mjs";
-import { Reader } from "./buffer.mjs";
-import { readChunk } from "./chunks.mjs";
-import { plain, readFlashback } from "./flashback.mjs";
-import { EVENTS, gameInfo } from "./games.mjs";
-import { fireworksOf, skyOf } from "./sky.mjs";
-import { gearTexture } from "./gear.mjs";
-import { Looks } from "./look.mjs";
-import { loadCape, loadMinecraft, loadSkin, skinHash } from "./minecraft.mjs";
-import { motionOf, pack } from "./motion.mjs";
-import { accountOf, users, uuidByName } from "./names.mjs";
-import { checkFile, LOCAL_DIR, readList } from "../../src/lib/recordings.mjs";
-import { startOf } from "./when.mjs";
+import { inArena, matchTeams, readMatches, uniformOf } from "./arena.ts";
+import { Atlas, CELL, decode, PAD, PER } from "./atlas.ts";
+import { Blocks } from "./blocks.ts";
+import { cameraKeys } from "./camera-path.ts";
+import { castsOf } from "./starring.ts";
+import { Reader } from "./buffer.ts";
+import { readChunk } from "./chunks.ts";
+import { plain, readFlashback } from "./flashback.ts";
+import { EVENTS, gameInfo } from "./games.ts";
+import { fireworksOf, skyOf } from "./sky.ts";
+import { gearTexture } from "./gear.ts";
+import { Looks } from "./look.ts";
+import { loadCape, loadMinecraft, loadSkin, skinHash } from "./minecraft.ts";
+import { motionOf, pack } from "./motion.ts";
+import { accountOf, users, uuidByName } from "./names.ts";
+import { checkFile, LOCAL_DIR, readList } from "../../src/lib/recordings.ts";
+import { startOf } from "./when.ts";
 import { FINE } from "../../src/replay/data.ts";
 
 const ROOT = path.join(import.meta.dirname, "../..");

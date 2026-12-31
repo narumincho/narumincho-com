@@ -1,5 +1,5 @@
 // サイト内のアプリ (/apps/<名前>/) で使う Web フォント。
-// scripts/app-fonts.mjs が、アプリに出てくる文字だけのフォントを public/fonts/ に作る
+// scripts/app-fonts.ts が、アプリに出てくる文字だけのフォントを public/fonts/ に作る
 import fs from "node:fs";
 import path from "node:path";
 

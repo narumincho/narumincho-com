@@ -1,4 +1,4 @@
-// 巨大迷宮 floor 6「プリズマリンの迷宮」の地図を、HTML の中の SVG で描く。astro.config.mjs が、記事の <div data-prismarine-map="<言語>"></div> をこれに置き換える。
+// 巨大迷宮 floor 6「プリズマリンの迷宮」の地図を、HTML の中の SVG で描く。astro.config.ts が、記事の <div data-prismarine-map="<言語>"></div> をこれに置き換える。
 // 壁の元は Google スプレッドシート「迷宮最後の迷路」。階段・らせん階段・エメラルド・滝・ランプなどの位置と、壁の細かい違いは、
 // 隠れ鬼 #12 の 3D リプレイ (public/replay/12/) のブロックに合わせてある。
 //

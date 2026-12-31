@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cameraAt, cameraKeys, EYE } from "../../scripts/replay/camera-path.mjs";
+import { cameraAt, cameraKeys, EYE } from "../../scripts/replay/camera-path.ts";
 import { cueAt, toFilm, toTick } from "./cue.ts";
 
 const cues = [{ at: 180, a: 400, b: 1400, rate: 5 }, { at: 190, a: 5000, b: 6000, rate: 1 }];

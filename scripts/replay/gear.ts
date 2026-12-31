@@ -1,5 +1,5 @@
 // 防具とエリトラのテクスチャを、手元の Minecraft のものから作る。染色と装飾 (鍛冶型) は、ここで 1 枚に重ねておく
-import { decode } from "./atlas.mjs";
+import { decode } from "./atlas.ts";
 
 const ARMOR = /^(leather|chainmail|iron|golden|diamond|netherite|turtle|copper)_(helmet|chestplate|leggings|boots)$/;
 /** 染めていない革の色 */

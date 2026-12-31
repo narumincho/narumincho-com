@@ -1,7 +1,7 @@
 // Minecraft の通信と Flashback の録画に出てくる値を読む
 import fs from "node:fs";
 import zlib from "node:zlib";
-import { zipTime } from "./when.mjs";
+import { zipTime } from "./when.ts";
 
 /** NBT の文字列 (Java の Modified UTF-8)。絵文字は、サロゲートの前後を 3 バイトずつに分けて書かれている */
 const modifiedUtf8 = (bytes) => {

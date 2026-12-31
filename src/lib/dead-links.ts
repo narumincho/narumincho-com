@@ -1,4 +1,4 @@
-// リンク切れの外部リンク。scripts/dead-links.mjs が調べた結果を読む
+// リンク切れの外部リンク。scripts/dead-links.ts が調べた結果を読む
 import fs from "node:fs";
 import path from "node:path";
 

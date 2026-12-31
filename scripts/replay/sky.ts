@@ -1,14 +1,14 @@
-// 空の色と花火のもと (data.bin の sky と fireworks) を、録画から取り出す。convert.mjs が使う。
+// 空の色と花火のもと (data.bin の sky と fireworks) を、録画から取り出す。convert.ts が使う。
 // 直接動かすと、もうある data.bin に、この 2 つだけを足す (ほかの変換はやり直さない)
-//   node scripts/replay/sky.mjs 1 2 3            (回を省くとすべて)
-//   node scripts/replay/sky.mjs --dir <フォルダー>   録画を <フォルダー>/<回>.zip から読む
+//   node scripts/replay/sky.ts 1 2 3            (回を省くとすべて)
+//   node scripts/replay/sky.ts --dir <フォルダー>   録画を <フォルダー>/<回>.zip から読む
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import zlib from "node:zlib";
-import { keyOf, LOCAL_DIR } from "../../src/lib/recordings.mjs";
-import { readFlashback } from "./flashback.mjs";
-import { loadIds } from "./minecraft.mjs";
+import { keyOf, LOCAL_DIR } from "../../src/lib/recordings.ts";
+import { readFlashback } from "./flashback.ts";
+import { loadIds } from "./minecraft.ts";
 
 const ROOT = path.join(import.meta.dirname, "../..");
 const CACHE = path.join(ROOT, "node_modules/.cache/replay");

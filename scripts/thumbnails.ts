@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { CACHE_DIR, MANIFEST_PATH, SOURCE_DIRS, THUMB_WIDTHS, thumbPath } from "../src/lib/thumbs.mjs";
+import { CACHE_DIR, MANIFEST_PATH, SOURCE_DIRS, THUMB_WIDTHS, thumbPath } from "../src/lib/thumbs.ts";
 
 const publicDir = path.resolve("public");
 const outDir = path.join(publicDir, "thumbs");
@@ -15,7 +15,7 @@ const RASTER = /\.(webp|png|jpe?g)$/i;
 /** effort を 4 にしても大きさはほとんど変わらず、時間は 7 倍かかる */
 const AVIF = { quality: 55, effort: 2 };
 
-/** @typedef {import("../src/lib/thumbs.mjs").ThumbInfo} ThumbInfo */
+/** @typedef {import("../src/lib/thumbs.ts").ThumbInfo} ThumbInfo */
 
 /** @type {Record<string, ThumbInfo>} */
 const previous = fs.existsSync(MANIFEST_PATH) ? JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8")) : {};

@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import { handovers } from "../src/replay/changes.ts";
 import { loadReplay } from "../src/replay/data.ts";
-import { accountOf } from "./replay/names.mjs";
+import { accountOf } from "./replay/names.ts";
 
 const TICKS = 20;
 /** ランキングに使わない回と、その理由 */

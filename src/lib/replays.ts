@@ -27,7 +27,7 @@ export const replayInfo = (no: number | string): { accounts: Map<string, string>
 /** 隠れ鬼ではなく、2 チームで得点を争う試合をした回 (闘技場) か */
 export const isVersus = (no: number): boolean => no === 38;
 
-/** 自動カメラのカット割り (scripts/auto-camera.mjs で作る) がある回か */
+/** 自動カメラのカット割り (scripts/auto-camera.ts で作る) がある回か */
 export const hasAutoCamera = (no: number): boolean => fs.existsSync(`public/replay/${no}/camera.bin`);
 
 /**
@@ -44,7 +44,7 @@ export const oniLabelOf = (no: number, { t }: I18n): string => `${t("隠れ鬼",
 
 export const replayPath = (no: number): string => `/kakure-oni/${no}/replay/`;
 
-/** 隠れ鬼ではない催しの録画 (scripts/replay/games.mjs の EVENTS) のリプレイがある場所か */
+/** 隠れ鬼ではない催しの録画 (scripts/replay/games.ts の EVENTS) のリプレイがある場所か */
 export const hasPlaceReplay = (slug: string): boolean => fs.existsSync(`public/replay/${slug}/data.bin`);
 
 /** 場所のページの下に置く、そこでの催しのリプレイ */

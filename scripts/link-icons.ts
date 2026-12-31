@@ -1,11 +1,11 @@
 // 記事のリンクカード (class="link-card") の先のサイトのアイコンを取得する。
-// 出力: public/link-icons/<ホスト名>.webp (ICO しか無いサイトは .ico)。astro.config.mjs がカードに付ける。
+// 出力: public/link-icons/<ホスト名>.webp (ICO しか無いサイトは .ico)。astro.config.ts がカードに付ける。
 // 取得済みのホストは飛ばすので、取り直したいときはファイルを消してから実行する
 // 使い方: npm run link-icons
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { LINK_ICONS_DIR, linkIcon } from "../src/lib/link-icons.mjs";
+import { LINK_ICONS_DIR, linkIcon } from "../src/lib/link-icons.ts";
 
 /** 保存する大きさ (表示は 16px) */
 const SIZE = 64;

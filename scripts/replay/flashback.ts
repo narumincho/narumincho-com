@@ -1,6 +1,6 @@
 // Flashback (https://modrinth.com/mod/flashback) の録画を読み、プレイヤーの動き・持ち物・チャット・ブロックの変化を取り出す
-import { Reader, Zip } from "./buffer.mjs";
-import { properties, readStack } from "./item.mjs";
+import { Reader, Zip } from "./buffer.ts";
+import { properties, readStack } from "./item.ts";
 
 /** 文字の部品 (NBT) を装飾なしの文字にする */
 export function plain(c) {

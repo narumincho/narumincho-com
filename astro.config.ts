@@ -1,4 +1,3 @@
-// @ts-check
 import { satteri } from "@astrojs/markdown-satteri";
 import { defineConfig } from "astro/config";
 import { createHash } from "node:crypto";
@@ -6,11 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as pagefind from "pagefind";
-import { DEAD_LINK_CLASS, isDeadLink } from "./src/lib/dead-links.mjs";
-import { linkIcon } from "./src/lib/link-icons.mjs";
-import { minecraftAvatar } from "./src/lib/minecraft-skins.mjs";
-import { prismarineMap } from "./src/lib/prismarine-map.mjs";
-import { responsiveImage } from "./src/lib/thumbs.mjs";
+import { DEAD_LINK_CLASS, isDeadLink } from "./src/lib/dead-links.ts";
+import { linkIcon } from "./src/lib/link-icons.ts";
+import { minecraftAvatar } from "./src/lib/minecraft-skins.ts";
+import { prismarineMap } from "./src/lib/prismarine-map.ts";
+import { responsiveImage } from "./src/lib/thumbs.ts";
 
 /**
  * 開発サーバーでも Cloudflare Workers Static Assets と同じように

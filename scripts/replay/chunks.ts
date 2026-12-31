@@ -1,5 +1,5 @@
 // チャンクのパケットを読み、ブロックとバイオームの番号を取り出す
-import { Reader } from "./buffer.mjs";
+import { Reader } from "./buffer.ts";
 
 /** 値の並び (パレット付き)。値は 64 bit の整数をまたがない */
 const container = (r, pv, size, minBits, maxBits) => {
