@@ -20,7 +20,7 @@ export const serverMapUrl = ({ x, y = 64, z, zoom = 4, dimension = "minecraft_ov
  * 地上絵の座標の文字列から地点を読む。書き方は 4 通りある。
  * `world x:140 y:80 z:473` (コンマ区切りで複数も), `1751 70 -5337`, `5300,4200`, `-5097//-9767付近`
  */
-export const parseCoordinates = (text: string): MapLocation[] => {
+export const parseCoordinates = (text: string): ReadonlyArray<MapLocation> => {
   const named = [...text.matchAll(/(world(?:_nether|_the_end)?) x:(-?\d+) y:(-?\d+) z:(-?\d+)/g)];
   if (named.length > 0) {
     return named.map(([, world, x, y, z]) => ({

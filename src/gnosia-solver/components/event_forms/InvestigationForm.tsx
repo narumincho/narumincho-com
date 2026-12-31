@@ -29,10 +29,10 @@ export function InvestigationForm(
     ev.type === "INVESTIGATION" && ev.investigatorId === reporterId &&
     ev.id !== editing?.id
   );
-  const known = new Set(others.map((ev) => ev.targetId));
+  const known: ReadonlySet<string> = new Set(others.map((ev) => ev.targetId));
   const sameDay = others.find((ev) => ev.day === currentDay);
   // 調べた夜に消えた人の報告もありえる
-  const lastNight = new Set(
+  const lastNight: ReadonlySet<string> = new Set(
     events.flatMap((ev) =>
       ev.day !== currentDay - 1
         ? []

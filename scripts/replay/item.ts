@@ -30,8 +30,8 @@ const effect = (r: Reader): number => {
 /** 花火の星 1 つ。形は 0 小玉, 1 大玉, 2 星形, 3 クリーパー形, 4 破裂形 */
 export interface Explosion {
   shape: number;
-  colors: number[];
-  fade: number[];
+  colors: ReadonlyArray<number>;
+  fade: ReadonlyArray<number>;
   trail: boolean;
   twinkle: boolean;
 }

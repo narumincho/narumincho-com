@@ -15,7 +15,7 @@ type Nbt =
   | { readonly type: "int"; readonly value: number }
   | { readonly type: "long"; readonly value: number }
   | { readonly type: "string"; readonly value: string }
-  | { readonly type: "list"; readonly value: readonly Nbt[] }
+  | { readonly type: "list"; readonly value: ReadonlyArray<Nbt> }
   | { readonly type: "compound"; readonly value: Readonly<Record<string, Nbt>> }
   /** 大きいほうの桁から並べたバイト列 */
   | { readonly type: "longArray"; readonly value: Uint8Array };
@@ -25,7 +25,7 @@ const TAG_IDS = { int: 3, long: 4, string: 8, list: 9, compound: 10, longArray: 
 const int = (value: number): Nbt => ({ type: "int", value });
 const long = (value: number): Nbt => ({ type: "long", value });
 const string = (value: string): Nbt => ({ type: "string", value });
-const list = (value: readonly Nbt[]): Nbt => ({ type: "list", value });
+const list = (value: ReadonlyArray<Nbt>): Nbt => ({ type: "list", value });
 const compound = (value: Readonly<Record<string, Nbt>>): Nbt => ({ type: "compound", value });
 const xyz = (x: number, y: number, z: number): Nbt => compound({ x: int(x), y: int(y), z: int(z) });
 
@@ -86,7 +86,7 @@ const writeNbt = (root: Nbt): Uint8Array<ArrayBuffer> => {
 const stateKey = ({ id, properties }: Block): string => JSON.stringify([id, properties]);
 
 /** 高さ from から height 段の範囲を、設計図の 1 つの領域にする */
-const region = (blocks: readonly PlacedBlock[], size: number, from: number, height: number, origin: number): Nbt => {
+const region = (blocks: ReadonlyArray<PlacedBlock>, size: number, from: number, height: number, origin: number): Nbt => {
   /** 0 番は必ず空気 */
   const palette: Block[] = [{ id: "air" }];
   const numbers = new Map<string, number>();
@@ -134,7 +134,7 @@ const region = (blocks: readonly PlacedBlock[], size: number, from: number, heig
 };
 
 export interface LitematicOptions {
-  readonly blocks: readonly PlacedBlock[];
+  readonly blocks: ReadonlyArray<PlacedBlock>;
   /** 1 辺のマスの数 */
   readonly size: number;
   readonly name: string;

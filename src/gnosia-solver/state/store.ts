@@ -97,7 +97,7 @@ export function useGameStore() {
         events: recalculateDays([
           ...s.events,
           // 日付は recalculateDays が、並び順から決める
-          { ...event, id: crypto.randomUUID(), day: 1 } as GameEvent,
+          { ...event, id: crypto.randomUUID(), day: 1 },
         ]),
       })),
     updateEvent: (event: GameEvent) =>

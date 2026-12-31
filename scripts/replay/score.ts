@@ -14,7 +14,7 @@ export type Find = [at: number, oni: number, other: number];
 export type Chase = [from: number, to: number, oni: number, other: number];
 
 /** 鬼が、しばらく見えていなかった人を見つけて向かっていったところと、追いかけている時間を探す */
-export const huntsOf = ({ data, tracks }: Replay, sight: Sight, changes: readonly Change[]): { finds: Find[]; chases: Chase[] } => {
+export const huntsOf = ({ data, tracks }: Replay, sight: Sight, changes: ReadonlyArray<Change>): { finds: ReadonlyArray<Find>; chases: ReadonlyArray<Chase> } => {
   const n = Math.floor(data.ticks / STEP) + 1;
   const people = data.players.map((p, i) => {
     const { x, y, z, yaw, pitch, flags } = tracks[i]!;
@@ -147,7 +147,7 @@ const LAST = 60 * TPS;
 /** 静かな場面の 2 曲を入れ替える間隔 */
 const TURN = 110 * TPS;
 
-export const scoreOf = (replay: Replay, hunts: { finds: Find[]; chases: Chase[] }, shots: readonly Shot[]): Score => {
+export const scoreOf = (replay: Replay, hunts: { finds: ReadonlyArray<Find>; chases: ReadonlyArray<Chase> }, shots: ReadonlyArray<Shot>): Score => {
   const { data } = replay;
   if (data.versus) {
     // 録画に角笛が残っていない終わりは、最後の得点の音と重ならないように少し遅らせる
@@ -186,7 +186,7 @@ export const scoreOf = (replay: Replay, hunts: { finds: Find[]; chases: Chase[] 
 
   // 自動カメラが追いかけを写しているあいだ
   const shown = shots.flatMap(({ a, b, cast = [] }) =>
-    hunts.chases.flatMap(([from, to, oni, other]): [number, number][] => {
+    hunts.chases.flatMap(([from, to, oni, other]): ReadonlyArray<[number, number]> => {
       const [x, y] = [Math.max(a, from), Math.min(b, to)];
       return y > x && (cast.includes(oni) || cast.includes(other)) ? [[x, y]] : [];
     }));

@@ -17,9 +17,9 @@ const SKIPPED: Record<number, string> = { 1: "当日の動画のカメラを使�
 const round = (v: number, n: number) => Math.round(v * n) / n;
 
 /** 省いてもよいずれ [ブロック] と [度] */
-const LOOSE = [0.02, 0.02, 0.02, 0.15, 0.15];
+const LOOSE: ReadonlyArray<number> = [0.02, 0.02, 0.02, 0.15, 0.15];
 /** まっすぐ動いているあいだの点を省く (Ramer-Douglas-Peucker) */
-const thin = (keys: number[][]): number[][] => {
+const thin = (keys: ReadonlyArray<ReadonlyArray<number>>): ReadonlyArray<ReadonlyArray<number>> => {
   if (keys.length < 3) return keys;
   const [first, last] = [keys[0]!, keys.at(-1)!];
   let [worst, at] = [1, 0];
@@ -33,7 +33,7 @@ const thin = (keys: number[][]): number[][] => {
 
 async function make(no: number) {
   // リプレイの読み込みはブラウザ用なので、ファイルを返す fetch を渡す
-  globalThis.fetch = async (name) => new Response(fs.readFileSync(name as string));
+  globalThis.fetch = async (name) => new Response(fs.readFileSync(String(name)));
   const dir = `public/replay/${no}/`;
   const replay = await loadReplay(dir, () => {});
   const changes = changesOf(replay.data, replay.tracks);

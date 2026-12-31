@@ -15,7 +15,7 @@ const ROLE_NAMES = {
   Light: t("明かり", "Light", "Lumo"),
 } as const;
 
-const LEGEND: readonly (readonly [CellKind, string])[] = [
+const LEGEND: ReadonlyArray<readonly [CellKind, string]> = [
   ["dualNormal", `${t("色が変わる", "Changes", "Ŝanĝiĝas")}: ${ROLE_NAMES.Normal}`],
   ["dualFallen", `${t("色が変わる", "Changes", "Ŝanĝiĝas")}: ${ROLE_NAMES.Fallen}`],
   ["dualLight", `${t("色が変わる", "Changes", "Ŝanĝiĝas")}: ${ROLE_NAMES.Light}`],

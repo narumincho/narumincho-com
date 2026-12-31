@@ -19,7 +19,7 @@ const { id } = Astro.props;
   const update = async () => {
     const response = await fetch("/api/likes/").catch(() => undefined);
     if (!response?.ok) return;
-    const counts = (await response.json()) as Record<string, number>;
+    const counts: Readonly<Record<string, number>> = await response.json();
     for (const el of document.querySelectorAll<HTMLElement>("[data-like-total]")) {
       const count = counts[el.dataset.likeTotal!] ?? 0;
       el.textContent = `♥ ${number(count)}`;

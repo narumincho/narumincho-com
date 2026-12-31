@@ -12,7 +12,7 @@ const THIN = 4;
 type Face = [axis: number, at: number, u0: number, u1: number, v0: number, v1: number];
 
 /** 柵やドアのように、広い面のない形の面。草のように、ななめの面があれば slanted */
-const facesOf = (q: number[]): { faces: Face[]; slanted: boolean } => {
+const facesOf = (q: ReadonlyArray<number>): { faces: ReadonlyArray<Face>; slanted: boolean } => {
   const faces: Face[] = [];
   let slanted = false;
   for (let i = 0; i < q.length; i += 21) {
@@ -31,8 +31,8 @@ export class Sight {
   readonly #world: World;
   readonly #kind: Uint8Array;
   readonly #wet: Uint8Array;
-  readonly #boxes: (number[] | undefined)[];
-  readonly #thin: (ReturnType<typeof facesOf> | undefined)[];
+  readonly #boxes: ReadonlyArray<ReadonlyArray<number> | undefined>;
+  readonly #thin: ReadonlyArray<ReturnType<typeof facesOf> | undefined>;
   veil = 0;
 
   constructor(world: World, { palette }: ReplayData) {
@@ -91,7 +91,7 @@ export class Sight {
     }
   }
   /** from から to までのあいだに、ブロックの中の形に当たるところ。o はブロックの角から見た始点 */
-  #hit(v: number, o: number[], d: number[], from: number, to: number): number | undefined {
+  #hit(v: number, o: ReadonlyArray<number>, d: ReadonlyArray<number>, from: number, to: number): number | undefined {
     const box = this.#boxes[v];
     if (box) {
       for (let k = 0; k < 3; k++) {

@@ -12,7 +12,7 @@ import "../../../styles/article.css";
 
 export async function getStaticPaths() {
   const pages = await Promise.all(LANG_PARAMS.map(async (lang) => {
-    const works = (await getChijoe(lang ?? "ja")).sort((a, b) => a.data.no - b.data.no);
+    const works = (await getChijoe(lang ?? "ja")).toSorted((a, b) => a.data.no - b.data.no);
     return works.map((work, i) => ({
       params: { lang, no: String(work.data.no) },
       props: { work, prev: works[i - 1], next: works[i + 1] },
@@ -31,7 +31,7 @@ const { work, prev, next } = Astro.props;
 const { data } = work;
 const { lang, t, path, number } = i18n(Astro.url.pathname);
 const { Content, untranslated } = await renderIn(lang, work);
-const users = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
+const users: ReadonlyMap<string, string> = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
 
 const places = await getCollection("minecraftPlaces");
 // 「非売品」は場所ではないのでリンクにしない
@@ -47,7 +47,7 @@ const locations = data.coordinates ? parseCoordinates(data.coordinates) : [];
 /** 座標の「付近」だけを訳す */
 const near = (word: string) => data.coordinates?.replace(/ ?付近/, ` ${word}`);
 const coordinatesLabel = t("座標", "Coordinates", "Koordinatoj");
-const props: [string, string | undefined, string?][] = [
+const props: ReadonlyArray<[string, string | undefined, string?]> = [
   [t("状態", "Status", "Stato"), nameIn(lang, data.status)],
   [t("地上絵博物館", "Map Art Museum", "Muzeo de Mapbildoj"), data.floor && nameIn(lang, data.floor)],
   [t("購入価格", "Price", "Prezo"), data.price !== undefined ? `${number(data.price)} ${t("どんぐり", "acorns", "glanoj")}` : undefined],

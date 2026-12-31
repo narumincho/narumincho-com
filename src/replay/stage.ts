@@ -15,7 +15,7 @@ const FILM_WIDTH = 640;
 const FILM_HEIGHT = 360;
 
 /** keys ([時刻, 値, ...] の並び) の、その時刻の i 番目の値を返す関数 */
-const mix = (keys: number[][], at: number) => {
+const mix = (keys: ReadonlyArray<ReadonlyArray<number>>, at: number) => {
   let k = 0;
   while (k + 1 < keys.length && keys[k + 1]![0]! <= at) k++;
   const a = keys[k]!;
@@ -32,7 +32,7 @@ export class Stage {
   readonly scene = new THREE.Scene();
   readonly #renderer: THREE.WebGLRenderer;
   readonly #lens: THREE.PerspectiveCamera;
-  readonly #players: readonly Player[];
+  readonly #players: ReadonlyArray<Player>;
   readonly #sky: Sky;
   readonly #fireworks: Fireworks;
   readonly #size = new THREE.Vector2();
@@ -41,10 +41,10 @@ export class Stage {
   /** 発光表示がオン */
   glowing: boolean;
   /** 発光表示がオフでも枠を出す人 (自動カメラが、壁の向こうにいても見せる人) */
-  shining: readonly number[] = [];
+  shining: ReadonlyArray<number> = [];
 
   /** base: リプレイのデータのある場所 */
-  constructor(lens: THREE.PerspectiveCamera, players: readonly Player[], glowing: boolean, data: ReplayData, base: string) {
+  constructor(lens: THREE.PerspectiveCamera, players: ReadonlyArray<Player>, glowing: boolean, data: ReplayData, base: string) {
     this.#lens = lens;
     this.#players = players;
     this.glowing = glowing;

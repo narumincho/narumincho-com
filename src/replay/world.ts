@@ -18,8 +18,8 @@ const CORNERS = FACES.map((f) =>
     return axes.map((a) => [0, 1, 2].map((k) => (k === a ? (c[a] ? 1 : -1) : 0)));
   }),
 );
-const CORNER_ORDER = [0, 1, 2, 0, 2, 3];
-const AO = [1, 0.82, 0.68, 0.55];
+const CORNER_ORDER: ReadonlyArray<number> = [0, 1, 2, 0, 2, 3];
+const AO: ReadonlyArray<number> = [1, 0.82, 0.68, 0.55];
 /** 光の強さ → 明るさ (ゲームの設定「明るい」と同じ曲線) */
 const BRIGHT = Array.from({ length: 16 }, (_, l) => {
   const f = l / 15;
@@ -52,10 +52,10 @@ interface Part {
   u: number[];
 }
 const part = (): Part => ({ p: [], c: [], u: [] });
-const WHITE = [1, 1, 1];
+const WHITE: ReadonlyArray<number> = [1, 1, 1];
 
 /** 上か下に広い面がある形なら、その形を囲む箱。草や柵のように細いものは undefined */
-export const boxOf = (q: number[]): number[] | undefined => {
+export const boxOf = (q: ReadonlyArray<number>): ReadonlyArray<number> | undefined => {
   const box = [9, 9, 9, -9, -9, -9];
   let wide = false;
   for (let i = 0; i < q.length; i += 21) {
@@ -89,9 +89,9 @@ export class World {
   readonly #kind: Uint8Array;
   readonly #wet: Uint8Array;
   /** ハーフブロックや階段など、広い面のある形がふさぐ範囲 [x0, y0, z0, x1, y1, z1] */
-  readonly #boxes: (number[] | undefined)[];
+  readonly #boxes: ReadonlyArray<ReadonlyArray<number> | undefined>;
   readonly #light: Uint8Array;
-  readonly #sections = new Map<number, THREE.Mesh[]>();
+  readonly #sections = new Map<number, ReadonlyArray<THREE.Mesh>>();
   /** 変化の前の種類 (巻き戻すため) */
   readonly #before: Uint16Array;
   #applied = 0;
@@ -155,7 +155,7 @@ export class World {
     const v = this.#cells[i]!;
     return this.#kind[v] === LEAVES || this.#wet[v] ? 1 : 0;
   }
-  #spread(light: Uint8Array, levels: number[][]) {
+  #spread(light: Uint8Array, levels: ReadonlyArray<number[]>) {
     const { NX, NZ } = this;
     const layer = NX * NZ;
     const total = light.length;
@@ -251,7 +251,7 @@ export class World {
     const [X, Y, Z] = [x + dx, y + dy, z + dz];
     const base = this.#lightAt(X, Y, Z);
     for (let k = 0; k < 4; k++) {
-      const [a, b] = CORNERS[f]![k]! as [number[], number[]];
+      const [a, b] = CORNERS[f]![k]!;
       const [ax, ay, az] = [X + a[0]!, Y + a[1]!, Z + a[2]!];
       const [bx, by, bz] = [X + b[0]!, Y + b[1]!, Z + b[2]!];
       const [cx, cy, cz] = [ax + b[0]!, ay + b[1]!, az + b[2]!];
@@ -275,7 +275,7 @@ export class World {
     const [dx, dz, dy] = this.#replay.data.biome.dims;
     return this.#replay.biome[(Math.min(dy - 1, y >> 2) * dz + Math.min(dz - 1, z >> 2)) * dx + Math.min(dx - 1, x >> 2)] ?? 0;
   }
-  #tint(t: number | number[], x: number, y: number, z: number): readonly number[] {
+  #tint(t: number | ReadonlyArray<number>, x: number, y: number, z: number): ReadonlyArray<number> {
     if (t === 0) return WHITE;
     const c = typeof t === "number" ? this.#replay.data.biome.tint[this.#biome(x, y, z)]![t - 1]! : t;
     return [c[0]! / 255, c[1]! / 255, c[2]! / 255];
@@ -291,7 +291,7 @@ export class World {
   }
 
   /** 1 ブロックの立方体。角が原点になる */
-  cube(tiles: readonly number[]): THREE.BufferGeometry {
+  cube(tiles: ReadonlyArray<number>): THREE.BufferGeometry {
     const [p, c, u]: [number[], number[], number[]] = [[], [], []];
     for (const [f, { c: corners, s }] of FACES.entries()) {
       for (const k of CORNER_ORDER) {
@@ -310,7 +310,7 @@ export class World {
     const { palette, atlas } = this.#replay.data;
     const out = { solid: part(), glass: part(), water: part() };
     const corner = [1, 1, 1, 1];
-    const face = (to: Part, x: number, y: number, z: number, f: number, top: number, tile: number, color: readonly number[], lit: boolean) => {
+    const face = (to: Part, x: number, y: number, z: number, f: number, top: number, tile: number, color: ReadonlyArray<number>, lit: boolean) => {
       const { c, s } = FACES[f]!;
       if (lit) corner.fill(1);
       else this.#cornerLight(x, y, z, f, corner);
@@ -325,7 +325,7 @@ export class World {
         to.u.push(U, V);
       }
     };
-    const fluid = (x: number, y: number, z: number, height: number, tile: number, color: readonly number[], hot: boolean) => {
+    const fluid = (x: number, y: number, z: number, height: number, tile: number, color: ReadonlyArray<number>, hot: boolean) => {
       const same = (v: number) => (hot ? this.#kind[v] === FLUID && !this.#wet[v] : this.#wet[v] === 1);
       const top = same(this.at(x, y + 1, z)) ? 1 : height;
       for (let f = 0; f < 6; f++) {
@@ -457,7 +457,7 @@ export class World {
   /** 額縁と、その中の地図やアイテムの絵 */
   addFrames(maps?: THREE.Texture) {
     const { maps: m, frames, atlas } = this.#replay.data;
-    const add = (q: number[], w: number, h: number, material: THREE.Material) => {
+    const add = (q: ReadonlyArray<number>, w: number, h: number, material: THREE.Material) => {
       const [p, c, u]: [number[], number[], number[]] = [[], [], []];
       for (let i = 0; i < q.length; i += 21) {
         const s = q[i]!;
@@ -481,7 +481,7 @@ export class World {
     if (!paintings) return;
     const [p, c, u]: [number[], number[], number[]] = [[], [], []];
     const [bu, bv] = paintings.back;
-    for (const [x, y, z, side, w, h, tu, tv, tw, th] of paintings.list as Painting[]) {
+    for (const [x, y, z, side, w, h, tu, tv, tw, th] of paintings.list) {
       const n = [[0, -1], [0, 1], [-1, 0], [1, 0]][side - 2]!;
       const [rx, rz] = [n[1]!, -n[0]!];
       // 幅や高さが偶数のときは、右と上に半ブロックずれる
@@ -489,7 +489,7 @@ export class World {
       /** 絵の右へ r、上へ q、壁から d の位置 */
       const at = (r: number, q: number, d: number) => [x + 0.5 + rx * r + n[0]! * (d - 0.5), y + 0.5 + q, z + 0.5 + rz * r + n[1]! * (d - 0.5)];
       /** 角は左上・左下・右下・右上の順。uv は左上と右下 */
-      const quad = (corners: number[][], [u0, v0, u1, v1]: number[], light: number) => {
+      const quad = (corners: ReadonlyArray<ReadonlyArray<number>>, [u0, v0, u1, v1]: ReadonlyArray<number>, light: number) => {
         const uv = [[u0!, v0!], [u0!, v1!], [u1!, v1!], [u1!, v0!]];
         for (const k of CORNER_ORDER) {
           p.push(...corners[k]!);
@@ -516,7 +516,7 @@ export class World {
   }
 }
 
-const geometry = (p: number[], c: number[], u: number[]) => {
+const geometry = (p: ReadonlyArray<number>, c: ReadonlyArray<number>, u: ReadonlyArray<number>) => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
   g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));

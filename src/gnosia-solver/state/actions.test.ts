@@ -20,7 +20,7 @@ const contextOf = (
   ...events: ReadonlyArray<NewGameEvent>
 ): AddContext => {
   const withDays = recalculateDays(
-    events.map((ev, i) => ({ ...ev, id: `e${i}`, day: 1 }) as GameEvent),
+    events.map((ev, i): GameEvent => ({ ...ev, id: `e${i}`, day: 1 })),
   );
   return {
     settings: EMPTY_SESSION.settings,
@@ -92,7 +92,9 @@ test("2日目からは、まだ聞いていない報告を挙げる", () => {
 });
 
 test("すすめる記録は、どの場面でも選べるものの中にある", () => {
-  const keys = new Set(addActionsOf(contextOf()).map((a) => a.key));
+  const keys: ReadonlySet<string> = new Set(
+    addActionsOf(contextOf()).map((a) => a.key),
+  );
   for (const phase of ["first-day", "morning", "day", "night"] as const) {
     for (const role of [undefined, "GNOSIA", "GUARDIAN_ANGEL"] as const) {
       for (const key of recommendedKeys(phase, role)) assert.ok(keys.has(key));

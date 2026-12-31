@@ -1,7 +1,7 @@
 // リプレイのデータから、参加者ごとの順位を求める。賞金のある回は賞金の順、ない回は鬼にならずに逃げていた秒数の順
 import fs from "node:fs";
 import zlib from "node:zlib";
-import type { ReplayData, Track } from "../replay/data.ts";
+import type { ReplayData } from "../replay/data.ts";
 import { makeLink } from "../replay/link.ts";
 import { purseOf } from "../replay/prize.ts";
 import { ONI_GAMES } from "./oni-ranking.ts";
@@ -23,18 +23,18 @@ export interface Entry {
   /** アカウントの UUID */
   uuid?: string;
   /** 順位を決められないとき (賞金の対象外、チーム戦など) は空 */
-  placings: Placing[];
+  placings: ReadonlyArray<Placing>;
   /** その人の視点で、始まりから見るリンクの ? から後ろ */
   query: string;
 }
 export interface Results {
   /** 録画の始まりの日本時間 */
   startedAt?: string;
-  entries: Entry[];
+  entries: ReadonlyArray<Entry>;
 }
 
 /** 多い順に順位を付ける。同じ数なら同じ順位 */
-export const rank = (list: readonly { name: string; amount: number }[]): Map<string, { rank: number; of: number }> =>
+export const rank = (list: ReadonlyArray<{ name: string; amount: number }>): ReadonlyMap<string, { rank: number; of: number }> =>
   new Map(list.map(({ name, amount }) => [name, { rank: 1 + list.filter((e) => e.amount > amount).length, of: list.length }]));
 
 /** 賞金の対象か。逃げていた時間があるのに 0 の人は、主催者などで対象外。ずっと鬼だった人の 0 は、そのままの結果 */
@@ -49,9 +49,9 @@ export const eligible = (data: Pick<ReplayData, "games" | "slot" | "slots">, row
 
 const read = (no: number | string): Results => {
   const unzip = (name: string) => zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/${name}`));
-  const data = JSON.parse(unzip("data.bin").toString()) as ReplayData;
-  const placings = new Map<string, Placing[]>();
-  const add = (unit: Placing["unit"], list: { name: string; amount: number }[], label?: string) => {
+  const data: ReplayData = JSON.parse(unzip("data.bin").toString());
+  const placings = new Map<string, ReadonlyArray<Placing>>();
+  const add = (unit: Placing["unit"], list: ReadonlyArray<{ name: string; amount: number }>, label?: string) => {
     const ranks = rank(list);
     for (const { name, amount } of list) placings.set(name, [...(placings.get(name) ?? []), { ...(label ? { label } : {}), ...ranks.get(name)!, unit, amount }]);
   };
@@ -64,7 +64,7 @@ const read = (no: number | string): Results => {
       const bytes = unzip("tracks.bin");
       const n = data.ticks + 1;
       // 1 人分は、位置と向きの 5 つの列 (3 バイトずつ) と、映っていたかの列。ここでは最後の列だけを使う
-      const tracks = data.players.map((_, i) => ({ flags: bytes.subarray((i * 16 + 15) * n, (i + 1) * 16 * n) }) as unknown as Track);
+      const tracks = data.players.map((_, i) => ({ flags: bytes.subarray((i * 16 + 15) * n, (i + 1) * 16 * n) }));
       const ran = purseOf(data, tracks)?.ran;
       for (const game of games) {
         const index = Math.max(0, data.games.findIndex((g) => g.label === game.label));
@@ -75,7 +75,7 @@ const read = (no: number | string): Results => {
       }
     }
   }
-  const uuids = new Map([...data.rows, ...data.players].flatMap(({ name, uuid }) => (uuid ? [[name, uuid] as const] : [])));
+  const uuids: ReadonlyMap<string, string> = new Map([...data.rows, ...data.players].flatMap(({ name, uuid }) => (uuid ? [[name, uuid] as const] : [])));
   return {
     startedAt: data.startedAt,
     entries: [...new Set([...data.rows, ...data.players].map((p) => p.name))].map((name) => {
@@ -104,7 +104,7 @@ export const resultsOf = (no: number | string): Results => {
 };
 
 /** ids (いまと前のアカウントの UUID) の人の結果 */
-export const entryOf = (no: number | string, ids: readonly string[]): Entry | undefined => {
+export const entryOf = (no: number | string, ids: ReadonlyArray<string>): Entry | undefined => {
   const mine = resultsOf(no).entries.filter((e) => e.uuid && ids.includes(e.uuid));
   return mine.find((e) => e.placings.length) ?? mine[0];
 };

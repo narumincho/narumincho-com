@@ -1,29 +1,29 @@
 // 曲を聴く画面 (/kakure-oni/music/) を動かす
 import { i18n } from "../../i18n/lang.ts";
-import type { Tune } from "../data.ts";
+import { map2 } from "../../lib/tuple.ts";
 import { Deck } from "./deck.ts";
-import { EFFECTS, type Piece, timeAt, TUNE_ORDER, TUNES, type Version, VERSIONS } from "./list.ts";
+import { EFFECT_ORDER, effectOf, type Piece, timeAt, type Tune, TUNE_ORDER, tuneOf, TUNES, type Version, versionOf, VERSIONS } from "./list.ts";
 import { Maker } from "./maker.ts";
 import { readSetting, saveSetting } from "./setting.ts";
-import type { Effect } from "./tunes.ts";
 
 const { lang, t } = i18n(location.pathname);
 const root = document.querySelector<HTMLElement>("[data-music]")!;
 const get = <E extends HTMLElement>(name: string) => root.querySelector<E>(`[data-m="${name}"]`)!;
-const [title, scene, making, parts, now, total] = ["title", "scene", "making", "parts", "now", "total"].map((name) => get(name)) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+const [title, scene, making, parts, now, total] = ["title", "scene", "making", "parts", "now", "total"].map((name) => get(name));
 const wave = get<HTMLCanvasElement>("wave");
 const pen = wave.getContext("2d")!;
 const [seek, volume] = [get<HTMLInputElement>("seek"), get<HTMLInputElement>("volume")];
 const [play, repeat] = [get<HTMLButtonElement>("play"), get<HTMLButtonElement>("repeat")];
-const rows = [...root.querySelectorAll<HTMLButtonElement>("[data-tune]")];
-const lists = [...root.querySelectorAll<HTMLElement>("[data-list]")];
-const versions = [...root.querySelectorAll<HTMLButtonElement>("[data-version]")];
+const rows: ReadonlyArray<HTMLButtonElement> = [...root.querySelectorAll<HTMLButtonElement>("[data-tune]")];
+const lists: ReadonlyArray<HTMLElement> = [...root.querySelectorAll<HTMLElement>("[data-list]")];
+const versions: ReadonlyArray<HTMLButtonElement> = [...root.querySelectorAll<HTMLButtonElement>("[data-version]")];
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 /** URL の # の後ろ → 曲。和風の版は場面の名前だけ (#hide)、ほかの版は #electronic/hide */
 const read = (hash: string): [Version, Tune] | undefined => {
-  const [tune, version = "japanese"] = hash.replace(/^#/, "").split("/").reverse();
-  return tune && tune in TUNES && version in VERSIONS ? [version as Version, tune as Tune] : undefined;
+  const [name, versionName = "japanese"] = hash.replace(/^#/, "").split("/").reverse();
+  const [tune, version] = [tuneOf(name), versionOf(versionName)];
+  return tune && version && [version, tune];
 };
 
 const maker = new Maker();
@@ -170,7 +170,7 @@ const select = (name: Tune) => {
   total.textContent = clock(info.seconds);
   seek.max = String(info.seconds);
   parts.replaceChildren(...info.parts.map(([bar, label], i) => {
-    const [from, to] = [bar, info.parts[i + 1]?.[0] ?? info.bars].map((n) => timeAt(info, n)) as [number, number];
+    const [from, to] = map2([bar, info.parts[i + 1]?.[0] ?? info.bars], (n) => timeAt(info, n));
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = label[lang];
@@ -248,7 +248,7 @@ volume.addEventListener("input", () => {
 });
 for (const row of rows) {
   row.addEventListener("click", () => {
-    const name = row.dataset.tune!.split("/")[1] as Tune;
+    const name = tuneOf(row.dataset.tune!.split("/")[1])!;
     if (name === tune) setPlaying(!playing);
     else {
       playing = true;
@@ -259,7 +259,7 @@ for (const row of rows) {
 // 版を変えたら、同じ場面の曲を頭から流す。リプレイで流れる曲も、選んだほうになる
 for (const button of versions) {
   button.addEventListener("click", () => {
-    setting.version = button.dataset.version as Version;
+    setting.version = versionOf(button.dataset.version)!;
     saveSetting(setting);
     if (setting.version === version) return;
     version = setting.version;
@@ -267,7 +267,7 @@ for (const button of versions) {
   });
 }
 for (const pad of root.querySelectorAll<HTMLButtonElement>("[data-effect]")) {
-  const name = pad.dataset.effect as Effect;
+  const name = effectOf(pad.dataset.effect)!;
   let count = 0;
   pad.addEventListener("click", async () => {
     const mine = ++count;
@@ -305,4 +305,4 @@ const asked = read(location.hash);
 if (asked) version = asked[0];
 select(asked?.[1] ?? TUNE_ORDER[0]!);
 // 効果音は短いので、先に作っておく。押したらすぐ鳴る
-for (const name of Object.keys(EFFECTS) as Effect[]) void maker.load(name);
+for (const name of EFFECT_ORDER) void maker.load(name);

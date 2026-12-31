@@ -20,8 +20,8 @@ import {
 const EXAMPLE_NO = 46;
 
 const { lang, t, path, decimal } = i18n(Astro.url.pathname);
-const names = new Map((await getCollection("minecraftUsers")).map((user) => [user.data.uuid, user.data.name]));
-const paths = new Map(
+const names: ReadonlyMap<string, string> = new Map((await getCollection("minecraftUsers")).map((user) => [user.data.uuid, user.data.name]));
+const paths: ReadonlyMap<string, string> = new Map(
   (await getCollection("articles", (e) => e.data.parent === KAKURE_ONI_ID)).map((e) => [e.data.slug, entryPath(e)]),
 );
 const roundPath = (no: number) => path(paths.get(`kakure-oni/${no}`)!);

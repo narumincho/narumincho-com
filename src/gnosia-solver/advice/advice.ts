@@ -328,9 +328,11 @@ export function advise(
     drafts: ReadonlyArray<Draft>,
     solverOptions: SolverOptions,
   ): SolverResult => {
-    const added = drafts.map((draft, i) =>
-      ({ ...draft, id: `advice-${i}`, day: 0 }) as GameEvent
-    );
+    const added = drafts.map((draft, i): GameEvent => ({
+      ...draft,
+      id: `advice-${i}`,
+      day: 0,
+    }));
     const result = new GnosiaSolver(settings, [...base, ...added])
       .solve(solverOptions);
     done += 1;
@@ -473,7 +475,7 @@ function adviseTarget(
 /** だれを調べるか。どの結果でも、ありうる配役がよく減る人を選ぶ */
 function adviseInvestigation(context: Context): InvestigateAdvice {
   const { own, others, events, me } = context;
-  const investigated = new Set(
+  const investigated: ReadonlySet<string> = new Set(
     events.flatMap((ev) =>
       ev.type === "INVESTIGATION" && ev.investigatorId === me
         ? [ev.targetId]
@@ -582,7 +584,11 @@ function realClaimant(
  */
 function adviseLie(context: Context): LieAdvice {
   const { own, pub, me, role, alive, others, pubEvents, settings } = context;
-  const goal = role === "GNOSIA" ? "TEAM" : role === "BUG" ? "SELF" : "GNOSIA";
+  const goal: LieAdvice["goal"] = role === "GNOSIA"
+    ? "TEAM"
+    : role === "BUG"
+    ? "SELF"
+    : "GNOSIA";
 
   const engineer = settings.roles.hasEngineer
     ? realClaimant(context, "ENGINEER")
@@ -590,7 +596,7 @@ function adviseLie(context: Context): LieAdvice {
   const doctor = settings.roles.hasDoctor
     ? realClaimant(context, "DOCTOR", engineer?.id)
     : undefined;
-  const assumedIds = new Set(
+  const assumedIds: ReadonlySet<string> = new Set(
     [engineer, doctor].flatMap((rep) =>
       rep && rep.drafts.length > 0 ? [rep.id] : []
     ),
@@ -616,7 +622,7 @@ function adviseLie(context: Context): LieAdvice {
   };
 
   // 記録にまだ出てこなくて、自分にも同じに見える人どうしは、だれで計算しても同じ結果になる
-  const appeared = new Set(pubEvents.flatMap(peopleIn));
+  const appeared: ReadonlySet<string> = new Set(pubEvents.flatMap(peopleIn));
   const classOf = (id: string): string =>
     id === me || appeared.has(id)
       ? id
@@ -630,7 +636,7 @@ function adviseLie(context: Context): LieAdvice {
     : 0;
   const base = {
     kind: "LIE" as const,
-    goal: goal as LieAdvice["goal"],
+    goal,
     selfBefore: suspicion(pub, me),
     nowBefore: averageOf(pub),
     isWeighted: wards.some(({ weight }) => weight < 1 - EPSILON),
@@ -737,7 +743,7 @@ function adviseLie(context: Context): LieAdvice {
   const targetIds = myClaim === "ENGINEER"
     ? reportTargets(context, isNext)
     : (() => {
-      const reported = new Set(
+      const reported: ReadonlySet<string> = new Set(
         pubEvents.flatMap((ev) =>
           ev.type === "DOCTOR_REPORT" && ev.reporterId === me
             ? [ev.targetId]
@@ -908,7 +914,7 @@ function reportTargets(
   { others, pubEvents, me }: Context,
   isNext: boolean,
 ): ReadonlyArray<string> {
-  const reported = new Set(
+  const reported: ReadonlySet<string> = new Set(
     pubEvents.flatMap((ev) =>
       ev.type === "INVESTIGATION" && ev.investigatorId === me
         ? [ev.targetId]

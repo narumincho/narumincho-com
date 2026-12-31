@@ -12,11 +12,11 @@ const topic = (entry: Entry): string => entry.data.slug.split("/")[0]!;
  * 足りない分は同じ種類 (記事か Webアプリ) で日付の近いものにする。
  * 子ページは親のタグで選ぶ。上に親へのリンクがあるので、親は出さない
  */
-export const relatedArticles = (article: Entry, all: readonly Entry[]): Entry[] => {
+export const relatedArticles = (article: Entry, all: ReadonlyArray<Entry>): ReadonlyArray<Entry> => {
   const parent = all.find((a) => a.id === article.data.parent);
-  const tags = new Set([...article.data.tags, ...(parent?.data.tags ?? [])]);
+  const tags: ReadonlySet<string> = new Set([...article.data.tags, ...(parent?.data.tags ?? [])]);
   const candidates = all.filter((a) => a.data.kind !== "subpage" && a.data.parent !== KAKURE_ONI_ID && a !== article && a !== parent);
-  const tagged = new Map([...tags].map((tag) => [tag, candidates.filter((a) => a.data.tags.includes(tag)).length]));
+  const tagged: ReadonlyMap<string, number> = new Map([...tags].map((tag) => [tag, candidates.filter((a) => a.data.tags.includes(tag)).length]));
   const kind = (parent ?? article).data.kind;
   const score = (a: Entry): number =>
     a.data.tags.reduce((sum, tag) => sum + (tags.has(tag) ? 1 + 1 / tagged.get(tag)! : 0), 0)

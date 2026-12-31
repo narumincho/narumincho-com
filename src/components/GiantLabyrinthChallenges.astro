@@ -18,7 +18,7 @@ const challenges = (await getCollection("giantLabyrinthChallenges"))
   .filter((c) => !playerUuid || c.data.players.includes(playerUuid))
   .sort((a, b) => Number(a.id) - Number(b.id));
 /** スクリーンショットのリンクの説明。「narumincho、tai の挑戦のスクリーンショット 2/4」 */
-const screenshotLabel = (players: readonly string[], index: number, total: number): string => {
+const screenshotLabel = (players: ReadonlyArray<string>, index: number, total: number): string => {
   const names = players.flatMap((uuid) => users.find((u) => u.data.uuid === uuid)?.data.name ?? []);
   const number = `${index + 1}/${total}`;
   return t(

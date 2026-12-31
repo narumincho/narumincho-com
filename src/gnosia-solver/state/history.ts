@@ -21,11 +21,12 @@ export function startHistory(session: Session): History {
   return { session, past: [], future: [] };
 }
 
-function pick(
-  session: Session,
-  keys: ReadonlyArray<keyof Session>,
-): Partial<Session> {
-  return Object.fromEntries(keys.map((key) => [key, session[key]]));
+/** session のうち、other と違うところだけ */
+function changedFrom(other: Session, session: Session): Partial<Session> {
+  const values: ReadonlyMap<string, unknown> = new Map(Object.entries(other));
+  return Object.fromEntries(
+    Object.entries(session).filter(([key, value]) => value !== values.get(key)),
+  );
 }
 
 /**
@@ -37,15 +38,13 @@ export function commit(
   next: Session,
   label?: string,
 ): History {
-  const keys = (Object.keys(next) as ReadonlyArray<keyof Session>).filter((
-    key,
-  ) => next[key] !== history.session[key]);
-  if (keys.length === 0) return history;
+  const after = changedFrom(history.session, next);
+  if (Object.keys(after).length === 0) return history;
   if (label === undefined) return { ...history, session: next };
   const step: Step = {
     label,
-    before: pick(history.session, keys),
-    after: pick(next, keys),
+    before: changedFrom(next, history.session),
+    after,
   };
   return {
     session: next,

@@ -32,7 +32,7 @@ export const presence = ([cx, cy, cz, yaw, pitch]: Lens, [x, y, z]: [x: number, 
 
 /** 写るかもしれない人の動き。climb は、登っていた時間 [始まり, 終わり]。登っている最中の人を、主役に選びやすくする */
 export interface Climber {
-  climb?: readonly [from: number, to: number, ...rest: unknown[]];
+  climb?: readonly [from: number, to: number, ...rest: ReadonlyArray<unknown>];
   x: ArrayLike<number>;
   y: ArrayLike<number>;
   z: ArrayLike<number>;
@@ -43,7 +43,7 @@ export interface Climber {
  * 時刻 a から b までに写っている人の移り変わり [時刻, 人の番号の並び]。はじめの人が主役
  * @param keys カメラのキーフレーム
  */
-export const castsOf = (keys: number[][], people: Climber[], a: number, b: number): [number, number[]][] => {
+export const castsOf = (keys: ReadonlyArray<ReadonlyArray<number>>, people: ReadonlyArray<Climber>, a: number, b: number): ReadonlyArray<[number, ReadonlyArray<number>]> => {
   const times: number[] = [];
   for (let t = a; t < b; t += STEP) times.push(t);
   const seen = times.map((t) => {
@@ -71,7 +71,7 @@ export const castsOf = (keys: number[][], people: Climber[], a: number, b: numbe
     const near = seen.slice(Math.max(0, n - 5), n + 6);
     return near.filter((s) => s[i]! > 0.15).length > near.length * 0.7;
   };
-  const out: [number, number[]][] = [];
+  const out: [number, ReadonlyArray<number>][] = [];
   times.forEach((t, n) => {
     // 前から出ている人を、先に残す
     const shown = out.at(-1)?.[1] ?? [];

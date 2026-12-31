@@ -6,7 +6,7 @@ import fs from "node:fs";
 
 const CHANNEL_ID = "UCDGsMJptdPNN_dbPkTl9qjA";
 /** 載せないもの */
-const IGNORE = new Set([
+const IGNORE: ReadonlySet<string> = new Set([
   "34pGtCbc7HE", // 始まっていないライブ配信の枠
   // Watch Dogs の RTA は、speedrun.com に載っている一番速い記録だけにする
   "zO0qJgMwLXU",
@@ -33,7 +33,8 @@ interface Video {
   speedrunUrl?: string;
 }
 
-const videos = new Map((JSON.parse(fs.readFileSync(file, "utf8")) as Video[]).map((v) => [v.id, v]));
+const saved: ReadonlyArray<Video> = JSON.parse(fs.readFileSync(file, "utf8"));
+const videos = new Map(saved.map((v) => [v.id, v]));
 for (const [entry] of xml.matchAll(/<entry>.*?<\/entry>/gs)) {
   const id = pick(entry, "yt:videoId")!;
   if (IGNORE.has(id)) continue;

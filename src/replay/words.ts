@@ -12,10 +12,10 @@ export const itemName = ({ id, n, l }: Item): string => {
 };
 
 /** 名前を並べる。「A、B」 / "A, B" */
-export const list = (names: readonly string[]): string => names.join(t("、", ", ", ", "));
+export const list = (names: ReadonlyArray<string>): string => names.join(t("、", ", ", ", "));
 
 /** 「A と B」 */
-export const both = (names: readonly string[]): string => names.join(t(" と ", " and ", " kaj "));
+export const both = (names: ReadonlyArray<string>): string => names.join(t(" と ", " and ", " kaj "));
 
 const people = (text: string): string => {
   const others = text.endsWith(" ほか");
@@ -26,7 +26,7 @@ const people = (text: string): string => {
 };
 
 /** 自動カメラのカットの説明の形 (scripts/replay/director.ts が書く) と、その訳。$1 と $2 に名前が入る */
-const CAPTIONS: readonly [pattern: RegExp, en: string, eo: string][] = [
+const CAPTIONS: ReadonlyArray<[pattern: RegExp, en: string, eo: string]> = [
   [/^鬼 (\S+) の近くに (.+)$/, "$2 near seeker $1", "$2 proksime al ĉasanto $1"],
   [/^鬼 (\S+) のまわりに (.+)$/, "$2 around seeker $1", "$2 ĉirkaŭ ĉasanto $1"],
   [/^鬼 (\S+) が (\S+) に近づく$/, "Seeker $1 approaches $2", "Ĉasanto $1 alproksimiĝas al $2"],

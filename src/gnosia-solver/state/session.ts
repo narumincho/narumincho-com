@@ -210,8 +210,10 @@ export function withSettings(
   session: Session,
   settings: GameSettings,
 ): Session {
-  const ids = new Set(settings.players.map((p) => p.id));
-  const lost = new Set(eventsLostBy(session.events, ids));
+  const ids: ReadonlySet<string> = new Set(settings.players.map((p) => p.id));
+  const lost: ReadonlySet<GameEvent> = new Set(
+    eventsLostBy(session.events, ids),
+  );
   return {
     ...session,
     settings,
@@ -244,7 +246,7 @@ export function readSessionData(data: unknown): ReadResult {
       ),
     };
   }
-  const saved = data as Partial<SessionData>;
+  const saved: Partial<SessionData> = data;
   if (
     !saved.settings || !Array.isArray(saved.settings.players) ||
     !saved.settings.roles

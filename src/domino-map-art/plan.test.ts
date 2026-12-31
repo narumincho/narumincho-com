@@ -24,7 +24,7 @@ const readRgba = (name: string, size = SIZE): Uint8Array => {
     const up = z > 0 ? rgb[i - size * 3]! : 0;
     const corner = x >= 3 && z > 0 ? rgb[i - size * 3 - 3]! : 0;
     const guess = left + up - corner;
-    const [a, b, c] = [left, up, corner].map((v) => Math.abs(guess - v)) as [number, number, number];
+    const [a, b, c] = [left, up, corner].map((v) => Math.abs(guess - v));
     const paeth = a <= b && a <= c ? left : b <= c ? up : corner;
     rgb[i] = raw[z * (size * 3 + 1) + 1 + x]! + [0, left, up, (left + up) >> 1, paeth][raw[z * (size * 3 + 1)]!]!;
   }
@@ -40,6 +40,10 @@ const options = { before, after, kinds: kindsOf(mask, before, after), room: ROOM
 
 const DELTA: Readonly<Record<string, readonly [number, number]>> = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] };
 const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
+const placeOf = (at: string): [x: number, y: number, z: number] => {
+  const [x, y, z] = at.split(",").map(Number);
+  return [x!, y!, z!];
+};
 
 /**
  * ブロックを置いた世界で、壊すブロックを壊したあとを、ゲームの決まりだけで最後まで進める。
@@ -67,13 +71,13 @@ const simulate = (plan: Plan) => {
     return true;
   };
   for (const at of world.keys()) {
-    const [x, y, z] = at.split(",").map(Number) as [number, number, number];
+    const [x, y, z] = placeOf(at);
     assert.ok(stays(x, y, z), `${at} の ${world.get(at)} は、置いたときに支えがありません`);
   }
-  const seen = (): string[] => {
+  const seen = (): ReadonlyArray<string> => {
     const tops = new Map<number, [number, string]>();
     for (const [at, id] of world) {
-      const [x, y, z] = at.split(",").map(Number) as [number, number, number];
+      const [x, y, z] = placeOf(at);
       if (y < 0 || id === "stone") continue;
       if (y > (tops.get(z * size + x)?.[0] ?? -1)) tops.set(z * size + x, [y, id]);
     }
@@ -83,7 +87,7 @@ const simulate = (plan: Plan) => {
   const trigger = key(plan.trigger % size, TRIGGER_HEIGHT, Math.floor(plan.trigger / size));
   assert.equal(world.get(trigger), "stone");
   world.delete(trigger);
-  const queue: [number, number, number][] = [trigger.split(",").map(Number) as [number, number, number]];
+  const queue = [placeOf(trigger)];
   for (const [x, y, z] of queue) {
     for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as const) {
       const [X, Y, Z] = [x + dx, y + dy, z + dz];
@@ -183,7 +187,7 @@ for (const [name, differs] of Object.entries(shapes)) {
 
 test("どんなマスクでも、足りないところを補って積める", () => {
   const rng = random(7);
-  const noise = (values: readonly CellKind[]) => Array.from({ length: AREA }, () => values[Math.floor(rng() * values.length)]!);
+  const noise = (values: ReadonlyArray<CellKind>) => Array.from({ length: AREA }, () => values[Math.floor(rng() * values.length)]!);
   for (const kinds of [noise(CELL_KINDS), noise(["dualFallen", "dualLight"]), noise(["singleLight", "dualLight", "singleFallen"])]) check(makePlan({ ...options, kinds }));
 });
 

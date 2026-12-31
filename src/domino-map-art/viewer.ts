@@ -54,11 +54,11 @@ const torchGeometry = (support: number): THREE.BufferGeometry => {
 /** たくさん並べる同じ形のブロックと、それぞれのマス */
 interface Pile {
   readonly mesh: THREE.InstancedMesh;
-  readonly cells: readonly number[];
+  readonly cells: ReadonlyArray<number>;
 }
 
 /** n 個目のブロックの行列に、大きさと場所を書く */
-const place = (array: Float32Array, n: number, scale: number, x: number, y: number, z: number): void => {
+const place = (array: Record<number, number>, n: number, scale: number, x: number, y: number, z: number): void => {
   const at = n * 16;
   array[at] = array[at + 5] = array[at + 10] = scale;
   array[at + 12] = x;
@@ -83,7 +83,7 @@ export class Viewer {
   #fall?: Fall;
   #powder?: Pile;
   #carpet?: Pile;
-  #torches: Pile[] = [];
+  #torches: ReadonlyArray<Pile> = [];
   #frame = 0;
 
   /** WebGL を使えないブラウザでは、例外を投げる */
@@ -159,7 +159,7 @@ export class Viewer {
     this.#flat.updateProjectionMatrix();
   }
 
-  #pile(cells: readonly number[], geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number): Pile {
+  #pile(cells: ReadonlyArray<number>, geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number): Pile {
     const mesh = new THREE.InstancedMesh(geometry, material, cells.length);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // 落ちて形が変わるので、画面の外かどうかを調べて省くことはしない
@@ -187,9 +187,9 @@ export class Viewer {
     this.#floor.material.map!.repeat.set(size, size);
     this.#fitFlat();
     const cells = (test: (cell: number) => boolean) => [...kinds.keys()].filter(test);
-    const still = (list: readonly number[], y: number, geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number) => {
+    const still = (list: ReadonlyArray<number>, y: number, geometry: THREE.BufferGeometry, material: THREE.Material, colorOf?: (cell: number) => number) => {
       const { mesh } = this.#pile(list, geometry, material, colorOf);
-      for (const [n, cell] of list.entries()) place(mesh.instanceMatrix.array as Float32Array, n, 1, cell % size, y, Math.floor(cell / size));
+      for (const [n, cell] of list.entries()) place(mesh.instanceMatrix.array, n, 1, cell % size, y, Math.floor(cell / size));
     };
     const afterOf = (cell: number) => after[cell]!;
     still(cells((i) => !hasPowder(kinds[i]!) && !isLight(kinds[i]!)), 0, this.#geometry.cube, this.#material.wool, afterOf);
@@ -209,8 +209,8 @@ export class Viewer {
     if (!plan || !fall || !powder || !carpet) return;
     const { size } = plan;
     this.#trigger.visible = tick <= 0;
-    const move = ({ mesh, cells }: Pile, placeOf: (cell: number, n: number, array: Float32Array) => void) => {
-      const array = mesh.instanceMatrix.array as Float32Array;
+    const move = ({ mesh, cells }: Pile, placeOf: (cell: number, n: number, array: Record<number, number>) => void) => {
+      const array = mesh.instanceMatrix.array;
       for (let n = 0; n < cells.length; n++) placeOf(cells[n]!, n, array);
       mesh.instanceMatrix.needsUpdate = true;
     };
@@ -219,7 +219,7 @@ export class Viewer {
       place(array, n, 1, cell % size, height - dropAt(tick - fall.powder[cell]!, height), Math.floor(cell / size));
     });
     /** 支えが無くなったら、小さなアイテムになって落ち、着いたら消える */
-    const item = (cell: number, n: number, array: Float32Array, height: number, from: number, ground: number) => {
+    const item = (cell: number, n: number, array: Record<number, number>, height: number, from: number, ground: number) => {
       const [x, z] = [cell % size, Math.floor(cell / size)];
       const passed = tick - from;
       if (passed <= 0) return place(array, n, 1, x, height, z);

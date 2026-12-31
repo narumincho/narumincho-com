@@ -12,11 +12,11 @@
  *   GET /api/likes/ は一覧用に、いいねのある全部の記事の数を {"<ページID>": 数} で返す
  */
 
-/** この Worker で使う D1 の API だけを書いた型 */
+/** この Worker で使う D1 の API と、読むテーブル (likes) の列だけを書いた型 */
 interface D1Database {
   prepare(query: string): {
-    bind(...values: unknown[]): { first<T>(): Promise<T | null>; run(): Promise<unknown> };
-    all<T>(): Promise<{ results: T[] }>;
+    bind(...values: unknown[]): { first(): Promise<{ count: number } | null>; run(): Promise<unknown> };
+    all(): Promise<{ results: ReadonlyArray<{ id: string; count: number }> }>;
   };
 }
 
@@ -49,7 +49,7 @@ const assetJson = <T extends object>(path: string) => {
     try {
       const response = await env.ASSETS.fetch(new URL(path, origin));
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      loaded = (await response.json()) as T;
+      loaded = await response.json();
     } catch (error) {
       console.error(`${path} を読み込めませんでした`, error);
     }
@@ -58,7 +58,7 @@ const assetJson = <T extends object>(path: string) => {
 };
 
 /** いいねできるページ ID の一覧 */
-const loadLikeTargets = assetJson<string[]>("/like-targets.json");
+const loadLikeTargets = assetJson<ReadonlyArray<string>>("/like-targets.json");
 /** Notion のページ ID → 今のページの URL */
 const loadRedirectMap = assetJson<Record<string, string>>("/redirect-map.json");
 
@@ -74,7 +74,7 @@ const handleLikes = async (request: Request, url: URL, env: Env): Promise<Respon
 
   if (url.pathname === "/api/likes/") {
     if (request.method !== "GET") return new Response(null, { status: 405, headers: { allow: "GET" } });
-    const { results } = await db.prepare("SELECT id, count FROM likes").all<{ id: string; count: number }>();
+    const { results } = await db.prepare("SELECT id, count FROM likes").all();
     return json(Object.fromEntries(results.map(({ id, count }) => [id, count])));
   }
 
@@ -85,12 +85,12 @@ const handleLikes = async (request: Request, url: URL, env: Env): Promise<Respon
   if (!targets.includes(id)) return json({ error: "not found" }, 404);
 
   if (request.method === "GET") {
-    const row = await db.prepare("SELECT count FROM likes WHERE id = ?").bind(id).first<{ count: number }>();
+    const row = await db.prepare("SELECT count FROM likes WHERE id = ?").bind(id).first();
     return json({ count: row?.count ?? 0 });
   }
   if (request.method === "POST") {
     // ページを閉じるときは sendBeacon で text/plain として届くので、本文はそのまま JSON として読む
-    const body = (await request.json().catch(() => undefined)) as { add?: unknown } | undefined;
+    const body: { add?: unknown } | undefined = await request.json().catch(() => undefined);
     const add = body?.add;
     if (typeof add !== "number" || !Number.isInteger(add) || add < 1 || add > MAX_ADD) {
       return json({ error: `add は 1 から ${MAX_ADD} の整数` }, 400);
@@ -99,7 +99,7 @@ const handleLikes = async (request: Request, url: URL, env: Env): Promise<Respon
       "INSERT INTO likes (id, count) VALUES (?1, ?2) ON CONFLICT (id) DO UPDATE SET count = count + ?2 RETURNING count",
     )
       .bind(id, add)
-      .first<{ count: number }>();
+      .first();
     return json({ count: row?.count ?? add });
   }
   return new Response(null, { status: 405, headers: { allow: "GET, POST" } });
@@ -155,7 +155,7 @@ const shouldLog = (request: Request, response: Response): boolean =>
 /** 長すぎる値で D1 を圧迫しないように切る */
 const clip = (value: string | null, max = 1000): string | null => (value === null ? null : value.slice(0, max));
 
-const logAccess = (request: Request, url: URL, response: Response, db: D1Database): Promise<unknown> =>
+const logAccess = (request: Request & { cf?: CfProperties }, url: URL, response: Response, db: D1Database): Promise<unknown> =>
   db.prepare(
     "INSERT INTO access_logs (time, method, path, query, status, location, referrer, user_agent, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
   )
@@ -168,7 +168,7 @@ const logAccess = (request: Request, url: URL, response: Response, db: D1Databas
       clip(response.headers.get("location")),
       clip(request.headers.get("referer")),
       clip(request.headers.get("user-agent")),
-      (request as Request & { cf?: CfProperties }).cf?.country ?? null,
+      request.cf?.country ?? null,
     )
     .run()
     .catch((error: unknown) => console.error("アクセスログを保存できませんでした", error));

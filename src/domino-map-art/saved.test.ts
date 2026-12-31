@@ -56,7 +56,7 @@ test("何も残っていないときや、保存領域が使えないときは�
 
 test("壊れた絵は読まず、壊れていたと分かる", async () => {
   const { before, mask } = work.images;
-  const broken: readonly unknown[] = [
+  const broken: ReadonlyArray<unknown> = [
     null,
     "work",
     { size: 128 },

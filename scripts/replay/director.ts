@@ -1,6 +1,7 @@
 // 自動カメラ。録画なので先の動きまで分かっている。見せ場 (タッチ・追いかけ・ニアミス) に合わせてカットを割り、
 // カットごとにたくさんのカメラの位置を試して、いちばんよく見えるところを選ぶ。
 // 数値は、第1回の動画 (video-1.json) のカットの長さや、人までの距離を目安にしている
+import { map2, map3 } from "../../src/lib/tuple.ts";
 import type { Change } from "../../src/replay/changes.ts";
 import type { Match, Pane, Replay, Shot, Team } from "../../src/replay/data.ts";
 import type { World } from "../../src/replay/world.ts";
@@ -17,9 +18,9 @@ const FOV = 65;
 const ASPECT = 16 / 9;
 /** 1 カットの長さの範囲 [tick] */
 const SHORTEST = 50;
-const LENGTHS = [50, 70, 90, 120, 160, 210];
+const LENGTHS: ReadonlyArray<number> = [50, 70, 90, 120, 160, 210];
 /** カットの長さが同じにならないようにつける、長短の変化 */
-const RHYTHM = [1, 0.75, 1.5, 0.85, 1.2, 0.7, 1.7];
+const RHYTHM: ReadonlyArray<number> = [1, 0.75, 1.5, 0.85, 1.2, 0.7, 1.7];
 /** 発見の音に合わせて、見つかった人へ寄る長さ [tick] と、寄ったあとの背の高さ (画面の高さに対する割合) */
 const SNAP = 6;
 const CLOSE = 0.48;
@@ -125,11 +126,11 @@ interface Take {
   hidden: number;
   /** まんなかの時刻に、カメラが向いている yaw */
   bearing: number;
-  keys: number[][];
+  keys: ReadonlyArray<ReadonlyArray<number>>;
 }
 /** これから撮るもの */
 interface Subject {
-  who: number[];
+  who: ReadonlyArray<number>;
   /** ここがいちばん大事な時刻 (タッチや発見の瞬間) */
   peak?: number;
   /** 鬼が見つける、少し前から見つけた瞬間まで */
@@ -146,7 +147,7 @@ interface Subject {
 
 export interface AutoShot extends Shot {
   who: string;
-  cast: number[];
+  cast: ReadonlyArray<number>;
   kind: Kind;
   /** 見えていた割合 */
   seen: number;
@@ -154,7 +155,7 @@ export interface AutoShot extends Shot {
   touch: boolean;
 }
 
-export function direct(replay: Replay, world: World, sight: Sight, changes: readonly Change[], hunts: Pick<ReturnType<typeof huntsOf>, "finds" | "chases">): AutoShot[] {
+export function direct(replay: Replay, world: World, sight: Sight, changes: ReadonlyArray<Change>, hunts: Pick<ReturnType<typeof huntsOf>, "finds" | "chases">): ReadonlyArray<AutoShot> {
   const { data, tracks } = replay;
   const T = data.ticks;
   /** 試合では、だれかを見つけたところではなく、得点を見せる */
@@ -201,7 +202,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   /** 飛び込んだところは、相手の陣地の穴。近づくほど見せ場になる */
   const holes = ([0, 1] as const).map((team) => {
     const places = (data.versus ?? []).flatMap((m) => m.goals.filter((g) => g.team === team && g.by.length > 0).map(({ by, jump }) => [paths[by[0]!]!.x[jump]!, paths[by[0]!]!.z[jump]!] as const));
-    return [0, 1].map((k) => places.reduce((sum, e) => sum + e[k]!, 0) / Math.max(1, places.length)) as [number, number];
+    return map2([0, 1], (k) => places.reduce((sum, e) => sum + e[k]!, 0) / Math.max(1, places.length));
   });
   /** 鬼の印のない回 (第5回と第38回) では、だれとだれが近づいても見せ場とみなす */
   const free = !data.players.some((p) => p.oni.length > 0);
@@ -286,7 +287,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     return offset(Math.atan2(hx[i]!, hz[i]!) / RAD + rig.yaw, rig.pitch);
   };
   /** ついていくカメラの、壁に当たらない距離。前後の時刻も見て、急に近づかないようにする */
-  const distances = (rig: Rig, subject: Subject, times: number[], centers: Point[]) => {
+  const distances = (rig: Rig, subject: Subject, times: ReadonlyArray<number>, centers: ReadonlyArray<Point>) => {
     const free = times.map((t, i) => Math.max(0, sight.reach(...centers[i]!, ...direction(rig, subject, t), rig.distance + 0.7) - 0.7));
     const low = free.map((_, i) => Math.min(...free.slice(Math.max(0, i - 1), i + 2)));
     return low.map((v, i) => (v + (low[i - 1] ?? v) + (low[i + 1] ?? v)) / 3);
@@ -301,7 +302,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   const from = (c: Point, d: Point, r: number): Point => [c[0] + d[0] * r, c[1] + d[1] * r, c[2] + d[2] * r];
 
   /** その人の目線の動き。首を振る速さは、少しだけゆるめる */
-  const eyeKeys = (p: number, times: number[]): number[][] => {
+  const eyeKeys = (p: number, times: ReadonlyArray<number>): ReadonlyArray<number[]> => {
     const { yaw, pitch, flags } = tracks[p]!;
     const q = paths[p]!;
     const mean = (values: Float32Array, t: number, base: number) => {
@@ -328,14 +329,14 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   const ROUGH = [[0, HEAD, 0.6], [0, CHEST, 0.4]] as const;
   const FINE = [[0, HEAD, 0.35], [0, CHEST, 0.25], [0.28, 1.25, 0.15], [-0.28, 1.25, 0.15], [0, 0.4, 0.1]] as const;
   /** カメラの動きに点数をつける */
-  const judge = ({ who, peak, find, found, through }: Subject, rig: Rig, keys: number[][], points: typeof ROUGH | typeof FINE, still: boolean): Take | undefined => {
+  const judge = ({ who, peak, find, found, through }: Subject, rig: Rig, keys: ReadonlyArray<ReadonlyArray<number>>, points: typeof ROUGH | typeof FINE, still: boolean): Take | undefined => {
     const wide = Math.tan((rig.fov * RAD) / 2);
     const start = keys[0]![0]!;
     let [seen, weights, size, wall, face, swing, crowd, empty, hidden] = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     /** 主役が見えていた割合と、through のときに相手が画面に入っていた割合 */
     let [lead, inside] = [0, 0];
     for (const [i, key] of keys.entries()) {
-      const [t, x, y, z, yaw, pitch] = key as [number, number, number, number, number, number];
+      const [t, x, y, z, yaw, pitch] = key;
       const [sin, cos, flat, down] = [Math.sin(yaw * RAD), Math.cos(yaw * RAD), Math.cos(pitch * RAD), Math.sin(pitch * RAD)];
       const [fx, fy, fz] = [-sin * flat, -down, cos * flat];
       // 画面の右と上
@@ -428,7 +429,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   const snapped = (range: number) => clamp((2 * Math.atan(1.8 / 2 / (CLOSE * range))) / RAD, 12, 58);
 
   /** 前のカットと似た絵や、向きが急に入れ替わる絵を避ける */
-  let previous: { who: number[]; take: Take } | undefined;
+  let previous: { who: ReadonlyArray<number>; take: Take } | undefined;
   /** これまでに使った構図 */
   const used: { who: number; bearing: number; distance: number }[] = [];
   const recent: Kind[] = [];
@@ -458,14 +459,14 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** 決めた置き方で、カメラの動きを書き出す */
-  const write = (rig: Rig, subject: Subject, a: number, b: number, still: boolean): number[][] => {
+  const write = (rig: Rig, subject: Subject, a: number, b: number, still: boolean): ReadonlyArray<number[]> => {
     const n = Math.ceil((b - a) / KEY) + 1;
     const times = Array.from({ length: n }, (_, i) => Math.min(b, a + i * KEY));
     if (rig.eye !== undefined) return eyeKeys(rig.eye, times);
     const whole = new Uint16Array(n).fill(1);
     const smooth = (f: (i: number) => number, radius: number) => blur(Float32Array.from({ length: n }, (_, i) => f(i)), whole, radius);
     const raw = times.map((t) => center(subject, t + 5, rig.focus));
-    const [cx, cy, cz] = [0, 1, 2].map((k) => smooth((i) => raw[i]![k]!, rig.at ? 4 : 2)) as [Float32Array, Float32Array, Float32Array];
+    const [cx, cy, cz] = map3([0, 1, 2], (k) => smooth((i) => raw[i]![k]!, rig.at ? 4 : 2));
     let reach: Float32Array | undefined;
     if (!rig.at) {
       const every = STEP / KEY;
@@ -492,7 +493,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** ほとんど動かない場面か */
-  const isStill = (centers: Point[]) => {
+  const isStill = (centers: ReadonlyArray<Point>) => {
     const m = centers[centers.length >> 1]!;
     return centers.every((c) => Math.hypot(c[0] - m[0], c[1] - m[1], c[2] - m[2]) < 1.5);
   };
@@ -504,11 +505,11 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     const times = Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
     /** 全員が入る距離 */
     const wide = Math.max(0, ...who.slice(1).map((p) => Math.max(...times.map((t) => Math.min(18, distance(who[0]!, p, t))))));
-    const ranges = (list: number[]) => (wide > 5 ? list.map((d) => d + (wide - 5) * 0.55) : list);
+    const ranges = (list: ReadonlyArray<number>) => (wide > 5 ? list.map((d) => d + (wide - 5) * 0.55) : list);
 
     // まず、粗く全部試す
     const takes: Take[] = [];
-    const judged = (rig: Rig, keys: number[][], still: boolean) => {
+    const judged = (rig: Rig, keys: ReadonlyArray<number[]>, still: boolean) => {
       const take = judge(subject, rig, keys, ROUGH, still);
       if (!take) return;
       take.score -= connect(subject, take);
@@ -552,7 +553,8 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       }
       if (found) {
         // 見つけた鬼のいるところから。鬼からは見えているので、狭いところでも写せる
-        const at = eyeKeys(who[1]!, [a])[0]!.slice(1, 4) as Point;
+        const [, x, y, z] = eyeKeys(who[1]!, [a])[0]!;
+        const at: Point = [x!, y!, z!];
         const c = centers[0]!;
         const [dx, dy, dz] = [at[0] - c[0], at[1] - c[1], at[2] - c[2]];
         const range = Math.hypot(dx, dy, dz);
@@ -579,7 +581,9 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   // ---------- カットを割る
   const caption = ({ who, peak, find, found, goal, through }: Subject, a: number, b: number) => {
     // 鬼を先に書く
-    const [p, q] = (found || (through && !isOni(who[0]!, a)) ? who.toReversed() : who) as [number, number?];
+    const ordered = found || (through && !isOni(who[0]!, a)) ? who.toReversed() : who;
+    const p = ordered[0]!;
+    const q: number | undefined = ordered[1];
     const match = matchAt((a + b) / 2);
     const side = (e: number) => ["赤 ", "青 "][teamOf(match, e) ?? 2] ?? "";
     if (goal !== undefined) return `${["赤", "青"][goal]} ${who.map(name).join("、")} が得点`;
@@ -609,7 +613,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** 必ず写すところ: タッチや発見の前後 */
-  const touches: { a: number; b: number; who: number[]; peak?: number; find?: boolean; found?: boolean; goal?: Team; /** 会場の得点のライトが点くところ */ lamp?: Match["lamps"][number]; count?: number }[] = [];
+  const touches: { a: number; b: number; who: ReadonlyArray<number>; peak?: number; find?: boolean; found?: boolean; goal?: Team; /** 会場の得点のライトが点くところ */ lamp?: Match["lamps"][number]; count?: number }[] = [];
   for (const { at, by, to } of changes) {
     // 増やし鬼では、鬼をやめる人がいない。そのとき近くにいた鬼がタッチしたことにする
     const from = by >= 0 ? by : everyone.filter((p) => p !== to && isOni(p, at - 20) && on(p, at)).sort((p, q) => distance(p, to, at) - distance(q, to, at)).find((p) => distance(p, to, at) < 8);
@@ -696,17 +700,17 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
   };
 
   /** 引きの絵。鬼と、そのまわりに隠れている人たちが、どこにいるかを上から見せる。隠れるときは屋根を外し、それでも見えない人は枠で見せる */
-  const mapShot = (who: number[], a: number, b: number, chase = false): boolean => {
-    const times = [a, (a + b) >> 1, b];
+  const mapShot = (who: ReadonlyArray<number>, a: number, b: number, chase = false): boolean => {
+    const times: [number, number, number] = [a, (a + b) >> 1, b];
     /** 全員のまんなか */
-    const [from0, , to0] = times.map((t): Point => {
+    const [from0, , to0] = map3(times, (t): Point => {
       const range = (f: (p: Path) => Float32Array) => {
         const v = who.map((p) => f(paths[p]!)[t]!);
         return (Math.min(...v) + Math.max(...v)) / 2;
       };
       return [range((p) => p.x), range((p) => p.y) + CHEST, range((p) => p.z)];
-    }) as [Point, Point, Point];
-    const at = (k: number) => from0.map((v, i) => v + (to0[i]! - v) * k) as Point;
+    });
+    const at = (k: number) => map3(from0, (v, i) => v + (to0[i]! - v) * k);
     const fov = 55;
     const zoom = Math.tan((fov * RAD) / 2);
     /** 屋根を外す高さ。いちばん上にいる人の頭の少し上 */
@@ -718,7 +722,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
           const eyes = [0, 0.5, 1].map((k) => from(at(k), offset(yaw + (k - 0.5) * 8, pitch), r));
           // 全員が、端によりすぎずに入る、いちばん近いところ
           const fits = times.every((t, n) => {
-            const [, x, y, z, turned, down] = keyOf(t, eyes[n]!, at(n / 2)) as [number, number, number, number, number, number];
+            const [, x, y, z, turned, down] = keyOf(t, eyes[n]!, at(n / 2));
             const [sin, cos, c, s] = [Math.sin(turned * RAD), Math.cos(turned * RAD), Math.cos(down * RAD), Math.sin(down * RAD)];
             return who.every((p) => {
               const q = paths[p]!;
@@ -738,7 +742,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
                 return [ex + (x - ex) * k, ey + (y - ey) * k, ez + (z - ez) * k];
               };
               // 目の前がふさがっているところには置かない
-              if (!open && sight.reach(ex, ey, ez, ...(offset(yaw, pitch).map((v) => -v) as Point), r) <= Math.max(5, r * 0.3)) continue;
+              if (!open && sight.reach(ex, ey, ez, ...map3(offset(yaw, pitch), (v) => -v), r) <= Math.max(5, r * 0.3)) continue;
               const [cx, cy, cz] = at(0.5);
               const middle = sight.clear(...enter(cx, cy, cz), cx, cy, cz) ? 0.2 : 0;
               const seen = who.filter((p) => {
@@ -791,7 +795,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
     const c: Point = [x, y, z];
     const { at } = best;
     // 点くのに合わせて、少しずつ寄る
-    const keys = [0, 1].map((k) => keyOf(k ? b : a, at.map((v, i) => v + (c[i]! - v) * 0.14 * k) as Point, c));
+    const keys = [0, 1].map((k) => keyOf(k ? b : a, map3(at, (v, i) => v + (c[i]! - v) * 0.14 * k), c));
     shots.push({ a, b, panes: [{ lens: [58, 0, 0], keys }], who: `${["赤", "青"][goal!]}チーム ${count} 点目`, cast: who, kind: "lamp", seen: 1, touch: false });
     recent.push("lamp");
     previous = undefined;
@@ -850,7 +854,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       }
     }
     const ahead = t + 100;
-    const again = (who: number[]) => (previous && who.length === previous.who.length && who.every((p) => previous!.who.includes(p)) ? 1 : 0);
+    const again = (who: ReadonlyArray<number>) => (previous && who.length === previous.who.length && who.every((p) => previous!.who.includes(p)) ? 1 : 0);
     /** 隠れ鬼の最中か */
     const playing = !data.versus && !free && inGame(t) && inGame(t + 40);
     // 追いかけているあいだは、終わるまでその 2 人から離れない。いくつもあるときは、同じ追いかけを続ける
@@ -859,7 +863,7 @@ export function direct(replay: Replay, world: World, sight: Sight, changes: read
       interest: 1.1 + again(who) * 0.3 + (touched ? 0.15 : 0) + clamp(1 - distance(...who, t) / 20, 0, 1) * 0.3,
     }));
     // 壁が多くて 2 人ともは写せないときも、逃げている人を主役にして、鬼を枠で見せて続ける
-    const behind = hunted.map(({ subject: { who }, interest }) => ({ subject: { who: who.toReversed(), through: true } as Subject, interest: interest - 0.1 }));
+    const behind = hunted.map(({ subject: { who }, interest }): { subject: Subject; interest: number } => ({ subject: { who: who.toReversed(), through: true }, interest: interest - 0.1 }));
     /** 隠れている人と、いちばん近い鬼 */
     const nearby = playing
       ? everyone.flatMap((p) => {

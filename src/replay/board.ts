@@ -10,14 +10,14 @@ const TPS = 20;
 const clockOf = (seconds: number) => [seconds / 60, seconds % 60].map((v) => String(Math.floor(v)).padStart(2, "0")).join(":");
 
 /** 7 つの線で描く数字。幅 10、高さ 18 */
-const LINES = { a: "M2 1h6", b: "M9 2v6", c: "M9 10v6", d: "M2 17h6", e: "M1 10v6", f: "M1 2v6", g: "M2 9h6" };
-const DIGITS = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"];
+const LINES: Readonly<Record<string, string>> = { a: "M2 1h6", b: "M9 2v6", c: "M9 10v6", d: "M2 17h6", e: "M1 10v6", f: "M1 2v6", g: "M2 9h6" };
+const DIGITS: ReadonlyArray<string> = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"];
 /** 「01:35」のような時刻の線。1 文字ずつ右へずらしていく */
 const digital = (text: string) => {
   let x = 0;
   let d = "";
   for (const c of text) {
-    const lines = c === ":" ? ["M1 5.5h0", "M1 12.5h0"] : [...DIGITS[Number(c)]!].map((k) => LINES[k as keyof typeof LINES]);
+    const lines = c === ":" ? ["M1 5.5h0", "M1 12.5h0"] : [...DIGITS[Number(c)]!].map((k) => LINES[k]!);
     d += lines.map((l) => l.replace(/^M(\d+)/, (_, at: string) => `M${Number(at) + x}`)).join("");
     x += c === ":" ? 5.5 : 13.5;
   }
@@ -26,19 +26,19 @@ const digital = (text: string) => {
 
 export class Board {
   readonly #root: HTMLElement;
-  readonly #time: SVGPathElement[];
+  readonly #time: ReadonlyArray<SVGPathElement>;
   readonly #others: HTMLElement;
   readonly #main: HTMLElement;
   readonly #data: ReplayData;
   readonly #purse: Purse | undefined;
-  readonly #laps: readonly ((t: number) => Lap | undefined)[] | undefined;
+  readonly #laps: ReadonlyArray<(t: number) => Lap | undefined> | undefined;
   readonly #face: (player: number) => HTMLElement;
   #shown = "";
   #clock = "";
-  #lines: { player: number; line: HTMLElement; amount: HTMLElement }[] = [];
+  #lines: ReadonlyArray<{ player: number; line: HTMLElement; amount: HTMLElement }> = [];
 
   /** face は、その人の顔の絵を作る */
-  constructor(root: HTMLElement, data: ReplayData, purse: Purse | undefined, laps: readonly ((t: number) => Lap | undefined)[] | undefined, face: (player: number) => HTMLElement) {
+  constructor(root: HTMLElement, data: ReplayData, purse: Purse | undefined, laps: ReadonlyArray<(t: number) => Lap | undefined> | undefined, face: (player: number) => HTMLElement) {
     this.#root = root;
     this.#time = [...root.querySelectorAll<SVGPathElement>("svg path")];
     this.#others = root.querySelector<HTMLElement>(".rp-others")!;
@@ -65,7 +65,7 @@ export class Board {
   }
 
   /** 競争のとき。人ごとに登り始めた時刻が違うので、時間も人ごとに出す。だれの記録もなければ、何も出さない */
-  #race(t: number, cast: readonly number[]) {
+  #race(t: number, cast: ReadonlyArray<number>) {
     const people = cast.flatMap((player) => {
       const lap = this.#laps![player]?.(t);
       return lap ? [{ player, ...lap }] : [];
@@ -94,7 +94,7 @@ export class Board {
   }
 
   /** cast は写している人 (players の番号)。はじめの人を主役として、時間の下に出す */
-  update(t: number, cast: readonly number[], isOni: (player: number) => boolean) {
+  update(t: number, cast: ReadonlyArray<number>, isOni: (player: number) => boolean) {
     if (this.#laps) {
       this.#race(t, cast);
       return;

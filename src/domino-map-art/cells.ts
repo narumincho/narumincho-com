@@ -44,9 +44,9 @@ export const autoMask = (before: Picture, after: Picture, light: boolean): Mask 
 };
 
 /** マスクと 2 枚の絵 → マスの種類。はじめに見える絵が、いつも 1 枚目と同じになる */
-export const kindsOf = (mask: Mask, before: Picture, after: Picture): CellKind[] => Array.from(mask, (role, i) => kindOf(role, before[i] !== after[i]));
+export const kindsOf = (mask: Mask, before: Picture, after: Picture): ReadonlyArray<CellKind> => Array.from(mask, (role, i) => kindOf(role, before[i] !== after[i]));
 
-export const maskOf = (kinds: readonly CellKind[]): Mask => Uint8Array.from(kinds, roleIndex);
+export const maskOf = (kinds: ReadonlyArray<CellKind>): Mask => Uint8Array.from(kinds, roleIndex);
 
 /** マスクの画像 (RGBA) を読む */
 export const readMask = (rgba: Uint8ClampedArray | Uint8Array): Mask => {

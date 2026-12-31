@@ -7,7 +7,7 @@ import type { Maker } from "../state.ts";
 type ChoiceProps<T extends string> = {
   readonly title: string;
   readonly value: T;
-  readonly options: readonly (readonly [value: T, label: string])[];
+  readonly options: ReadonlyArray<readonly [value: T, label: string]>;
   readonly onChange: (value: T) => void;
 };
 
@@ -76,7 +76,8 @@ function Height({ value, min, max, children, onChange }: HeightProps) {
 export function SettingsPanel({ maker }: { readonly maker: Maker }) {
   const { settings, images } = maker;
   const change = (to: Partial<Settings>) => maker.change(to);
-  const isInitial = (Object.keys(INITIAL) as (keyof Settings)[]).every((key) => settings[key] === INITIAL[key]);
+  const values: ReadonlyMap<string, unknown> = new Map(Object.entries(settings));
+  const isInitial = Object.entries(INITIAL).every(([key, value]) => values.get(key) === value);
   const masked = images.mask !== undefined;
   return (
     <section className="panel">

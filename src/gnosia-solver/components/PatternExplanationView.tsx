@@ -26,7 +26,7 @@ export function PatternExplanationView(
   const { cases } = explanation;
 
   // すべての場合で本物のCO者は共通事項としてまとめる
-  const alwaysReal = new Set(
+  const alwaysReal: ReadonlySet<string> = new Set(
     (cases[0]?.coPlayers ?? []).filter((co) =>
       cases.every((c) =>
         c.coPlayers.some((x) => x.playerId === co.playerId && x.isReal)

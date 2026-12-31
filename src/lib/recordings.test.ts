@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
-import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -50,7 +49,9 @@ const server = http.createServer((request, response) => {
 let base = "";
 before(async () => {
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const address = server.address();
+  if (address === null || typeof address === "string") assert.fail("ポートの番号が分かりません");
+  base = `http://127.0.0.1:${address.port}`;
 });
 after(() => {
   server.close();

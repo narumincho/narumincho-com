@@ -5,8 +5,8 @@ import { burstOf } from "./fireworks.ts";
 import { hazeOf, lookOf } from "./sky.ts";
 
 const at = (time: number, more: Partial<SkyData> = {}): SkyData => ({ sky: 0x78a7ff, fog: 0xc0d8ff, time: [[0, time, 1]], rain: [], thunder: [], ...more });
-const hex = (c: readonly number[]) => c.slice(0, 3).map((v) => Math.round(v * 255));
-const near = (a: readonly number[], b: readonly number[], gap: number) => a.every((v, i) => Math.abs(v - b[i]!) <= gap);
+const hex = (c: ReadonlyArray<number>) => c.slice(0, 3).map((v) => Math.round(v * 255));
+const near = (a: ReadonlyArray<number>, b: ReadonlyArray<number>, gap: number) => a.every((v, i) => Math.abs(v - b[i]!) <= gap);
 
 test("昼の空と地平線の色が、ドミノ倒しの動画と同じ", () => {
   const { sky, fog, stars } = lookOf(at(3000), 0);

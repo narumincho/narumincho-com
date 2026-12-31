@@ -1,4 +1,10 @@
-import type { GameEvent, GameSettings, Role, SolverResult } from "../types.ts";
+import {
+  ALL_ROLES,
+  type GameEvent,
+  type GameSettings,
+  type Role,
+  type SolverResult,
+} from "../types.ts";
 import { GnosiaSolver, type SolverOptions } from "./solver.ts";
 
 /**
@@ -24,9 +30,8 @@ export function getConclusion(
   }
   const roleProbs = result.roleProbabilities[playerId];
   if (roleProbs) {
-    for (const [role, prob] of Object.entries(roleProbs)) {
-      if (prob >= 1 - EPSILON) return { kind: "ROLE", role: role as Role };
-    }
+    const role = ALL_ROLES.find((role) => roleProbs[role] >= 1 - EPSILON);
+    if (role) return { kind: "ROLE", role };
   }
   const enemy = result.enemyProbabilities[playerId];
   if (enemy === undefined) return undefined;

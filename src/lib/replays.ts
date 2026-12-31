@@ -10,11 +10,10 @@ export const replayNumber = (entry: CollectionEntry<"articles">): number | undef
   return no && fs.existsSync(`public/replay/${no}/data.bin`) ? no : undefined;
 };
 
-const readReplay = (no: number | string): ReplayData =>
-  JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString()) as ReplayData;
+const readReplay = (no: number | string): ReplayData => JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString());
 
 /** リプレイのページを作るのに使う、録画のデータの中身 */
-export const replayInfo = (no: number | string): { accounts: Map<string, string>; words: string[] } => {
+export const replayInfo = (no: number | string): { accounts: ReadonlyMap<string, string>; words: ReadonlyArray<string> } => {
   const { rows, players, note, games } = readReplay(no);
   return {
     /** 回の参加者の、録画の中の名前 → アカウントの UUID */
@@ -51,7 +50,7 @@ export const hasPlaceReplay = (slug: string): boolean => fs.existsSync(`public/r
 export const placeReplayPath = (slug: string): string => `/minecraft/places/${slug}/replay/`;
 
 /** リプレイがある、隠れ鬼ではない催しの場所の slug */
-export const PLACE_REPLAYS: readonly string[] = fs.readdirSync("public/replay").filter((name) => !Number(name) && hasPlaceReplay(name));
+export const PLACE_REPLAYS: ReadonlyArray<string> = fs.readdirSync("public/replay").filter((name) => !Number(name) && hasPlaceReplay(name));
 
 /** リプレイの曲と効果音を聴くページ */
 export const MUSIC_PATH = "/kakure-oni/music/";

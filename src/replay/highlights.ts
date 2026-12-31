@@ -18,8 +18,8 @@ interface Scene {
 
 export class Highlights {
   readonly #data: ReplayData;
-  readonly #versus: readonly Match[];
-  readonly #changes: readonly Change[];
+  readonly #versus: ReadonlyArray<Match>;
+  readonly #changes: ReadonlyArray<Change>;
   readonly #playback: Playback;
   readonly #arrived: (oni: number) => void;
   readonly #previous = $<HTMLButtonElement>("previous-scene");
@@ -27,7 +27,7 @@ export class Highlights {
   #scenes: Scene[] = [];
 
   /** changes は鬼の交代。arrived は、見せ場へ飛んだあとに、その鬼の番号で呼ぶ */
-  constructor(data: ReplayData, versus: readonly Match[], changes: readonly Change[], playback: Playback, arrived: (oni: number) => void) {
+  constructor(data: ReplayData, versus: ReadonlyArray<Match>, changes: ReadonlyArray<Change>, playback: Playback, arrived: (oni: number) => void) {
     this.#data = data;
     this.#versus = versus;
     this.#changes = changes;
@@ -48,7 +48,7 @@ export class Highlights {
 
   /** 発見は、カット割りと一緒に読み込んだあとで足す */
   load(finds: Score["finds"]) {
-    const all: Scene[] = [
+    const all: ReadonlyArray<Scene> = [
       ...this.#changes.map(({ at, by }): Scene => ({ at, kind: "touch", oni: by })),
       ...(this.#data.arrivals ?? []).map(([at, who]): Scene => ({ at, kind: "arrive", oni: who })),
       ...finds.map(([at, oni]): Scene => ({ at, kind: "find", oni })),

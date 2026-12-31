@@ -6,7 +6,7 @@ import { INITIAL, MAX_TOP_Y, MIN_FLOOR_Y, type Settings } from "./settings.ts";
 
 /** 選んだ画像。before ははじめに見える絵、after は落ちたあとの絵、mask はマスの種類 */
 export type Slot = "before" | "after" | "mask";
-export const SLOTS = ["before", "after", "mask"] as const satisfies readonly Slot[];
+export const SLOTS = ["before", "after", "mask"] as const satisfies ReadonlyArray<Slot>;
 
 /** 画像ファイルの中身。Blob のまま残せないブラウザがあるので、バイト列にする */
 export interface ImageFile {
@@ -48,7 +48,7 @@ export interface Store {
 
 type Fields = Readonly<Record<string, unknown>>;
 const isObject = (value: unknown): value is Fields => typeof value === "object" && value !== null;
-const isWhole = (value: unknown, min: number, max: number): value is number => Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
+const isWhole = (value: unknown, min: number, max: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 
 const isCells = (value: unknown, slot: Slot): value is Uint8Array => {
   if (!(value instanceof Uint8Array) || !isWhole(sideOf(value), 1, SIZE)) return false;

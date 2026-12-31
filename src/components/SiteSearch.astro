@@ -29,7 +29,7 @@ const label = t("サイト内を検索", "Search this site", "Serĉi en la retej
     options(options: { ranking: { termFrequency: number } }): Promise<void>;
     init(): Promise<void>;
     /** 続けて呼ばれたときは、最後のもののほかは null を返す */
-    debouncedSearch(term: string): Promise<{ results: { data(): Promise<SearchPage> }[] } | null>;
+    debouncedSearch(term: string): Promise<{ results: ReadonlyArray<{ data(): Promise<SearchPage> }> } | null>;
   }
 
   /** 一度に出す件数 */
@@ -45,7 +45,7 @@ const label = t("サイト内を検索", "Search this site", "Serĉi en la retej
   const load = (): Promise<Pagefind> => {
     // ビルドのあとに作るファイルなので、Vite にまとめさせない
     const url = "/pagefind/pagefind.js";
-    loading ??= (import(/* @vite-ignore */ url) as Promise<Pagefind>).then(async (pagefind) => {
+    loading ??= import(/* @vite-ignore */ url).then(async (pagefind: Pagefind) => {
       // 言葉の割合が多いだけの短いページ (隠れ鬼の各回など) より、一覧のページが上に来やすくする
       await pagefind.options({ ranking: { termFrequency: 0.3 } });
       await pagefind.init();

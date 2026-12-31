@@ -53,7 +53,10 @@ const hint = t("何回でも押せます", "Press as many times as you like", "P
       pending -= sending;
       try {
         const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ add: sending }) });
-        if (response.ok) serverCount = ((await response.json()) as { count: number }).count;
+        if (response.ok) {
+          const body: { count: number } = await response.json();
+          serverCount = body.count;
+        }
       } catch {
         // 送れなかった分は数えない (開発サーバーなど API が無いとき)
       }
@@ -85,7 +88,7 @@ const hint = t("何回でも押せます", "Press as many times as you like", "P
     });
 
     fetch(endpoint)
-      .then((r) => (r.ok ? (r.json() as Promise<{ count: number }>) : undefined))
+      .then((r): Promise<{ count: number }> | undefined => (r.ok ? r.json() : undefined))
       .then((body) => {
         if (body) serverCount = body.count;
       })

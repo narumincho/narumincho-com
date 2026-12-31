@@ -5,7 +5,7 @@ import { t as say } from "./words.ts";
 
 const TPS = 20;
 /** YouTube で選べる再生速度。これより遅いときと速いときは、止めたまま少しずつ進める */
-const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const RATES: ReadonlyArray<number> = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 const [MIN_RATE, MAX_RATE] = [RATES[0]!, RATES.at(-1)!];
 /** 動画の読み込みで、リプレイを待たせる長さ [ミリ秒] */
 const PATIENCE = 8000;
@@ -79,7 +79,7 @@ export interface Film {
  * @param cues 動画の時刻とリプレイの時刻の対応
  * @param onFail 準備ができたあとで、再生できないと分かったとき
  */
-export const createFilm = async (container: HTMLElement, videoId: string, cues: readonly Cue[], clock: Clock, onFail: (error: Error) => void): Promise<Film> => {
+export const createFilm = async (container: HTMLElement, videoId: string, cues: ReadonlyArray<Cue>, clock: Clock, onFail: (error: Error) => void): Promise<Film> => {
   const api = await loadApi();
   const element = document.createElement("div");
   container.replaceChildren(element);

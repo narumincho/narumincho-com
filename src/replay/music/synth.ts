@@ -1,5 +1,7 @@
 // 曲と効果音を作るための、小さなシンセサイザー。楽器はすべて計算で作り、録音した音は使わない。
 // 曲を配る代わりにブラウザの中で合成するので、軽さを優先した計算にしている
+import { map2 } from "../../lib/tuple.ts";
+
 export const RATE = 44100;
 const TAU = Math.PI * 2;
 /** 揺れや明るさなど、ゆっくり変わるものを計算し直す間隔 [標本] */
@@ -46,7 +48,7 @@ export const slide = (f: number, from: number | undefined, half = 0.022) => {
 
 const SIZE = 4096;
 /** 倍音の強さ (低いほうから) を足し合わせた、1 周分の波形 */
-export const cycle = (harmonics: readonly number[]) =>
+export const cycle = (harmonics: ReadonlyArray<number>) =>
   Float64Array.from({ length: SIZE + 1 }, (_, i) => harmonics.reduce((v, a, k) => v + a * Math.sin((TAU * (k + 1) * i) / SIZE), 0));
 /** 波形の、位相 x (1 周で 1) のところ */
 export const look = (table: Float64Array, x: number) => {
@@ -122,7 +124,7 @@ const marimba: Instrument = (f, _length, power) => {
 };
 
 /** list は [高さの割合, 大きさ, 響く長さの割合]。size は 440 Hz で音が半分になるまでの長さ [秒] */
-const struck = (list: [number, number, number][], size: number): Instrument => (f, length, power) => {
+const struck = (list: ReadonlyArray<[number, number, number]>, size: number): Instrument => (f, length, power) => {
   const half = size * (440 / f) ** 0.5;
   const parts = list.filter(([r]) => f * r < 16000).map(([r, a, h], i) => ({ f: f * r, a: a * (i ? 0.5 + power * 0.7 : 1), fall: decay(half * h) }));
   return render(Math.min(half * 8, length + 1.6), (t) => {
@@ -133,7 +135,7 @@ const struck = (list: [number, number, number][], size: number): Instrument => (
 };
 
 /** 倍音の強さを決めて鳴らす、息の楽器 */
-export const reed = ({ harmonics, breath, attack = 0.04 }: { harmonics: number[]; breath: number; attack?: number }): Instrument => (f, length, power, from) => {
+export const reed = ({ harmonics, breath, attack = 0.04 }: { harmonics: ReadonlyArray<number>; breath: number; attack?: number }): Instrument => (f, length, power, from) => {
   const air = biquad("band", Math.min(9000, f * 3), 0.8);
   const wave = cycle(harmonics.filter((_, k) => f * (k + 1) < 12000));
   const [bend, scoop] = [slide(f, from), from ? 0 : 0.02];
@@ -271,7 +273,7 @@ export const dust = (type: "high" | "band", f: number, q: number, attack: number
   return render(attack + half * 9, (t) => power * filter(noise()) * (t < attack ? t / attack : fall()));
 };
 /** list は [高さ, 大きさ, 響く長さの割合] */
-export const tones = (list: [number, number, number?][], half: number): Drum => (power) => {
+export const tones = (list: ReadonlyArray<[number, number, number?]>, half: number): Drum => (power) => {
   const parts = list.map(([f, a, h = 1]) => ({ f, a, fall: decay(half * h) }));
   return render(half * 9, (t) => {
     let v = 0;
@@ -279,7 +281,7 @@ export const tones = (list: [number, number, number?][], half: number): Drum => 
     return power * Math.min(1, t / 0.0008) * v;
   });
 };
-export const both = (...list: Drum[]): Drum => (power) => {
+export const both = (...list: ReadonlyArray<Drum>): Drum => (power) => {
   const waves = list.map((f) => f(power));
   const out = new Float32Array(Math.max(...waves.map((w) => w.length)));
   for (const w of waves) for (let i = 0; i < w.length; i++) out[i]! += w[i]!;
@@ -332,7 +334,7 @@ interface Blow {
   /** 吹き始めの高さ */
   from: number;
   /** 倍音の強さ [dB]。低いほうから。書いていない高いところは、なだらかに弱くなる */
-  tone: readonly number[];
+  tone: ReadonlyArray<number>;
   /** 吹き始めと、そのあと下がったところの大きさ [dB] */
   level: readonly [number, number];
   /** 混ざる息の量 */
@@ -342,7 +344,7 @@ interface Blow {
  * ヤギの角笛。高さは揺れずにまっすぐ伸び、ぷつっと止まる。
  * 高さ・長さ・音色は、Minecraft の角笛を手元で測った値に合わせている (音のファイルは配れないので、計算で作る)
  */
-export const horn = (seconds: number, list: readonly Blow[]): Wave => {
+export const horn = (seconds: number, list: ReadonlyArray<Blow>): Wave => {
   const out = new Float32Array(samples(seconds));
   for (const { at, length, f, from, tone, level, air = 0.012 } of list) {
     const last = tone.at(-1)!;
@@ -350,7 +352,7 @@ export const horn = (seconds: number, list: readonly Blow[]): Wave => {
     const size = Math.hypot(...gains);
     const table = Float64Array.from({ length: SIZE + 1 }, (_, i) => gains.reduce((v, a, k) => v + (a / size) * Math.sin((TAU * (k + 1) * i) / SIZE + k * k * 0.7), 0));
     const [breath, puff] = [biquad("band", 1500, 0.4), decay(0.05)];
-    const [first, rest] = level.map((v) => 10 ** (v / 20)) as [number, number];
+    const [first, rest] = map2(level, (v) => 10 ** (v / 20));
     const bend = Math.log2(from / f);
     let [phase, speed, loud] = [0, 0, 0];
     const wave = render(length + 0.012, (t, i) => {

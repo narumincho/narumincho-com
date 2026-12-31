@@ -40,7 +40,7 @@ export interface Sample {
   readonly files: Readonly<Record<Slot, readonly [name: string, file: string]>>;
 }
 
-export const SAMPLES: readonly [Sample, ...Sample[]] = [
+export const SAMPLES: readonly [Sample, ...ReadonlyArray<Sample>] = [
   // 2025 年のイベントで使った絵 (https://github.com/narumincho/morino-party-web-edit/tree/main/deno/2024-to-2025)
   { name: "2024→2025", size: SIZE, files: { before: ["2024", "sample-2024"], after: ["2025", "sample-2025"], mask: ["2024→2025", "sample-mask"] } },
   // 地上絵博物館の最上階にあるもの。隠れ鬼の 3D リプレイ (第46回) の、x 3171〜3177、z -2011〜-2005、y 96〜107 のブロックから読んだ

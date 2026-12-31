@@ -1,5 +1,5 @@
 import { LayoutGrid, List } from "lucide-preact";
-import type { View, ViewStore } from "../state/view.ts";
+import { ORDERS, type ViewStore } from "../state/view.ts";
 import { t } from "../i18n.ts";
 
 const LAYOUTS = [
@@ -20,8 +20,11 @@ export function ViewTools({ view, changeView }: ViewStore) {
         </span>
         <select
           value={view.order}
-          onChange={(e) =>
-            changeView({ order: e.currentTarget.value as View["order"] })}
+          onChange={(e) => {
+            const { value } = e.currentTarget;
+            const order = ORDERS.find((order) => order === value);
+            if (order) changeView({ order });
+          }}
         >
           <option value="seat">
             {t("参加者の順", "Default order", "Kutima ordo")}

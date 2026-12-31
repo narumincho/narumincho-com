@@ -30,7 +30,7 @@ export interface Move {
 }
 
 /** はじめの全体の表示。みんなの真ん中のあたりを上から見る */
-const firstOrbit = (data: ReplayData, world: World, players: readonly Player[], t: number): Orbit => {
+const firstOrbit = (data: ReplayData, world: World, players: ReadonlyArray<Player>, t: number): Orbit => {
   if (data.view) {
     const [x, y, z, yaw, pitch, distance] = data.view;
     return { x, y, z, distance, yaw: yaw * RAD, pitch: pitch * RAD };
@@ -68,7 +68,7 @@ export class Camera {
   readonly lens = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 700);
   readonly #data: ReplayData;
   readonly #world: World;
-  readonly #players: readonly Player[];
+  readonly #players: ReadonlyArray<Player>;
   readonly #changed: () => void;
   readonly orbit: Orbit;
   /** 見ている人。-1 は全体 */
@@ -78,7 +78,7 @@ export class Camera {
   /** fp: 1人称, tp: 3人称 (背中側から), front: 3人称 (正面から) */
   mode: Mode = "tp";
   /** カメラをカット割り (第1回の動画か、自動カメラ) に任せているとき、その一覧 */
-  cuts: readonly Shot[] | undefined;
+  cuts: ReadonlyArray<Shot> | undefined;
   /** 3人称で、ドラッグして変えた向き (その人の向きとは関係なく固定)。undefined なら背中側から見る */
   #around: { yaw: number; pitch: number } | undefined;
   #aroundDistance = 4.2;
@@ -91,7 +91,7 @@ export class Camera {
   #flySpeed = 12;
 
   /** changed は、見る相手や見方が変わったときに呼ぶ */
-  constructor({ data }: Replay, world: World, players: readonly Player[], t: number, changed: () => void) {
+  constructor({ data }: Replay, world: World, players: ReadonlyArray<Player>, t: number, changed: () => void) {
     this.#data = data;
     this.#world = world;
     this.#players = players;
@@ -116,7 +116,7 @@ export class Camera {
     this.#update();
   }
 
-  startCuts(shots: readonly Shot[] | undefined) {
+  startCuts(shots: ReadonlyArray<Shot> | undefined) {
     this.cuts = shots;
     this.chasing = false;
     this.fly = undefined;
@@ -301,10 +301,10 @@ export class Camera {
   open(look: Look) {
     const [ox, oy, oz] = this.#data.origin;
     if (look.kind === "free") {
-      const [x, y, z, yaw, pitch] = look.at as [number, number, number, number, number];
+      const [x, y, z, yaw, pitch] = look.at;
       this.fly = { x: x - ox, y: y - oy, z: z - oz, yaw, pitch: clamp(pitch, -89.9, 89.9) };
     } else if (look.kind === "all") {
-      const [x, y, z, yaw, pitch, distance] = look.at as [number, number, number, number, number, number];
+      const [x, y, z, yaw, pitch, distance] = look.at;
       Object.assign(this.orbit, { x: x - ox, y: y - oy, z: z - oz, yaw: yaw * RAD, pitch: clamp(pitch * RAD, -0.2, 1.55), distance: clamp(distance, 4, 300) });
     } else if (look.kind === "chase") return this.startChase();
     else if (look.kind === "player") {

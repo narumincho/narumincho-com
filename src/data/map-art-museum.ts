@@ -26,11 +26,11 @@ export interface MuseumFloor {
   y: readonly [min: number, max: number];
   /** 間取りを描くときに、壁を切る高さ */
   cut: number;
-  works: readonly MuseumWork[];
+  works: ReadonlyArray<MuseumWork>;
 }
 
 /** いちばん新しい第46回を使う。このとき 0F は会場ではなく、ほとんど映っていないので、0F だけは第17回 */
-export const MUSEUM_FLOORS: readonly MuseumFloor[] = [
+export const MUSEUM_FLOORS: ReadonlyArray<MuseumFloor> = [
   {
     floor: "0F もりぱ",
     replay: 17,

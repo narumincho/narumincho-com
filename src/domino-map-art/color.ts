@@ -32,7 +32,7 @@ export interface DyeColor {
  * 地図での色は https://github.com/gd-codes/mc-pixelart-maker/blob/main/scripts/data.js から。
  * 羊毛・コンクリートパウダー・カーペット・色付きガラスは、どれも同じ色で描かれる
  */
-export const COLORS: readonly DyeColor[] = [
+export const COLORS: ReadonlyArray<DyeColor> = [
   { id: "white", rgb: [220, 220, 220], name: ["白色", "White", "Blanka"] },
   { id: "light_gray", rgb: [132, 132, 132], name: ["薄灰色", "Light Gray", "Helgriza"] },
   { id: "gray", rgb: [65, 65, 65], name: ["灰色", "Gray", "Griza"] },
@@ -62,7 +62,7 @@ const distance = (r: number, g: number, b: number, c: Rgb): number => {
 };
 
 /** いちばん近い色の番号。同じ近さなら先にあるほう */
-export const closest = (r: number, g: number, b: number, colors: readonly Rgb[]): number => {
+export const closest = (r: number, g: number, b: number, colors: ReadonlyArray<Rgb>): number => {
   let best = 0;
   let min = Infinity;
   for (const [i, c] of colors.entries()) {

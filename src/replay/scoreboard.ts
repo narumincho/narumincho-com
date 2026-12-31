@@ -24,7 +24,7 @@ export const scoreAt = ({ goals, end }: Match, t: number): [number, number] => {
 };
 
 /** その時刻に見せる試合。終わったあとも会場のライトが消えるまでは残し、消えたら次の試合を待つ表示にする */
-export const matchAt = (matches: readonly Match[], t: number): number => {
+export const matchAt = (matches: ReadonlyArray<Match>, t: number): number => {
   const i = matches.findIndex((m, k) => {
     const next = matches[k + 1];
     return !next || t < Math.min(m.reset ?? next.start, next.start);
@@ -57,7 +57,7 @@ const lampsOf = () => {
 
 export class Scoreboard {
   readonly #data: ReplayData;
-  readonly #matches: readonly Match[];
+  readonly #matches: ReadonlyArray<Match>;
   readonly #face: (player: number) => HTMLElement;
   readonly #label = el("small");
   readonly #clock = el("b");
@@ -69,14 +69,15 @@ export class Scoreboard {
     const main = el("div");
     main.append(el("span", "rp-versus-name", name), box, members);
     root.append(main, score);
-    return { root, lamps, members, score, counts: [] as { player: number; count: HTMLElement }[] };
+    const counts: ReadonlyArray<{ player: number; count: HTMLElement }> = [];
+    return { root, lamps, members, score, counts };
   });
   readonly #news: HTMLElement;
   #match = -1;
   #shown = "";
 
   /** root は得点の表示、news は得点や勝ちの知らせを入れるところ。face は、その人の顔の絵を作る */
-  constructor(root: HTMLElement, news: HTMLElement, data: ReplayData, matches: readonly Match[], face: (player: number) => HTMLElement) {
+  constructor(root: HTMLElement, news: HTMLElement, data: ReplayData, matches: ReadonlyArray<Match>, face: (player: number) => HTMLElement) {
     this.#news = news;
     this.#data = data;
     this.#matches = matches;
@@ -111,7 +112,7 @@ export class Scoreboard {
         // 勝ちが決まったあとの分は、会場のライトは点くが、得点には数えない
         lamp.classList.toggle("is-late", i < goals.length && goals[i]!.at > match.end);
       });
-      write(side.score, String(score[team as Team]));
+      write(side.score, String(score[team]));
       side.root.classList.toggle("is-winner", t >= match.end && match.winner === team);
       for (const { player, count } of side.counts) {
         const n = goals.filter((g) => g.at <= match.end && g.by.includes(player)).length;
@@ -151,10 +152,10 @@ export class Scoreboard {
 }
 
 /** 試合ごとの結果の一覧。押すと、その試合の始まりへ移る */
-export const makeResults = (data: ReplayData, matches: readonly Match[], face: (player: number) => HTMLElement, open: (match: Match) => void): HTMLElement[] =>
+export const makeResults = (data: ReplayData, matches: ReadonlyArray<Match>, face: (player: number) => HTMLElement, open: (match: Match) => void): ReadonlyArray<HTMLElement> =>
   matches.map((match, i) => {
     const li = el("li");
-    const b = el("button") as HTMLButtonElement;
+    const b = document.createElement("button");
     b.type = "button";
     b.addEventListener("click", () => open(match));
     const score = scoreAt(match, match.end);
@@ -163,15 +164,15 @@ export const makeResults = (data: ReplayData, matches: readonly Match[], face: (
     b.append(head, ...TEAMS.map(({ kind, name }, team) => {
       const row = el("span", `rp-result-team is-${kind}${match.winner === team ? " is-winner" : ""}`);
       const { box, lamps } = lampsOf();
-      lamps.forEach((lamp, k) => lamp.classList.toggle("is-on", k < score[team as Team]));
+      lamps.forEach((lamp, k) => lamp.classList.toggle("is-on", k < score[team]));
       const members = el("span", "rp-result-members");
       members.append(...match.members[team]!.map((p) => {
         const f = face(p);
         f.title = data.players[p]!.name;
         return f;
       }));
-      const count = el("b", "", String(score[team as Team]));
-      count.setAttribute("aria-label", `${name}: ${score[team as Team]}${say(" 点", "", "")}`);
+      const count = el("b", "", String(score[team]));
+      count.setAttribute("aria-label", `${name}: ${score[team]}${say(" 点", "", "")}`);
       row.append(members, box, count);
       return row;
     }));
