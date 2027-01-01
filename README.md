@@ -40,8 +40,10 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `src/data/sightseeing-routes.ts`: 観光地紹介の動画で巡った順路。`/minecraft/places/` の地図に線と番号で出し、下に一覧を並べる。座標は動画の左上の札から読んだもの。鉄道に乗ったところの線は `src/data/railway-tracks.ts` (サーバーの地図が配信している路線の座標) に沿わせる。観光地の名前の訳は `src/i18n/names.json` に足す
 - `src/data/map-art-museum.ts`: 地上絵博物館の、どの額縁にどの地上絵が飾られているか。`/map-art/?view=map` の地図に出し、額縁の中の絵は一覧の画像にも使う。間取りと額縁の中の絵は、`src/lib/museum.ts` がビルドのときに、博物館で開いた隠れ鬼の 3D リプレイ (`public/replay/<回>/`) から取り出す。博物館でまた開いて展示が変わったら、`replay` を新しい回にして座標を直す。隠れ鬼ではない録画に写ったものは、`recording` に録画の日付を書いて `node scripts/museum-frames.ts <日付> <録画の zip>` を実行すると、額縁と絵が `public/museum/<日付>/` に入る (`npm run test` が、額縁との食い違いを知らせる)
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.ts` の `SKIPPED`
+- `src/pages/[...lang]/giant-labyrinth/index.astro`: 巨大迷宮のページ。題・説明文・シェアの画像だけを記事 (`src/content/articles/426bcc108ec94e95a8d9733b3190ad47.md`) から取り、中身はここに 3 つの言語で書く。ヒントと建築風景は記事のまま
 - `src/data/giant-labyrinth-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
 - `src/data/prismarine-labyrinth.json`: プリズマリンの迷宮の地図 (0F〜3F)。壁の元は Google スプレッドシートで、階段・エメラルド・滝などの位置と、壁の細かい違いは、隠れ鬼 #12 の 3D リプレイのブロックに合わせてある。書き方は `src/lib/prismarine-map.ts` の先頭にあり、記事に `<div data-prismarine-map="ja"></div>` と書いたところへ、これが地図を描いて入れる
+- `src/lib/labyrinth-figures.ts`: 巨大迷宮のヒントの図 (地図・ランタンの矢印・看板の順番など)。記事に `<div data-labyrinth-figure="0f-map" data-lang="ja"></div>` と書いたところへ、`astro.config.ts` がビルドのときに SVG を入れる。壁・看板・ランプ・かぼちゃの位置は 3D のデータ (`public/labyrinth/`) から読み、道順だけが手書き。道順が壁を通り抜けないことと、図から読める答えは `labyrinth-figures.test.ts` で確かめる
 - `src/data/zenn-articles.json`: Zenn の記事 (トップの一覧に zenn.dev へのリンクとして並べる)
 - `src/data/youtube-videos.json`: YouTube の動画 (トップの一覧に YouTube へのリンクとして並べる)。隠れ鬼の動画を 3D リプレイと同じ時刻で流すには、`src/lib/replays.ts` の `REPLAY_VIDEOS` に足す
 - `worker/index.ts`: ページへのリクエストを先に受けて、アクセスログを D1 に記録してからアセットを返す。アセットに無いパスは、2018 年のサイトや Notion の古い URL なら今のページへ転送する。記事のいいね (`/api/likes/<ページID>`、一覧用に全部の数を返す `/api/likes/`) もここで受ける
@@ -51,6 +53,8 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `public/_headers`: ブラウザに画像などを取っておかせる時間。`/thumbs/` のようにファイル名にハッシュが入るものは 1 年、`/notion/` のように同じ名前で差し替えられるものは 1 日。同じ名前で差し替えた画像は、前に見た人には 1 日ほど古いまま出ることがある。この時間は 404 にも付くので、公開の直後にまだ無いと画面が崩れる `/_astro/` と `/fonts/` は、`worker/index.ts` を通して、404 を取っておかせない (`wrangler.jsonc` の `run_worker_first`)
 - `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)。`viewer.ts` が全体をまとめて毎回の描画をし、再生位置は `playback.ts`、どこから見るかは `camera.ts`、キーやドラッグの操作は `controls.ts`、描画は `stage.ts`、参加者の表は `table.ts`、カメラを選ぶボタンは `chooser.ts`、自動カメラのカットの帯は `reel.ts`、見せ場のボタンは `highlights.ts` にある
 - `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.ts` が Flashback の録画から作る。`camera.bin` は自動カメラのカット割りと音を鳴らす時刻で、`scripts/auto-camera.ts` が作る。`skins/` と `gear/` は、参加者のスキンと、防具・マントの絵
+- `src/labyrinth/`: 巨大迷宮の配布マップを 3D で見る画面 (`/giant-labyrinth/3d/`)。世界の描き方は `src/replay/world.ts` を使い回し、フロアの一覧は `floors.ts`、歩く体は `body.ts`、看板の文字は `signs.ts`、天井を外したときの壁の切り口は `caps.ts` にある。リンクに `?floor=4` を付けるとフロアを、`?at=x_y_z_向き_見下ろす角度` を付けると場所を開く (座標はゲームの中と同じ)
+- `public/labyrinth/`: その画面が読むデータ。`node scripts/labyrinth.ts <ワールドの zip>` が、配布マップの Java 版のワールドから作る
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.ts` の `sitemap` が、ビルドのたびに全ページから作る
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`
@@ -102,6 +106,7 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
   - `npm run recordings update`: 一覧に無い録画を足す。前と中身が変わった録画は、`update 48` のように回を書いたときだけ直す
 - 額縁に入った地図のアイテムの名前は `public/replay/` に入れていない。見たいときは `node scripts/replay/frame-names.ts 46` が録画から書き出す
 - ブロックの形とテクスチャは、Modrinth App が保存した Minecraft の jar から読む。スキンとマントは textures.minecraft.net から取る
+- 水と溶岩の面の高さと流れの向きは、`src/replay/fluid.ts` がゲームと同じ式で、まわりの水の高さから決める。流れる模様 (`public/replay/flow.png`) はどの回でも同じで、`node scripts/replay/flow.ts` が手元の Minecraft から取り出す。動きは付けず、はじめの 1 コマで止めてある
 - 防具・エリトラ・マントの絵は `public/replay/gear/` (どの回でも同じものは 1 つ)。染色と装飾は `scripts/replay/gear.ts` で 1 枚に重ねておく。エンチャントの光沢は描いていない
 - 絵画と額縁は、ブロックではなくエンティティとして録画に入っているので、`convert.ts` が場所と種類を取り出す。絵画の絵はほかのテクスチャと同じ `blocks.webp` に入れ、`src/replay/world.ts` の `addPaintings` で壁に掛ける。だれからも見えない部屋のものは除く
 - 手に持っているものの形・絵・持ち方は `scripts/replay/look.ts` がゲームのモデルから取り出す。弓を引く、望遠鏡をのぞくなどの腕の動きは `src/replay/player.ts` の `#hold`

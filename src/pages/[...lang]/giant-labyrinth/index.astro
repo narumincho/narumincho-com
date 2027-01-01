@@ -1,0 +1,148 @@
+---
+// 巨大迷宮 (配布マップ) のページ。題・説明文・シェアの画像は記事 (src/content/articles/) から取り、中身はここに書く
+import GiantLabyrinthChallenges from "../../../components/GiantLabyrinthChallenges.astro";
+import LabyrinthNav from "../../../components/LabyrinthNav.astro";
+import LikeButton from "../../../components/LikeButton.astro";
+import RelatedArticles from "../../../components/RelatedArticles.astro";
+import ResponsiveImg from "../../../components/ResponsiveImg.astro";
+import YoutubePlayer from "../../../components/YoutubePlayer.astro";
+import { i18n, langStaticPaths } from "../../../i18n/lang.ts";
+import { floorsIn } from "../../../labyrinth/floors.ts";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { articleDescription } from "../../../lib/description.ts";
+import { GIANT_LABYRINTH_ID, LABYRINTH_PATHS, minecraftPlacePath, thumbnailOf } from "../../../lib/entries.ts";
+import { relatedArticles } from "../../../lib/related.ts";
+import { getArticles } from "../../../lib/translations.ts";
+import "../../../styles/labyrinth.css";
+
+export const getStaticPaths = langStaticPaths;
+
+const locale = i18n(Astro.url.pathname);
+const { lang, t, path } = locale;
+const articles = await getArticles(lang);
+const page = articles.find((a) => a.id === GIANT_LABYRINTH_ID);
+if (!page) throw new Error("巨大迷宮のページがありません");
+
+const floors = floorsIn(locale).filter((f) => !f.late);
+const downloads = {
+  java: "https://minecraft-mcworld.com/15136/",
+  bedrock: "https://minecraft-mcworld.com/20236/",
+};
+const facts = [
+  [t("クリア時間", "Time to clear", "Daŭro"), t("およそ 2 時間 30 分", "About 2 hours 30 minutes", "Ĉirkaŭ 2 horoj 30 minutoj")],
+  [t("難易度", "Difficulty", "Malfacileco"), t("少し難しめ", "A little hard", "Iom malfacila")],
+  [t("Java 版", "Java Edition", "Java-eldono"), "1.17.1"],
+  [t("統合版", "Bedrock Edition", "Bedrock-eldono"), t("1.19 で確認", "Checked on 1.19", "Kontrolita en 1.19")],
+];
+const videos = [
+  { id: "OmQgvQK0E8Y", title: t("森、砂漠、水中、空!! いろんな迷宮が待ち受ける!", "Forest, desert, water and sky: all kinds of mazes await!", "Arbaro, dezerto, akvo kaj ĉielo: diversaj labirintoj atendas!") },
+  { id: "wI8rUeZ7TE4", title: t("面白い仕掛けだらけの巨大迷宮!!", "A giant labyrinth full of fun tricks!", "Giganta labirinto plena de amuzaj artifikoj!") },
+];
+---
+
+<BaseLayout title={page.data.title} description={articleDescription(page, locale)} image={thumbnailOf(page)}>
+  <LabyrinthNav current="about" />
+  <main class="lab" data-pagefind-body>
+    <header class="lab-hero">
+      {page.data.cover && <ResponsiveImg class="lab-hero-image" src={page.data.cover} sizes="100vw" fetchpriority="high" />}
+      <div class="container">
+        <h1>{t("巨大迷宮", "Giant Labyrinth", "Giganta Labirinto")}</h1>
+        <p class="lab-lead">{t(
+          "地下から空の上まで、階ごとに景色も仕掛けも変わる Minecraft の配布マップ。サバイバルサーバーで 3 人で建てた迷宮を、そのまま持ってきました。",
+          "A downloadable Minecraft map that runs from deep underground up into the sky, with new scenery and new puzzles on every floor. Three of us built it on a survival server, and here it is as we built it.",
+          "Elŝutebla Minecraft-mapo de profunde subtere ĝis la ĉielo, kun novaj vidaĵoj kaj enigmoj en ĉiu etaĝo. Ni triope konstruis ĝin en travivada servilo, kaj jen ĝi, kia ni konstruis ĝin.",
+        )}</p>
+        <p class="lab-actions">
+          <a class="lab-button is-main" href={downloads.java} target="_blank" rel="noopener">{t("Java 版をダウンロード", "Download for Java", "Elŝuti por Java")}</a>
+          <a class="lab-button" href={downloads.bedrock} target="_blank" rel="noopener">{t("統合版をダウンロード", "Download for Bedrock", "Elŝuti por Bedrock")}</a>
+        </p>
+      </div>
+    </header>
+
+    <div class="container">
+      <dl class="lab-facts">
+        {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+      </dl>
+
+      <section aria-labelledby="lab-play">
+        <h2 id="lab-play">{t("遊びかた", "How to play", "Kiel ludi")}</h2>
+        <ol class="lab-steps">
+          <li>
+            <h3>{t("ワールドを入れる", "Install the world", "Instalu la mondon")}</h3>
+            <p>{t("配布サイト (Minecraft Mapらいぶらりー) からダウンロードして、Minecraft で開きます。統合版は、その後のアップデートで動かないところがあるかもしれません。", "Download it from the map site and open it in Minecraft. On Bedrock, later updates may have broken some parts.", "Elŝutu ĝin el la map-retejo kaj malfermu ĝin en Minecraft. En Bedrock postaj ĝisdatigoj eble rompis iujn partojn.")}</p>
+          </li>
+          <li>
+            <h3>{t("頂上をめざす", "Head for the top", "Celu la supron")}</h3>
+            <p>{t("迷路、アスレチック、パズルを抜けて上の階へ。頂上には、たくさんの宝が隠されていると言い伝えられています。", "Get through mazes, parkour and puzzles to reach the next floor. Legend says many treasures are hidden at the top.", "Trapasu labirintojn, parkurojn kaj enigmojn por atingi la sekvan etaĝon. Laŭ la legendo multaj trezoroj kaŝiĝas ĉe la supro.")}</p>
+          </li>
+          <li>
+            <h3>{t("答えは「解答用紙」に書く", "Write answers on the answer sheet", "Skribu respondojn sur la respondofolio")}</h3>
+            <p>{t("問題の答えは、手持ちの本「解答用紙」に答えだけを書いて「完了」を押します。合っていれば、先へ進むレバーが現れます。", "Write only the answer in the book you carry (named 解答用紙, \"answer sheet\") and press Done. If it is right, a lever appears that lets you go on.", "Skribu nur la respondon en la libron, kiun vi portas (nomatan 解答用紙, \"respondofolio\"), kaj premu Prete. Se ĝi ĝustas, aperas levilo, per kiu vi povas pluiri.")}</p>
+          </li>
+        </ol>
+        <p class="lab-note">{t(
+          "動物の問題では検索、氷の問題では電卓を使うかもしれません。はじめからやり直すときは、コマンド /reload でリセットできます。",
+          "You may want a search engine for the animal puzzle and a calculator for the ice puzzle. To start over, reset the map with the /reload command. The signs in the map are in Japanese.",
+          "Por la enigmo pri bestoj vi eble bezonos serĉilon, kaj por tiu pri glacio kalkulilon. Por rekomenci, restarigu la mapon per la komando /reload. La ŝildoj en la mapo estas en la japana.",
+        )} <a href={path(LABYRINTH_PATHS.hints)}>{t("困ったらヒントと答えへ", "Stuck? See the hints and answers", "Ĉu vi haltis? Vidu la helpetojn kaj solvojn")}</a></p>
+      </section>
+
+      <section aria-labelledby="lab-floors">
+        <h2 id="lab-floors">{t("フロア", "Floors", "Etaĝoj")}</h2>
+        <ol class="lab-floors">
+          {floors.map((f) => (
+            <li>
+              {f.image && <ResponsiveImg src={f.image} sizes="(min-width: 900px) 340px, (min-width: 560px) 46vw, calc(100vw - 40px)" loading="lazy" />}
+              <h3><span>{f.short}</span> {f.name}</h3>
+              <p>{f.about}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="lab-note">{t("迷宮はこの先も続きます。何があるかは、遊んで確かめてください。", "The labyrinth goes on from here. Play it to find out what comes next.", "La labirinto daŭras plu. Ludu por malkovri, kio sekvas.")}</p>
+      </section>
+
+      <section class="lab-3d" aria-labelledby="lab-3d">
+        <ResponsiveImg src="/assets/giant-labyrinth-3d.webp" sizes="(min-width: 800px) 560px, 100vw" alt={t("巨大迷宮の全体を 3D で見たところ。砂岩の土台の上に階が重なり、いちばん上から塔が伸びている", "The whole labyrinth in 3D: floors piled up on a sandstone base, with a tower rising from the top", "La tuta labirinto en 3D: etaĝoj amasigitaj sur grejsoŝtona bazo, kun turo leviĝanta de la supro")} loading="lazy" />
+        <div>
+          <h2 id="lab-3d">{t("ブラウザの中で歩く", "Walk around in your browser", "Promenu en via retumilo")}</h2>
+          <p>{t("Minecraft が無くても、迷宮をまるごと 3D で見られます。階ごとに天井を外して見下ろしたり、床に降りて歩いたりできます。", "You can see the entire labyrinth in 3D, even without Minecraft. Take the ceiling off any floor and look down, or step inside and walk.", "Vi povas vidi la tutan labirinton en 3D, eĉ sen Minecraft. Forigu la plafonon de iu ajn etaĝo kaj rigardu desupre, aŭ eniru kaj promenu.")}</p>
+          <p class="lab-warning">{t("道順や答えが見えるので、自分で解きたい人は遊んだあとにどうぞ。", "It shows the routes and the answers, so if you want to solve it yourself, play first.", "Ĝi montras la vojojn kaj solvojn, do se vi volas mem solvi, unue ludu.")}</p>
+          <a class="lab-button is-main" href={path(LABYRINTH_PATHS["3d"])}>{t("3D で見る", "See it in 3D", "Vidi en 3D")}</a>
+        </div>
+      </section>
+
+      <section aria-labelledby="lab-server">
+        <h2 id="lab-server">{t("元の迷宮は、サーバーで遊べます", "You can play the original on the server", "La originalon vi povas ludi en la servilo")}</h2>
+        <p>{t("建てた場所は、サーバー「もりのパーティ!」の生活 (メイン) サーバーの x = -9616, z = -1567 です。", "We built it on the survival (main) server of \"Morino Party!\", at x = -9616, z = -1567.", "Ni konstruis ĝin en la travivada (ĉefa) servilo de \"Morino Party!\", ĉe x = -9616, z = -1567.")}</p>
+        <ul class="lab-links">
+          <li><a href="https://morino.party/" target="_blank" rel="noopener">{t("もりのパーティ! の公式サイト", "Morino Party! official site (Japanese)", "Oficiala retejo de Morino Party! (japana)")}</a></li>
+          <li><a href="https://seikatsumain.map.morino.party/#minecraft_overworld;flat;-9583,64,-1571;5" target="_blank" rel="noopener">{t("サーバーの地図で見る", "See it on the server map", "Vidi sur la mapo de la servilo")}</a></li>
+          <li><a href={path(minecraftPlacePath("giant-labyrinth-prismarine"))}>{t("プリズマリンの迷宮で遊んだ隠れ鬼", "Hide-and-Tag held in the Prismarine Labyrinth", "Kaŝkaptoludo en la Prismarina Labirinto")}</a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="lab-videos">
+        <h2 id="lab-videos">{t("実況動画", "Let's-play videos", "Filmetoj")}</h2>
+        <p>{t("やっぱりじぇいさん が実況してくれました! 攻略の様子が映るので、ネタバレがあります。", "やっぱりじぇいさん (Yappari Jeisan) made let's-plays of it, in Japanese! They contain spoilers.", "やっぱりじぇいさん (Yappari Jeisan) faris filmetojn pri ĝi, en la japana! Ili malkaŝas solvojn.")}</p>
+        <div class="lab-videos">
+          {videos.map(({ id, title }) => <div><YoutubePlayer id={id} title={title} /><p>{title}</p></div>)}
+        </div>
+      </section>
+
+      <section class="lab-builders" aria-labelledby="lab-builders">
+        <div>
+          <h2 id="lab-builders">{t("作った人", "Builders", "Konstruintoj")}</h2>
+          <p>{t("建築: ナルミンチョ、Amiton、tai", "Built by Narumincho, Amiton and tai", "Konstruis Narumincho, Amiton kaj tai")}<br />{t("配布マップへの移植: ナルミンチョ (Litematica を使用)", "Ported to a downloadable map by Narumincho, using Litematica", "Portis al elŝutebla mapo Narumincho, per Litematica")}</p>
+          <p>{t("はじめは半年かかると予想していましたが、Amiton と tai の協力で、およそ 2 か月で完成しました。", "I first expected it to take half a year, but thanks to Amiton and tai it was finished in about two months.", "Komence mi atendis, ke ĝi daŭros duonjaron, sed dank' al Amiton kaj tai ĝi estis preta post ĉirkaŭ du monatoj.")}</p>
+          <a class="lab-button" href={path(LABYRINTH_PATHS.building)}>{t("建築風景を見る (ネタバレあり)", "See how we built it (spoilers)", "Vidi la konstruadon (malkaŝas solvojn)")}</a>
+        </div>
+        <ResponsiveImg src="/notion/33c2a682-0d11-4aab-8984-b89dffb5ed29.webp" sizes="(min-width: 800px) 420px, 100vw" alt={t("青空の下に立つ、建築者 3 人の姿をした巨大な像", "Three giant statues of the builders under a blue sky", "Tri gigantaj statuoj de la konstruintoj sub blua ĉielo")} loading="lazy" />
+      </section>
+
+      <GiantLabyrinthChallenges />
+
+      <LikeButton id={page.id} />
+      <div data-pagefind-ignore="all"><RelatedArticles articles={relatedArticles(page, articles)} /></div>
+    </div>
+  </main>
+</BaseLayout>

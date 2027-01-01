@@ -279,9 +279,10 @@ export async function loadCuts(base: string): Promise<Cuts> {
   return cuts;
 }
 
-export async function loadReplay(base: string, progress: (bytes: number) => void): Promise<Replay> {
+/** base の下のファイルを読む関数を作る。progress には、読んだ量の合計を渡す */
+export const reader = (base: string, progress: (bytes: number) => void) => {
   let total = 0;
-  const get = async (name: string) => {
+  return async (name: string) => {
     const res = await fetch(base + name);
     if (!res.ok || !res.body) throw new Error(`${name} (${res.status})`);
     const parts: Uint8Array[] = [];
@@ -302,12 +303,22 @@ export async function loadReplay(base: string, progress: (bytes: number) => void
     }
     return unpack(all);
   };
+};
+
+/** world.bin の、ブロックの番号。下位のバイトと上位のバイトに分けて並べてある */
+export const readCells = (bytes: Uint8Array, [x, y, z]: ReplayData["size"]): Uint16Array => {
+  const cells = x * y * z;
+  const world = new Uint16Array(cells);
+  for (let i = 0; i < cells; i++) world[i] = bytes[i]! | (bytes[cells + i]! << 8);
+  return world;
+};
+
+export async function loadReplay(base: string, progress: (bytes: number) => void): Promise<Replay> {
+  const get = reader(base, progress);
   const [json, worldBytes, trackBytes] = await Promise.all([get("data.bin"), get("world.bin"), get("tracks.bin")]);
   const data: ReplayData = JSON.parse(new TextDecoder().decode(json));
 
-  const cells = data.size[0] * data.size[1] * data.size[2];
-  const world = new Uint16Array(cells);
-  for (let i = 0; i < cells; i++) world[i] = worldBytes[i]! | (worldBytes[cells + i]! << 8);
+  const world = readCells(worldBytes, data.size);
 
   // 位置と向きの数は、符号をいちばん下の桁に移して、下位・中位・上位のバイトに分けて並べてある
   const n = data.ticks + 1;
@@ -326,5 +337,5 @@ export async function loadReplay(base: string, progress: (bytes: number) => void
     o += n;
     return t;
   });
-  return { data, world, biome: worldBytes.subarray(cells * 2), tracks };
+  return { data, world, biome: worldBytes.subarray(world.length * 2), tracks };
 }

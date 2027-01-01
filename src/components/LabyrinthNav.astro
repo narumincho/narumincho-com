@@ -1,0 +1,89 @@
+---
+// 巨大迷宮の 4 つのページをつなぐタブ
+import { i18n } from "../i18n/lang.ts";
+import { LABYRINTH_PATHS } from "../lib/entries.ts";
+
+interface Props {
+  current: keyof typeof LABYRINTH_PATHS;
+}
+
+const { current } = Astro.props;
+const { t, path } = i18n(Astro.url.pathname);
+const tabs = [
+  { key: "about", label: t("迷宮について", "About", "Pri ĝi"), spoiler: false },
+  { key: "3d", label: t("3D で見る", "See in 3D", "Vidi en 3D"), spoiler: true },
+  { key: "hints", label: t("ヒントと答え", "Hints and answers", "Helpetoj kaj solvoj"), spoiler: true },
+  { key: "building", label: t("建築風景", "How it was built", "Konstruado"), spoiler: true },
+] as const;
+---
+
+<nav class="lab-nav" aria-label={t("巨大迷宮のページ", "Giant Labyrinth pages", "Paĝoj pri la Giganta Labirinto")}>
+  <div class="container">
+    <ul>
+      {tabs.map(({ key, label, spoiler }) => (
+        <li><a href={path(LABYRINTH_PATHS[key])} aria-current={key === current ? "page" : undefined}>{label}{spoiler && <small>{t("ネタバレ", "spoilers", "solvoj")}</small>}</a></li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .lab-nav {
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+  }
+
+  .lab-nav .container {
+    max-width: 1120px;
+  }
+
+  ul {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 12px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  a:hover {
+    color: var(--text-primary);
+  }
+
+  a[aria-current] {
+    border-color: #5eead4;
+    color: var(--text-primary);
+  }
+
+  a:focus-visible {
+    outline: 2px solid #5eead4;
+    outline-offset: -2px;
+  }
+
+  small {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 400;
+  }
+
+  @media (max-width: 600px) {
+    a {
+      padding-inline: 9px;
+    }
+
+    small {
+      display: none;
+    }
+  }
+</style>

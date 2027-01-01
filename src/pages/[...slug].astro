@@ -2,14 +2,15 @@
 import { getCollection } from "astro:content";
 import ResponsiveImg from "../components/ResponsiveImg.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import GiantLabyrinthChallenges from "../components/GiantLabyrinthChallenges.astro";
+import LabyrinthFloorIndex from "../components/LabyrinthFloorIndex.astro";
+import LabyrinthNav from "../components/LabyrinthNav.astro";
 import LikeButton from "../components/LikeButton.astro";
 import PlayerHeads from "../components/PlayerHeads.astro";
 import RelatedArticles from "../components/RelatedArticles.astro";
 import XPosts from "../components/XPosts.astro";
 import { i18n, LANGS, langPath } from "../i18n/lang.ts";
 import { nameIn } from "../i18n/names.ts";
-import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, isInSite, KAKURE_ONI_ID, newestFirst, participantsOf, tagPath, thumbnailOf } from "../lib/entries.ts";
+import { CUSTOM_PAGE_IDS, entryPath, GIANT_LABYRINTH_ID, LABYRINTH_PATHS, isInSite, KAKURE_ONI_ID, newestFirst, participantsOf, tagPath, thumbnailOf } from "../lib/entries.ts";
 import { articleDescription, kakureOniDescription } from "../lib/description.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "../lib/dead-links.ts";
 import { relatedArticles } from "../lib/related.ts";
@@ -63,6 +64,8 @@ const kindLabel = {
   webapp: t("Webアプリ", "Web app", "Retaplikaĵo"),
   subpage: t("ページ", "Page", "Paĝo"),
 }[data.kind];
+/** 巨大迷宮の下のページでは、上にタブを出すので、親へのリンクや前後のページへのリンクは出さない */
+const labyrinth = data.parent !== GIANT_LABYRINTH_ID ? undefined : entryPath(article) === LABYRINTH_PATHS.hints ? "hints" : "building";
 const oniLabel = oni && oniLabelOf(oni.no, locale);
 const description = oni
   ? kakureOniDescription(article, { no: oni.no, participants: participants.length, hasReplay: replay !== undefined }, locale)
@@ -70,25 +73,26 @@ const description = oni
 ---
 
 <BaseLayout title={oniLabel ? `${data.title} | ${oniLabel}` : data.title} description={description} image={thumbnailOf(article)} untranslated={untranslated}>
+  {labyrinth && <LabyrinthNav current={labyrinth} />}
   {data.cover && <div class="article-cover"><ResponsiveImg src={data.cover} sizes="100vw" fetchpriority="high" /></div>}
   <main class="container page-main">
     <article class="article" data-pagefind-body>
       <header class="article-header">
         {
-          parent && (
+          parent && !labyrinth && (
             <a class="article-parent" href={path(entryPath(parent))}>
               ← {parent.data.icon} {parent.data.title}
             </a>
           )
         }
-        {data.icon && <div class="article-header-icon">{data.icon}</div>}
+        {data.icon && !labyrinth && <div class="article-header-icon">{data.icon}</div>}
         {data.iconImage && <ResponsiveImg class="article-header-icon-image" src={data.iconImage} sizes="64px" />}
         <h1 class="article-title">
           {oniLabel && <span class="article-title-no">{oniLabel}</span>}
           {data.title}
         </h1>
-        {/* 隠れ鬼の回は、開催日があれば足りる */}
-        {!oni && (
+        {/* 隠れ鬼の回は、開催日があれば足りる。巨大迷宮は、いつ書いたかよりも中身を先に見せる */}
+        {!oni && !labyrinth && (
           <div class="article-meta">
             <span class="article-kind">{kindLabel}</span>
             {data.tags.map((tag) => listedTags.has(tag)
@@ -121,12 +125,12 @@ const description = oni
         )
       }
 
-      <div class="prose" lang={untranslated ? "ja" : undefined}>
+      {labyrinth === "hints" && <LabyrinthFloorIndex />}
+
+      <div class:list={["prose", { "labyrinth-hints": labyrinth === "hints" }]} lang={untranslated ? "ja" : undefined}>
         <Content />
       </div>
       {hasXPost && <XPosts />}
-
-      {article.id === GIANT_LABYRINTH_ID && <GiantLabyrinthChallenges />}
 
       <LikeButton id={article.id} />
 
@@ -136,7 +140,7 @@ const description = oni
           {oni.next ? <a href={path(entryPath(oni.next))} rel="next"><span>#{oni.no + 1} →</span>{oni.next.data.title}</a> : <span></span>}
         </nav>
       )}
-      {chapter && (
+      {chapter && !labyrinth && (
         <nav class="pager" aria-label={t("前後のページ", "Previous and next pages", "Antaŭa kaj sekva paĝoj")}>
           {chapter.prev ? <a href={path(entryPath(chapter.prev))} rel="prev"><span>← {t("前", "Previous", "Antaŭa")}</span>{chapter.prev.data.title}</a> : <span></span>}
           {chapter.next ? <a href={path(entryPath(chapter.next))} rel="next"><span>{t("次", "Next", "Sekva")} →</span>{chapter.next.data.title}</a> : <span></span>}

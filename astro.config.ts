@@ -8,7 +8,9 @@ import { fileURLToPath } from "node:url";
 import * as pagefind from "pagefind";
 import type { HastPluginDefinition } from "satteri";
 import type { Plugin } from "vite";
+import { LANGS } from "./src/i18n/lang.ts";
 import { DEAD_LINK_CLASS, isDeadLink } from "./src/lib/dead-links.ts";
+import { FIGURE_NAMES, labyrinthFigure } from "./src/lib/labyrinth-figures.ts";
 import { linkIcon } from "./src/lib/link-icons.ts";
 import { minecraftAvatar } from "./src/lib/minecraft-skins.ts";
 import { prismarineMap } from "./src/lib/prismarine-map.ts";
@@ -153,6 +155,15 @@ const prismarineMapPlugin: HastPluginDefinition = {
   },
 };
 
+/** 巨大迷宮のヒントの記事の <div data-labyrinth-figure="<図の名前>" data-lang="<言語>"></div> を、図に置き換える */
+const labyrinthFigurePlugin: HastPluginDefinition = {
+  name: `labyrinth-figure-${createHash("sha256").update(FIGURE_NAMES.flatMap((name) => LANGS.map((lang) => labyrinthFigure(name, lang))).join("")).digest("hex").slice(0, 8)}`,
+  raw(node) {
+    if (!node.value.includes("data-labyrinth-figure")) return;
+    return { ...node, value: node.value.replace(/<div data-labyrinth-figure="([\w-]+)" data-lang="(\w+)"><\/div>/g, (_, name, lang) => labyrinthFigure(name, lang)) };
+  },
+};
+
 // https://astro.build/config
 /**
  * ビルドした全ページと、public/apps/ のアプリの URL を dist/sitemap.xml に書き出す (public/robots.txt から指している)。
@@ -218,6 +229,6 @@ export default defineConfig({
   markdown: {
     // ```book は、Minecraft の本の 1 ページ (src/styles/article.css)
     syntaxHighlight: { type: "shiki", excludeLangs: ["math", "book"] },
-    processor: satteri({ hastPlugins: [responsiveImagesPlugin, minecraftUserLinksPlugin, linkCardsPlugin, deadLinksPlugin, prismarineMapPlugin] }),
+    processor: satteri({ hastPlugins: [responsiveImagesPlugin, minecraftUserLinksPlugin, linkCardsPlugin, deadLinksPlugin, prismarineMapPlugin, labyrinthFigurePlugin] }),
   },
 });

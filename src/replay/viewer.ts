@@ -300,8 +300,9 @@ async function start(replay: Replay, base: string) {
 
   // ---------- 読み込みながら、近いところから見せていく
   void openFilm();
-  const [atlas, maps] = await Promise.all([
+  const [atlas, flow, maps] = await Promise.all([
     loadImage(`${base}${data.no}/blocks.webp`),
+    loadImage(`${base}flow.png`),
     data.maps ? loadImage(`${base}${data.no}/maps.webp`) : undefined,
     follow && !shots
       ? readCuts().catch((error: unknown) => console.error(error))
@@ -310,7 +311,8 @@ async function start(replay: Replay, base: string) {
   // はじめはカット割りに任せる。リンクや、読み込みのあいだに押したボタンで、ほかのカメラになっていたら変えない
   if (follow && shots && !camera.picked) startCuts();
   world.atlas.image = atlas;
-  world.atlas.needsUpdate = true;
+  world.flow.image = flow;
+  world.atlas.needsUpdate = world.flow.needsUpdate = true;
   let mapTexture: THREE.Texture | undefined;
   if (maps) {
     mapTexture = new THREE.Texture(maps);
