@@ -27,6 +27,8 @@ const floors = floorsIn(locale).filter((f) => !f.late);
 const downloads = {
   java: "https://minecraft-mcworld.com/15136/",
   bedrock: "https://minecraft-mcworld.com/20236/",
+  /** 配布サイトが開けないときのための控え。中身は配布サイトに上げたものと同じ */
+  javaCopy: "https://pub-1463f3b1a6d64d348162c5230dfdd105.r2.dev/maps/narumincho-labyrinth-java-v1.1.zip",
 };
 const facts = [
   [t("クリア時間", "Time to clear", "Daŭro"), t("およそ 2 時間 30 分", "About 2 hours 30 minutes", "Ĉirkaŭ 2 horoj 30 minutoj")],
@@ -56,6 +58,7 @@ const videos = [
           <a class="lab-button is-main" href={downloads.java} target="_blank" rel="noopener">{t("Java 版をダウンロード", "Download for Java", "Elŝuti por Java")}</a>
           <a class="lab-button" href={downloads.bedrock} target="_blank" rel="noopener">{t("統合版をダウンロード", "Download for Bedrock", "Elŝuti por Bedrock")}</a>
         </p>
+        <p class="lab-copy">{t("Java 版の配布サイトが開けないときは、", "If the Java map site is down, ", "Se la retejo de la Java-mapo ne funkcias, ")}<a href={downloads.javaCopy}>{t("控えの zip (1.9 MB)", "download this copy (zip, 1.9 MB)", "elŝutu ĉi tiun kopion (zip, 1,9 MB)")}</a>{t(" をどうぞ。", ".", ".")}</p>
       </div>
     </header>
 
