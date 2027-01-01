@@ -437,7 +437,7 @@ export const TEMPLE_ROUTES: ReadonlyArray<ReadonlyArray<Point>> = [
   [[48, 84], [48, 59], [33, 59], [33, 41], [40.5, 41], [40.5, 48.5]],
   [[40.5, 48.5], [40.5, 50], [57, 50], [57, 32], [42, 32], [42, 19], [15, 19], [15, 34.5], [10.5, 34.5], [10.5, 8], [31.5, 8], [31.5, 3.5]],
 ];
-/** 滝の裏の、しゃがんで通る穴。[x, z, 穴の向きが南北か] */
+/** 滝の裏の穴。1 つめは立って通れ、2 つめはしゃがんで通る。[x, z, 穴の向きが南北か] */
 const TEMPLE_GAPS: ReadonlyArray<readonly [x: number, z: number, vertical: boolean]> = [[40.5, 45, true], [11.5, 34.5, false]];
 
 const templeMap = (t: Translate, part: 0 | 1, box: Box) => {
@@ -476,24 +476,24 @@ const templeMap = (t: Translate, part: 0 | 1, box: Box) => {
   );
 };
 
-const templeLegend = (t: Translate) =>
+const templeLegend = (t: Translate, part: 0 | 1) =>
   legend([
     [rect("map-water", 2.2, 2.2, 1.6, 1.6), t("滝", "waterfall", "akvofalo")],
-    [line("map-behind lab-behind", [[0.6, 3], [5.4, 3]]), t("しゃがんで通る穴", "hole to sneak through", "truo por kaŭre trairi")],
+    [line("map-behind lab-behind", [[0.6, 3], [5.4, 3]]), part === 0 ? t("滝の裏の通り道", "way behind the waterfall", "vojo malantaŭ la akvofalo") : t("しゃがんで通る穴", "hole to sneak through", "truo por kaŭre trairi")],
   ]);
 
 const templeFirst = (t: Translate) =>
   figure(
     t("1 つめの滝", "The first waterfall", "La unua akvofalo"),
     t("最初の十字路を右、次も右。滝が 6 つある通路の、手前の右側", "Right at the first crossroads, then right again. In the passage with six waterfalls, it is the nearest one on the right", "Dekstren ĉe la unua vojkruco, poste denove dekstren. En la koridoro kun ses akvofaloj ĝi estas la plej proksima dekstre"),
-    templeMap(t, 0, [8, 36, 47, 50]) + templeLegend(t),
+    templeMap(t, 0, [8, 36, 47, 50]) + templeLegend(t, 0),
   );
 
 const templeSecond = (t: Translate) =>
   figure(
     t("2 つめの滝", "The second waterfall", "La dua akvofalo"),
     t("最初の T 字路を左。道なりに進んだ先の、右側の奥", "Left at the first T-junction. Follow the passage; it is at the far end on the right", "Maldekstren ĉe la unua T-kruco. Sekvu la koridoron; ĝi estas ĉe la fora fino dekstre"),
-    templeMap(t, 1, [8, 0, 54, 56]) + templeLegend(t),
+    templeMap(t, 1, [8, 0, 54, 56]) + templeLegend(t, 1),
   );
 
 /** 氷塊の、いちばん上の段の高さ */
