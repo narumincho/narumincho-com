@@ -13,6 +13,8 @@ const FALL_MAX = 30;
 const STRIDE = 0.1;
 /** 立っている床を調べる深さ */
 const FLOOR = 0.02;
+/** 形はあっても、ゲームと同じく体がぶつからないもの */
+const PASS = /(_sign|_banner|_pressure_plate|^vine|^redstone_wire|(^|_)rail)$/;
 
 export class Body {
   x = 0;
@@ -21,11 +23,12 @@ export class Body {
   z = 0;
   #fall = 0;
   readonly #world: World;
-  readonly #palette: LabyrinthData["palette"];
+  /** palette の番号ごとに、体がぶつかるか。undefined は、形で決める */
+  readonly #hard: ReadonlyArray<boolean | undefined>;
 
   constructor(world: World, { palette }: LabyrinthData) {
     this.#world = world;
-    this.#palette = palette;
+    this.#hard = palette.map((p) => (p?.k === "t" ? true : p && PASS.test(p.n) ? false : undefined));
   }
 
   put(x: number, y: number, z: number) {
@@ -39,9 +42,9 @@ export class Body {
     return true;
   }
 
-  /** ガラスの床にも立てるようにする。ドアや柵のように細いものは通り抜ける */
+  /** ガラスの床にも立てるようにする。看板や、ドアや柵のように細いものは通り抜ける */
   solid(x: number, y: number, z: number): boolean {
-    return this.#world.isSolid(x, y, z, true) || this.#palette[this.#world.at(Math.floor(x), Math.floor(y), Math.floor(z))]?.k === "t";
+    return this.#hard[this.#world.at(Math.floor(x), Math.floor(y), Math.floor(z))] ?? this.#world.isSolid(x, y, z, true);
   }
   #hits(x: number, y: number, z: number): boolean {
     for (const dx of [-HALF, HALF]) {
