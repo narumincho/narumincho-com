@@ -697,6 +697,288 @@ mark[class^="notion-"] {
   margin-top: 40px;
 }
 
+/* 図 (src/lib/labyrinth-figures.ts)。地図の印は .map-* と共通 */
+.prose .labyrinth-figure {
+  width: 100%;
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: #0d1526;
+}
+
+.labyrinth-figure figcaption {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.labyrinth-figure figcaption b {
+  display: block;
+  font-size: 0.98rem;
+  color: var(--text-primary);
+}
+
+.labyrinth-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.labyrinth-figure .map-wall { fill: var(--wall, #6fcfc0); }
+
+.labyrinth-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 20px 24px;
+}
+
+.labyrinth-figure > svg + .labyrinth-panels {
+  margin-top: 16px;
+}
+
+.prose .labyrinth-panels h4 {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* 3 つめからは、横いっぱいに置く */
+.labyrinth-panels > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.labyrinth-photo {
+  position: relative;
+}
+
+.prose .labyrinth-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: var(--radius-sm);
+}
+
+.labyrinth-photo svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.labyrinth-photo .lab-ring {
+  stroke-width: 7;
+}
+
+.prose .labyrinth-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.84rem;
+}
+
+.prose .labyrinth-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.labyrinth-legend svg {
+  flex-shrink: 0;
+  margin: 0;
+  width: 24px;
+  border-radius: 4px;
+}
+
+.lab-label {
+  fill: #fff;
+  stroke: #0b1220;
+  stroke-width: 0.3em;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-weight: 700;
+}
+
+.lab-route {
+  fill: none;
+  stroke: #f472b6;
+  stroke-width: var(--size, 0.8);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.lab-route-head { fill: #fff; stroke: #be185d; stroke-width: 0.25; paint-order: stroke; }
+.lab-spot { fill: #fff; stroke: #be185d; stroke-width: 0.5; }
+.lab-goal { fill: #facc15; stroke: #0b1220; stroke-width: 0.5; }
+.lab-ring { fill: none; stroke: #facc15; stroke-width: 0.6; }
+.lab-behind { stroke-width: 0.9; }
+.lab-lantern { fill: #c5f3ea; }
+.lab-lantern-dim { fill: #7ec3b7; }
+.lab-ceiling { fill: #4d4534; }
+.lab-ground { fill: #1c2a1a; }
+.lab-height-1 { fill: #2f5a2a; }
+.lab-height-2 { fill: #467d3a; }
+.lab-height-3 { fill: #64a24f; }
+.lab-height-4 { fill: #8ac76d; }
+.lab-roof { fill: #6f563b; }
+.lab-opening { fill: none; stroke: #facc15; stroke-width: 0.4; stroke-dasharray: 1 0.6; }
+.lab-lane { fill: #16263a; }
+.lab-platform { fill: #a9b8c9; }
+.lab-ice { fill: #a5d3ff; }
+.lab-lawn { fill: #26421f; }
+.lab-eye { fill: #fde047; stroke: #0b1220; stroke-width: 0.12; paint-order: stroke; }
+.lab-beam { fill: none; stroke: #fde047; stroke-width: 0.55; stroke-linecap: round; }
+.lab-lava { fill: #8f3a10; }
+.lab-deck { fill: #2b2735; }
+.lab-stone { fill: #2b2735; }
+.lab-lamp-off { fill: #4b3526; stroke: #7c5a42; stroke-width: 0.25; }
+.lab-amethyst { fill: #a678e2; stroke: #e0c9ff; stroke-width: 0.25; }
+.lab-empty { fill: none; stroke: #6b6478; stroke-width: 0.2; stroke-dasharray: 0.6 0.5; }
+
+/* 動物の体長。文字を縦に読むと答えになる */
+.prose .labyrinth-sizes,
+.prose .labyrinth-ice {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .labyrinth-sizes li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 15em) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.labyrinth-letter {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: #fde68a;
+  color: #0b1220;
+  font-size: 1.15rem;
+}
+
+.labyrinth-size-name small {
+  display: block;
+  color: var(--text-secondary);
+}
+
+.labyrinth-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* いちばん長い棒の先にも、数字が入るように空ける */
+  padding-right: 52px;
+  white-space: nowrap;
+}
+
+.labyrinth-size i,
+.labyrinth-ice i {
+  flex-shrink: 0;
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: #38bdf8;
+}
+
+@media (max-width: 560px) {
+  .prose .labyrinth-sizes li {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .labyrinth-letter {
+    grid-row: span 2;
+  }
+}
+
+.prose .labyrinth-ice li {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr) 2.5em;
+  align-items: center;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.labyrinth-ice i {
+  justify-self: center;
+  border-radius: 3px;
+  background: #a5d3ff;
+}
+
+.labyrinth-ice b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 1 文字ずつ並べた答え */
+.prose :is(.labyrinth-lamps, .labyrinth-password) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.prose :is(.labyrinth-lamps, .labyrinth-password) li {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 6px 2px 8px;
+  border-radius: var(--radius-sm);
+  background: #ffffff0a;
+  line-height: 1.2;
+}
+
+:is(.labyrinth-lamps, .labyrinth-password) b {
+  font-size: 1.3rem;
+}
+
+:is(.labyrinth-lamps, .labyrinth-password) small,
+.labyrinth-password span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.labyrinth-lamps li:not(.read) b {
+  color: var(--text-secondary);
+  opacity: 0.55;
+}
+
+.prose .labyrinth-lamps li.read {
+  background: #a678e233;
+  box-shadow: inset 0 0 0 2px #a678e2;
+}
+
+.labyrinth-lamp {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #7c5a42;
+  border-radius: 3px;
+  background: #4b3526;
+}
+
+.labyrinth-lamp.on {
+  border-color: #fde68a;
+  background: #f59e0b;
+}
+
 .labyrinth-hints .labyrinth-3d-link {
   display: inline-block;
   padding: 4px 12px;
@@ -711,7 +993,7 @@ mark[class^="notion-"] {
   background: #5eead41f;
 }
 
-/* 答えは、押すまで見えない箱にする */
+/* ヒントと答えは、押すまで見えない箱にする */
 .labyrinth-hints details {
   border: 1px solid var(--border-color);
   background: var(--bg-card);
@@ -720,8 +1002,18 @@ mark[class^="notion-"] {
 
 .labyrinth-hints summary {
   padding: 10px 16px;
-  color: #fde68a;
   font-weight: 700;
+}
+
+.labyrinth-hint > summary { color: #7dd3fc; }
+.labyrinth-answer > summary { color: #fde68a; }
+
+.labyrinth-hints details + details {
+  margin-top: 8px;
+}
+
+.labyrinth-hints > p:first-child {
+  margin-top: 24px;
 }
 
 .labyrinth-hints details[open] > summary {
@@ -731,6 +1023,14 @@ mark[class^="notion-"] {
 .labyrinth-hints details > :not(summary) {
   margin-inline: 16px;
   padding-left: 0;
+}
+
+.labyrinth-hints details > :is(pre, blockquote, .callout, .labyrinth-figure) {
+  padding-left: 16px;
+}
+
+.labyrinth-hints details > ol {
+  padding-left: 1.5em;
 }
 
 .labyrinth-hints details > :last-child {

@@ -12,9 +12,9 @@ const order = [...floors.filter((f) => !f.late), ...floors.filter((f) => f.late)
 
 <div class="floor-index">
   <p>{t(
-    "困っているフロアを選んでください。はじめに見えるのはヒントだけで、答えは押すと開きます。",
-    "Pick the floor you are stuck on. You will see only hints at first. Press an answer to open it.",
-    "Elektu la etaĝon, kie vi haltis. Komence vidiĝas nur helpetoj. Premu respondon por malfermi ĝin.",
+    "困っているフロアを選んでください。青い「ヒント」から順に押して開くと、少しずつ答えに近づきます。地図やパスワードは、黄色い「答え」の中にあります。",
+    "Pick the floor you are stuck on. Open the blue hints in order to get closer to the answer little by little. Maps and passwords are in the yellow answers.",
+    "Elektu la etaĝon, kie vi haltis. Malfermu la bluajn helpetojn laŭorde por iom post iom alproksimiĝi al la respondo. Mapoj kaj pasvortoj estas en la flavaj respondoj.",
   )}</p>
   <nav aria-label={t("フロア", "Floors", "Etaĝoj")}>
     {order.map((f) => <a href={`#floor-${f.id}`}><b>{f.short}</b> {f.name}</a>)}
