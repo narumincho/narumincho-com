@@ -8,6 +8,9 @@ export interface Move {
 }
 
 const KEYS: ReadonlySet<string> = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "KeyE", "KeyQ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight", "ControlLeft"]);
+const FORWARD: ReadonlySet<string> = new Set(["KeyW", "ArrowUp"]);
+/** 続けて 2 回押したと見なす間隔 [ミリ秒]。隠れ鬼のリプレイの自由カメラと同じ */
+const TWICE = 300;
 
 export class Input {
   onDrag: (dx: number, dy: number, pan: boolean) => void = () => {};
@@ -16,6 +19,9 @@ export class Input {
   onTap: (x: number, y: number) => void = () => {};
   readonly #held = new Set<string>();
   readonly #stick = { forward: 0, side: 0, up: 0 };
+  /** 続けて 2 回押して、そのまま押している前に進むキー。あいだは速く進む。Ctrl は、W と一緒に押すとタブを閉じるブラウザがある */
+  #sprint = "";
+  #last = { code: "", time: 0 };
 
   constructor(canvas: HTMLCanvasElement, root: HTMLElement) {
     this.#listenKeys(root);
@@ -40,18 +46,29 @@ export class Input {
       forward: on("KeyW", "ArrowUp") - on("KeyS", "ArrowDown") || this.#stick.forward,
       side: on("KeyD", "ArrowRight") - on("KeyA", "ArrowLeft") || this.#stick.side,
       up: on("KeyE", "Space") - on("KeyQ", "ShiftLeft", "ShiftRight") || this.#stick.up,
-      fast: on("ControlLeft") === 1,
+      fast: on("ControlLeft", this.#sprint) === 1,
     };
   }
 
   #listenKeys(root: HTMLElement) {
-    addEventListener("keyup", (e) => this.#held.delete(e.code));
-    addEventListener("blur", () => this.#held.clear());
+    addEventListener("keyup", (e) => {
+      this.#held.delete(e.code);
+      if (e.code === this.#sprint) this.#sprint = "";
+    });
+    addEventListener("blur", () => {
+      this.#held.clear();
+      this.#sprint = "";
+    });
     addEventListener("keydown", (e) => {
       if (!KEYS.has(e.code) || e.metaKey || e.altKey) return;
       // 見下ろしているあいだと、ボタンや検索の欄にいるときは、いつものキーの動きにする
       if (root.dataset.mode === "above" || (e.target instanceof Element && e.target.closest("input, textarea, select, dialog"))) return;
       if (e.code === "Space" && e.target instanceof Element && e.target.closest("button, a, summary")) return;
+      if (FORWARD.has(e.code) && !e.repeat) {
+        const time = performance.now();
+        if (e.code === this.#last.code && time - this.#last.time < TWICE) this.#sprint = e.code;
+        this.#last = { code: e.code, time };
+      }
       this.#held.add(e.code);
       // Ctrl を押しながら進んでも、ページの保存などが動かないようにする
       e.preventDefault();

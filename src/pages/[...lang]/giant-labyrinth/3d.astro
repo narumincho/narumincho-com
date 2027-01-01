@@ -40,7 +40,7 @@ const floors = floorsIn(locale).toReversed();
 
     <div class="l3-bottom">
       <p class="l3-help" data-for="above">{t("ドラッグで回す・右ドラッグか 2 本指で動かす。床を押すと、そこに降りて歩けます", "Drag to turn, right-drag or use two fingers to move. Press a floor to step down and walk there", "Trenu por turni, dekstre trenu aŭ uzu du fingrojn por movi. Premu plankon por malsupreniri kaj promeni tie")}</p>
-      <p class="l3-help is-keys" data-for="walk">{t("W A S D で歩く・ドラッグで見回す・Ctrl で速く。Space で飛ぶ", "W A S D to walk, drag to look around, Ctrl to go faster, Space to fly", "W A S D por marŝi, trenu por ĉirkaŭrigardi, Ctrl por rapidi, Space por flugi")}</p>
+      <p class="l3-help is-keys" data-for="walk">{t("W A S D で歩く・W を 2 回で速く・Shift でしゃがむ・ドラッグで見回す。Space で飛ぶ", "W A S D to walk, W twice quickly to go faster, Shift to sneak, drag to look around, Space to fly", "W A S D por marŝi, W rapide dufoje por rapidi, Shift por kaŭri, trenu por ĉirkaŭrigardi, Space por flugi")}</p>
       <p class="l3-help is-keys" data-for="fly">{t("W A S D で進む・Space と Shift で上下・ドラッグで見回す。壁も通り抜けます", "W A S D to move, Space and Shift for up and down, drag to look around. You pass through walls", "W A S D por moviĝi, Space kaj Shift por supren kaj malsupren, trenu por ĉirkaŭrigardi. Vi trairas murojn")}</p>
       <div class="l3-modes" role="group" aria-label={t("見かた", "How to look", "Rigardmaniero")}>
         <button type="button" data-mode="above" aria-pressed="true">{t("見下ろす", "From above", "Desupre")}</button>
@@ -57,7 +57,7 @@ const floors = floorsIn(locale).toReversed();
       <div class="l3-stick" data-l="stick" role="application" aria-label={t("歩く向き", "Direction to walk", "Direkto de marŝo")}><i></i></div>
       <div class="l3-updown">
         <button type="button" data-l="up" aria-label={t("上へ飛ぶ", "Fly up", "Flugi supren")}>▲</button>
-        <button type="button" data-l="down" aria-label={t("下へ飛ぶ", "Fly down", "Flugi malsupren")}>▼</button>
+        <button type="button" data-l="down" aria-label={t("しゃがむ。飛んでいるときは下へ", "Sneak, or go down while flying", "Kaŭri, aŭ malsupreniri dum flugo")}>▼</button>
       </div>
     </div>
 

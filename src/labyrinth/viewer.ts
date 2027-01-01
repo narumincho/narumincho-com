@@ -15,10 +15,10 @@ type Mode = "above" | "walk" | "fly";
 
 const RAD = Math.PI / 180;
 const { clamp } = THREE.MathUtils;
-/** 目の高さ */
-const EYE = 1.62;
 /** 速さ [ブロック/秒] */
 const WALK = 4.6;
+/** しゃがんで歩く速さの、ふつうに歩く速さに対する割合。ゲームと同じ */
+const SNEAK = 0.3;
 const FLY = 9;
 /** 平原の、晴れた朝。時刻は止めておく */
 const MORNING: SkyData = { sky: 0x78a7ff, fog: 0xc0d8ff, time: [[0, 3500, 0]], rain: [], thunder: [] };
@@ -113,6 +113,7 @@ const start = async () => {
   };
   const setMode = (next: Mode) => {
     mode = next;
+    if (next !== "walk") body.stand();
     if (next === "above") cut(floor?.top ?? NY + OY);
     else cut(NY + OY);
     show();
@@ -237,17 +238,21 @@ const start = async () => {
     before = now;
     if (mode !== "above") {
       const { forward, side, up, fast } = input.move;
-      // 上下に動こうとしたら、飛ぶ
-      if (up !== 0 && mode === "walk") setMode("fly");
-      if (forward || side || up) {
+      // 歩いているときは、上で飛び、下でしゃがむ
+      if (up > 0 && mode === "walk") setMode("fly");
+      if (mode === "walk") body.crouch(up < 0);
+      const hurry = body.low ? 1 : fast ? 2 : 1;
+      if (forward || side || (up && mode === "fly")) {
         const a = gaze.yaw * RAD;
-        const v = ((mode === "walk" ? WALK : FLY) * (fast ? 2 : 1) * dt) / Math.max(1, Math.hypot(forward, side));
+        const v = ((mode === "walk" ? WALK * (body.low ? SNEAK : 1) : FLY) * hurry * dt) / Math.max(1, Math.hypot(forward, side));
         const [dx, dz] = [(-Math.sin(a) * forward - Math.cos(a) * side) * v, (Math.cos(a) * forward - Math.sin(a) * side) * v];
         if (mode === "walk") body.walk(dx, dz);
-        else body.put(clamp(body.x + dx, -60, NX + 60), clamp(body.y + up * FLY * (fast ? 2 : 1) * dt, 0, NY + 60), clamp(body.z + dz, -60, NZ + 60));
+        else body.fly(clamp(body.x + dx, -60, NX + 60), clamp(body.y + up * FLY * hurry * dt, 0, NY + 60), clamp(body.z + dz, -60, NZ + 60));
         redraw();
       }
       if (mode === "walk" && body.sink(dt)) redraw();
+      // 速く歩くときは、目も速く追いつかせて、足から離れすぎないようにする
+      if (body.settle(dt, hurry)) redraw();
     }
     if (!dirty) return;
     dirty = false;
@@ -259,9 +264,9 @@ const start = async () => {
       lens.lookAt(orbit.x, orbit.y, orbit.z);
     } else {
       lens.up.set(0, 1, 0);
-      lens.position.set(body.x, body.y + EYE, body.z);
+      lens.position.set(body.x, body.eye, body.z);
       const [a, b] = [gaze.yaw * RAD, gaze.pitch * RAD];
-      lens.lookAt(body.x - Math.sin(a) * Math.cos(b), body.y + EYE - Math.sin(b), body.z + Math.cos(a) * Math.cos(b));
+      lens.lookAt(body.x - Math.sin(a) * Math.cos(b), body.eye - Math.sin(b), body.z + Math.cos(a) * Math.cos(b));
       const id = floorAt(body.y + OY + 0.5)?.id ?? "";
       if (id !== shown) show();
       shown = id;
