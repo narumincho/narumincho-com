@@ -1,0 +1,61 @@
+---
+// 巨大迷宮のヒントのページの、フロアへの目次。見出しの前の id="floor-<番号>" へ飛ぶ
+import { i18n } from "../i18n/lang.ts";
+import { floorsIn } from "../labyrinth/floors.ts";
+
+const locale = i18n(Astro.url.pathname);
+const { t } = locale;
+const floors = floorsIn(locale).filter((f) => f.id !== "top");
+/** ページに出てくる順。地下は、5F のあとで通る */
+const order = [...floors.filter((f) => !f.late), ...floors.filter((f) => f.late)];
+---
+
+<div class="floor-index">
+  <p>{t(
+    "困っているフロアを選んでください。はじめに見えるのはヒントだけで、答えは押すと開きます。",
+    "Pick the floor you are stuck on. You will see only hints at first. Press an answer to open it.",
+    "Elektu la etaĝon, kie vi haltis. Komence vidiĝas nur helpetoj. Premu respondon por malfermi ĝin.",
+  )}</p>
+  <nav aria-label={t("フロア", "Floors", "Etaĝoj")}>
+    {order.map((f) => <a href={`#floor-${f.id}`}><b>{f.short}</b> {f.name}</a>)}
+  </nav>
+</div>
+
+<style>
+  .floor-index {
+    margin-bottom: 8px;
+  }
+
+  p {
+    color: var(--text-secondary);
+  }
+
+  nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.92rem;
+  }
+
+  a:hover {
+    border-color: #5eead4;
+    color: var(--text-primary);
+  }
+
+  b {
+    color: #5eead4;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

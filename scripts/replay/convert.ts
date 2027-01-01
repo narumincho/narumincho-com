@@ -18,6 +18,7 @@ import { type Chunk, readChunk, type Section } from "./chunks.ts";
 import { type Log, plain, type Position, type Profile, readFlashback, type Recording } from "./flashback.ts";
 import { EVENTS, type Film, gameInfo } from "./games.ts";
 import { fireworksOf, skyOf } from "./sky.ts";
+import { FACING, type Flat, flatten, frameFace } from "./frame.ts";
 import { gearTexture } from "./gear.ts";
 import { type ItemLook, Looks } from "./look.ts";
 import { drawMaps } from "./map-colors.ts";
@@ -741,31 +742,15 @@ async function convert(no: No) {
   const shows = (x: number, y: number, z: number) => x >= x0 && x < x1 && z >= z0 && z < z1 && y >= y0 && y < y0 + NY && seen[((y - y0) * NZ + (z - z0)) * NX + (x - x0)];
 
   // ---- 額縁
-  /** 面 1 つ。[明るさ, 地図かタイルの番号, [x, y, z, テクスチャの中の位置 s, t] x 4, テクスチャの使う範囲] */
-  type Flat = [shade: number, tile: number, pts: ReadonlyArray<ReadonlyArray<number>>, range?: [from: number, to: number]];
   const mapIds: number[] = [];
   const mapQuads: Flat[] = [];
   const frameQuads: Flat[] = [];
-  const facing: ReadonlyArray<Place> = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
   const frameBack: Record<string, { tile: number }> = {};
   for (const f of rec.frames.values()) {
-    if (f.dimension !== dimension || !facing[f.facing]) continue;
+    if (f.dimension !== dimension || !FACING[f.facing]) continue;
     const [px, py, pz] = [Math.floor(f.x), Math.floor(f.y), Math.floor(f.z)];
     if (!shows(px, py, pz)) continue;
-    const n = facing[f.facing]!;
-    // 額縁の面の、右と上
-    const right = n[1] ? [1, 0, 0] : [n[2], 0, -n[0]];
-    const up = n[1] ? [0, 0, -n[1]] : [0, 1, 0];
-    const center = (depth: number) => [px - x0 + 0.5, py - y0 + 0.5, pz - z0 + 0.5].map((v, i) => v - n[i]! * (0.5 - depth));
-    const shade = n[1] > 0 ? 1 : n[1] < 0 ? 0.5 : n[2] ? 0.8 : 0.6;
-    const quad = (half: number, depth: number, turns: number) => {
-      const c = center(depth);
-      const a = (-turns * Math.PI) / 4;
-      return ([[-1, 1, 0, 0], [-1, -1, 0, 1], [1, -1, 1, 1], [1, 1, 1, 0]] as const).map(([r, w, s, t]) => {
-        const [R, W] = [r * Math.cos(a) - w * Math.sin(a), r * Math.sin(a) + w * Math.cos(a)];
-        return [...c.map((v, i) => round(v + (right[i]! * R + up[i]! * W) * half, 1000)), s, t];
-      });
-    };
+    const { shade, quad } = frameFace([px - x0, py - y0, pz - z0], FACING[f.facing]!);
     const component = f.item?.components?.map_id;
     const mapId = typeof component === "object" ? component?.id : component;
     if (mapId !== undefined && rec.maps.has(mapId)) {
@@ -786,7 +771,7 @@ async function convert(no: No) {
   // ---- 絵画。場所は、絵の中心があるブロック
   const paintings: { at: ReadonlyArray<number>; sheet: Sheet }[] = [];
   for (const { x, y, z, facing: side, variant, dimension: d } of rec.paintings.values()) {
-    if (d !== dimension || side < 2 || !facing[side] || !shows(x, y, z)) continue;
+    if (d !== dimension || side < 2 || !FACING[side] || !shows(x, y, z)) continue;
     // 種類が送られてこないのは、最初の種類のとき
     const { width, height, asset_id } = typeof variant === "object" ? variant : rec.variants[variant ?? 0]!.data;
     const name = `painting/${asset_id.replace("minecraft:", "")}`;
@@ -953,13 +938,12 @@ async function convert(no: No) {
     else if (at) f.ts = [at.sheet.x, at.sheet.y];
     return f;
   });
-  const flat = (quads: ReadonlyArray<Flat>, uv: (tile: number, s: number, t: number, range: [from: number, to: number]) => ReadonlyArray<number>) => quads.flatMap(([shade, tile, pts, range]) => [shade, ...pts.flatMap(([x, y, z, s, t]) => [x!, y!, z!, ...uv(tile, s!, t!, range!).map((v) => round(v, 100))])]);
   let maps: ReadonlyArray<number> | undefined;
   if (mapIds.length) {
     const per = Math.ceil(Math.sqrt(mapIds.length));
     const { data, width, height } = drawMaps(mapIds.map((id) => rec.maps.get(id)!), per);
     fs.writeFileSync(path.join(out, "maps.webp"), await sharp(data, { raw: { width, height, channels: 4 } }).webp({ lossless: true, effort: 6 }).toBuffer());
-    maps = flat(mapQuads, (k, s, t) => [((k % per) + s) * 128, (Math.floor(k / per) + t) * 128]);
+    maps = flatten(mapQuads, (k, s, t) => [((k % per) + s) * 128, (Math.floor(k / per) + t) * 128]);
   }
   const png = await atlas.png();
   fs.writeFileSync(path.join(out, "blocks.webp"), await sharp(png).webp({ lossless: true, exact: true, effort: 6 }).toBuffer());
@@ -998,7 +982,7 @@ async function convert(no: No) {
     fireworks: fireworksOf(rec, ticks, dimension, [x0, y0, z0], [NX, NY, NZ]),
     atlas: { w: atlas.w, h: atlas.h, cell: CELL, pad: PAD, per: PER, white, gside },
     ...(maps ? { maps: { w: Math.ceil(Math.sqrt(mapIds.length)) * 128, h: Math.ceil(mapIds.length / Math.ceil(Math.sqrt(mapIds.length))) * 128, q: maps } } : {}),
-    ...(frameQuads.length ? { frames: flat(frameQuads, (tile, s, t, [a, b]) => atlas.uv({ tile }, (a + s * (b - a)) * 16, (a + t * (b - a)) * 16)) } : {}),
+    ...(frameQuads.length ? { frames: flatten(frameQuads, (tile, s, t, [a, b]) => atlas.uv({ tile }, (a + s * (b - a)) * 16, (a + t * (b - a)) * 16)) } : {}),
     ...(paintings.length
       ? { paintings: { back: atlas.uv({ tile: paintingBack! }, 0, 0), list: paintings.map(({ at, sheet }) => [...at, sheet.x, sheet.y, sheet.img.w, sheet.img.h]) } }
       : {}),

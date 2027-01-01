@@ -1,0 +1,71 @@
+---
+// 巨大迷宮の中を、ブラウザの 3D で見るページ。データは scripts/labyrinth.ts が public/labyrinth/ に作る
+import LabyrinthNav from "../../../components/LabyrinthNav.astro";
+import { i18n, langStaticPaths } from "../../../i18n/lang.ts";
+import { floorsIn } from "../../../labyrinth/floors.ts";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/labyrinth-3d.css";
+
+export const getStaticPaths = langStaticPaths;
+
+const locale = i18n(Astro.url.pathname);
+const { t } = locale;
+const floors = floorsIn(locale).toReversed();
+---
+
+<BaseLayout
+  title={t("巨大迷宮を 3D で見る", "See the Giant Labyrinth in 3D", "Vidi la Gigantan Labirinton en 3D")}
+  description={t(
+    "Minecraft の配布マップ「巨大迷宮」を、ブラウザの中で見られます。フロアごとに天井を外して見下ろしたり、中を歩いたりできます。ネタバレあり。",
+    "See the Minecraft map \"Giant Labyrinth\" right in your browser. Take the ceiling off each floor and look down, or walk around inside. Contains spoilers.",
+    "Vidu la Minecraft-mapon \"Giganta Labirinto\" rekte en via retumilo. Forigu la plafonon de ĉiu etaĝo kaj rigardu desupre, aŭ promenu interne. Malkaŝas solvojn.",
+  )}
+  image="/assets/giant-labyrinth-3d.webp"
+>
+  <LabyrinthNav current="3d" />
+  <main class="l3" data-labyrinth data-mode="above">
+    <h1 class="l3-hidden">{t("巨大迷宮を 3D で見る", "See the Giant Labyrinth in 3D", "Vidi la Gigantan Labirinton en 3D")}</h1>
+    <canvas data-l="canvas" aria-label={t("巨大迷宮の 3D 表示", "3D view of the Giant Labyrinth", "3D-vido de la Giganta Labirinto")}></canvas>
+
+    <div class="l3-floors" role="group" aria-label={t("フロア", "Floor", "Etaĝo")}>
+      {floors.map((f) => <button type="button" data-floor={f.id} title={f.name} aria-pressed="false">{f.short}</button>)}
+      <button type="button" data-floor="" aria-pressed="true">{t("全体", "All", "Ĉio")}</button>
+    </div>
+
+    <div class="l3-top">
+      <p class="l3-where" data-l="where" aria-live="polite"></p>
+      <button type="button" data-l="share" title={t("いま見ているところへのリンクをコピーする", "Copy a link to what you are looking at", "Kopii ligilon al tio, kion vi rigardas")}>🔗<span class="l3-wide"> {t("リンク", "Link", "Ligilo")}</span></button>
+      <button type="button" data-l="full" aria-label={t("全画面", "Full screen", "Tuta ekrano")} title={t("全画面", "Full screen", "Tuta ekrano")}>⛶</button>
+    </div>
+
+    <div class="l3-bottom">
+      <p class="l3-help" data-for="above">{t("ドラッグで回す・右ドラッグか 2 本指で動かす。床を押すと、そこに降りて歩けます", "Drag to turn, right-drag or use two fingers to move. Press a floor to step down and walk there", "Trenu por turni, dekstre trenu aŭ uzu du fingrojn por movi. Premu plankon por malsupreniri kaj promeni tie")}</p>
+      <p class="l3-help is-keys" data-for="walk">{t("W A S D で歩く・ドラッグで見回す・Ctrl で速く。Space で飛ぶ", "W A S D to walk, drag to look around, Ctrl to go faster, Space to fly", "W A S D por marŝi, trenu por ĉirkaŭrigardi, Ctrl por rapidi, Space por flugi")}</p>
+      <p class="l3-help is-keys" data-for="fly">{t("W A S D で進む・Space と Shift で上下・ドラッグで見回す。壁も通り抜けます", "W A S D to move, Space and Shift for up and down, drag to look around. You pass through walls", "W A S D por moviĝi, Space kaj Shift por supren kaj malsupren, trenu por ĉirkaŭrigardi. Vi trairas murojn")}</p>
+      <div class="l3-modes" role="group" aria-label={t("見かた", "How to look", "Rigardmaniero")}>
+        <button type="button" data-mode="above" aria-pressed="true">{t("見下ろす", "From above", "Desupre")}</button>
+        <button type="button" data-mode="walk" aria-pressed="false">{t("歩く", "Walk", "Marŝi")}</button>
+        <button type="button" data-mode="fly" aria-pressed="false">{t("飛ぶ", "Fly", "Flugi")}</button>
+      </div>
+      <label class="l3-height">
+        <span>{t("天井を外す高さ", "Cut height", "Tranĉa alto")}</span>
+        <input type="range" data-l="height" min="4" max="232" step="1" value="232" />
+      </label>
+    </div>
+
+    <div class="l3-pad">
+      <div class="l3-stick" data-l="stick" role="application" aria-label={t("歩く向き", "Direction to walk", "Direkto de marŝo")}><i></i></div>
+      <div class="l3-updown">
+        <button type="button" data-l="up" aria-label={t("上へ飛ぶ", "Fly up", "Flugi supren")}>▲</button>
+        <button type="button" data-l="down" aria-label={t("下へ飛ぶ", "Fly down", "Flugi malsupren")}>▼</button>
+      </div>
+    </div>
+
+    <div class="l3-message" data-l="message" role="status">{t("読み込んでいます…", "Loading…", "Ŝargante…")}</div>
+    <noscript><p class="l3-message">{t("見るには JavaScript が要ります。", "This page needs JavaScript.", "Ĉi tiu paĝo bezonas JavaScript.")}</p></noscript>
+  </main>
+
+  <script>
+    import "../../../labyrinth/viewer.ts";
+  </script>
+</BaseLayout>

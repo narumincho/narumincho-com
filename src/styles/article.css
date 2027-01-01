@@ -679,3 +679,60 @@ mark[class^="notion-"] {
 .map-badge { fill: #fff; }
 .map-badge-name { fill: #0b1220; font-size: 2px; font-weight: 800; }
 .map-label { fill: #fff; stroke: #0b1220; stroke-width: 0.5px; paint-order: stroke; font-size: 1.75px; font-weight: 700; }
+
+/* ---------- 巨大迷宮のヒント ---------- */
+.labyrinth-floor {
+  scroll-margin-top: 16px;
+}
+
+.labyrinth-hints > .labyrinth-floor + :is(h2, h3) {
+  margin-top: 0;
+}
+
+.labyrinth-hints > .labyrinth-floor {
+  margin-top: 56px;
+}
+
+.labyrinth-hints > .labyrinth-floor:first-child {
+  margin-top: 40px;
+}
+
+.labyrinth-hints .labyrinth-3d-link {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid #5eead466;
+  border-radius: var(--radius-sm);
+  color: #5eead4;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.labyrinth-hints .labyrinth-3d-link:hover {
+  background: #5eead41f;
+}
+
+/* 答えは、押すまで見えない箱にする */
+.labyrinth-hints details {
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  padding: 0;
+}
+
+.labyrinth-hints summary {
+  padding: 10px 16px;
+  color: #fde68a;
+  font-weight: 700;
+}
+
+.labyrinth-hints details[open] > summary {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.labyrinth-hints details > :not(summary) {
+  margin-inline: 16px;
+  padding-left: 0;
+}
+
+.labyrinth-hints details > :last-child {
+  margin-bottom: 16px;
+}

@@ -46,6 +46,14 @@ export const GIANT_LABYRINTH_ID = "426bcc108ec94e95a8d9733b3190ad47";
 /** 巨大迷宮 のページの URL */
 export const GIANT_LABYRINTH_PATH = "/giant-labyrinth/";
 
+/** 巨大迷宮のページと、その下のページ */
+export const LABYRINTH_PATHS = {
+  about: GIANT_LABYRINTH_PATH,
+  "3d": `${GIANT_LABYRINTH_PATH}3d/`,
+  hints: `${GIANT_LABYRINTH_PATH}hints/`,
+  building: `${GIANT_LABYRINTH_PATH}building/`,
+} as const;
+
 /** 巨大迷宮への挑戦 1 件の、巨大迷宮のページの中での位置 */
 export const giantLabyrinthChallengePath = (id: string): string => `${GIANT_LABYRINTH_PATH}#challenge-${id}`;
 
@@ -56,7 +64,7 @@ export const CHIJOE_ID = "13433257b9cf80449116fd2f70664468";
 export const KAKURE_ONI_PATH = "/kakure-oni/";
 
 /** 専用のページ (src/pages/) で表示する記事 */
-export const CUSTOM_PAGE_IDS: ReadonlySet<string> = new Set([KAKURE_ONI_ID, CHIJOE_ID]);
+export const CUSTOM_PAGE_IDS: ReadonlySet<string> = new Set([KAKURE_ONI_ID, CHIJOE_ID, GIANT_LABYRINTH_ID]);
 
 /** このサイトの中のもの (Webアプリの public/apps/ など) へのリンクか。ほかのサイトは新しいタブで開く */
 export const isInSite = (href: string): boolean => href.startsWith("/");

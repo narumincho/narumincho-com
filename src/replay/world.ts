@@ -1,6 +1,6 @@
 // ブロックの世界を、光と影を計算して 16 ブロックごとのメッシュにする
 import * as THREE from "three";
-import type { Replay } from "./data.ts";
+import type { Replay, ReplayData } from "./data.ts";
 
 /** 面の向きと角。明るさは Minecraft と同じ */
 const FACES = [
@@ -44,6 +44,11 @@ const FLUID = 3;
 const SHAPE = 4;
 const LEAVES = 6;
 
+/** 世界を描くのに要るもの。人の動きは要らない */
+export type WorldSource = Pick<Replay, "world" | "biome"> & {
+  data: Pick<ReplayData, "size" | "palette" | "events" | "biome" | "atlas" | "maps" | "frames" | "paintings">;
+};
+
 type Painting = [x: number, y: number, z: number, side: number, w: number, h: number, u: number, v: number, tw: number, th: number];
 
 interface Part {
@@ -84,7 +89,7 @@ export class World {
   readonly glass: THREE.MeshBasicMaterial;
   readonly water: THREE.MeshBasicMaterial;
   mapMaterial?: THREE.MeshBasicMaterial;
-  readonly #replay: Replay;
+  readonly #replay: WorldSource;
   readonly #cells: Uint16Array;
   readonly #kind: Uint8Array;
   readonly #wet: Uint8Array;
@@ -99,7 +104,7 @@ export class World {
   readonly NY: number;
   readonly NZ: number;
 
-  constructor(replay: Replay) {
+  constructor(replay: WorldSource) {
     this.#replay = replay;
     const { data } = replay;
     [this.NX, this.NY, this.NZ] = data.size;
