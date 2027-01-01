@@ -105,6 +105,7 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
   - `npm run recordings update`: 一覧に無い録画を足す。前と中身が変わった録画は、`update 48` のように回を書いたときだけ直す
 - 額縁に入った地図のアイテムの名前は `public/replay/` に入れていない。見たいときは `node scripts/replay/frame-names.ts 46` が録画から書き出す
 - ブロックの形とテクスチャは、Modrinth App が保存した Minecraft の jar から読む。スキンとマントは textures.minecraft.net から取る
+- 水と溶岩の面の高さと流れの向きは、`src/replay/fluid.ts` がゲームと同じ式で、まわりの水の高さから決める。流れる模様 (`public/replay/flow.png`) はどの回でも同じで、`node scripts/replay/flow.ts` が手元の Minecraft から取り出す。動きは付けず、はじめの 1 コマで止めてある
 - 防具・エリトラ・マントの絵は `public/replay/gear/` (どの回でも同じものは 1 つ)。染色と装飾は `scripts/replay/gear.ts` で 1 枚に重ねておく。エンチャントの光沢は描いていない
 - 絵画と額縁は、ブロックではなくエンティティとして録画に入っているので、`convert.ts` が場所と種類を取り出す。絵画の絵はほかのテクスチャと同じ `blocks.webp` に入れ、`src/replay/world.ts` の `addPaintings` で壁に掛ける。だれからも見えない部屋のものは除く
 - 手に持っているものの形・絵・持ち方は `scripts/replay/look.ts` がゲームのモデルから取り出す。弓を引く、望遠鏡をのぞくなどの腕の動きは `src/replay/player.ts` の `#hold`

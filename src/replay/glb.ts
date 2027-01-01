@@ -30,7 +30,7 @@ export async function exportGLB(world: World, camera: THREE.PerspectiveCamera, o
   };
   const accessors: object[] = [];
   const bytesOf = (a: Float32Array | Uint32Array) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-  const images = [view(await png(world.atlas.image))];
+  const images = [view(await png(world.atlas.image)), view(await png(world.flow.image))];
   const maps = world.mapMaterial?.map?.image;
   if (maps) images.push(view(await png(maps)));
 
@@ -38,7 +38,9 @@ export async function exportGLB(world: World, camera: THREE.PerspectiveCamera, o
     ["blocks", world.solid, 0, { alphaMode: "MASK", alphaCutoff: 0.5 }],
     ["glass", world.glass, 0, { alphaMode: "BLEND" }],
     ["water", world.water, 0, { alphaMode: "BLEND" }],
-    ["maps", maps ? world.mapMaterial : undefined, 1, { alphaMode: "MASK", alphaCutoff: 0.5 }],
+    ["flowing_water", world.waterFlow, 1, { alphaMode: "BLEND" }],
+    ["flowing_lava", world.lavaFlow, 1, { alphaMode: "MASK", alphaCutoff: 0.5 }],
+    ["maps", maps ? world.mapMaterial : undefined, 2, { alphaMode: "MASK", alphaCutoff: 0.5 }],
   ];
   const primitives: object[] = [];
   const materials: object[] = [];

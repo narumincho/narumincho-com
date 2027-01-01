@@ -75,8 +75,9 @@ const start = async () => {
   scene.fog = new THREE.Fog(sky.haze, 250, 700);
 
   const world = new World(labyrinth);
-  world.atlas.image = await new THREE.ImageLoader().loadAsync("/labyrinth/blocks.webp");
-  world.atlas.needsUpdate = true;
+  const images = new THREE.ImageLoader();
+  [world.atlas.image, world.flow.image] = await Promise.all([images.loadAsync("/labyrinth/blocks.webp"), images.loadAsync("/replay/flow.png")]);
+  world.atlas.needsUpdate = world.flow.needsUpdate = true;
   world.computeLight();
   world.addFrames();
   world.addPaintings();
