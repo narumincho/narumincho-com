@@ -5,7 +5,7 @@ import { RATE, type Sides, type Wave } from "./synth.ts";
 const PEAK = -1.5;
 
 /** 耳の感じ方に合わせて、高い音を強め、とても低い音を弱めたものを 2 乗して、0.1 秒ごとに足す */
-const energy = (wave: Wave): number[] => {
+const energy = (wave: Wave): ReadonlyArray<number> => {
   const [k, q] = [Math.tan((Math.PI * 1681.974450955533) / RATE), 0.7071752369554196];
   const high = 10 ** (3.999843853973347 / 20);
   const mid = high ** 0.4996667741545416;
@@ -35,7 +35,7 @@ const energy = (wave: Wave): number[] => {
   }
   return out;
 };
-const level = (list: number[]) => -0.691 + 10 * Math.log10(list.reduce((a, b) => a + b, 0) / list.length);
+const level = (list: ReadonlyArray<number>) => -0.691 + 10 * Math.log10(list.reduce((a, b) => a + b, 0) / list.length);
 
 /** 音の大きさ [LUFS]。静かなところは除いて平均する */
 export const loudness = ([l, r]: Sides): number => {

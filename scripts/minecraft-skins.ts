@@ -45,7 +45,7 @@ const drawHead = async (skin: Buffer) => {
   return sharp(head).resize(HEAD_SIZE, HEAD_SIZE, { kernel: "nearest" }).webp({ lossless: true }).toBuffer();
 };
 
-const users: { uuid: string; name: string }[] = JSON.parse(fs.readFileSync("src/data/minecraft-users.json", "utf8"));
+const users: ReadonlyArray<{ uuid: string; name: string }> = JSON.parse(fs.readFileSync("src/data/minecraft-users.json", "utf8"));
 const previous: Record<string, string> = fs.existsSync(SKINS_PATH) ? JSON.parse(fs.readFileSync(SKINS_PATH, "utf8")) : {};
 const skins: typeof previous = {};
 const messages: string[] = [];

@@ -46,6 +46,13 @@ interface Sighting {
   cut: number;
 }
 
+/** three.js は、WebGL 2 でしか動かない */
+const contextOf = (renderer: THREE.WebGLRenderer): WebGL2RenderingContext => {
+  const gl = renderer.getContext();
+  if (!(gl instanceof WebGL2RenderingContext)) throw new Error("WebGL 2 が使えません");
+  return gl;
+};
+
 /**
  * 見えないものを、手前のものに隠されながら描いて、見えた画素があったかを GPU に数えてもらう。
  * 結果は 1〜2 コマあとに分かる。返す関数は、いまの画面で見えているか
@@ -56,7 +63,7 @@ const watch = (o: THREE.Mesh | THREE.Sprite) => {
   let counting: Sighting | undefined;
   o.renderOrder = 9;
   o.onBeforeRender = (renderer) => {
-    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const gl = contextOf(renderer);
     const s = (panes[scene.pane] ??= { query: gl.createQuery()!, waiting: false, frame: scene.frame, cut: scene.cut });
     // カットが替わったあとと、しばらく画面の外にいたあとは、数え直す
     if (s.cut !== scene.cut || scene.frame - s.frame > 1) s.seen = undefined;
@@ -73,7 +80,7 @@ const watch = (o: THREE.Mesh | THREE.Sprite) => {
   };
   o.onAfterRender = (renderer) => {
     if (!counting) return;
-    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const gl = contextOf(renderer);
     gl.endQuery(gl.ANY_SAMPLES_PASSED);
     counting.waiting = true;
     counting = undefined;

@@ -1,6 +1,7 @@
 // ブロックの世界を、光と影を計算して 16 ブロックごとのメッシュにする
 import * as THREE from "three";
-import type { Replay } from "./data.ts";
+import type { Replay, ReplayData } from "./data.ts";
+import { type Corners, cornerHeights, FLOW_PAD, FLOW_SIZE, flowOf, flowUV, SOURCE, stopsFluid } from "./fluid.ts";
 
 /** 面の向きと角。明るさは Minecraft と同じ */
 const FACES = [
@@ -18,8 +19,10 @@ const CORNERS = FACES.map((f) =>
     return axes.map((a) => [0, 1, 2].map((k) => (k === a ? (c[a] ? 1 : -1) : 0)));
   }),
 );
-const CORNER_ORDER = [0, 1, 2, 0, 2, 3];
-const AO = [1, 0.82, 0.68, 0.55];
+const CORNER_ORDER: ReadonlyArray<number> = [0, 1, 2, 0, 2, 3];
+/** 傾いた水面を 2 つの三角に分ける向き (北西と南東の角を結ぶ) */
+const SURFACE_ORDER: ReadonlyArray<number> = [3, 0, 1, 3, 1, 2];
+const AO: ReadonlyArray<number> = [1, 0.82, 0.68, 0.55];
 /** 光の強さ → 明るさ (ゲームの設定「明るい」と同じ曲線) */
 const BRIGHT = Array.from({ length: 16 }, (_, l) => {
   const f = l / 15;
@@ -44,6 +47,17 @@ const FLUID = 3;
 const SHAPE = 4;
 const LEAVES = 6;
 
+/** 液体の種類 */
+const WATER = 1;
+const LAVA = 2;
+/** 液体の面を、隣のブロックの面と重ならないように、少しだけ内側に置く */
+const INSET = 0.001;
+
+/** 世界を描くのに要るもの。人の動きは要らない */
+export type WorldSource = Pick<Replay, "world" | "biome"> & {
+  data: Pick<ReplayData, "size" | "palette" | "events" | "biome" | "atlas" | "maps" | "frames" | "paintings">;
+};
+
 type Painting = [x: number, y: number, z: number, side: number, w: number, h: number, u: number, v: number, tw: number, th: number];
 
 interface Part {
@@ -52,10 +66,13 @@ interface Part {
   u: number[];
 }
 const part = (): Part => ({ p: [], c: [], u: [] });
-const WHITE = [1, 1, 1];
+const WHITE: ReadonlyArray<number> = [1, 1, 1];
+
+/** そのブロックと、斜めも入れたまわりの 26 ブロック */
+const AROUND = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const)));
 
 /** 上か下に広い面がある形なら、その形を囲む箱。草や柵のように細いものは undefined */
-export const boxOf = (q: number[]): number[] | undefined => {
+export const boxOf = (q: ReadonlyArray<number>): ReadonlyArray<number> | undefined => {
   const box = [9, 9, 9, -9, -9, -9];
   let wide = false;
   for (let i = 0; i < q.length; i += 21) {
@@ -83,15 +100,25 @@ export class World {
   readonly solid: THREE.MeshBasicMaterial;
   readonly glass: THREE.MeshBasicMaterial;
   readonly water: THREE.MeshBasicMaterial;
+  /** 流れる水と溶岩の模様 (public/replay/flow.png) */
+  readonly flow = new THREE.Texture();
+  readonly waterFlow: THREE.MeshBasicMaterial;
+  readonly lavaFlow: THREE.MeshBasicMaterial;
   mapMaterial?: THREE.MeshBasicMaterial;
-  readonly #replay: Replay;
+  readonly #replay: WorldSource;
   readonly #cells: Uint16Array;
   readonly #kind: Uint8Array;
   readonly #wet: Uint8Array;
+  /** 液体の種類。水に浸かっているブロックも水 */
+  readonly #fluid: Uint8Array;
+  /** 液体の、上が空いているときの高さ */
+  readonly #depth: ReadonlyArray<number>;
+  /** 液体が流れこめない */
+  readonly #stops: ReadonlyArray<boolean>;
   /** ハーフブロックや階段など、広い面のある形がふさぐ範囲 [x0, y0, z0, x1, y1, z1] */
-  readonly #boxes: (number[] | undefined)[];
+  readonly #boxes: ReadonlyArray<ReadonlyArray<number> | undefined>;
   readonly #light: Uint8Array;
-  readonly #sections = new Map<number, THREE.Mesh[]>();
+  readonly #sections = new Map<number, ReadonlyArray<THREE.Mesh>>();
   /** 変化の前の種類 (巻き戻すため) */
   readonly #before: Uint16Array;
   #applied = 0;
@@ -99,7 +126,7 @@ export class World {
   readonly NY: number;
   readonly NZ: number;
 
-  constructor(replay: Replay) {
+  constructor(replay: WorldSource) {
     this.#replay = replay;
     const { data } = replay;
     [this.NX, this.NY, this.NZ] = data.size;
@@ -107,15 +134,21 @@ export class World {
     const kinds = { f: SOLID, t: GLASS, w: FLUID, b: SHAPE, l: LEAVES };
     this.#kind = Uint8Array.from(data.palette, (p) => (p ? kinds[p.k] : 0));
     this.#wet = Uint8Array.from(data.palette, (p) => (p && !p.e && (p.k === "w" || p.wl) ? 1 : 0));
+    this.#fluid = Uint8Array.from(data.palette, (p, i) => (this.#wet[i] ? WATER : p?.k === "w" ? LAVA : 0));
+    this.#depth = data.palette.map((p) => (p?.k === "w" && p.h ? Math.round(p.h * 9) / 9 : SOURCE));
+    this.#stops = data.palette.map(stopsFluid);
     this.#boxes = data.palette.map((p) => (p?.q ? boxOf(p.q) : undefined));
     this.#light = new Uint8Array(this.#cells.length);
 
-    this.atlas.magFilter = THREE.NearestFilter;
-    this.atlas.minFilter = THREE.NearestMipmapLinearFilter;
+    this.atlas.magFilter = this.flow.magFilter = THREE.NearestFilter;
+    this.atlas.minFilter = this.flow.minFilter = THREE.NearestMipmapLinearFilter;
     const common = { vertexColors: true, map: this.atlas, clippingPlanes: [this.clip] };
     this.solid = new THREE.MeshBasicMaterial({ ...common, alphaTest: 0.5 });
     this.glass = new THREE.MeshBasicMaterial({ ...common, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     this.water = new THREE.MeshBasicMaterial({ ...common, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
+    this.waterFlow = this.water.clone();
+    this.waterFlow.map = this.flow;
+    this.lavaFlow = new THREE.MeshBasicMaterial({ ...common, map: this.flow });
 
     const now = new Map<number, number>();
     this.#before = Uint16Array.from(data.events, ([, i, v]) => {
@@ -155,7 +188,7 @@ export class World {
     const v = this.#cells[i]!;
     return this.#kind[v] === LEAVES || this.#wet[v] ? 1 : 0;
   }
-  #spread(light: Uint8Array, levels: number[][]) {
+  #spread(light: Uint8Array, levels: ReadonlyArray<number[]>) {
     const { NX, NZ } = this;
     const layer = NX * NZ;
     const total = light.length;
@@ -251,7 +284,7 @@ export class World {
     const [X, Y, Z] = [x + dx, y + dy, z + dz];
     const base = this.#lightAt(X, Y, Z);
     for (let k = 0; k < 4; k++) {
-      const [a, b] = CORNERS[f]![k]! as [number[], number[]];
+      const [a, b] = CORNERS[f]![k]!;
       const [ax, ay, az] = [X + a[0]!, Y + a[1]!, Z + a[2]!];
       const [bx, by, bz] = [X + b[0]!, Y + b[1]!, Z + b[2]!];
       const [cx, cy, cz] = [ax + b[0]!, ay + b[1]!, az + b[2]!];
@@ -275,7 +308,7 @@ export class World {
     const [dx, dz, dy] = this.#replay.data.biome.dims;
     return this.#replay.biome[(Math.min(dy - 1, y >> 2) * dz + Math.min(dz - 1, z >> 2)) * dx + Math.min(dx - 1, x >> 2)] ?? 0;
   }
-  #tint(t: number | number[], x: number, y: number, z: number): readonly number[] {
+  #tint(t: number | ReadonlyArray<number>, x: number, y: number, z: number): ReadonlyArray<number> {
     if (t === 0) return WHITE;
     const c = typeof t === "number" ? this.#replay.data.biome.tint[this.#biome(x, y, z)]![t - 1]! : t;
     return [c[0]! / 255, c[1]! / 255, c[2]! / 255];
@@ -291,7 +324,7 @@ export class World {
   }
 
   /** 1 ブロックの立方体。角が原点になる */
-  cube(tiles: readonly number[]): THREE.BufferGeometry {
+  cube(tiles: ReadonlyArray<number>): THREE.BufferGeometry {
     const [p, c, u]: [number[], number[], number[]] = [[], [], []];
     for (const [f, { c: corners, s }] of FACES.entries()) {
       for (const k of CORNER_ORDER) {
@@ -304,19 +337,47 @@ export class World {
     return geometry(p, c, u);
   }
 
+  // ---------- 水と溶岩
+  /** 範囲の外は見えないので、端と同じものが続いていることにする */
+  #edge(x: number, y: number, z: number) {
+    return this.at(Math.min(this.NX - 1, Math.max(0, x)), y, Math.min(this.NZ - 1, Math.max(0, z)));
+  }
+  #surface(x: number, y: number, z: number, type: number): Corners {
+    return cornerHeights((dx, dz) => {
+      const v = this.#edge(x + dx, y, z + dz);
+      if (this.#fluid[v] !== type) return this.#stops[v] ? -1 : 0;
+      return this.#fluid[this.#edge(x + dx, y + 1, z + dz)] === type ? 1 : this.#depth[v]!;
+    });
+  }
+  #flow(x: number, y: number, z: number, type: number) {
+    const own = this.#depth[this.at(x, y, z)]!;
+    return flowOf((dx, dz) => {
+      const v = this.#edge(x + dx, y, z + dz);
+      if (this.#fluid[v] === type) return own - this.#depth[v]!;
+      if (this.#fluid[v] || this.#stops[v]) return 0;
+      // 隣が空いていて、その下に同じ液体があれば、そこへ落ちていく
+      const below = this.#edge(x + dx, y - 1, z + dz);
+      return this.#fluid[below] === type ? own + SOURCE - this.#depth[below]! : 0;
+    });
+  }
+  /** 流れる模様の中の位置 (0〜1) → UV */
+  #flowUV(hot: boolean, u: number, v: number): [number, number] {
+    const cell = FLOW_SIZE + FLOW_PAD * 2;
+    return [((hot ? cell : 0) + FLOW_PAD + u * FLOW_SIZE) / (cell * 2), 1 - (FLOW_PAD + v * FLOW_SIZE) / cell];
+  }
+
   // ---------- メッシュ
   #mesh(sx: number, sy: number, sz: number) {
     const { NX, NY, NZ } = this;
     const { palette, atlas } = this.#replay.data;
-    const out = { solid: part(), glass: part(), water: part() };
+    const out = { solid: part(), glass: part(), water: part(), waterFlow: part(), lavaFlow: part() };
     const corner = [1, 1, 1, 1];
-    const face = (to: Part, x: number, y: number, z: number, f: number, top: number, tile: number, color: readonly number[], lit: boolean) => {
+    const face = (to: Part, x: number, y: number, z: number, f: number, tile: number, color: ReadonlyArray<number>, lit: boolean) => {
       const { c, s } = FACES[f]!;
       if (lit) corner.fill(1);
       else this.#cornerLight(x, y, z, f, corner);
       for (const k of CORNER_ORDER) {
-        const [lx, cy, lz] = c[k]!;
-        const ly = cy * top;
+        const [lx, ly, lz] = c[k]!;
         const m = corner[k]! * (lit ? 1 : s);
         to.p.push(x + lx, y + ly, z + lz);
         to.c.push(color[0]! * m, color[1]! * m, color[2]! * m);
@@ -325,14 +386,39 @@ export class World {
         to.u.push(U, V);
       }
     };
-    const fluid = (x: number, y: number, z: number, height: number, tile: number, color: readonly number[], hot: boolean) => {
-      const same = (v: number) => (hot ? this.#kind[v] === FLUID && !this.#wet[v] : this.#wet[v] === 1);
-      const top = same(this.at(x, y + 1, z)) ? 1 : height;
-      for (let f = 0; f < 6; f++) {
+    const fluid = (x: number, y: number, z: number, v: number, tile: number, color: ReadonlyArray<number>) => {
+      const type = this.#fluid[v]!;
+      const hot = type === LAVA;
+      const covered = this.#fluid[this.at(x, y + 1, z)] === type;
+      const open = [0, 1, 2, 3, 4, 5].filter((f) => {
         const [dx, dy, dz] = FACES[f]!.d;
-        const kind = this.#kindAt(x + dx, y + dy, z + dz);
-        if (same(this.at(x + dx, y + dy, z + dz)) || (kind === SOLID && !(f === 2 && top < 1))) continue;
-        face(hot ? out.solid : out.water, x, y, z, f, top, tile, color, hot);
+        // 水面はブロックの上の端より低いので、上がふさがっていても、すきまから見える
+        return this.#fluid[this.at(x + dx, y + dy, z + dz)] !== type && (f === 2 || this.#kindAt(x + dx, y + dy, z + dz) !== SOLID);
+      });
+      if (open.length === 0) return;
+      const corners = this.#surface(x, y, z, type);
+      const drop = covered ? 0 : INSET;
+      const bottom = open.includes(3) ? INSET : 0;
+      for (const f of open) {
+        const { c, d, s } = FACES[f]!;
+        if (f === 2 && Math.min(...corners) >= 1 && this.#kindAt(x, y + 1, z) === SOLID) continue;
+        const flow = f === 2 ? this.#flow(x, y, z, type) : undefined;
+        const swirl = flow && flowUV(flow);
+        // 横の面は、いつも流れる模様
+        const flowing = f !== 3 && (f !== 2 || swirl !== undefined);
+        const to = flowing ? (hot ? out.lavaFlow : out.waterFlow) : hot ? out.solid : out.water;
+        if (hot) corner.fill(1);
+        else this.#cornerLight(x, y, z, f, corner);
+        for (const k of f === 2 ? SURFACE_ORDER : CORNER_ORDER) {
+          const [lx, ly, lz] = c[k]!;
+          const at = lx * 2 + lz;
+          const h = ly ? corners[at]! - drop : bottom;
+          const m = corner[k]! * (hot ? 1 : s);
+          to.p.push(x + lx - (d[0] ? d[0] * INSET : 0), y + h, z + lz - (d[2] ? d[2] * INSET : 0));
+          to.c.push(color[0]! * m, color[1]! * m, color[2]! * m);
+          const [u, w] = faceUV(f, lx, h, lz);
+          to.u.push(...(!flowing ? this.tileUV(tile, u, w) : swirl ? this.#flowUV(hot, ...swirl[at]!) : this.#flowUV(hot, (1 - u) / 2, w / 2)));
+        }
       }
     };
     for (let y = sy * 16; y < Math.min(NY, sy * 16 + 16); y++) {
@@ -343,7 +429,7 @@ export class World {
           const kind = this.#kind[v]!;
           const p = palette[v]!;
           if (kind === FLUID) {
-            fluid(x, y, z, p.h ?? 0.89, p.tx![0]!, p.e ? WHITE : this.#tint(3, x, y, z), !!p.e);
+            fluid(x, y, z, v, p.tx![0]!, p.e ? WHITE : this.#tint(3, x, y, z));
           } else if (kind === SHAPE) {
             const to = p.a ? out.glass : out.solid;
             const light = p.e ? 1 : BRIGHT[Math.max(this.#lightAt(x, y, z), this.#lightAt(x, y + 1, z))]!;
@@ -371,10 +457,10 @@ export class World {
               if (kind === GLASS && this.at(x + dx, y + dy, z + dz) === v) continue;
               const tile = p.tx![f]!;
               const tint = p.tm?.[f] ?? 0;
-              face(to, x, y, z, f, 1, tile < 0 ? atlas.gside[this.#biome(x, y, z)]! : tile, this.#tint(tint === 4 ? p.tf! : tint, x, y, z), !!p.e);
+              face(to, x, y, z, f, tile < 0 ? atlas.gside[this.#biome(x, y, z)]! : tile, this.#tint(tint === 4 ? p.tf! : tint, x, y, z), !!p.e);
             }
           }
-          if (p.wl) fluid(x, y, z, 0.89, this.#waterTile(), this.#tint(3, x, y, z), false);
+          if (p.wl) fluid(x, y, z, v, this.#waterTile(), this.#tint(3, x, y, z));
         }
       }
     }
@@ -396,7 +482,7 @@ export class World {
     }
     const o = this.#mesh(sx, sy, sz);
     const meshes: THREE.Mesh[] = [];
-    for (const [p, material, order] of [[o.solid, this.solid, 0], [o.water, this.water, 1], [o.glass, this.glass, 2]] as const) {
+    for (const [p, material, order] of [[o.solid, this.solid, 0], [o.lavaFlow, this.lavaFlow, 0], [o.water, this.water, 1], [o.waterFlow, this.waterFlow, 1], [o.glass, this.glass, 2]] as const) {
       if (p.p.length === 0) continue;
       const m = new THREE.Mesh(geometry(p.p, p.c, p.u), material);
       m.renderOrder = order;
@@ -445,9 +531,12 @@ export class World {
       const x = i % this.NX;
       const z = Math.floor(i / this.NX) % this.NZ;
       const y = Math.floor(i / (this.NX * this.NZ));
-      for (const [dx, dy, dz] of [[0, 0, 0], ...FACES.map((f) => f.d)] as const) {
+      for (const [dx, dy, dz] of AROUND) {
         const [X, Y, Z] = [x + dx, y + dy, z + dz];
-        if (X >= 0 && Y >= 0 && Z >= 0 && X < this.NX && Y < this.NY && Z < this.NZ) dirty.add(((Y >> 4) * d + (Z >> 4)) * w + (X >> 4));
+        if (X < 0 || Y < 0 || Z < 0 || X >= this.NX || Y >= this.NY || Z >= this.NZ) continue;
+        // 水面の傾きは、斜めの隣が変わっても変わる
+        if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1 && !this.#fluid[this.at(X, Y, Z)]) continue;
+        dirty.add(((Y >> 4) * d + (Z >> 4)) * w + (X >> 4));
       }
     }
     // まだ作っていないところは、あとで今の様子で作られる
@@ -457,7 +546,7 @@ export class World {
   /** 額縁と、その中の地図やアイテムの絵 */
   addFrames(maps?: THREE.Texture) {
     const { maps: m, frames, atlas } = this.#replay.data;
-    const add = (q: number[], w: number, h: number, material: THREE.Material) => {
+    const add = (q: ReadonlyArray<number>, w: number, h: number, material: THREE.Material) => {
       const [p, c, u]: [number[], number[], number[]] = [[], [], []];
       for (let i = 0; i < q.length; i += 21) {
         const s = q[i]!;
@@ -481,7 +570,7 @@ export class World {
     if (!paintings) return;
     const [p, c, u]: [number[], number[], number[]] = [[], [], []];
     const [bu, bv] = paintings.back;
-    for (const [x, y, z, side, w, h, tu, tv, tw, th] of paintings.list as Painting[]) {
+    for (const [x, y, z, side, w, h, tu, tv, tw, th] of paintings.list) {
       const n = [[0, -1], [0, 1], [-1, 0], [1, 0]][side - 2]!;
       const [rx, rz] = [n[1]!, -n[0]!];
       // 幅や高さが偶数のときは、右と上に半ブロックずれる
@@ -489,7 +578,7 @@ export class World {
       /** 絵の右へ r、上へ q、壁から d の位置 */
       const at = (r: number, q: number, d: number) => [x + 0.5 + rx * r + n[0]! * (d - 0.5), y + 0.5 + q, z + 0.5 + rz * r + n[1]! * (d - 0.5)];
       /** 角は左上・左下・右下・右上の順。uv は左上と右下 */
-      const quad = (corners: number[][], [u0, v0, u1, v1]: number[], light: number) => {
+      const quad = (corners: ReadonlyArray<ReadonlyArray<number>>, [u0, v0, u1, v1]: ReadonlyArray<number>, light: number) => {
         const uv = [[u0!, v0!], [u0!, v1!], [u1!, v1!], [u1!, v0!]];
         for (const k of CORNER_ORDER) {
           p.push(...corners[k]!);
@@ -516,7 +605,7 @@ export class World {
   }
 }
 
-const geometry = (p: number[], c: number[], u: number[]) => {
+const geometry = (p: ReadonlyArray<number>, c: ReadonlyArray<number>, u: ReadonlyArray<number>) => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
   g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));

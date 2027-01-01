@@ -1,5 +1,6 @@
 // 参加者の体 (Minecraft のモデルにスキンを貼ったもの) と、アイテム
 import * as THREE from "three";
+import { map3 } from "../lib/tuple.ts";
 import type { Item, ReplayData, Track } from "./data.ts";
 import { TEAMS, teamAt } from "./scoreboard.ts";
 import { label, NameTag } from "./tags.ts";
@@ -35,7 +36,7 @@ type Wear = "head" | "chest" | "legs" | "feet";
 type Slot = Wear | "hand" | "offhand";
 
 /** 防具の形。[付くところ, テクスチャの u, v, 幅, 高さ, 奥行き, 付け根から中心までの高さ, 体からの浮き, 左右反転] */
-const ARMOR: Record<Wear, [Part, number, number, number, number, number, number, number, boolean?][]> = {
+const ARMOR: Record<Wear, ReadonlyArray<[Part, number, number, number, number, number, number, number, boolean?]>> = {
   head: [["head", 0, 0, 8, 8, 8, 4, 1], ["head", 32, 0, 8, 8, 8, 4, 1.5]],
   chest: [["body", 16, 16, 8, 12, 4, -6, 1], ["armR", 40, 16, 4, 12, 4, -4, 1], ["armL", 40, 16, 4, 12, 4, -4, 1, true]],
   legs: [["body", 16, 16, 8, 12, 4, -6, 0.5], ["legR", 0, 16, 4, 12, 4, -6, 0.4], ["legL", 0, 16, 4, 12, 4, -6, 0.4, true]],
@@ -45,7 +46,7 @@ const ARMOR: Record<Wear, [Part, number, number, number, number, number, number,
 const boxGeometry = (W: number, H: number, u: number, v: number, w: number, h: number, d: number, grow: number, mirror: boolean) => {
   const [x, y, z] = [(w / 2 + grow) * PX, (h / 2 + grow) * PX, (d / 2 + grow) * PX];
   // 画像の左上・右上・右下・左下の順の角。顔は +z を向き、右手は -x
-  const faces: [number[][], number, number, number, number][] = [
+  const faces: ReadonlyArray<[ReadonlyArray<ReadonlyArray<number>>, number, number, number, number]> = [
     [[[-x, y, -z], [x, y, -z], [x, y, z], [-x, y, z]], u + d, v, w, d],
     [[[-x, -y, z], [x, -y, z], [x, -y, -z], [-x, -y, -z]], u + d + w, v, w, d],
     [[[-x, y, -z], [-x, y, z], [-x, -y, z], [-x, -y, -z]], mirror ? u + d + w : u, v + d, d, h],
@@ -76,7 +77,7 @@ const plainSkin = (color: string) => {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d")!;
-  const fill = (style: string, ...rects: [number, number, number, number][]) => {
+  const fill = (style: string, ...rects: ReadonlyArray<[number, number, number, number]>) => {
     g.fillStyle = style;
     for (const r of rects) g.fillRect(...r);
   };
@@ -118,7 +119,7 @@ const skinMaterial = (map: THREE.Texture, options: THREE.MeshBasicMaterialParame
   return m;
 };
 
-const SHADES = [0.8, 0.8, 1, 0.55, 0.66, 0.66];
+const SHADES: ReadonlyArray<number> = [0.8, 0.8, 1, 0.55, 0.66, 0.66];
 const shaded = (w: number, h: number, d: number, color: string) => {
   const g = new THREE.BoxGeometry(w * PX, h * PX, d * PX).toNonIndexed();
   const c = new THREE.Color(color);
@@ -129,8 +130,8 @@ const shaded = (w: number, h: number, d: number, color: string) => {
 /** 絵を立体にするときの、面ごとの明るさ: 表と裏, 左右, 上, 下 */
 const ICON_SHADES = [1, 0.78, 0.92, 0.62] as const;
 /** 模型 (頭や眼鏡) を手に持つときの置き方。ゲームの、ブロックの持ち方と同じ */
-const HOLD_BLOCK = [75, 45, 0, 0, 2.5 / 16, 0, 0.375, 0.375, 0.375];
-const HOLD_LAMP = [0, 0, 0, 0.5 / 16, 1.5 / 16, 0, 0.25, 0.25, 0.25];
+const HOLD_BLOCK: ReadonlyArray<number> = [75, 45, 0, 0, 2.5 / 16, 0, 0.375, 0.375, 0.375];
+const HOLD_LAMP: ReadonlyArray<number> = [0, 0, 0, 0.5 / 16, 1.5 / 16, 0, 0.25, 0.25, 0.25];
 
 
 export class Items {
@@ -163,7 +164,7 @@ export class Items {
     if (made) return made;
     const [position, uv, color]: [number[], number[], number[]] = [[], [], []];
     /** 左上・左下・右下・右上の順の角 */
-    const quad = (points: number[][], uvs: number[][], tint: number | number[] | undefined, shade: number) => {
+    const quad = (points: ReadonlyArray<ReadonlyArray<number>>, uvs: ReadonlyArray<ReadonlyArray<number>>, tint: number | ReadonlyArray<number> | undefined, shade: number) => {
       const c = Array.isArray(tint) ? tint.map((v) => v / 255) : [1, 1, 1];
       for (const i of [0, 1, 2, 0, 2, 3]) {
         position.push(...points[i]!.map((v) => v - 0.5));
@@ -239,7 +240,7 @@ export class Items {
       hat.position.y = it.k === "lamp" ? -4 / 9.2 : -0.5;
       g.add(hat);
     } else if (shape) g.add(new THREE.Mesh(shape, this.#material));
-    const [rx, ry, rz, x, y, z, sx, sy, sz] = (it.k === "lamp" ? HOLD_LAMP : it.k === "glasses" ? undefined : ((left ? it.hold?.[1] : undefined) ?? it.hold?.[0])) ?? HOLD_BLOCK as number[];
+    const [rx, ry, rz, x, y, z, sx, sy, sz] = (it.k === "lamp" ? HOLD_LAMP : it.k === "glasses" ? undefined : ((left ? it.hold?.[1] : undefined) ?? it.hold?.[0])) ?? HOLD_BLOCK;
     // 左手では、左右を反対にする
     const side = left ? -1 : 1;
     const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx! * RAD, ry! * RAD * side, rz! * RAD * side, "XYZ"));
@@ -291,11 +292,11 @@ export class Player {
   readonly #tag: NameTag;
   readonly #oniTag: NameTag;
   /** チームの色の名札。チームの無い回では空 */
-  readonly #teamTags: NameTag[];
+  readonly #teamTags: ReadonlyArray<NameTag>;
   #model = new THREE.Group();
   #parts!: Record<Part, THREE.Group>;
   /** いま着けているもの */
-  readonly #worn = new Map<Slot, { item: number; models: THREE.Object3D[] }>();
+  readonly #worn = new Map<Slot, { item: number; models: ReadonlyArray<THREE.Object3D> }>();
   #cape?: THREE.Group;
   #wings?: { group: THREE.Group; left: THREE.Group; right: THREE.Group };
   // 歩き方 (tick ごと): 手足の振りの位置と大きさ、体の向き
@@ -356,7 +357,7 @@ export class Player {
       if (!this.info.cape) continue;
       const y = track.y[i]!;
       const lag = [track.x[i]! - cx, y - cy, track.z[i]! - cz];
-      [cx, cy, cz] = [cx, cy, cz].map((v, k) => v + lag[k]! * (Math.abs(lag[k]!) > 10 ? 1 : 0.25)) as [number, number, number];
+      [cx, cy, cz] = map3([cx, cy, cz], (v, k) => v + lag[k]! * (Math.abs(lag[k]!) > 10 ? 1 : 0.25));
       const step = Math.sqrt(d);
       walked += step * 0.6;
       bob += (Math.min(0.1, y === track.y[h]! ? step : 0) - bob) * 0.4;

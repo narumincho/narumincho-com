@@ -1,5 +1,5 @@
 // 音の設定。リプレイと、曲を聴く画面で同じものを使う
-import { type Version, VERSIONS } from "./list.ts";
+import { type Version, versionOf } from "./list.ts";
 
 const STORE = "replay-sound";
 
@@ -13,8 +13,8 @@ export interface SoundSetting {
 export const readSetting = (): SoundSetting => {
   const setting: SoundSetting = { on: true, volume: 0.8, version: "japanese" };
   try {
-    const saved = { ...setting, ...(JSON.parse(localStorage.getItem(STORE) ?? "{}") as Partial<SoundSetting>) };
-    return saved.version in VERSIONS ? saved : { ...saved, version: setting.version };
+    const saved: Partial<SoundSetting> = JSON.parse(localStorage.getItem(STORE) ?? "{}");
+    return { ...setting, ...saved, version: versionOf(saved.version) ?? setting.version };
   } catch {
     // 保存を使えないときは、はじめの設定のまま
     return setting;

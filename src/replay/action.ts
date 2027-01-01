@@ -8,7 +8,7 @@ interface Part {
   hot: number;
 }
 /** 間が短いものをつなげる */
-const join = (list: readonly Part[]): Part[] => {
+const join = (list: ReadonlyArray<Part>): ReadonlyArray<Part> => {
   const out: Part[] = [];
   for (const { a, b, hot } of list) {
     const last = out.at(-1);
@@ -21,7 +21,7 @@ const join = (list: readonly Part[]): Part[] => {
 };
 
 /** 曲が細かく切り替わらないように、近い追いかけはつなげ、短すぎるものは除き、残ったものは 14 秒以上にする */
-export const actionOf = (chases: readonly (readonly [from: number, to: number])[]): [number, number][] =>
+export const actionOf = (chases: ReadonlyArray<readonly [from: number, to: number]>): [number, number][] =>
   join(
     join(chases.toSorted((p, q) => p[0] - q[0]).map(([a, b]) => ({ a, b, hot: b - a })))
       .filter(({ hot }) => hot > 2.5 * TPS)

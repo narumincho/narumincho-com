@@ -1,0 +1,248 @@
+/* 巨大迷宮の 3D (/giant-labyrinth/3d/) */
+
+.l3 {
+  position: relative;
+  flex: 1;
+  min-height: max(420px, calc(100dvh - 150px));
+  overflow: hidden;
+  background: #a9c6ee;
+  color: #fff;
+}
+
+body:has(.l3) footer {
+  display: none;
+}
+
+.l3-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.l3 [hidden] {
+  display: none !important;
+}
+
+.l3 canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.l3 canvas:active {
+  cursor: grabbing;
+}
+
+.l3 button {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #ffffff2e;
+  border-radius: var(--radius-sm);
+  background: #0a0e18c7;
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.l3 button:hover {
+  background: #1e2942e6;
+}
+
+.l3 button[aria-pressed="true"] {
+  border-color: #5eead4;
+  background: #115e59;
+}
+
+.l3 :is(button, input):focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+
+/* 建物と同じように、上の階を上に並べる */
+.l3-floors {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.l3-top {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  left: 76px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.l3-top button {
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+.l3-where {
+  margin-right: auto;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: #0a0e18c7;
+  font-weight: 700;
+}
+
+.l3-bottom {
+  position: absolute;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  pointer-events: none;
+}
+
+.l3-bottom > :is(.l3-modes, .l3-height) {
+  pointer-events: auto;
+}
+
+.l3-modes {
+  display: flex;
+  gap: 4px;
+}
+
+.l3-help {
+  flex-basis: 100%;
+  display: none;
+  width: fit-content;
+  text-align: center;
+  font-size: 0.84rem;
+  text-shadow: 0 0 3px #000, 0 1px 3px #000;
+}
+
+.l3[data-mode="above"] .l3-help[data-for="above"],
+.l3[data-mode="walk"] .l3-help[data-for="walk"],
+.l3[data-mode="fly"] .l3-help[data-for="fly"] {
+  display: block;
+}
+
+.l3-height {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: #0a0e18c7;
+  font-size: 0.84rem;
+}
+
+.l3-height input {
+  width: min(200px, 34vw);
+  accent-color: #5eead4;
+}
+
+.l3:not([data-mode="above"]) .l3-height {
+  display: none;
+}
+
+/* スマホで歩くときのスティック */
+.l3-pad {
+  position: absolute;
+  right: 16px;
+  bottom: 72px;
+  left: 16px;
+  display: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .l3:not([data-mode="above"]) .l3-pad {
+    display: flex;
+  }
+
+  .l3 .l3-help.is-keys {
+    display: none !important;
+  }
+}
+
+.l3-stick {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  border: 2px solid #ffffff8c;
+  border-radius: 50%;
+  background: #0a0e1847;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.l3-stick i {
+  position: absolute;
+  inset: 28px;
+  border-radius: 50%;
+  background: #ffffffcc;
+}
+
+.l3-updown {
+  display: grid;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.l3 .l3-updown button {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+}
+
+.l3-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0a0e1899;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* 組み立てているあいだは、できたところから見えるようにする */
+.l3-message.is-small {
+  inset: auto auto 50% 50%;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 600px), (max-height: 560px) {
+  .l3-wide {
+    display: none;
+  }
+
+  .l3-floors {
+    gap: 3px;
+  }
+
+  .l3-floors button {
+    min-height: 34px;
+  }
+
+  .l3-help {
+    font-size: 0.76rem;
+  }
+}

@@ -7,7 +7,7 @@ import { t as inLang } from "./words.ts";
 export class Chat {
   readonly #root = $("chat");
   readonly #data: ReplayData["chat"];
-  readonly #lines: HTMLElement[];
+  readonly #lines: ReadonlyArray<HTMLElement>;
   #shown = -1;
 
   constructor(data: ReplayData["chat"], playback: Playback) {

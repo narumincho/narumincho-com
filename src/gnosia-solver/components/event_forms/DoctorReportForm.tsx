@@ -28,7 +28,7 @@ export function DoctorReportForm(
     ev.type === "DOCTOR_REPORT" && ev.reporterId === reporterId &&
     ev.id !== editing?.id
   );
-  const known = new Set(others.map((ev) => ev.targetId));
+  const known: ReadonlySet<string> = new Set(others.map((ev) => ev.targetId));
   const sameDay = others.find((ev) => ev.day === currentDay);
   // 新しく冷凍された人から並べる。ふつうは、いちばん上の人の報告になる
   const votes = events.flatMap((ev) =>

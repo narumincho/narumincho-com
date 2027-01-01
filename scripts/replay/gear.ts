@@ -5,6 +5,8 @@ import type { Asset } from "./minecraft.ts";
 const ARMOR = /^(leather|chainmail|iron|golden|diamond|netherite|turtle|copper)_(helmet|chestplate|leggings|boots)$/;
 /** 染めていない革の色 */
 const LEATHER = 0xa06540;
+/** アイテムの名前と違う、テクスチャの名前 */
+const TEXTURE_NAMES: Readonly<Record<string, string>> = { golden: "gold", turtle: "turtle_scute" };
 
 /** 絵 b を絵 a の上に重ねる */
 const lay = (a: Buffer, b: Buffer) => {
@@ -20,7 +22,7 @@ const lay = (a: Buffer, b: Buffer) => {
 /** 身に着けたときのテクスチャ (64x32)。防具でもエリトラでもなければ undefined */
 export async function gearTexture(asset: Asset, { id, trim, dye }: { id: string; trim?: [metal: string, pattern: string]; dye?: number }): Promise<Img | undefined> {
   // 1.21.2 で置き場所が変わったので、新しいほうから探す
-  const image = async (...paths: string[]) => {
+  const image = async (...paths: ReadonlyArray<string>) => {
     const p = paths.map((e) => `textures/${e}.png`).find(asset.has);
     return p ? decode(asset.read(p)) : undefined;
   };
@@ -28,7 +30,7 @@ export async function gearTexture(asset: Asset, { id, trim, dye }: { id: string;
   const [, material, piece] = id.match(ARMOR) ?? [];
   if (!material) return undefined;
   const legs = piece === "leggings";
-  const name = ({ golden: "gold", turtle: "turtle_scute" } as Record<string, string>)[material] ?? material;
+  const name = TEXTURE_NAMES[material] ?? material;
   const armor = (suffix: string) =>
     image(
       `entity/equipment/humanoid${legs ? "_leggings" : ""}/${name}${suffix}`,

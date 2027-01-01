@@ -21,12 +21,19 @@ export interface Frame {
   turned: boolean;
 }
 
+/** 絵を並べた maps.webp の、URL と大きさ [px] */
+export interface Sheet {
+  url: string;
+  width: number;
+  height: number;
+}
+
 /** 額縁の中の絵。写真ではなく、ゲームの地図の 1 画素が 1 画素 */
 export interface Picture {
-  /** 絵を読むリプレイの回 */
-  replay: number;
+  /** 絵を読む maps.webp */
+  sheet: Sheet;
   /** 絵 1 枚ずつの、maps.webp の中の場所。左上から右へ、columns 枚ごとに下の段 */
-  images: [x: number, y: number][];
+  images: ReadonlyArray<[x: number, y: number]>;
   columns: number;
   turned: boolean;
 }
@@ -47,19 +54,27 @@ const replays = new Map<number, { data: ReplayData; world: Uint8Array }>();
 
 const readReplay = (no: number) => {
   const read = (name: string) => zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/${name}`));
-  let replay = replays.get(no);
-  if (!replay) replays.set(no, (replay = { data: JSON.parse(read("data.bin").toString()) as ReplayData, world: read("world.bin") }));
+  const known = replays.get(no);
+  if (known) return known;
+  const data: ReplayData = JSON.parse(read("data.bin").toString());
+  const replay = { data, world: read("world.bin") };
+  replays.set(no, replay);
   return replay;
 };
 
-/** maps.webp の大きさ [px] */
-export const mapsSize = (no: number): [width: number, height: number] => {
+const sheetOf = (no: number): Sheet => {
   const { maps } = readReplay(no).data;
-  return maps ? [maps.w, maps.h] : [0, 0];
+  return { url: `/replay/${no}/maps.webp`, width: maps?.w ?? 0, height: maps?.h ?? 0 };
+};
+
+/** 隠れ鬼ではない録画から取り出した額縁 */
+export const recordedFrames = (date: string): { sheet: Sheet; frames: ReadonlyArray<Frame> } => {
+  const { width, height, frames }: { width: number; height: number; frames: ReadonlyArray<Frame> } = JSON.parse(fs.readFileSync(`public/museum/${date}/frames.json`, "utf8"));
+  return { sheet: { url: `/museum/${date}/maps.webp`, width, height }, frames };
 };
 
 /** 地図の入った額縁。data.bin には描くための四角形で入っているので、ブロックの座標と向きに戻す */
-export const framesOf = (no: number): Frame[] => {
+export const framesOf = (no: number): ReadonlyArray<Frame> => {
   const { maps, origin } = readReplay(no).data;
   const q = maps?.q ?? [];
   return Array.from({ length: q.length / 21 }, (_, i) => {
@@ -83,7 +98,7 @@ export const framesOf = (no: number): Frame[] => {
 };
 
 /** その地上絵の額縁か */
-export const holds = ({ from, to = from }: MuseumWork, { x, y, z }: Frame): boolean =>
+export const holds = ({ from, to = from }: MuseumWork, { x, y, z }: Pick<Frame, "x" | "y" | "z">): boolean =>
   [x, y, z].every((v, i) => v >= Math.min(from[i]!, to[i]!) && v <= Math.max(from[i]!, to[i]!));
 
 const DIRECTION: Readonly<Record<Side, readonly [x: number, z: number]>> = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0], up: [1, 0], down: [1, 0] };
@@ -93,15 +108,15 @@ const PIN_GAP = 0.5;
 
 /** その地上絵の額縁を、正面から見て左上から並べたもの */
 const framesFor = ({ replay }: MuseumFloor, work: MuseumWork) => {
-  const no = work.guessedFrom ?? replay;
-  const frames = framesOf(no).filter((f) => holds(work, f));
+  const source = work.recording ? recordedFrames(work.recording) : { sheet: sheetOf(replay), frames: framesOf(replay) };
+  const frames = source.frames.filter((f) => holds(work, f));
   const first = frames[0];
-  if (!first) throw new Error(`地上絵 ${work.no} の額縁が、第${no}回のリプレイにありません`);
+  if (!first) throw new Error(`地上絵 ${work.no} の額縁が、${work.recording ? `${work.recording} の録画` : `第${replay}回のリプレイ`}にありません`);
   // 床の額縁は北を上にする
   const across = (f: Frame) => (f.side === "north" ? -f.x : f.side === "east" ? -f.z : f.side === "west" ? f.z : f.x);
   const down = (f: Frame) => (f.side === "up" || f.side === "down" ? f.z : -f.y);
   frames.sort((a, b) => down(a) - down(b) || across(a) - across(b));
-  const picture: Picture = { replay: no, images: frames.map((f) => f.image), columns: new Set(frames.map(across)).size, turned: first.turned };
+  const picture: Picture = { sheet: source.sheet, images: frames.map((f) => f.image), columns: new Set(frames.map(across)).size, turned: first.turned };
   return { frames, side: first.side, picture };
 };
 
@@ -112,8 +127,17 @@ const singlePictureOf = (floor: MuseumFloor, work: MuseumWork): Picture => {
 };
 
 /** 地上絵の番号 → 一覧に出す絵。額縁が見つかったものだけ */
-export const museumPictures = (floors: readonly MuseumFloor[]): Map<number, Picture> =>
+export const museumPictures = (floors: ReadonlyArray<MuseumFloor>): ReadonlyMap<number, Picture> =>
   new Map(floors.flatMap((floor) => floor.works.map((work) => [work.no, singlePictureOf(floor, work)] as const)));
+
+/** 地上絵の番号 → その地上絵のページに出す絵。同じものを並べているところに、少しだけ違う絵があれば、それも出す */
+export const museumVariants = (floors: ReadonlyArray<MuseumFloor>): ReadonlyMap<number, ReadonlyArray<Picture>> =>
+  new Map(floors.flatMap((floor) => floor.works.map((work): [number, ReadonlyArray<Picture>] => {
+    const { picture } = framesFor(floor, work);
+    if (!work.copies) return [work.no, [picture]];
+    const images: ReadonlyMap<string, [x: number, y: number]> = new Map(picture.images.map((image) => [image.join(), image] as const));
+    return [work.no, [...images.values()].map((image) => ({ ...picture, images: [image], columns: 1 }))];
+  })));
 
 const pinOf = (floor: MuseumFloor, work: MuseumWork): Pin => {
   const { frames, side, picture } = framesFor(floor, work);
@@ -156,7 +180,7 @@ const apart = (a: Box, b: Box, gap: number): [number, number] => {
 const boxOf = ({ left, top, right, bottom }: Pin["frame"]): Box => ({ x: (left + right) / 2, y: (top + bottom) / 2, width: right - left, height: bottom - top });
 
 /** 階の印。重なった絵は、少しずつ押し合って離す。額縁は動かさず、絵のほうがよける */
-export const pinsOf = (floor: MuseumFloor): Pin[] => {
+export const pinsOf = (floor: MuseumFloor): ReadonlyArray<Pin> => {
   const pins = floor.works.map((work) => pinOf(floor, work));
   for (let step = 0; step < 1000; step++) {
     // 並んでいる順が入れ替わらないように、全部の押す力を足してから、少しだけ動かす

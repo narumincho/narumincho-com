@@ -22,7 +22,7 @@ export interface Turn {
 const ALONE = 4;
 
 /** 表の行ごとに、別々の列を 1 つずつ選んで、合計をいちばん小さくする (ハンガリー法)。列は行より多いこと */
-const assign = (cost: readonly (readonly number[])[]): number[] => {
+const assign = (cost: ReadonlyArray<ReadonlyArray<number>>): ReadonlyArray<number> => {
   const [n, m] = [cost.length, cost[0]?.length ?? 0];
   const [u, v] = [new Array<number>(n + 1).fill(0), new Array<number>(m + 1).fill(0)];
   /** 列を選んでいる行。0 は、まだだれも選んでいない */
@@ -64,7 +64,7 @@ const assign = (cost: readonly (readonly number[])[]): number[] => {
  * 同じころに何人も入れ替わるので、時刻の近さだけで決めると取り違える。タッチしたのなら、そのころに 2 人はすぐ近くにいたはず。
  * exact は、頭の印ではなく、記録の表に書かれたタッチの時刻で比べるとき
  */
-export const handovers = (starts: readonly Turn[], ends: readonly Turn[], tracks: readonly Pick<Track, "x" | "y" | "z" | "flags">[], exact: boolean): number[] => {
+export const handovers = (starts: ReadonlyArray<Turn>, ends: ReadonlyArray<Turn>, tracks: ReadonlyArray<Pick<Track, "x" | "y" | "z" | "flags">>, exact: boolean): ReadonlyArray<number> => {
   /** タッチしたころに、いちばん近づいた距離 [ブロック]。どちらかが映っていなければ undefined */
   const nearest = (p: number, q: number, at: number) => {
     const [a, b] = [tracks[p]!, tracks[q]!];
@@ -88,7 +88,7 @@ export const handovers = (starts: readonly Turn[], ends: readonly Turn[], tracks
   return assign(table).map((j) => (j < ends.length ? j : -1));
 };
 
-export const changesOf = (data: ReplayData, tracks: readonly Track[]): Change[] => {
+export const changesOf = (data: ReplayData, tracks: ReadonlyArray<Track>): ReadonlyArray<Change> => {
   const touched = data.slot === undefined && data.rows.some((r) => r.spans.some((s) => s[2] === "touch"));
   const spans = data.players.map((p) =>
     (touched
@@ -98,7 +98,7 @@ export const changesOf = (data: ReplayData, tracks: readonly Track[]): Change[] 
   );
   const starts = spans.flatMap((list, who) => {
     let last = Number.NEGATIVE_INFINITY;
-    return list.flatMap(([a, b]): Turn[] => {
+    return list.flatMap(([a, b]): ReadonlyArray<Turn> => {
       // 始めから鬼だった人と、頭の印を付け直しただけのときは数えない
       const fresh = a > TPS && data.games.some((g) => a > g.start + TPS && a < g.end) && a - last > 5 * TPS;
       last = b;

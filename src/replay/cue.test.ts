@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cameraAt, cameraKeys, EYE } from "../../scripts/replay/camera-path.ts";
-import { cueAt, toFilm, toTick } from "./cue.ts";
+import { type Cue, cueAt, toFilm, toTick } from "./cue.ts";
 
-const cues = [{ at: 180, a: 400, b: 1400, rate: 5 }, { at: 190, a: 5000, b: 6000, rate: 1 }];
+const cues: ReadonlyArray<Cue> = [{ at: 180, a: 400, b: 1400, rate: 5 }, { at: 190, a: 5000, b: 6000, rate: 1 }];
 
 test("早送りの区間でも、動画と録画の時刻が行き来できる", () => {
   assert.equal(toFilm(cues, 900), 185);

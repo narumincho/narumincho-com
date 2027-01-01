@@ -9,8 +9,8 @@
 // - spiral: 中央のらせん階段。up の無いものは踊り場
 // - arrows: 0F の天井の矢印のとおりに進む道 (マス)。pumpkins: 0F のジャック・オー・ランタン (ブロック)
 import fs from "node:fs";
+import { type Lang, LANGS } from "../i18n/lang.ts";
 
-type Lang = "ja" | "en" | "eo";
 type Direction = "up" | "down" | "left" | "right";
 interface Row {
   cells: string;
@@ -20,15 +20,15 @@ interface Row {
 interface Floor {
   name: string;
   top: string;
-  rows: Row[];
+  rows: ReadonlyArray<Row>;
 }
 
 const MAP: {
-  floors: Floor[];
-  stairs: { name: string; from: number; x: number; y: number; up: Direction }[];
-  spiral: { floor: number; x: number; y: number; up?: Direction }[];
-  arrows: [x: number, y: number][];
-  pumpkins: [x: number, y: number][];
+  floors: ReadonlyArray<Floor>;
+  stairs: ReadonlyArray<{ name: string; from: number; x: number; y: number; up: Direction }>;
+  spiral: ReadonlyArray<{ floor: number; x: number; y: number; up?: Direction }>;
+  arrows: ReadonlyArray<[x: number, y: number]>;
+  pumpkins: ReadonlyArray<[x: number, y: number]>;
 } = JSON.parse(fs.readFileSync(new URL("../data/prismarine-labyrinth.json", import.meta.url), "utf8"));
 
 const WORDS = {
@@ -202,7 +202,7 @@ const drawFloor = (index: number, lang: Lang) => {
 /** 地図の印の説明 */
 const legend = (lang: Lang) => {
   /** マス 1 つ分 (0〜5) の絵 */
-  const marks: [keyof typeof WORDS, string][] = [
+  const marks: ReadonlyArray<[keyof typeof WORDS, string]> = [
     ["up", steps("map-up", 0, 0, "up") + arrow("map-arrow", 0, 0, "up", ENTRY) + badge("A", 0, 0)],
     ["down", steps("map-down", 0, 0, "up") + arrow("map-arrow", 0, 0, "down", ENTRY) + badge("A", 0, 0)],
     ["emerald", emerald(2.5, 2.5)],
@@ -218,6 +218,7 @@ const legend = (lang: Lang) => {
 };
 
 export const prismarineMap = (lang: string) => {
-  const to = lang as Lang;
+  const to = LANGS.find((e) => e === lang);
+  if (!to) throw new Error(`プリズマリンの迷宮の地図に ${lang} はありません`);
   return `<figure class="prismarine-map"><figcaption><b>${WORDS.title[to]}</b> ${WORDS.note[to]}</figcaption>${legend(to)}<div class="prismarine-floors">${MAP.floors.map((_, index) => drawFloor(index, to)).join("")}</div></figure>`;
 };

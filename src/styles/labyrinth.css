@@ -1,0 +1,291 @@
+/* 巨大迷宮のページ (/giant-labyrinth/) */
+
+.lab {
+  --prismarine: #5eead4;
+  --oni: var(--prismarine);
+  padding-bottom: 80px;
+  line-height: 1.8;
+}
+
+.lab .container {
+  max-width: 1120px;
+}
+
+/* ---------- はじめ ---------- */
+.lab-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(380px, 58vh, 560px);
+  padding: 120px 0 36px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lab-hero-image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 文字が写真の明るさに負けないようにする */
+.lab-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent, #090d16b3 45%, var(--bg-primary));
+}
+
+.lab-hero-image {
+  z-index: -2;
+}
+
+.lab h1 {
+  font-size: clamp(2.4rem, 8vw, 4.2rem);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.lab-lead {
+  max-width: 40em;
+  margin-top: 12px;
+  font-size: 1.06rem;
+  text-wrap: pretty;
+}
+
+.lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.lab-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 20px;
+  border: 1px solid #ffffff4d;
+  border-radius: var(--radius-sm);
+  background: #0a0e18b3;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.lab-button:hover {
+  border-color: var(--prismarine);
+  color: #fff;
+}
+
+.lab-button.is-main {
+  border-color: var(--prismarine);
+  background: var(--prismarine);
+  color: #06201d;
+}
+
+.lab-button.is-main:hover {
+  background: #99f6e4;
+}
+
+.lab-copy {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.lab a:focus-visible {
+  outline: 2px solid var(--prismarine);
+  outline-offset: 2px;
+}
+
+.lab-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.lab-facts dt {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.lab-facts dd {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ---------- 節 ---------- */
+.lab section {
+  margin-top: 64px;
+}
+
+.lab section > h2,
+.lab section > div > h2 {
+  margin-bottom: 14px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.lab section > p {
+  max-width: 46em;
+}
+
+.lab-note {
+  margin-top: 18px;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+}
+
+.lab-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 24px 32px;
+  list-style: none;
+  counter-reset: step;
+}
+
+.lab-steps li {
+  counter-increment: step;
+}
+
+.lab-steps h3 {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 4px;
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+
+.lab-steps h3::before {
+  content: counter(step);
+  flex-shrink: 0;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 4px;
+  background: #115e59;
+  text-align: center;
+}
+
+.lab-steps p {
+  color: var(--text-secondary);
+}
+
+/* ---------- フロア ---------- */
+.lab-floors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 28px 20px;
+  list-style: none;
+}
+
+.lab-floors img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.lab-floors h3 {
+  margin-top: 8px;
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+
+.lab-floors h3 span {
+  margin-right: 4px;
+  color: var(--prismarine);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-floors p {
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+/* ---------- 3D ---------- */
+.lab-3d {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: #10262b;
+}
+
+.lab-3d img {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  object-fit: cover;
+}
+
+.lab-3d > div {
+  align-self: center;
+  padding: 24px;
+}
+
+.lab-3d .lab-button {
+  margin-top: 18px;
+}
+
+.lab-warning {
+  margin-top: 8px;
+  color: #fde68a;
+  font-size: 0.92rem;
+}
+
+.lab-links {
+  margin-top: 10px;
+  padding-left: 1.3em;
+}
+
+.lab-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.lab-videos p {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.lab-builders {
+  display: grid;
+  gap: 24px;
+}
+
+.lab-builders p + p {
+  margin-top: 10px;
+}
+
+.lab-builders .lab-button {
+  margin-top: 18px;
+}
+
+.lab-builders img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+@media (min-width: 800px) {
+  .lab-3d {
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .lab-builders {
+    grid-template-columns: 1fr 420px;
+    align-items: center;
+  }
+}

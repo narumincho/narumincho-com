@@ -74,7 +74,7 @@ sources.forEach((src, i) => {
 });
 
 // public/thumbs と置き場所を、今の画像に使うものだけにする
-const urls = new Set(Object.values(manifest).flatMap(({ variants }) => variants.map(([, url]) => url)).filter(isThumb));
+const urls: ReadonlySet<string> = new Set(Object.values(manifest).flatMap(({ variants }) => variants.map(([, url]) => url)).filter(isThumb));
 for (const dir of [outDir, CACHE_DIR]) {
   if (!fs.existsSync(dir)) continue;
   for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {

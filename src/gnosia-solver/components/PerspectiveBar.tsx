@@ -69,12 +69,10 @@ export function PerspectiveBar({ store }: { readonly store: GameStore }) {
           </span>
           <select
             value={solverOptions.perspectiveRole ?? ""}
-            onChange={(e) =>
-              store.assumeRole(
-                (e.currentTarget.value || undefined) as
-                  | Role
-                  | undefined,
-              )}
+            onChange={(e) => {
+              const { value } = e.currentTarget;
+              store.assumeRole(availableRoles.find((role) => role === value));
+            }}
           >
             <option value="">
               {t("決めない", "Not decided", "Nedecidita")}

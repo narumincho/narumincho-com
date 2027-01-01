@@ -1,6 +1,7 @@
 // 録画に残っている、とびとびの位置と向きから、なめらかな動きを作る。
 // サーバーがほかの人の位置を送ってくるのは 2 tick に 1 回 (人によっては 6 tick に 1 回) で、通信が遅れると数 tick 止まってからまとめて進む。
 // 先の位置も分かっているので、遅らせずに間を埋められる
+import { map2 } from "../../src/lib/tuple.ts";
 import { COARSE, trace } from "../../src/replay/data.ts";
 import type { Lens } from "./camera-path.ts";
 import type { Position } from "./flashback.ts";
@@ -13,20 +14,20 @@ const LAG = 120;
 const SOFT = 0.7;
 
 /** [tick, x, y, z, yaw, pitch] の中の番号 */
-const PLACE = [1, 2, 3];
-const FLAT = [1, 3];
-const LOOK = [4, 5];
+const PLACE: ReadonlyArray<number> = [1, 2, 3];
+const FLAT: ReadonlyArray<number> = [1, 3];
+const LOOK: ReadonlyArray<number> = [4, 5];
 
 /** [tick, ...値] */
-type Point = number[];
+type Point = ReadonlyArray<number>;
 
 /** 値の変わったところだけを残す */
-const changes = (list: Point[], axes: number[]) => list.filter((e, i) => i === 0 || axes.some((k) => e[k] !== list[i - 1]![k]));
+const changes = (list: ReadonlyArray<Point>, axes: ReadonlyArray<number>) => list.filter((e, i) => i === 0 || axes.some((k) => e[k] !== list[i - 1]![k]));
 
-const distance = (a: Point, b: Point, axes: number[]) => Math.hypot(...axes.map((k) => a[k]! - b[k]!));
+const distance = (a: Point, b: Point, axes: ReadonlyArray<number>) => Math.hypot(...axes.map((k) => a[k]! - b[k]!));
 
 /** i から dir の向きに 4 tick 以上たどったときの速さ */
-const speed = (list: Point[], i: number, dir: number, axes: number[], limit = LIMIT): number => {
+const speed = (list: ReadonlyArray<Point>, i: number, dir: number, axes: ReadonlyArray<number>, limit = LIMIT): number => {
   let path = 0;
   let time = 0;
   for (let k = i; time < 4 && list[k + dir]; k += dir) {
@@ -44,7 +45,7 @@ const speed = (list: Point[], i: number, dir: number, axes: number[], limit = LI
  * @param time 動きにかかったとみられる時間
  * @param near 前後の速さ
  */
-const warped = (list: Point[], i: number, time: number, near: number): boolean => {
+const warped = (list: ReadonlyArray<Point>, i: number, time: number, near: number): boolean => {
   const [a, b] = [list[i - 1]!, list[i]!];
   const gap = b[0]! - a[0]!;
   const [d, flat, rise] = [distance(a, b, PLACE), distance(a, b, FLAT), b[2]! - a[2]!];
@@ -71,7 +72,7 @@ interface Rule {
 interface Piece {
   from: number;
   to: number;
-  points: Point[];
+  points: ReadonlyArray<Point>;
   steps: [from: number, to: number, time: number][];
 }
 
@@ -83,7 +84,7 @@ type Lines = Record<number, Float64Array>;
  * @param list 値の変わったところだけ
  * @param axes 一緒に動く値の番号
  */
-function fill(list: Point[], axes: number[], end: number, { least, most, slow, base, warps }: Rule): ({ from: number; to: number } & Lines)[] {
+function fill(list: ReadonlyArray<Point>, axes: ReadonlyArray<number>, end: number, { least, most, slow, base, warps }: Rule): ReadonlyArray<{ from: number; to: number } & Lines> {
   const pieces: Piece[] = [];
   let points = [list[0]!];
   let steps: Piece["steps"] = [];
@@ -95,7 +96,7 @@ function fill(list: Point[], axes: number[], end: number, { least, most, slow, b
     const [a, b] = [list[i - 1]!, list[i]!];
     const gap = b[0]! - a[0]!;
     const d = distance(a, b, axes);
-    const [before, after] = [-1, 1].map((dir) => speed(list, dir < 0 ? i - 1 : i, dir, axes, warps ? LIMIT : Infinity)) as [number, number];
+    const [before, after] = map2([-1, 1], (dir) => speed(list, dir < 0 ? i - 1 : i, dir, axes, warps ? LIMIT : Infinity));
     const near = Math.max(before, after);
     // 止まっていたのか、動いている途中で届かなかっただけなのかは、前後の速さで動いたときにかかる時間で決める
     // 動いている途中の 1 tick だけの止まりは、届くのが遅れただけ
@@ -117,7 +118,7 @@ function fill(list: Point[], axes: number[], end: number, { least, most, slow, b
 }
 
 /** 角を通る、行き過ぎのない曲線 (PCHIP) にして、届いた時刻の乱れをならす */
-function smooth({ from, to, points, steps }: Piece, axes: number[], base: number): Lines {
+function smooth({ from, to, points, steps }: Piece, axes: ReadonlyArray<number>, base: number): Lines {
   const n = Math.max(1, to - from);
   const wide = new Float64Array(n);
   for (const [a, b, time] of steps) if (time) for (let t = a; t <= b; t++) if (t - from < n) wide[t - from] = Math.max(wide[t - from]!, base, time > 1 ? Math.min(4, time) : 0);
@@ -177,7 +178,7 @@ function smooth({ from, to, points, steps }: Piece, axes: number[], base: number
  * @param own 録画した本人か。毎 tick 正確に残っているので、欠けたところだけを直す
  * @returns [x, y, z, yaw, pitch]
  */
-export function motionOf(pos: Position[], end: number, own: boolean): (t: number) => Lens {
+export function motionOf(pos: ReadonlyArray<Position>, end: number, own: boolean): (t: number) => Lens {
   // 角度は 360 度をまたいでも続くようにする
   let turned = 0;
   const list = pos.map((e, i) => {

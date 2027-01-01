@@ -4,7 +4,7 @@ import { Reader } from "./buffer.ts";
 /** 値の並び (パレット付き)。値は 64 bit の整数をまたがない */
 const container = (r: Reader, pv: number, size: number, minBits: number, maxBits: number): number | Uint16Array => {
   const bits = r.u8();
-  let palette: number[] | undefined;
+  let palette: ReadonlyArray<number> | undefined;
   if (bits === 0) palette = [r.varint()];
   else if (bits <= maxBits) palette = r.list(() => r.varint());
   else if (bits > 16) throw new Error(`パレットの ${bits} bit がおかしい`);
@@ -40,8 +40,8 @@ export interface Section {
 export interface Chunk {
   x: number;
   z: number;
-  sections: Section[];
-  entities: { x: number; y: number; z: number; type: number; data: any }[];
+  sections: ReadonlyArray<Section>;
+  entities: ReadonlyArray<{ x: number; y: number; z: number; type: number; data: any }>;
 }
 
 export function readChunk(body: Buffer, pv: number): Chunk {
@@ -51,7 +51,7 @@ export function readChunk(body: Buffer, pv: number): Chunk {
   if (pv < 770) r.nbt();
   else r.list(() => (r.varint(), r.bytes(r.varint() * 8)));
   const data = r.bytes(r.varint());
-  let sections: Section[] | undefined;
+  let sections: ReadonlyArray<Section> | undefined;
   // 区画の先頭は、1.21 では空でないブロックの数、新しいものでは液体の数も続く
   for (const head of [2, 4]) {
     try {

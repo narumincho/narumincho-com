@@ -95,7 +95,7 @@ export class Reader {
   opt<T>(f: () => T): T | undefined {
     return this.bool() ? f() : undefined;
   }
-  list<T>(f: () => T): T[] {
+  list<T>(f: () => T): ReadonlyArray<T> {
     const n = this.varint();
     if (n < 0 || n > this.left + 1) throw new RangeError(`リストの長さ ${n} がおかしい`);
     return Array.from({ length: n }, f);
@@ -174,7 +174,7 @@ export class Zip {
   has(name: string): boolean {
     return this.entries.has(name);
   }
-  names(): string[] {
+  names(): ReadonlyArray<string> {
     return [...this.entries.keys()];
   }
   read(name: string): Buffer {

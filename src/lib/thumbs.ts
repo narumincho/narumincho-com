@@ -4,10 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** 作る幅。いちばん大きいものより小さい画像は、元の幅のものも作る */
-export const THUMB_WIDTHS = [320, 640, 1024, 1600];
+export const THUMB_WIDTHS: ReadonlyArray<number> = [320, 640, 1024, 1600];
 
 /** 縮小画像の元にする画像のディレクトリ (public からの相対) */
-export const SOURCE_DIRS = ["notion", "assets"];
+export const SOURCE_DIRS: ReadonlyArray<string> = ["notion", "assets"];
 
 /**
  * 作った縮小画像と manifest の置き場所 (公開しないので public の外)。

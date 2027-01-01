@@ -1,4 +1,5 @@
 // 楽器の音を混ぜ、残響をかけて、左右の波形にする
+import { map2 } from "../../lib/tuple.ts";
 import { biquad, RATE, type Sides, samples, type Wave } from "./synth.ts";
 
 /** 音が壁に届いて返り始めるまで [秒] */
@@ -55,7 +56,7 @@ const glue = ([left, right]: Sides, drive: number) => {
     for (let i = k * BLOCK; i < Math.min(left.length, (k + 1) * BLOCK); i++) v += left[i]! ** 2 + right[i]! ** 2;
     return Math.sqrt(v / BLOCK / 2) * gain;
   });
-  const [up, down] = [0.01, 0.2].map((s) => Math.exp(-BLOCK / (s * RATE))) as [number, number];
+  const [up, down] = map2([0.01, 0.2], (s) => Math.exp(-BLOCK / (s * RATE)));
   let [now, old] = [0, 1];
   // 1 周目は、つなぎ目で効きぐあいが飛ばないようにするための空回し
   for (let k = -Math.round((RATE * 2) / BLOCK); k < count; k++) {

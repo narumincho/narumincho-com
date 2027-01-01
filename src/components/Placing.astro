@@ -5,7 +5,7 @@ import { nameIn } from "../i18n/names.ts";
 import type { Placing } from "../lib/results.ts";
 
 interface Props {
-  placings: readonly Placing[];
+  placings: ReadonlyArray<Placing>;
 }
 
 const { placings } = Astro.props;

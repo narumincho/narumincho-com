@@ -2,10 +2,10 @@
 import type { Camera, Move } from "./camera.ts";
 import type { FullScreen } from "./fullscreen.ts";
 import type { Playback } from "./playback.ts";
-import { $ } from "./tools.ts";
+import { $, closestOf, firstChildOf } from "./tools.ts";
 
 /** 自由カメラを動かすキー */
-const FLY = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyE", "KeyQ"];
+const FLY: ReadonlyArray<string> = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyE", "KeyQ"];
 
 /** キーで動かすもの */
 interface Parts {
@@ -65,14 +65,13 @@ export class Controls {
   #press(e: KeyboardEvent) {
     const { camera, playback, full, toggleGlow, toggleSound, selectRow } = this.#parts;
     const held = this.#held;
-    const target = e.target as HTMLElement;
     // 速さなどを選んだあとでも効くように、入力欄にいるかどうかは見ない。Ctrl や Shift と一緒なら、ブラウザの再読み込みに任せる
     if (e.code === "F5" && !e.ctrlKey && !e.shiftKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       if (!e.repeat) camera.cyclePerspective();
       return;
     }
-    if (e.metaKey || e.altKey || target.closest("input:not([type=range]), textarea, select")) return;
+    if (e.metaKey || e.altKey || closestOf(e, "input:not([type=range]), textarea, select")) return;
     if (e.code.startsWith("Control")) return void held.add(e.code);
     if (e.ctrlKey && !camera.fly) return;
     if (camera.fly && (e.code === "Space" || e.code.startsWith("Shift"))) {
@@ -87,7 +86,7 @@ export class Controls {
       held.add(e.code);
       camera.startFly();
       e.preventDefault();
-    } else if (e.code === "KeyK" || e.code === "KeyP" || (e.code === "Space" && !target.closest("button, a, summary"))) {
+    } else if (e.code === "KeyK" || e.code === "KeyP" || (e.code === "Space" && !closestOf(e, "button, a, summary"))) {
       e.preventDefault();
       // 押しっぱなしで切り替わり続けないようにする
       if (!e.repeat) playback.toggle();
@@ -100,7 +99,7 @@ export class Controls {
     } else if (e.code === "KeyM") {
       if (!e.repeat) toggleSound();
     } else if (e.key === "Escape" && full.on) full.on = false;
-    else if (target.closest("input")) return;
+    else if (closestOf(e, "input")) return;
     else if (e.key === "ArrowRight") playback.skip(5);
     else if (e.key === "ArrowLeft") playback.skip(-5);
     else if (e.key === "0") camera.select(-1);
@@ -112,7 +111,7 @@ export class Controls {
     const { camera } = this.#parts;
     const stick = this.#stick;
     const pad = $("stick");
-    const knob = pad.firstElementChild as HTMLElement;
+    const knob = firstChildOf(pad);
     let id: number | undefined;
     const set = (e: PointerEvent) => {
       const b = pad.getBoundingClientRect();

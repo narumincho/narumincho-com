@@ -33,7 +33,7 @@ import { caption, decimal, t as inLang } from "./words.ts";
 import { World } from "./world.ts";
 
 /** ゲームの始まりへ飛ぶボタン */
-const makeJumps = (data: ReplayData, versus: readonly Match[], open: (start: number) => void) => {
+const makeJumps = (data: ReplayData, versus: ReadonlyArray<Match>, open: (start: number) => void) => {
   const jumps = $("jumps");
   const { games } = data;
   if (versus.length) {
@@ -172,7 +172,7 @@ async function start(replay: Replay, base: string) {
 
   // ---------- カット割り。第1回は動画のカメラに合わせ、ほかの回は scripts/auto-camera.ts で作った自動カメラ
   const { video } = data;
-  let shots: readonly Shot[] | undefined = video?.shots;
+  let shots: ReadonlyArray<Shot> | undefined = video?.shots;
   /** リンクで時刻が決まっているか */
   let timed = link.seconds !== undefined;
   const readCuts = async () => {
@@ -300,8 +300,9 @@ async function start(replay: Replay, base: string) {
 
   // ---------- 読み込みながら、近いところから見せていく
   void openFilm();
-  const [atlas, maps] = await Promise.all([
+  const [atlas, flow, maps] = await Promise.all([
     loadImage(`${base}${data.no}/blocks.webp`),
+    loadImage(`${base}flow.png`),
     data.maps ? loadImage(`${base}${data.no}/maps.webp`) : undefined,
     follow && !shots
       ? readCuts().catch((error: unknown) => console.error(error))
@@ -310,7 +311,8 @@ async function start(replay: Replay, base: string) {
   // はじめはカット割りに任せる。リンクや、読み込みのあいだに押したボタンで、ほかのカメラになっていたら変えない
   if (follow && shots && !camera.picked) startCuts();
   world.atlas.image = atlas;
-  world.atlas.needsUpdate = true;
+  world.flow.image = flow;
+  world.atlas.needsUpdate = world.flow.needsUpdate = true;
   let mapTexture: THREE.Texture | undefined;
   if (maps) {
     mapTexture = new THREE.Texture(maps);
@@ -335,7 +337,7 @@ try {
   const base = root.dataset.base!;
   const replay = await loadReplay(`${base}${root.dataset.replay}/`, (bytes) => say(`${inLang("読み込んでいます…", "Loading…", "Ŝargante…")} ${decimal(bytes / 1048576, 1)} MB`));
   // 録画のデータにある日本語の説明とゲームの名前を、ページの言語にする
-  const words = JSON.parse($("words").textContent!) as Record<string, string>;
+  const words: Readonly<Record<string, string>> = JSON.parse($("words").textContent!);
   const { data } = replay;
   data.note = words[data.note] ?? data.note;
   for (const game of data.games) if (game.label) game.label = words[game.label] ?? game.label;

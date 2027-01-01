@@ -39,7 +39,7 @@ export type RouteStop =
 export interface SightseeingRoute {
   /** YouTube の動画の ID */
   youtube: string;
-  stops: readonly RouteStop[];
+  stops: ReadonlyArray<RouteStop>;
 }
 
 export const sightseeingRoutes: readonly [first: SightseeingRoute, second: SightseeingRoute] = [

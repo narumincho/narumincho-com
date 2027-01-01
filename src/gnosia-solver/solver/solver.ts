@@ -1,4 +1,6 @@
 import {
+  ALL_ROLES,
+  countByRole,
   type DisappearanceEvent,
   type GameEvent,
   type GameSettings,
@@ -14,17 +16,6 @@ import {
   type SolverResult,
 } from "../types.ts";
 import { t } from "../i18n.ts";
-
-export const ALL_ROLES: ReadonlyArray<Role> = [
-  "CREW",
-  "GNOSIA",
-  "ENGINEER",
-  "DOCTOR",
-  "GUARDIAN_ANGEL",
-  "GUARD_DUTY",
-  "AC_FOLLOWER",
-  "BUG",
-];
 
 export type SolverOptions = {
   perspectivePlayerId?: string | undefined; // 視点プレイヤー (指定なし = 客観・神視点)
@@ -275,7 +266,9 @@ export class GnosiaSolver {
           ),
         );
       }
-      const guarders = new Set(guardEvents.map(getGuarderId));
+      const guarders: ReadonlySet<string> = new Set(
+        guardEvents.map(getGuarderId),
+      );
       if (guarders.size > 1) {
         return contradiction(
           t(
@@ -348,13 +341,9 @@ export class GnosiaSolver {
     };
 
     let specialRolesCount = 0;
-    for (
-      const [r, count] of Object.entries(targetRoleCounts) as ReadonlyArray<
-        [Role, number]
-      >
-    ) {
+    for (const r of ALL_ROLES) {
       if (r !== "CREW") {
-        specialRolesCount += count;
+        specialRolesCount += targetRoleCounts[r];
       }
     }
     const crewCount = totalCount - specialRolesCount;
@@ -468,7 +457,7 @@ export class GnosiaSolver {
       );
       const confirmedGnosiaCount = 1 + comrades.length;
       if (confirmedGnosiaCount >= targetRoleCounts.GNOSIA) {
-        const gnosiaSet = new Set([
+        const gnosiaSet: ReadonlySet<string | undefined> = new Set([
           options.perspectivePlayerId,
           ...comrades,
         ]);
@@ -485,17 +474,6 @@ export class GnosiaSolver {
       this.events.length === 0 &&
       (!options.gnosiaComrades || options.gnosiaComrades.length === 0)
     ) {
-      const allRoles: ReadonlyArray<Role> = [
-        "CREW",
-        "GNOSIA",
-        "ENGINEER",
-        "DOCTOR",
-        "GUARDIAN_ANGEL",
-        "GUARD_DUTY",
-        "AC_FOLLOWER",
-        "BUG",
-      ];
-
       const roleProbabilities: Record<string, Record<Role, number>> = {};
       const gnosiaProbabilities: Record<string, number> = {};
       const enemyProbabilities: Record<string, number> = {};
@@ -515,12 +493,10 @@ export class GnosiaSolver {
         );
 
         for (const pid of playerIds) {
-          const probs = {} as Record<Role, number>;
-          roleProbabilities[pid] = probs;
           if (pid === fixedPid) {
-            for (const r of allRoles) {
-              probs[r] = r === fixedRole ? 1.0 : 0.0;
-            }
+            roleProbabilities[pid] = countByRole((r) =>
+              r === fixedRole ? 1.0 : 0.0
+            );
             gnosiaProbabilities[pid] = fixedRole === "GNOSIA" ? 1.0 : 0.0;
             enemyProbabilities[pid] =
               fixedRole === "GNOSIA" || fixedRole === "AC_FOLLOWER" ||
@@ -528,11 +504,9 @@ export class GnosiaSolver {
                 ? 1.0
                 : 0.0;
           } else {
-            for (const r of allRoles) {
-              probs[r] = otherPlayerCount > 0
-                ? remainingCounts[r] / otherPlayerCount
-                : 0;
-            }
+            roleProbabilities[pid] = countByRole((r) =>
+              otherPlayerCount > 0 ? remainingCounts[r] / otherPlayerCount : 0
+            );
             gnosiaProbabilities[pid] = otherPlayerCount > 0
               ? remainingCounts.GNOSIA / otherPlayerCount
               : 0;
@@ -547,11 +521,9 @@ export class GnosiaSolver {
       } else {
         // 全員フラットな客観視点
         for (const pid of playerIds) {
-          const probs = {} as Record<Role, number>;
-          roleProbabilities[pid] = probs;
-          for (const r of allRoles) {
-            probs[r] = targetRoleCounts[r] / totalCount;
-          }
+          roleProbabilities[pid] = countByRole((r) =>
+            targetRoleCounts[r] / totalCount
+          );
           gnosiaProbabilities[pid] = targetRoleCounts.GNOSIA /
             totalCount;
           enemyProbabilities[pid] = (targetRoleCounts.GNOSIA +
@@ -564,12 +536,8 @@ export class GnosiaSolver {
       // サンプル世界を1つ生成
       const sampleWorld: RoleAssignment = {};
       const rolePool: Array<Role> = [];
-      for (
-        const [r, count] of Object.entries(targetRoleCounts) as ReadonlyArray<
-          [Role, number]
-        >
-      ) {
-        for (let i = 0; i < count; i++) {
+      for (const r of ALL_ROLES) {
+        for (let i = 0; i < targetRoleCounts[r]; i++) {
           rolePool.push(r);
         }
       }
@@ -1225,17 +1193,6 @@ export class GnosiaSolver {
       return res;
     };
 
-    const allRoles: ReadonlyArray<Role> = [
-      "CREW",
-      "GNOSIA",
-      "ENGINEER",
-      "DOCTOR",
-      "GUARDIAN_ANGEL",
-      "GUARD_DUTY",
-      "AC_FOLLOWER",
-      "BUG",
-    ];
-
     let totalWorldsCount = 0;
     const sampleWorlds: Array<RoleAssignment> = [];
 
@@ -1245,11 +1202,7 @@ export class GnosiaSolver {
     const enemyWeightedCounts: Record<string, number> = {};
 
     for (const pid of playerIds) {
-      const counts = {} as Record<Role, number>;
-      roleWeightedCounts[pid] = counts;
-      for (const r of allRoles) {
-        counts[r] = 0;
-      }
+      roleWeightedCounts[pid] = countByRole(() => 0);
       gnosiaWeightedCounts[pid] = 0;
       enemyWeightedCounts[pid] = 0;
     }
@@ -1655,12 +1608,8 @@ export class GnosiaSolver {
             ? candidateRoles.get(samplePid)
             : undefined;
           if (allowedCandidates) {
-            for (
-              const [r, count] of Object.entries(
-                remainingRoleCounts,
-              ) as ReadonlyArray<[Role, number]>
-            ) {
-              if (count > 0 && !allowedCandidates.has(r)) {
+            for (const r of ALL_ROLES) {
+              if (remainingRoleCounts[r] > 0 && !allowedCandidates.has(r)) {
                 return; // unconstrainedプレイヤーがなれない役職が余っているため破綻
               }
             }
@@ -1681,12 +1630,8 @@ export class GnosiaSolver {
           const fullSample = { ...currentAssignment };
           if (unconstrainedCount > 0) {
             const pool: Array<Role> = [];
-            for (
-              const [r, cnt] of Object.entries(
-                remainingRoleCounts,
-              ) as ReadonlyArray<[Role, number]>
-            ) {
-              for (let i = 0; i < cnt; i++) {
+            for (const r of ALL_ROLES) {
+              for (let i = 0; i < remainingRoleCounts[r]; i++) {
                 pool.push(r);
               }
             }
@@ -1714,9 +1659,7 @@ export class GnosiaSolver {
             }
             const roleCounts: Record<string, Record<Role, number>> = {};
             for (const pid of playerIds) {
-              const counts = {} as Record<Role, number>;
-              for (const r of allRoles) counts[r] = 0;
-              roleCounts[pid] = counts;
+              roleCounts[pid] = countByRole(() => 0);
             }
             acc = { assignment, worlds: 0, roleCounts };
             patternAccumulators.set(key, acc);
@@ -1730,7 +1673,7 @@ export class GnosiaSolver {
           for (const pid of unconstrainedPlayerIds) {
             const roleMap = acc.roleCounts[pid];
             if (!roleMap) continue;
-            for (const r of allRoles) {
+            for (const r of ALL_ROLES) {
               roleMap[r] += remainingRoleCounts[r] / unconstrainedCount *
                 weight;
             }
@@ -1760,7 +1703,7 @@ export class GnosiaSolver {
         if (unconstrainedCount > 0) {
           for (const pid of unconstrainedPlayerIds) {
             const roleMap = roleWeightedCounts[pid];
-            for (const r of allRoles) {
+            for (const r of ALL_ROLES) {
               const rCount = remainingRoleCounts[r];
               const probFraction = rCount / unconstrainedCount;
               if (roleMap) {
@@ -1821,13 +1764,13 @@ export class GnosiaSolver {
     const definiteRoles: Record<string, Role> = {};
 
     for (const pid of playerIds) {
-      const probs = {} as Record<Role, number>;
-      roleProbabilities[pid] = probs;
       const roleCounts = roleWeightedCounts[pid];
-      for (const r of allRoles) {
-        const prob = (roleCounts?.[r] ?? 0) / totalWorldsCount;
-        probs[r] = prob;
-        if (prob >= 0.999999) {
+      const probs = countByRole((r) =>
+        (roleCounts?.[r] ?? 0) / totalWorldsCount
+      );
+      roleProbabilities[pid] = probs;
+      for (const r of ALL_ROLES) {
+        if (probs[r] >= 0.999999) {
           definiteRoles[pid] = r;
         }
       }
@@ -1852,9 +1795,7 @@ export class GnosiaSolver {
           ): SolverPattern => {
             const probs: Record<string, Record<Role, number>> = {};
             for (const [pid, counts] of Object.entries(acc.roleCounts)) {
-              const p = {} as Record<Role, number>;
-              for (const r of allRoles) p[r] = counts[r] / acc.worlds;
-              probs[pid] = p;
+              probs[pid] = countByRole((r) => counts[r] / acc.worlds);
             }
             return {
               assignment: acc.assignment,

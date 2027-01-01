@@ -1,11 +1,12 @@
 import {
+  ALL_ROLES,
   type GameEvent,
   type GameSettings,
   type Role,
   ROLE_DEFINITIONS,
   type SolverPattern,
 } from "../types.ts";
-import { ALL_ROLES, GnosiaSolver, type SolverOptions } from "./solver.ts";
+import { GnosiaSolver, type SolverOptions } from "./solver.ts";
 import type { Conclusion } from "./explain.ts";
 import { t } from "../i18n.ts";
 

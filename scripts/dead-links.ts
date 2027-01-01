@@ -33,7 +33,7 @@ const isDead = async (url: string) => {
     return response.status === 404 || response.status === 410;
   } catch (error) {
     // ドメインが無くなっている
-    return error instanceof Error && (error.cause as { code?: string } | undefined)?.code === "ENOTFOUND";
+    return error instanceof Error && error.cause instanceof Error && "code" in error.cause && error.cause.code === "ENOTFOUND";
   }
 };
 

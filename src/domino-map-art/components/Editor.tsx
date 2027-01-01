@@ -1,4 +1,5 @@
 import { Check, Download, Eraser, Hand, type LucideIcon, Maximize, PaintBucket, Pencil, Pipette, Redo2, Square, Undo2, X, ZoomIn, ZoomOut } from "lucide-preact";
+import type { TargetedPointerEvent } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { paintRgba } from "../cells.ts";
 import { COLORS, type Picture, type Rgb, sideOf } from "../color.ts";
@@ -8,7 +9,7 @@ import { drawBox, drawLine, fillArea, History, type Point } from "../paint.ts";
 
 type Tool = "pen" | "box" | "fill" | "pick" | "move";
 
-const TOOLS: readonly (readonly [Tool, string, LucideIcon])[] = [
+const TOOLS: ReadonlyArray<readonly [Tool, string, LucideIcon]> = [
   ["pen", t("ペン", "Pen", "Plumo"), Pencil],
   ["box", t("四角", "Box", "Kesto"), Square],
   ["fill", t("塗りつぶし", "Fill", "Plenigi"), PaintBucket],
@@ -32,11 +33,11 @@ type EditorProps = {
   readonly cells: Uint8Array;
   /** 前に開いたときの直しかけ。元に戻すと cells になる */
   readonly draft: Uint8Array | undefined;
-  readonly paints: readonly Paint[];
+  readonly paints: ReadonlyArray<Paint>;
   readonly firstPaint: number;
   readonly colorOf: (value: number, cell: number) => Rgb;
   /** 下に透かして見られる絵 */
-  readonly underlays: readonly { readonly name: string; readonly picture: Picture }[];
+  readonly underlays: ReadonlyArray<{ readonly name: string; readonly picture: Picture }>;
   readonly firstUnderlay?: number;
   readonly note?: string;
   readonly fileName: string;
@@ -232,9 +233,8 @@ export function Editor({ title, cells: given, draft, paints, firstPaint, colorOf
     refresh();
   };
 
-  const onPointerDown = (event: PointerEvent) => {
-    const target = event.currentTarget as HTMLCanvasElement;
-    target.setPointerCapture(event.pointerId);
+  const onPointerDown = (event: TargetedPointerEvent<HTMLCanvasElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
     if (pointers.current.size > 1 || tool === "move" || event.button === 1) {
       // 2 本目の指が触れたら、塗らずに、動かすことと大きさを変えることにする

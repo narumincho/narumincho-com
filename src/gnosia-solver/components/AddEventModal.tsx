@@ -97,7 +97,7 @@ export function AddEventModal(
     initial: options,
     onSubmit: (next: NewGameEvent) =>
       event
-        ? onUpdate({ ...next, id: event.id, day: event.day } as GameEvent)
+        ? onUpdate({ ...next, id: event.id, day: event.day })
         : onAdd(
           next,
           t(
@@ -107,41 +107,57 @@ export function AddEventModal(
           ),
         ),
   };
-  const editing = <T extends GameEvent["type"]>(type: T) =>
-    event?.type === type
-      ? event as Extract<GameEvent, { readonly type: T }>
-      : undefined;
-
   const form = () => {
     switch (options.type) {
       case "CO":
-        return <ClaimForm {...common} editing={editing("CO")} />;
+        return (
+          <ClaimForm
+            {...common}
+            editing={event?.type === "CO" ? event : undefined}
+          />
+        );
       case "INVESTIGATION":
         return (
-          <InvestigationForm {...common} editing={editing("INVESTIGATION")} />
+          <InvestigationForm
+            {...common}
+            editing={event?.type === "INVESTIGATION" ? event : undefined}
+          />
         );
       case "DOCTOR_REPORT":
         return (
-          <DoctorReportForm {...common} editing={editing("DOCTOR_REPORT")} />
+          <DoctorReportForm
+            {...common}
+            editing={event?.type === "DOCTOR_REPORT" ? event : undefined}
+          />
         );
       case "DEFINITE_LIE":
-        return <LieForm {...common} editing={editing("DEFINITE_LIE")} />;
+        return (
+          <LieForm
+            {...common}
+            editing={event?.type === "DEFINITE_LIE" ? event : undefined}
+          />
+        );
       case "VOTE":
-        return <VoteForm {...common} editing={editing("VOTE")} />;
+        return (
+          <VoteForm
+            {...common}
+            editing={event?.type === "VOTE" ? event : undefined}
+          />
+        );
       case "GNOSIA_ATTACK":
       case "GUARDIAN_GUARD":
         return (
           <SecretForm
             {...common}
             type={options.type}
-            editing={editing(options.type)}
+            editing={event?.type === options.type ? event : undefined}
           />
         );
       default:
         return (
           <NightForm
             {...common}
-            editing={editing("DISAPPEARANCE") ?? oldNight(event)}
+            editing={event?.type === "DISAPPEARANCE" ? event : oldNight(event)}
           />
         );
     }

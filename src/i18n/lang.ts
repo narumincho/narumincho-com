@@ -8,7 +8,7 @@ export type Lang = (typeof LANGS)[number];
 /** 訳したページのある言語 */
 export type TranslatedLang = Exclude<Lang, "ja">;
 
-export const TRANSLATED_LANGS = ["en", "eo"] as const satisfies readonly TranslatedLang[];
+export const TRANSLATED_LANGS = ["en", "eo"] as const satisfies ReadonlyArray<TranslatedLang>;
 
 /** その言語での、言語の名前 */
 export const LANG_NAMES: Readonly<Record<Lang, string>> = { ja: "日本語", en: "English", eo: "Esperanto" };
@@ -24,7 +24,10 @@ export const langStaticPaths = () => LANG_PARAMS.map((lang) => ({ params: { lang
 
 const PREFIX = /^\/(en|eo)(?=\/|$)/;
 
-export const langOf = (pathname: string): Lang => (pathname.match(PREFIX)?.[1] as TranslatedLang | undefined) ?? "ja";
+export const langOf = (pathname: string): Lang => {
+  const prefix = pathname.match(PREFIX)?.[1];
+  return TRANSLATED_LANGS.find((lang) => lang === prefix) ?? "ja";
+};
 
 /** 日本語のページのパス → その言語のページのパス */
 export const langPath = (lang: Lang, path: string): string => (lang === "ja" ? path : `/${lang}${path}`);

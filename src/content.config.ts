@@ -53,7 +53,7 @@ const chijoe = defineCollection({
   schema: z.object({
     no: z.number(),
     title: z.string(),
-    /** 所有しており展示中 / 未所持 */
+    /** 所有しており展示中 / 所有しており未展示 / 未所持。floor は展示中のものだけに付ける */
     status: z.string(),
     /** 地上絵博物館のフロア */
     floor: z.string().optional(),
@@ -63,6 +63,10 @@ const chijoe = defineCollection({
     place: z.string().optional(),
     /** 購入場所の座標 */
     coordinates: z.string().optional(),
+    /** 今も建っている地上絵の中心。サーバーの地図の画像で、2026-12-31 に確かめたもの。離れて建っているものは、それぞれ書く */
+    builtAt: z.array(z.object({ x: z.number(), z: z.number(), end: z.boolean().default(false) })).default([]),
+    /** 博物館の本の、ゲームの中でまだ直していない間違い。本文には直したあとの文を書く。page が無いものは、地図のアイテム名。ゲームの中で直したら消す */
+    bookFixes: z.array(z.object({ page: z.number().optional(), from: z.string(), to: z.string() })).default([]),
     /** 構成する地図の数 */
     maps: z.number().optional(),
     /** 作成者・販売者の Minecraft の UUID */
@@ -96,8 +100,10 @@ const translations = defineCollection({
  */
 const minecraftUsers = defineCollection({
   loader: file("src/data/minecraft-users.json", {
-    parser: (text) =>
-      (JSON.parse(text) as { uuid: string }[]).map((user) => ({ id: user.uuid, ...user })),
+    parser: (text) => {
+      const users: ReadonlyArray<{ uuid: string }> = JSON.parse(text);
+      return users.map((user) => ({ id: user.uuid, ...user }));
+    },
   }),
   schema: z.object({
     uuid: z.uuid(),
@@ -116,7 +122,10 @@ const minecraftUsers = defineCollection({
 /** Zenn に書いた記事 (npm run zenn で更新)。中身は移さず zenn.dev へのリンクとして並べる */
 const zennArticles = defineCollection({
   loader: file("src/data/zenn-articles.json", {
-    parser: (text) => (JSON.parse(text) as { url: string }[]).map((article) => ({ id: article.url, ...article })),
+    parser: (text) => {
+      const articles: ReadonlyArray<{ url: string }> = JSON.parse(text);
+      return articles.map((article) => ({ id: article.url, ...article }));
+    },
   }),
   schema: z.object({
     title: z.string(),
@@ -145,7 +154,10 @@ const youtubeVideos = defineCollection({
  */
 const minecraftPlaces = defineCollection({
   loader: file("src/data/minecraft-places.json", {
-    parser: (text) => (JSON.parse(text) as { slug: string }[]).map((place) => ({ id: place.slug, ...place })),
+    parser: (text) => {
+      const places: ReadonlyArray<{ slug: string }> = JSON.parse(text);
+      return places.map((place) => ({ id: place.slug, ...place }));
+    },
   }),
   schema: z.object({
     /** URL に使う名前 (/minecraft/places/<slug>/) */
@@ -184,8 +196,10 @@ const minecraftPlaces = defineCollection({
  */
 const giantLabyrinthChallenges = defineCollection({
   loader: file("src/data/giant-labyrinth-challenges.json", {
-    parser: (text) =>
-      (JSON.parse(text) as { notionId: string }[]).map((challenge, i) => ({ id: String(i + 1), ...challenge })),
+    parser: (text) => {
+      const challenges: ReadonlyArray<{ notionId: string }> = JSON.parse(text);
+      return challenges.map((challenge, i) => ({ id: String(i + 1), ...challenge }));
+    },
   }),
   schema: z.object({
     notionId: z.string(),

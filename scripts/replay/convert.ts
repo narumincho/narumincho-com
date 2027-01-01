@@ -18,8 +18,10 @@ import { type Chunk, readChunk, type Section } from "./chunks.ts";
 import { type Log, plain, type Position, type Profile, readFlashback, type Recording } from "./flashback.ts";
 import { EVENTS, type Film, gameInfo } from "./games.ts";
 import { fireworksOf, skyOf } from "./sky.ts";
+import { FACING, type Flat, flatten, frameFace } from "./frame.ts";
 import { gearTexture } from "./gear.ts";
 import { type ItemLook, Looks } from "./look.ts";
+import { drawMaps } from "./map-colors.ts";
 import { loadCape, loadMinecraft, loadSkin, type Minecraft, skinHash } from "./minecraft.ts";
 import { motionOf, pack } from "./motion.ts";
 import { accountOf, users, uuidByName } from "./names.ts";
@@ -51,7 +53,7 @@ interface Motion {
 interface Person extends Fighter {
   name: string;
   uuid: string;
-  profiles: Profile[];
+  profiles: ReadonlyArray<Profile>;
   a: Motion;
   local: boolean;
   head: Log<string>;
@@ -63,14 +65,14 @@ interface Person extends Fighter {
   /** 闘技場の試合で取った得点 */
   goals?: number;
   /** 画面の中で「鬼」の札を出す時間 */
-  tags: [from: number, to: number][];
+  tags: ReadonlyArray<[from: number, to: number]>;
 }
 
 /** 作っている途中のアイテム。at と quads は、テクスチャの場所が決まってから数にする */
-type ItemDraft = Omit<Item, "k"> & { k?: Item["k"]; at?: At; quads?: Quad[] };
+type ItemDraft = Omit<Item, "k"> & { k?: Item["k"]; at?: At; quads?: ReadonlyArray<Quad> };
 
 /** 回 → 録画のファイル と 参加者 */
-const sessions = new Map<No, { key: string; file: string; uuids: Set<string> }>();
+const sessions = new Map<No, { key: string; file: string; uuids: ReadonlySet<string> }>();
 for (const file of fs.readdirSync(ARTICLES)) {
   const text = fs.readFileSync(path.join(ARTICLES, file), "utf8");
   const no = Number(text.match(/^slug: "kakure-oni\/(\d+)"/m)?.[1]);
@@ -91,20 +93,12 @@ const MAX_SIDE = 256;
 const MARGIN = 28;
 const TAIL = 3 * 60 * 20;
 
-const MAP_COLORS = [
-  0, 0x7fb238, 0xf7e9a3, 0xc7c7c7, 0xff0000, 0xa0a0ff, 0xa7a7a7, 0x007c00, 0xffffff, 0xa4a8b8, 0x976d4d, 0x707070, 0x4040ff, 0x8f7748, 0xfffcf5, 0xd87f33,
-  0xb24cd8, 0x6699d8, 0xe5e533, 0x7fcc19, 0xf27fa5, 0x4c4c4c, 0x999999, 0x4c7f99, 0x7f3fb2, 0x334cb2, 0x664c33, 0x667f33, 0x993333, 0x191919, 0xfaee4d, 0x5cdbd5,
-  0x4a80ff, 0x00d93a, 0x815631, 0x700200, 0xd1b1a1, 0x9f5224, 0x95576c, 0x706c8a, 0xba8524, 0x677535, 0xa04d4e, 0x392923, 0x876b62, 0x575c5c, 0x7a4958, 0x4c3e5c,
-  0x4c3223, 0x4c522a, 0x8e3c2e, 0x251610, 0xbd3031, 0x943f61, 0x5c191d, 0x167e86, 0x3a8e8c, 0x562c3e, 0x14b485, 0x646464, 0xd8af93, 0x7fa796,
-];
-const MAP_SHADES = [180, 220, 255, 135];
-
 const gz = (data: Buffer | string) => zlib.gzipSync(data, { level: 9 });
 const round = (v: number, n = 100) => Math.round(v * n) / n;
-const percentile = (sorted: number[], p: number): number => sorted[Math.max(0, Math.min(sorted.length - 1, Math.floor(p * sorted.length)))]!;
+const percentile = (sorted: ReadonlyArray<number>, p: number): number => sorted[Math.max(0, Math.min(sorted.length - 1, Math.floor(p * sorted.length)))]!;
 
 /** 見えていた時間 (tick ごと) の、位置と向きと姿勢 */
-function track(recording: Recording, uuids: string[], ticks: number, dimension: string): Motion | undefined {
+function track(recording: Recording, uuids: ReadonlyArray<string>, ticks: number, dimension: string): Motion | undefined {
   const n = ticks + 1;
   const a: Motion = { x: new Float64Array(n), y: new Float64Array(n), z: new Float64Array(n), yaw: new Float64Array(n), pitch: new Float64Array(n), f: new Uint8Array(n), ride: new Array<string>(n).fill("") };
   for (const uuid of uuids) {
@@ -117,7 +111,10 @@ function track(recording: Recording, uuids: string[], ticks: number, dimension: 
       const add = (end: number) => {
         if (part.length === 0) return;
         // 現れたときの向きは送られてこないので、次に届いた向きにする
-        if (part.length > 1) part[0] = [...part[0]!.slice(0, 4), ...part[1]!.slice(4)] as Position;
+        if (part.length > 1) {
+          const [[t, x, y, z], [, , , , yaw, pitch, dimension]] = [part[0]!, part[1]!];
+          part[0] = [t, x, y, z, yaw, pitch, dimension];
+        }
         if (part[0]![6] === dimension) motions.fill(motionOf(part, end, own), Math.min(n, part[0]![0]), Math.min(n, end));
       };
       for (const e of p.pos) {
@@ -164,8 +161,8 @@ function track(recording: Recording, uuids: string[], ticks: number, dimension: 
  * サーバーは乗っている人の位置を細かくは送ってこないので、録画の位置のままでは 0.1 秒ほど遅れて付いてくる。
  * ゲームの画面では、いつも乗っているものにぴったり付いている
  */
-function seat(people: Person[]) {
-  const owner = new Map(people.flatMap((p) => p.profiles.map((e): [string, Person] => [e.uuid, p])));
+function seat(people: ReadonlyArray<Person>) {
+  const owner: ReadonlyMap<string, Person> = new Map(people.flatMap((p) => p.profiles.map((e): [string, Person] => [e.uuid, p])));
   const n = Math.max(0, ...people.map((p) => p.a.f.length));
   for (let t = 0; t < n; t++) {
     const done = new Set<Person>();
@@ -173,7 +170,7 @@ function seat(people: Person[]) {
       if (done.has(p)) return;
       done.add(p);
       if (!(p.a.f[t]! & 1) || !p.a.ride[t]) return;
-      const [uuid, between] = p.a.ride[t]!.split(" ") as [string, string];
+      const [uuid, between] = p.a.ride[t]!.split(" ");
       const under = owner.get(uuid);
       if (!under || under === p || !(under.a.f[t]! & 1)) return;
       // 人の上に人が乗り、その上にまた人が乗ることもある
@@ -189,7 +186,7 @@ function seat(people: Person[]) {
 }
 
 /** 落ちるブロックの高さ [tick, y] を、まっすぐつないでも tolerance より大きくずれないところだけにする */
-function thin(points: [tick: number, y: number][], tolerance = 0.2): [tick: number, y: number][] {
+function thin(points: ReadonlyArray<[tick: number, y: number]>, tolerance = 0.2): ReadonlyArray<[tick: number, y: number]> {
   const keep = new Set([0, points.length - 1]);
   const split = (a: number, b: number) => {
     let [far, at] = [tolerance, -1];
@@ -208,8 +205,8 @@ function thin(points: [tick: number, y: number][], tolerance = 0.2): [tick: numb
 }
 
 /** 編集した動画の、カメラと時刻。書き出した画面の縦の画角は 70 度 */
-function filmOf(slug: No, { cues, cuts }: Film, [x0, y0, z0]: Place, racers: { i: number; a: Motion; climb: NonNullable<Climber["climb"]> }[], raceEnd: number): NonNullable<ReplayData["video"]> {
-  const scenes: Record<string, number[][]> = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, `video-${slug}.json`), "utf8"));
+function filmOf(slug: No, { cues, cuts }: Film, [x0, y0, z0]: Place, racers: ReadonlyArray<{ i: number; a: Motion; climb: NonNullable<Climber["climb"]> }>, raceEnd: number): NonNullable<ReplayData["video"]> {
+  const scenes: Record<string, ReadonlyArray<ReadonlyArray<number>>> = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, `video-${slug}.json`), "utf8"));
   const shots = cuts.map(([a, b, scene]): Shot => ({
     a,
     b,
@@ -285,7 +282,7 @@ async function convert(no: No) {
     // 本人 (サイトのユーザーの UUID か、スキンの付いた UUID v4) を先に、分身をあとに重ねる
     profiles.sort((a, b) => Number(b.local) - Number(a.local) || Number(accountOf.has(b.uuid)) - Number(accountOf.has(a.uuid)) || Number(b.uuid[14] === "4") - Number(a.uuid[14] === "4"));
     const a = track(rec, profiles.map((p) => p.uuid), ticks, dimension);
-    if (a) people.push({ name, uuid: profiles[0]!.uuid, profiles, a, local: profiles.some((p) => p.local) } as Person);
+    if (a) people.push({ name, uuid: profiles[0]!.uuid, profiles, a, local: profiles.some((p) => p.local), head: [], oni: [], marked: false, seen: 0, tags: [] });
   }
   seat(people);
   const tableNames = info.table?.rows.map((r) => r.name) ?? [];
@@ -321,7 +318,7 @@ async function convert(no: No) {
   const cloud: Record<"x" | "y" | "z", number[]> = { x: [], y: [], z: [] };
   for (const p of players) for (let t = 0; t <= ticks; t += 5) if (p.a.f[t] && playing(t)) for (const k of ["x", "y", "z"] as const) cloud[k].push(p.a[k][t]!);
   for (const k of ["x", "y", "z"] as const) cloud[k].sort((a, b) => a - b);
-  const video: { origin: Place; off: number; len: number; shots: (Pick<Shot, "a" | "b" | "panes"> & { player: string; with?: string[] })[] } | undefined = no === 1 ? JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "video-1.json"), "utf8")) : undefined;
+  const video: { origin: Place; off: number; len: number; shots: ReadonlyArray<Pick<Shot, "a" | "b" | "panes"> & { player: string; with?: ReadonlyArray<string> }> } | undefined = no === 1 ? JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "video-1.json"), "utf8")) : undefined;
 
   const cached = new Map<number, Buffer>();
   if (rec.zip.has("level_chunk_caches/0")) {
@@ -613,7 +610,7 @@ async function convert(no: No) {
   const alive = new Set([0, ...look]);
   for (const [, , v] of changes) alive.add(v);
   for (const f of falls) alive.add(single.get(f.state)!);
-  const index = new Map([...alive].sort((a, b) => a - b).map((v, i) => [v, i]));
+  const index: ReadonlyMap<number, number> = new Map([...alive].sort((a, b) => a - b).map((v, i) => [v, i]));
   for (let i = 0; i < size; i++) look[i] = index.get(look[i]!)!;
 
   // ---- 草の側面。バイオームの色を重ねた絵を、色ごとに作る
@@ -719,7 +716,7 @@ async function convert(no: No) {
       const b = await blocks.entry(states[s]!);
       if (b?.tx) {
         e.tb = b.tx.map((t) => (t === -1 ? gside[0]! : t));
-        if (b.tm) e.tm = (b.tm as number[]).map((m) => (m === 4 ? b.tf! : m ? tints[0]![m - 1]! : 0));
+        if (typeof b.tm === "object") e.tm = b.tm.map((m) => (m === 4 ? b.tf! : m ? tints[0]![m - 1]! : 0));
       }
     }
     const { hold, at, m, quads } = await itemLooks.look({ id, dye, potion }, using);
@@ -745,31 +742,15 @@ async function convert(no: No) {
   const shows = (x: number, y: number, z: number) => x >= x0 && x < x1 && z >= z0 && z < z1 && y >= y0 && y < y0 + NY && seen[((y - y0) * NZ + (z - z0)) * NX + (x - x0)];
 
   // ---- 額縁
-  /** 面 1 つ。[明るさ, 地図かタイルの番号, [x, y, z, テクスチャの中の位置 s, t] x 4, テクスチャの使う範囲] */
-  type Flat = [shade: number, tile: number, pts: number[][], range?: [from: number, to: number]];
   const mapIds: number[] = [];
   const mapQuads: Flat[] = [];
   const frameQuads: Flat[] = [];
-  const facing: Place[] = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
   const frameBack: Record<string, { tile: number }> = {};
   for (const f of rec.frames.values()) {
-    if (f.dimension !== dimension || !facing[f.facing]) continue;
-    const [px, py, pz] = [f.x, f.y, f.z].map(Math.floor) as Place;
+    if (f.dimension !== dimension || !FACING[f.facing]) continue;
+    const [px, py, pz] = [Math.floor(f.x), Math.floor(f.y), Math.floor(f.z)];
     if (!shows(px, py, pz)) continue;
-    const n = facing[f.facing]!;
-    // 額縁の面の、右と上
-    const right = n[1] ? [1, 0, 0] : [n[2], 0, -n[0]];
-    const up = n[1] ? [0, 0, -n[1]] : [0, 1, 0];
-    const center = (depth: number) => [px - x0 + 0.5, py - y0 + 0.5, pz - z0 + 0.5].map((v, i) => v - n[i]! * (0.5 - depth));
-    const shade = n[1] > 0 ? 1 : n[1] < 0 ? 0.5 : n[2] ? 0.8 : 0.6;
-    const quad = (half: number, depth: number, turns: number) => {
-      const c = center(depth);
-      const a = (-turns * Math.PI) / 4;
-      return ([[-1, 1, 0, 0], [-1, -1, 0, 1], [1, -1, 1, 1], [1, 1, 1, 0]] as const).map(([r, w, s, t]) => {
-        const [R, W] = [r * Math.cos(a) - w * Math.sin(a), r * Math.sin(a) + w * Math.cos(a)];
-        return [...c.map((v, i) => round(v + (right[i]! * R + up[i]! * W) * half, 1000)), s, t];
-      });
-    };
+    const { shade, quad } = frameFace([px - x0, py - y0, pz - z0], FACING[f.facing]!);
     const component = f.item?.components?.map_id;
     const mapId = typeof component === "object" ? component?.id : component;
     if (mapId !== undefined && rec.maps.has(mapId)) {
@@ -788,9 +769,9 @@ async function convert(no: No) {
   }
 
   // ---- 絵画。場所は、絵の中心があるブロック
-  const paintings: { at: number[]; sheet: Sheet }[] = [];
+  const paintings: { at: ReadonlyArray<number>; sheet: Sheet }[] = [];
   for (const { x, y, z, facing: side, variant, dimension: d } of rec.paintings.values()) {
-    if (d !== dimension || side < 2 || !facing[side] || !shows(x, y, z)) continue;
+    if (d !== dimension || side < 2 || !FACING[side] || !shows(x, y, z)) continue;
     // 種類が送られてこないのは、最初の種類のとき
     const { width, height, asset_id } = typeof variant === "object" ? variant : rec.variants[variant ?? 0]!.data;
     const name = `painting/${asset_id.replace("minecraft:", "")}`;
@@ -806,7 +787,7 @@ async function convert(no: No) {
   if (info.table) {
     const { start, end, slot } = info.table;
     const e = end ?? games[0]?.end ?? ticks;
-    const merge = (slots: number[] | undefined, kind: SpanKind) => {
+    const merge = (slots: ReadonlyArray<number> | undefined, kind: SpanKind) => {
       const out: [number, number, SpanKind][] = [];
       for (const k of slots ?? []) {
         if (out.length && out.at(-1)![1] === start! + k * slot!) out.at(-1)![1] += slot!;
@@ -828,10 +809,10 @@ async function convert(no: No) {
     const played = matches.map((m) => matchTeams(m, visible, [x0, y0, z0]));
     visible.forEach((p, i) => {
       p.goals = played.reduce((sum, m) => sum + m.goals.filter((g) => g.at <= m.end && g.by.includes(i)).length, 0);
-      const spans = played.flatMap(({ start, end, members }) => members.flatMap((m, team): [number, number, SpanKind][] => (m.includes(i) ? [[start, end, (["red", "blue"] as const)[team]!]] : [])));
+      const spans = played.flatMap(({ start, end, members }) => members.flatMap((m, team): ReadonlyArray<[number, number, SpanKind]> => (m.includes(i) ? [[start, end, (["red", "blue"] as const)[team]!]] : [])));
       rows.push({ name: p.name, spans });
     });
-    const goals = new Map(visible.map((p) => [p.name, p.goals!]));
+    const goals: ReadonlyMap<string, number> = new Map(visible.map((p) => [p.name, p.goals!]));
     rows.sort((a, b) => Number(b.spans.length > 0) - Number(a.spans.length > 0) || goals.get(b.name)! - goals.get(a.name)! || a.name.localeCompare(b.name));
   } else {
     for (const p of visible.filter((p) => p.seen > 0 || p.oni.length)) rows.push({ name: p.name, spans: p.oni.map(([a, b]) => [a, b, "oni"]) });
@@ -868,7 +849,7 @@ async function convert(no: No) {
   } else if (!info.table || info.table.slot) for (const p of visible) p.tags = p.oni;
   else for (const p of visible) p.tags = (rows.find((r) => r.name === p.name)?.spans ?? []).filter(([, , k]) => k === "oni").map(([a, b]) => [a, b]);
 
-  const order = new Map(rows.map((r, i) => [r.name, i]));
+  const order: ReadonlyMap<string, number> = new Map(rows.map((r, i) => [r.name, i]));
   visible.sort((a, b) => (order.get(a.name) ?? 999) - (order.get(b.name) ?? 999));
 
   const versus = matches.map((m) => matchTeams(m, visible, [x0, y0, z0]));
@@ -923,7 +904,8 @@ async function convert(no: No) {
   const inside = (x: number, y: number, z: number) => x >= x0 && x < x1 && z >= z0 && z < z1 && y >= y0 && y < y0 + NY;
   const drops: ReplayData["drops"] = [];
   for (const d of rec.drops) {
-    if (!d.item || d.dimension !== dimension || d.t0 > ticks || !inside(...(d.p[0]!.slice(1) as Place)) || d.t1 - d.t0 < 5) continue;
+    const [, ...place] = d.p[0]!;
+    if (!d.item || d.dimension !== dimension || d.t0 > ticks || !inside(...place) || d.t1 - d.t0 < 5) continue;
     const p: ReplayData["drops"][number]["p"] = [];
     for (const [t, x, y, z] of d.p) {
       const v: [number, number, number, number] = [t, round(x - x0), round(y - y0), round(z - z0)];
@@ -950,33 +932,18 @@ async function convert(no: No) {
   fs.mkdirSync(out, { recursive: true });
   const finished = palette.map((e) => blocks.finish(e));
   const finishedItems = items.map(({ at, use, ...e }) => {
-    const f = blocks.finish(e)! as Omit<ItemDraft, "at" | "quads">;
+    const f: Omit<ItemDraft, "at" | "quads"> = blocks.finish(e)!;
     if (use! >= 0) f.use = use;
     if (at?.tile !== undefined) f.ti = at.tile;
     else if (at) f.ts = [at.sheet.x, at.sheet.y];
     return f;
   });
-  const flat = (quads: Flat[], uv: (tile: number, s: number, t: number, range: [from: number, to: number]) => number[]) => quads.flatMap(([shade, tile, pts, range]) => [shade, ...pts.flatMap(([x, y, z, s, t]) => [x!, y!, z!, ...uv(tile, s!, t!, range!).map((v) => round(v, 100))])]);
-  let maps: number[] | undefined;
+  let maps: ReadonlyArray<number> | undefined;
   if (mapIds.length) {
     const per = Math.ceil(Math.sqrt(mapIds.length));
-    const [w, h] = [per * 128, Math.ceil(mapIds.length / per) * 128];
-    const img = Buffer.alloc(w * h * 4);
-    mapIds.forEach((id, k) => {
-      const m = rec.maps.get(id)!;
-      for (let i = 0; i < 16384; i++) {
-        const c = MAP_COLORS[m[i]! >> 2] ?? 0;
-        if (m[i]! < 4) continue;
-        const o = ((Math.floor(k / per) * 128 + (i >> 7)) * w + (k % per) * 128 + (i & 127)) * 4;
-        const s = MAP_SHADES[m[i]! & 3]!;
-        img[o] = (((c >> 16) & 255) * s) / 255;
-        img[o + 1] = (((c >> 8) & 255) * s) / 255;
-        img[o + 2] = ((c & 255) * s) / 255;
-        img[o + 3] = 255;
-      }
-    });
-    fs.writeFileSync(path.join(out, "maps.webp"), await sharp(img, { raw: { width: w, height: h, channels: 4 } }).webp({ lossless: true, effort: 6 }).toBuffer());
-    maps = flat(mapQuads, (k, s, t) => [((k % per) + s) * 128, (Math.floor(k / per) + t) * 128]);
+    const { data, width, height } = drawMaps(mapIds.map((id) => rec.maps.get(id)!), per);
+    fs.writeFileSync(path.join(out, "maps.webp"), await sharp(data, { raw: { width, height, channels: 4 } }).webp({ lossless: true, effort: 6 }).toBuffer());
+    maps = flatten(mapQuads, (k, s, t) => [((k % per) + s) * 128, (Math.floor(k / per) + t) * 128]);
   }
   const png = await atlas.png();
   fs.writeFileSync(path.join(out, "blocks.webp"), await sharp(png).webp({ lossless: true, exact: true, effort: 6 }).toBuffer());
@@ -1015,7 +982,7 @@ async function convert(no: No) {
     fireworks: fireworksOf(rec, ticks, dimension, [x0, y0, z0], [NX, NY, NZ]),
     atlas: { w: atlas.w, h: atlas.h, cell: CELL, pad: PAD, per: PER, white, gside },
     ...(maps ? { maps: { w: Math.ceil(Math.sqrt(mapIds.length)) * 128, h: Math.ceil(mapIds.length / Math.ceil(Math.sqrt(mapIds.length))) * 128, q: maps } } : {}),
-    ...(frameQuads.length ? { frames: flat(frameQuads, (tile, s, t, [a, b]) => atlas.uv({ tile }, (a + s * (b - a)) * 16, (a + t * (b - a)) * 16)) } : {}),
+    ...(frameQuads.length ? { frames: flatten(frameQuads, (tile, s, t, [a, b]) => atlas.uv({ tile }, (a + s * (b - a)) * 16, (a + t * (b - a)) * 16)) } : {}),
     ...(paintings.length
       ? { paintings: { back: atlas.uv({ tile: paintingBack! }, 0, 0), list: paintings.map(({ at, sheet }) => [...at, sheet.x, sheet.y, sheet.img.w, sheet.img.h]) } }
       : {}),

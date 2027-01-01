@@ -24,7 +24,7 @@ const ASSETS: Record<string, Asset> = {
 let version = 0;
 /** 読み込んだ JSON は Worker のモジュールが覚えているので、テストごとに新しいモジュールで始める */
 const start = async (changed: Record<string, Asset> = {}, options: { database?: boolean } = {}) => {
-  const { default: fresh } = (await import(`./index.ts?test=${version++}`)) as { default: typeof worker };
+  const { default: fresh }: { default: typeof worker } = await import(`./index.ts?test=${version++}`);
   const assets = { ...ASSETS, ...changed };
   /** 読んだアセットのパス */
   const read: string[] = [];
@@ -33,14 +33,15 @@ const start = async (changed: Record<string, Asset> = {}, options: { database?: 
   const DB: Env["DB"] = {
     prepare: (query) => ({
       bind: (...values) => ({
-        first: async <T>() => {
-          const [id, add] = values as [string, number | undefined];
-          if (query.startsWith("INSERT INTO likes")) likes.set(id, (likes.get(id) ?? 0) + add!);
-          return (likes.has(id) ? { count: likes.get(id) } : null) as T | null;
+        first: async () => {
+          const id = String(values[0]);
+          if (query.startsWith("INSERT INTO likes")) likes.set(id, (likes.get(id) ?? 0) + Number(values[1]));
+          const count = likes.get(id);
+          return count === undefined ? null : { count };
         },
         run: async () => logs.push(values),
       }),
-      all: async <T>() => ({ results: [...likes].map(([id, count]) => ({ id, count })) as T[] }),
+      all: async () => ({ results: [...likes].map(([id, count]) => ({ id, count })) }),
     }),
   };
   const env: Env = {
@@ -132,7 +133,7 @@ test("D1 の無いプレビューでは、いいねだけが使えない", async
   assert.equal((await get("/article/")).status, 200);
 });
 
-const REDIRECTS: [from: string, to: string][] = [
+const REDIRECTS: ReadonlyArray<[from: string, to: string]> = [
   [`/${ARTICLE}`, "/article/"],
   [`/${encodeURIComponent("記事の題")}-${ARTICLE}`, "/article/"],
   ["/01234567-89ab-cdef-0123-456789abcdef", "/article/"],

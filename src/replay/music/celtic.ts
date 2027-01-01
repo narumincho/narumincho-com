@@ -1,7 +1,6 @@
 // ケルトの版の BGM の楽譜。6 曲とも、アイルランドやスコットランドの違う踊りの形を借りている
-import type { Tune } from "../data.ts";
 import { comp, harmony, line } from "./harmony.ts";
-import { VERSIONS } from "./list.ts";
+import { type Tune, VERSIONS } from "./list.ts";
 import { repeat, rest, Song } from "./song.ts";
 import type { Sides } from "./synth.ts";
 
@@ -172,7 +171,7 @@ const last = () => {
   const chords = [...a, ...a, ...b, ...b];
   // 後ろの半分は 1 音高くして、最後の小節は 1 打で止める
   for (const [from, shift] of [[0, 0], [32, 2]] as const) {
-    const cut = (list: string[], stop: string) => (from ? [...list.slice(0, 31), stop] : list);
+    const cut = (list: ReadonlyArray<string>, stop: string) => (from ? [...list.slice(0, 31), stop] : list);
     s.play("bouzouki", cut(tune, "E5! - - - - -"), { from, shift, gain: from ? 0.26 : 0.42, pan: -0.2, wet: 0.2, power: 0.8, legato: 0.9 });
     s.play("fiddle", cut([...(from ? first : rest(8)), ...tune.slice(8)], "E5! - - - - -"), { from, shift, gain: 0.64, both: 0.25, wet: 0.22, power: 0.8, legato: 0.92, swell: [0.8, 0.9, 1, 1.05] });
     s.play("whistle", cut([...(from ? [...first, ...first] : rest(16)), ...second, ...second], "E5! - - - - -"), { from, shift: shift + 12, gain: from ? 0.17 : 0.14, pan: 0.25, wet: 0.3, power: 0.8, legato: 0.95 });

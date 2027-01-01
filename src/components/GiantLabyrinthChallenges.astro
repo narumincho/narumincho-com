@@ -18,7 +18,7 @@ const challenges = (await getCollection("giantLabyrinthChallenges"))
   .filter((c) => !playerUuid || c.data.players.includes(playerUuid))
   .sort((a, b) => Number(a.id) - Number(b.id));
 /** スクリーンショットのリンクの説明。「narumincho、tai の挑戦のスクリーンショット 2/4」 */
-const screenshotLabel = (players: readonly string[], index: number, total: number): string => {
+const screenshotLabel = (players: ReadonlyArray<string>, index: number, total: number): string => {
   const names = players.flatMap((uuid) => users.find((u) => u.data.uuid === uuid)?.data.name ?? []);
   const number = `${index + 1}/${total}`;
   return t(
@@ -114,10 +114,21 @@ const clearedCount = challenges.filter((c) => c.data.cleared).length;
 
   .labyrinth-challenges > ol {
     list-style: none;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     padding: 0;
+  }
+
+  /* 巨大迷宮のページでは組が多いので、幅があれば 2 列にする */
+  @media (min-width: 900px) {
+    .labyrinth-challenges:not(.is-player) > ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .labyrinth-challenges:not(.is-player) .labyrinth-challenge-images {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
   }
 
   .labyrinth-challenge {

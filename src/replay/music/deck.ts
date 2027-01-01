@@ -1,6 +1,6 @@
 // 曲を流し、次の曲と重ねて入れ替え、効果音のあいだは曲を下げる。リプレイ (sound.ts) と、曲を聴く画面 (jukebox.ts) で使う
+import type { Effect } from "./list.ts";
 import { RATE } from "./synth.ts";
-import type { Effect } from "./tunes.ts";
 
 /**
  * 曲を入れ替えるときの、前の曲が消える速さと、次の曲が出てくる速さ [秒]。

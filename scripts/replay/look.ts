@@ -1,4 +1,5 @@
 // アイテムの見た目 (絵か形) と、手に持ったときの置き方を、Minecraft のアイテムの定義から決める
+import { map3 } from "../../src/lib/tuple.ts";
 import { type At, type Atlas, decode, type Img } from "./atlas.ts";
 import type { Blocks, Display, Face, Quad, Vec } from "./blocks.ts";
 import type { Minecraft } from "./minecraft.ts";
@@ -13,7 +14,7 @@ export interface Piece {
 /** 描くもの 1 つ。model (モデルの名前) か special (形がゲームの中にあるもの。置き方は base のモデル) のどちらかがある */
 interface Part {
   model?: string;
-  tints?: any[];
+  tints?: ReadonlyArray<any>;
   special?: string;
   base?: string;
   move?: Vec | undefined;
@@ -21,10 +22,10 @@ interface Part {
 
 /** 絵なら at と m (行ごとの、透けていないところのビット)、形なら quads。hold は手に持ったときの置き方 [右手, 左手] */
 export interface ItemLook {
-  hold?: number[][];
+  hold?: ReadonlyArray<ReadonlyArray<number>>;
   at?: At;
-  m?: number[];
-  quads?: Quad[];
+  m?: ReadonlyArray<number>;
+  quads?: ReadonlyArray<Quad>;
 }
 
 const strip = (s: string) => s.replace(/^minecraft:/, "");
@@ -32,7 +33,7 @@ const HAND = "thirdperson_righthand";
 /** 手に持ったときだけ立体になるもの (1.21.3 まで。そのあとは定義に書いてある) */
 const IN_HAND: Record<string, string> = { trident: "item/trident_in_hand", spyglass: "item/spyglass_in_hand" };
 /** 使っているあいだの見た目を選ぶ条件 (1.21.3 まで) */
-const USING = ["blocking", "throwing", "tooting", "pulling"];
+const USING: ReadonlyArray<string> = ["blocking", "throwing", "tooting", "pulling"];
 
 const WATER = 0x385dc6;
 /** ポーションの色 (名前から long_ と strong_ を除いたもの) */
@@ -68,7 +69,7 @@ const resolve = (node: any, using: boolean): Part[] => {
 };
 
 /** 置き方。[回転 x, y, z (度), ずれ x, y, z (ブロック), 大きさ x, y, z] */
-const placement = (display: Display | undefined): number[] | undefined => {
+const placement = (display: Display | undefined): ReadonlyArray<number> | undefined => {
   if (!display) return undefined;
   const { rotation = [0, 0, 0], translation = [0, 0, 0], scale = [1, 1, 1] } = display;
   return [...rotation, ...translation.map((v) => Math.max(-5, Math.min(5, v / 16))), ...scale];
@@ -89,7 +90,7 @@ export class Looks {
   }
 
   /** 描くものの一覧 */
-  parts(id: string, using: boolean): Part[] {
+  parts(id: string, using: boolean): ReadonlyArray<Part> {
     const { asset } = this.mc;
     const file = `items/${id}.json`;
     if (asset.has(file)) return resolve(asset.json(file).model, using);
@@ -103,7 +104,7 @@ export class Looks {
   }
 
   /** 絵の n 枚目に付ける色 */
-  tint({ id, dye, potion }: Piece, tints: any[] | undefined, n: number): number[] | undefined {
+  tint({ id, dye, potion }: Piece, tints: ReadonlyArray<any> | undefined, n: number): number[] | undefined {
     const color = typeof potion === "number" ? potion : (POTIONS[potion?.replace(/^(long|strong)_/, "")!] ?? WATER);
     if (!tints) {
       if (n !== 0) return undefined;
@@ -152,8 +153,8 @@ export class Looks {
     const faces: Face[] = [];
     for (const part of parts) {
       const { display } = this.blocks.model((part.model ?? part.base)!);
-      out.hold ??= [placement(display[HAND]) ?? placement({}), placement(display.thirdperson_lefthand)].filter(Boolean) as number[][];
-      const move = (list: Face[]): Face[] => (part.move ? list.map((f) => ({ ...f, pts: f.pts.map((p) => p.map((v, i) => v + part.move![i]!) as Vec) })) : list);
+      out.hold ??= [placement(display[HAND]) ?? placement({}), placement(display.thirdperson_lefthand)].filter((e) => e !== undefined);
+      const move = (list: ReadonlyArray<Face>): ReadonlyArray<Face> => (part.move ? list.map((f) => ({ ...f, pts: f.pts.map((p) => map3(p, (v, i) => v + part.move![i]!)) })) : list);
       if (part.special) {
         // 顔のスキンはビューアーで貼る
         if (part.special === "player_head" || id === "player_head") continue;

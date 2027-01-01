@@ -8,7 +8,7 @@ const titles = async (lang: Lang) => new Map(
 );
 
 /** 題・説明文・本文を訳に置き換える。訳がまだ無いものは日本語のまま */
-export const getArticles = async (lang: Lang): Promise<Entry[]> => {
+export const getArticles = async (lang: Lang): Promise<ReadonlyArray<Entry>> => {
   const articles = await getCollection("articles");
   if (lang === "ja") return articles;
   const translations = await titles(lang);
@@ -19,7 +19,7 @@ export const getArticles = async (lang: Lang): Promise<Entry[]> => {
 };
 
 /** 題を訳に置き換える。訳がまだ無いものは日本語のまま */
-export const getChijoe = async (lang: Lang): Promise<Chijoe[]> => {
+export const getChijoe = async (lang: Lang): Promise<ReadonlyArray<Chijoe>> => {
   const works = await getCollection("chijoe");
   if (lang === "ja") return works;
   const translations = await titles(lang);

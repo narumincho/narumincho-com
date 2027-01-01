@@ -3,7 +3,8 @@ import { useState } from "preact/hooks";
 /** 人の並べ方。card は円グラフのカード、list は帯グラフの行 */
 export type Layout = "card" | "list";
 
-type Order = "seat" | "enemy";
+export const ORDERS = ["seat", "enemy"] as const;
+type Order = (typeof ORDERS)[number];
 
 export type View = { readonly layout: Layout; readonly order: Order };
 
@@ -13,9 +14,9 @@ const VIEW_KEY = "gnosia-solver:view";
 function loadView(): View {
   const fallback: View = { layout: "card", order: "seat" };
   try {
-    const saved = JSON.parse(localStorage.getItem(VIEW_KEY) ?? "{}") as Partial<
-      View
-    >;
+    const saved: Partial<View> = JSON.parse(
+      localStorage.getItem(VIEW_KEY) ?? "{}",
+    );
     return {
       layout: saved.layout === "card" || saved.layout === "list"
         ? saved.layout

@@ -26,14 +26,14 @@ export type MinecraftPlace = CollectionEntry<"minecraftPlaces">;
 export const minecraftPlacePath = (slug: string): string => `/minecraft/places/${slug}/`;
 
 /** 場所の名前 (記事の eventPlace、地上絵の place) から場所を引く。DB にない名前はビルドを止める */
-export const placeByName = (places: readonly MinecraftPlace[], name: string): MinecraftPlace => {
+export const placeByName = (places: ReadonlyArray<MinecraftPlace>, name: string): MinecraftPlace => {
   const place = places.find((p) => p.data.name === name);
   if (!place) throw new Error(`src/data/minecraft-places.json に「${name}」がありません`);
   return place;
 };
 
 /** この場所を映した動画。youtube-videos.json にない ID はビルドを止める */
-export const videosOf = (place: MinecraftPlace, videos: readonly YoutubeVideo[]): YoutubeVideo[] =>
+export const videosOf = (place: MinecraftPlace, videos: ReadonlyArray<YoutubeVideo>): ReadonlyArray<YoutubeVideo> =>
   place.data.videos.map((id) => {
     const video = videos.find((v) => v.id === id);
     if (!video) throw new Error(`src/data/youtube-videos.json に ${id} がありません`);
@@ -46,6 +46,14 @@ export const GIANT_LABYRINTH_ID = "426bcc108ec94e95a8d9733b3190ad47";
 /** 巨大迷宮 のページの URL */
 export const GIANT_LABYRINTH_PATH = "/giant-labyrinth/";
 
+/** 巨大迷宮のページと、その下のページ */
+export const LABYRINTH_PATHS = {
+  about: GIANT_LABYRINTH_PATH,
+  "3d": `${GIANT_LABYRINTH_PATH}3d/`,
+  hints: `${GIANT_LABYRINTH_PATH}hints/`,
+  building: `${GIANT_LABYRINTH_PATH}building/`,
+} as const;
+
 /** 巨大迷宮への挑戦 1 件の、巨大迷宮のページの中での位置 */
 export const giantLabyrinthChallengePath = (id: string): string => `${GIANT_LABYRINTH_PATH}#challenge-${id}`;
 
@@ -56,7 +64,7 @@ export const CHIJOE_ID = "13433257b9cf80449116fd2f70664468";
 export const KAKURE_ONI_PATH = "/kakure-oni/";
 
 /** 専用のページ (src/pages/) で表示する記事 */
-export const CUSTOM_PAGE_IDS: ReadonlySet<string> = new Set([KAKURE_ONI_ID, CHIJOE_ID]);
+export const CUSTOM_PAGE_IDS: ReadonlySet<string> = new Set([KAKURE_ONI_ID, CHIJOE_ID, GIANT_LABYRINTH_ID]);
 
 /** このサイトの中のもの (Webアプリの public/apps/ など) へのリンクか。ほかのサイトは新しいタブで開く */
 export const isInSite = (href: string): boolean => href.startsWith("/");
@@ -74,7 +82,7 @@ export const minecraftUserPath = (uuid: string): string => `/minecraft/users/${u
 export const chijoePath = (no: number): string => `/map-art/${no}/`;
 
 /** 隠れ鬼の回の参加者 (Minecraft ユーザー DB の「隠れ鬼 参加」から) */
-export const participantsOf = (event: Entry, users: readonly MinecraftUser[]): MinecraftUser[] =>
+export const participantsOf = (event: Entry, users: ReadonlyArray<MinecraftUser>): ReadonlyArray<MinecraftUser> =>
   users.filter((user) => user.data.kakureOni.includes(event.id));
 
 /** カバー画像か、本文の最初の画像。どちらもなければ、本文の最初の動画の poster (再生する前に出す画像) */

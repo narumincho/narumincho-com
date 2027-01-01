@@ -16,7 +16,7 @@ const SKIPPED: Record<number, string> = {
   38: "闘技場での試合",
 };
 /** 1 回の録画のうち、使うゲーム (書いていない回はすべて) */
-const USED_GAMES: Record<number, number[]> = { 27: [0] };
+const USED_GAMES: Record<number, ReadonlyArray<number>> = { 27: [0] };
 
 /** 始まってからこの時間までに鬼になっていて、渡した人がいなければ、最初の鬼とみなす */
 const FIRST_ONI = 10 * TICKS;
@@ -30,7 +30,7 @@ const EDGE = 60 * TICKS;
 const MIN_PRESENT = 120 * TICKS;
 
 // リプレイの読み込みはブラウザ用なので、ファイルを返す fetch を渡す
-globalThis.fetch = async (name) => new Response(fs.readFileSync(name as string));
+globalThis.fetch = async (name) => new Response(fs.readFileSync(String(name)));
 const seconds = (tick: number) => Math.round(tick / TICKS);
 
 type Span = [from: number, to: number];
@@ -53,15 +53,15 @@ interface Game {
   no: number;
   label?: string;
   length: number;
-  players: { uuid?: string; name: string; from: number; to: number; exits?: Span[] }[];
+  players: ReadonlyArray<{ uuid?: string; name: string; from: number; to: number; exits?: ReadonlyArray<Span> }>;
   /** [players の番号, 鬼になった時刻, 鬼をやめた時刻] */
-  oni: [who: number, from: number, to: number][];
+  oni: ReadonlyArray<[who: number, from: number, to: number]>;
   /** [時刻, 捕まえた人, 捕まった人] */
-  catches: [at: number, by: number, who: number][];
+  catches: ReadonlyArray<[at: number, by: number, who: number]>;
 }
 
 /** 重なったり続いたりしている時間をまとめる */
-const union = (spans: Span[]): Span[] => {
+const union = (spans: ReadonlyArray<Span>): ReadonlyArray<Span> => {
   const out: Span[] = [];
   for (const [a, b] of [...spans].sort((x, y) => x[0] - y[0])) {
     if (out.length && a <= out.at(-1)![1]) out.at(-1)![1] = Math.max(out.at(-1)![1], b);
@@ -71,7 +71,7 @@ const union = (spans: Span[]): Span[] => {
 };
 
 /** 鬼だった時間の一覧から、渡した人と渡された人の組を作る。body は、参加者の番号から、その人の動きを引く */
-const pair = (spans: Turn[], start: number, end: number, body: Track[], exact: boolean) => {
+const pair = (spans: ReadonlyArray<Turn>, start: number, end: number, body: ReadonlyArray<Track>, exact: boolean) => {
   const taken = spans.filter((s) => s.from > start);
   const given = spans.filter((s) => s.to < end);
   const ids = handovers(taken.map((s) => ({ who: s.who, at: s.from })), given.map((s) => ({ who: s.who, at: s.to })), body, exact);
@@ -87,7 +87,7 @@ for (const no of fs.readdirSync("public/replay").map(Number).filter(Boolean).sor
   if (no in SKIPPED) continue;
   const { data, tracks } = await loadReplay(`public/replay/${no}/`, () => {});
   /** 名前 → 動き */
-  const bodies = new Map(data.players.map((p, i) => [p.name, tracks[i]!]));
+  const bodies: ReadonlyMap<string, Track> = new Map(data.players.map((p, i) => [p.name, tracks[i]!]));
   // 記事の記録画像がある回は、タッチされた時刻が分かる。ない回は、頭に鬼の印を付けていた時間を使う
   const touched = data.rows.some((r) => r.spans.some(([, , kind]) => kind === "touch"));
 
@@ -113,7 +113,7 @@ for (const no of fs.readdirSync("public/replay").map(Number).filter(Boolean).sor
       players.push({ name: row.name, uuid: accountOf.get(data.players.find((p) => p.name === row.name)!.uuid), from, to, exits: row.spans.filter(([, , kind]) => kind === "exit") });
     }
 
-    let spans = players.flatMap((p, who): Turn[] => {
+    let spans = players.flatMap((p, who): ReadonlyArray<Turn> => {
       const list = touched
         ? data.rows.find((r) => r.name === p.name)!.spans.filter(([, , kind]) => kind === "touch")
         : data.players.find((e) => e.name === p.name)!.oni;

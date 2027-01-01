@@ -17,7 +17,7 @@ export const heightAt = (fall: Fall, age: number): number => {
 
 export class Falls {
   readonly group = new THREE.Group();
-  readonly #kinds: { mesh: THREE.InstancedMesh; falls: Fall[] }[] = [];
+  readonly #kinds: { mesh: THREE.InstancedMesh; falls: ReadonlyArray<Fall> }[] = [];
 
   constructor(data: ReplayData, world: World) {
     const kinds = Map.groupBy(data.falls ?? [], (f) => f[0]!);

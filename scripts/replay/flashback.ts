@@ -9,6 +9,8 @@ export type Position = [tick: number, x: number, y: number, z: number, yaw: numb
 export type Log<T> = [tick: number, value: T][];
 type Place = [x: number, y: number, z: number];
 
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
 export interface Profile {
   uuid: string;
   name: string;
@@ -133,7 +135,7 @@ export interface Recording {
   frames: Map<string, Frame>;
   paintings: Map<string, Painting>;
   /** 絵画の種類 (番号順) */
-  variants: Registered[];
+  variants: ReadonlyArray<Registered>;
   drops: Drop[];
   falls: Fall[];
   rockets: Rocket[];
@@ -145,9 +147,9 @@ export interface Recording {
   /** 地図の番号 → 128x128 の色番号 */
   maps: Map<number, Uint8Array>;
   /** バイオームの一覧 (番号順) */
-  biomes: Registered[];
+  biomes: ReadonlyArray<Registered>;
   /** 防具の装飾の、素材と模様の名前 (番号順) */
-  trims: { material: string[]; pattern: string[] };
+  trims: { material: ReadonlyArray<string>; pattern: ReadonlyArray<string> };
   dimensions: [tick: number, dimension: string][];
   warnings: Map<string, number>;
   describe: (item: Stack, worn?: boolean) => string;
@@ -417,7 +419,7 @@ export function readFlashback(file: string, loadIds: (version: string) => Ids): 
           if (slot < 128) return;
         }
       } catch (error) {
-        warn(`装備: ${(error as Error).message}`);
+        warn(`装備: ${messageOf(error)}`);
         // 途中の道具が読めなくても、頭は最後に来るので末尾がレッドストーンブロックかは分かる
         const tail = r.b.subarray(from);
         const n = Buffer.from([5, 1, (redstoneBlock & 127) | 128, redstoneBlock >> 7, 0, 0]);
@@ -449,7 +451,7 @@ export function readFlashback(file: string, loadIds: (version: string) => Ids): 
     },
     set_passengers(r) {
       const vehicle = r.varint();
-      const riders = new Set(r.list(() => r.varint()));
+      const riders: ReadonlySet<number> = new Set(r.list(() => r.varint()));
       // 知らないものに乗ったという知らせは、ゲームと同じように無視する
       if (!entities.has(vehicle)) return warn("知らないものに乗った");
       mounted = true;
@@ -565,7 +567,7 @@ export function readFlashback(file: string, loadIds: (version: string) => Ids): 
       try {
         f(r);
       } catch (error) {
-        warn(`${name}: ${(error as Error).message}`);
+        warn(`${name}: ${messageOf(error)}`);
       }
     },
     configuration_packet(r) {
@@ -575,7 +577,8 @@ export function readFlashback(file: string, loadIds: (version: string) => Ids): 
       const list = r.list(() => ({ name: r.str().replace("minecraft:", ""), data: r.opt(() => r.nbt()) }));
       if (registry === "worldgen/biome") out.biomes = list;
       else if (registry === "painting_variant") out.variants = list;
-      else out.trims[registry.replace("trim_", "") as "material" | "pattern"] = list.map((e) => e.name);
+      else if (registry === "trim_material") out.trims.material = list.map((e) => e.name);
+      else out.trims.pattern = list.map((e) => e.name);
     },
     create_local_player(r) {
       const uuid = r.uuid();

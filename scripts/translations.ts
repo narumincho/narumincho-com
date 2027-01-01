@@ -7,7 +7,7 @@ import zlib from "node:zlib";
 import { sightseeingRoutes } from "../src/data/sightseeing-routes.ts";
 import type { ReplayData } from "../src/replay/data.ts";
 
-const LANGS = ["en", "eo"];
+const LANGS: ReadonlyArray<string> = ["en", "eo"];
 const JAPANESE = /[\u3040-\u30ff\u4e00-\u9fff]/;
 /** 訳しても数が変わらない、HTML と Markdown の部品 */
 const PARTS = {
@@ -24,7 +24,9 @@ const problems: string[] = [];
 const notices: string[] = [];
 const readJson = (file: string): any => JSON.parse(fs.readFileSync(file, "utf8"));
 const split = (file: string) => {
-  const [, frontmatter, body] = fs.readFileSync(file, "utf8").match(/^---\n(.*?)\n---\n(.*)$/s) as [string, string, string];
+  const parts = fs.readFileSync(file, "utf8").match(/^---\n(.*?)\n---\n(.*)$/s);
+  if (!parts) throw new Error(`${file} に frontmatter がありません`);
+  const [, frontmatter, body] = parts;
   const field = (name: string): string | undefined => {
     const value = frontmatter.match(new RegExp(`^${name}: (.*)$`, "m"))?.[1];
     return value?.startsWith('"') ? JSON.parse(value) : value;
@@ -94,10 +96,10 @@ for (const { reason } of oni.skipped) checkName(reason, "kakure-oni-games.json")
 // 3D リプレイの、説明とゲームの名前と、画面に名前が出るアイテム
 const items = fs.readFileSync("src/replay/items.ts", "utf8").split("const ESPERANTO")[1]!;
 for (const no of fs.readdirSync("public/replay").filter((name) => fs.existsSync(`public/replay/${name}/data.bin`))) {
-  const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString()) as ReplayData;
+  const data: ReplayData = JSON.parse(zlib.gunzipSync(fs.readFileSync(`public/replay/${no}/data.bin`)).toString());
   checkName(data.note, `リプレイ #${no}`);
   for (const { label } of data.games) checkName(label, `リプレイ #${no}`);
-  const shown = new Set([...data.players.flatMap((player) => (player.head ?? []).map(([, item]) => item)), ...data.drops.map(({ i }) => i)]);
+  const shown: ReadonlySet<number> = new Set([...data.players.flatMap((player) => (player.head ?? []).map(([, item]) => item)), ...data.drops.map(({ i }) => i)]);
   for (const item of shown) {
     const id = data.items[item]?.id;
     if (id && !items.includes(`  ${id}: `)) problems.push(`src/replay/items.ts に ${id} (${data.items[item]!.n}) のエスペラント語がありません (リプレイ #${no})`);

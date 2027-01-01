@@ -1,9 +1,12 @@
 // 曲の長さと形、画面に出す説明
 import type { Lang } from "../../i18n/lang.ts";
-import type { Tune } from "../data.ts";
-import type { Effect } from "./tunes.ts";
 
 type Localized = Readonly<Record<Lang, string>>;
+
+/** 場面ごとの曲。始まる前, 隠れる, 探す, 追いかけ, 残り 1 分, 終わったあと。流れる順 */
+export const TUNE_ORDER = ["wait", "hide", "seek", "chase", "last", "after"] as const;
+export type Tune = (typeof TUNE_ORDER)[number];
+export const tuneOf = (name: string | undefined): Tune | undefined => TUNE_ORDER.find((tune) => tune === name);
 
 /** 場面。どの版の曲も、同じ場面に合わせて作る */
 export const TUNES: Record<Tune, { title: Localized; /** 流れる場面 */ scene: Localized; color: string }> = {
@@ -38,8 +41,6 @@ export const TUNES: Record<Tune, { title: Localized; /** 流れる場面 */ scen
     color: "#38bdf8",
   },
 };
-/** 流れる順 */
-export const TUNE_ORDER = Object.keys(TUNES) as Tune[];
 
 /** 曲の形 */
 export interface Arrangement {
@@ -48,9 +49,9 @@ export interface Arrangement {
   seconds: number;
   bars: number;
   /** 曲の中の区切り [始まる小節, 名前] */
-  parts: [bar: number, name: Localized][];
+  parts: ReadonlyArray<[bar: number, name: Localized]>;
   /** 曲を始められるところ [小節]。追いかけの曲は、追いかけのたびに違うところから始める */
-  starts?: number[];
+  starts?: ReadonlyArray<number>;
   /** 終わりの速さが、始まりの何倍か。書かなければ、ずっと同じ速さ */
   rush?: number;
 }
@@ -65,7 +66,9 @@ export const timeAt = ({ seconds, bars, rush = 1 }: Pick<Arrangement, "seconds" 
 };
 
 /** 曲の版。どちらにも、6 つの場面の曲がそろっている */
-export type Version = "japanese" | "electronic" | "celtic";
+export const VERSION_ORDER = ["japanese", "electronic", "celtic"] as const;
+export type Version = (typeof VERSION_ORDER)[number];
+export const versionOf = (name: string | undefined): Version | undefined => VERSION_ORDER.find((version) => version === name);
 export const VERSIONS: Record<Version, { title: Localized; about: Localized; tunes: Record<Tune, Arrangement> }> = {
   japanese: {
     title: { ja: "和風", en: "Japanese-style", eo: "Japaneca" },
@@ -303,9 +306,13 @@ export const VERSIONS: Record<Version, { title: Localized; about: Localized; tun
     },
   },
 };
-export const VERSION_ORDER = Object.keys(VERSIONS) as Version[];
 /** どの版の、どの場面の曲か */
 export type Piece = `${Version}/${Tune}`;
+
+/** 効果音 */
+export const EFFECT_ORDER = ["ponder", "sing", "find", "goal"] as const;
+export type Effect = (typeof EFFECT_ORDER)[number];
+export const effectOf = (name: string | undefined): Effect | undefined => EFFECT_ORDER.find((effect) => effect === name);
 
 export const EFFECTS: Record<Effect, { title: Localized; scene: Localized }> = {
   ponder: { title: { ja: "始まりの角笛", en: "Starting horn", eo: "Komenca korno" }, scene: { ja: "ヤギの角笛「沈思」に似せた音", en: "Made to resemble the goat horn \"Ponder\"", eo: "Simila al la kaprokorno \"Ponder\"" } },

@@ -12,6 +12,13 @@
     };
   }
 
+  declare global {
+    interface Window {
+      /** X の widgets.js が作る */
+      readonly twttr?: { ready(callback: (twttr: XWidgets) => void): void };
+    }
+  }
+
   /** 埋め込みの枠の言語。X はエスペラント語を選べないので英語にする */
   const LANG = langOf(location.pathname) === "ja" ? "ja" : "en";
 
@@ -26,7 +33,7 @@
       script.src = "https://platform.twitter.com/widgets.js";
       script.async = true;
       script.addEventListener("load", () => {
-        const { twttr } = window as unknown as { twttr?: { ready(callback: (twttr: XWidgets) => void): void } };
+        const { twttr } = window;
         if (twttr) twttr.ready(resolve);
         else reject(new Error("X の埋め込みを読み込めませんでした"));
       });
@@ -59,10 +66,9 @@
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { isIntersecting, target } of entries) {
-        if (!isIntersecting) continue;
+        if (!isIntersecting || !(target instanceof HTMLAnchorElement)) continue;
         observer.unobserve(target);
-        const card = target as HTMLAnchorElement;
-        void embed(card, postId(card)!);
+        void embed(target, postId(target)!);
       }
     },
     { rootMargin: LOAD_MARGIN },

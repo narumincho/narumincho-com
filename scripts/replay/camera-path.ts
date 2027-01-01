@@ -12,7 +12,7 @@ const lerp = (a: number, b: number, f: number): number => a + (b - a) * f;
  * 4 つの値を通る曲線の、2 つ目と 3 つ目のあいだの amount (0〜1) のところ。
  * gaps は値どうしの離れぐあい (距離の平方根)、times はキーフレームの間隔。速さが急に変わらないように、離れぐあいを間隔に近づけてから使う
  */
-const spline = (p: number[][], gaps: number[], times: number[], amount: number): number[] => {
+const spline = (p: ReadonlyArray<ReadonlyArray<number>>, gaps: ReadonlyArray<number>, times: ReadonlyArray<number>, amount: number): ReadonlyArray<number> => {
   const total = gaps.reduce((a, b) => a + b, 0);
   if (total === 0) return p[1]!;
   const relation = times.reduce((a, b) => a + b, 0) / total;
@@ -31,8 +31,8 @@ const spline = (p: number[][], gaps: number[], times: number[], amount: number):
 export type Lens = [x: number, y: number, z: number, yaw: number, pitch: number];
 
 /** その時刻の [x, y, z, yaw, pitch] (y は目の高さ)。keys は [tick, x, y, z, yaw, pitch] の並び。端より外では、端のまま止まる */
-export const cameraAt = (keys: number[][], tick: number): Lens => {
-  const at = (k: number[]): Lens => [k[1]!, k[2]! + EYE, k[3]!, k[4]!, k[5]!];
+export const cameraAt = (keys: ReadonlyArray<ReadonlyArray<number>>, tick: number): Lens => {
+  const at = (k: ReadonlyArray<number>): Lens => [k[1]!, k[2]! + EYE, k[3]!, k[4]!, k[5]!];
   const i = keys.findLastIndex((k) => k[0]! <= tick);
   if (i < 0) return at(keys[0]!);
   if (i === keys.length - 1 || keys[i]![0] === tick) return at(keys[i]!);
@@ -53,7 +53,7 @@ export const cameraAt = (keys: number[][], tick: number): Lens => {
 export type Key = [tick: number, ...Lens];
 
 /** a から b までのカメラを、間をまっすぐつなげばよい [tick, x, y, z, yaw, pitch] の並びにする。ずれは 0.05 ブロックと 0.1 度まで */
-export const cameraKeys = (keys: number[][], a: number, b: number): Key[] => {
+export const cameraKeys = (keys: ReadonlyArray<ReadonlyArray<number>>, a: number, b: number): ReadonlyArray<Key> => {
   const all = Array.from({ length: b - a + 1 }, (_, i): Key => [a + i, ...cameraAt(keys, a + i)]);
   // 向きは、360 度をまたいでも続くようにする
   for (let i = 1; i < all.length; i++) all[i]![4] = all[i - 1]![4] + wrap(all[i]![4] - all[i - 1]![4]);

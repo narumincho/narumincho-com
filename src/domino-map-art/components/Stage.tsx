@@ -5,7 +5,7 @@ import { decimal, t } from "../i18n.ts";
 import type { Plan } from "../plan.ts";
 import type { View, Viewer } from "../viewer.ts";
 
-const VIEW_NAMES: readonly (readonly [View, string])[] = [
+const VIEW_NAMES: ReadonlyArray<readonly [View, string]> = [
   ["slant", t("ななめ", "Angled", "Oblikve")],
   ["above", t("真上", "From above", "De supre")],
   ["ground", t("地上から", "From the ground", "De la grundo")],

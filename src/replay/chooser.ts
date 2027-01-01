@@ -8,7 +8,7 @@ import { t as inLang } from "./words.ts";
 export class Chooser {
   readonly #camera: Camera;
   readonly #data: ReplayData;
-  readonly #rows: readonly Row[];
+  readonly #rows: ReadonlyArray<Row>;
   /** カット割りのボタン。押したときのことは viewer.ts に書いてある */
   readonly follow = find<HTMLButtonElement>("follow");
   readonly #chase = $("chase");
@@ -17,7 +17,7 @@ export class Chooser {
   readonly #watch = $<HTMLSelectElement>("watch");
   readonly #perspective = $("perspective");
 
-  constructor(camera: Camera, data: ReplayData, rows: readonly Row[]) {
+  constructor(camera: Camera, data: ReplayData, rows: ReadonlyArray<Row>) {
     this.#camera = camera;
     this.#data = data;
     this.#rows = rows;

@@ -5,27 +5,27 @@ import { test } from "node:test";
 
 interface Piece {
   /** その場所のステッカーの番号 */
-  st: readonly number[];
+  st: ReadonlyArray<number>;
   /** そろったときの色 */
-  faces: readonly string[];
+  faces: ReadonlyArray<string>;
 }
 
 interface Model {
   MM: {
-    names: readonly string[];
-    stickers: readonly { kind: "c" | "e" | "k" }[];
+    names: ReadonlyArray<string>;
+    stickers: ReadonlyArray<{ kind: "c" | "e" | "k" }>;
     solved: () => string[];
-    apply: (state: readonly string[], move: { pre: string; f: string; amt: number }) => string[];
+    apply: (state: ReadonlyArray<string>, move: { pre: string; f: string; amt: number }) => string[];
   };
   PM: {
-    edges: readonly Piece[];
-    corners: readonly Piece[];
-    fromStickers: (colors: readonly string[]) => { s: unknown; errs: readonly unknown[] };
-    check: (state: unknown) => readonly string[];
+    edges: ReadonlyArray<Piece>;
+    corners: ReadonlyArray<Piece>;
+    fromStickers: (colors: ReadonlyArray<string>) => { s: unknown; errs: ReadonlyArray<unknown> };
+    check: (state: unknown) => ReadonlyArray<string>;
   };
   CN: {
-    complete: (colors: readonly string[], fixed: readonly boolean[]) => string[] | null;
-    options: (colors: readonly string[], fixed: readonly boolean[], sticker: number) => string[];
+    complete: (colors: ReadonlyArray<string>, fixed: ReadonlyArray<boolean>) => ReadonlyArray<string> | null;
+    options: (colors: ReadonlyArray<string>, fixed: ReadonlyArray<boolean>, sticker: number) => ReadonlyArray<string>;
   };
 }
 
@@ -46,15 +46,15 @@ const createRandom = (seed: number) => (max: number): number => {
   return Math.floor((seed / 2 ** 32) * max);
 };
 
-const isLegal = (colors: readonly string[]): boolean => {
+const isLegal = (colors: ReadonlyArray<string>): boolean => {
   const { s, errs } = PM.fromStickers(colors);
   return errs.length === 0 && PM.check(s).length === 0;
 };
 
-const countChanges = (a: readonly string[], b: readonly string[]): number => a.filter((color, i) => color !== b[i]).length;
+const countChanges = (a: ReadonlyArray<string>, b: ReadonlyArray<string>): number => a.filter((color, i) => color !== b[i]).length;
 
 /** 変わる枚数が limit 以下の、実物でありえる配置があるか。総当たりで調べる */
-const existsWithin = (pieces: readonly Piece[], colors: readonly string[], fixed: readonly boolean[], limit: number): boolean => {
+const existsWithin = (pieces: ReadonlyArray<Piece>, colors: ReadonlyArray<string>, fixed: ReadonlyArray<boolean>, limit: number): boolean => {
   const twists = pieces[0]!.st.length;
   // その場所に、そのパーツをその向きで置いたときに変わる枚数
   const costs = pieces.map(({ st }) =>
@@ -91,7 +91,7 @@ const existsWithin = (pieces: readonly Piece[], colors: readonly string[], fixed
 };
 
 /** 確定した所の色はそのままで、実物でありえて、それより少ない枚数では済まないこと */
-const assertNearest = (colors: readonly string[], fixed: readonly boolean[]): void => {
+const assertNearest = (colors: ReadonlyArray<string>, fixed: ReadonlyArray<boolean>): void => {
   const result = CN.complete(colors, fixed);
   assert.ok(result);
   assert.ok(isLegal(result), "実物ではありえない配置です");

@@ -3,14 +3,12 @@
 import { getCollection } from "astro:content";
 import ResponsiveImg from "../../../components/ResponsiveImg.astro";
 import LikeButton from "../../../components/LikeButton.astro";
-import MapArtPicture from "../../../components/MapArtPicture.astro";
+import MapArtThumbnail from "../../../components/MapArtThumbnail.astro";
 import MuseumMap from "../../../components/MuseumMap.astro";
 import { i18n, langStaticPaths } from "../../../i18n/lang.ts";
 import { nameIn } from "../../../i18n/names.ts";
-import { MUSEUM_FLOORS } from "../../../data/map-art-museum.ts";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { CHIJOE_ID, chijoePath, minecraftAvatar, minecraftUserPath, thumbnailOf } from "../../../lib/entries.ts";
-import { museumPictures } from "../../../lib/museum.ts";
 import { getArticles, getChijoe } from "../../../lib/translations.ts";
 import "../../../styles/kakure-oni.css";
 
@@ -21,17 +19,15 @@ const page = (await getArticles(lang)).find((a) => a.id === CHIJOE_ID);
 if (!page) throw new Error("地上絵のページがありません");
 const icon = thumbnailOf(page);
 
-const users = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
-const works = (await getChijoe(lang)).sort((a, b) => b.data.no - a.data.no);
-/** 額縁が見つかった地上絵は、写真の代わりに、額縁の中の絵をそのまま出す */
-const pictures = museumPictures(MUSEUM_FLOORS);
+const users: ReadonlyMap<string, string> = new Map((await getCollection("minecraftUsers")).map((u) => [u.data.uuid, u.data.name]));
+const works = (await getChijoe(lang)).toSorted((a, b) => b.data.no - a.data.no);
 
-const countBy = (values: string[]) => {
+const countBy = (values: ReadonlyArray<string>) => {
   const counts = new Map<string, number>();
   for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
   return [...counts];
 };
-/** 展示しているフロア。持っていないものは「未所持」。0F, 1F, ..., 未所持 の順に並ぶ */
+/** 展示しているフロア。飾っていないものは「所有しており未展示」か「未所持」。0F, 1F, ..., 所有しており未展示, 未所持 の順に並ぶ */
 const groupOf = (work: (typeof works)[number]) => work.data.floor ?? work.data.status;
 const groups = countBy(works.map(groupOf)).sort((a, b) => a[0].localeCompare(b[0], "ja"));
 const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b[1] - a[1]);
@@ -104,13 +100,7 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
               >
                 <a href={path(chijoePath(w.data.no))} class="ko-card-link">
                   <div class="ko-card-media ko-card-media-square">
-                    {pictures.has(w.data.no) ? (
-                      <MapArtPicture picture={pictures.get(w.data.no)!} />
-                    ) : w.data.image ? (
-                      <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, (min-width: 640px) calc((100vw - 76px) / 4), calc((100vw - 56px) / 3)" loading={i < 18 ? "eager" : "lazy"} />
-                    ) : (
-                      <div class="ko-card-noimg" aria-hidden="true">🗺️</div>
-                    )}
+                    <MapArtThumbnail work={w} loading={i < 18 ? "eager" : "lazy"} />
                     {w.data.status === "未所持" && <span class="ko-card-no">{nameIn(lang, w.data.status)}</span>}
                   </div>
                   <div class="ko-card-body">
@@ -179,8 +169,8 @@ const creators = countBy(works.flatMap((w) => w.data.creators)).sort((a, b) => b
       museum.classList.toggle("is-single", state.floor !== "");
       for (const floor of museumFloors) {
         const name = floor.dataset.museumFloor;
-        // 飾っていない「未所持」の知らせは、それを選んだときだけ出す
-        floor.hidden = state.floor ? name !== state.floor : name === "未所持";
+        // 飾っていない地上絵の知らせは、「所有しており未展示」か「未所持」を選んだときだけ出す
+        floor.hidden = state.floor ? name !== state.floor : floor.hasAttribute("data-museum-notice");
       }
       // 地図では、ほかの作者の絵も、薄くして残す
       for (const work of museumWorks) work.classList.toggle("is-off", !byCreator(work));

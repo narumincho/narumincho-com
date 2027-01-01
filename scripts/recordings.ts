@@ -40,7 +40,7 @@ const sorted = (ids: Iterable<number | string>) =>
 
 const MARKS = { ok: "同じ", saved: "保存した", changed: "違う", missing: "無い", unlisted: "一覧に無い", unknown: "分からない" };
 /** うまくいったことにするもの */
-const GOOD = ["ok", "saved"];
+const GOOD: ReadonlyArray<string> = ["ok", "saved"];
 
 const update = async () => {
   if (local.length === 0) throw new Error(`録画が ${path.relative(process.cwd(), FOLDER)}/ にありません。録画のあるパソコンで実行してください`);

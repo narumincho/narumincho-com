@@ -3,6 +3,7 @@
 import { getCollection } from "astro:content";
 import GiantLabyrinthChallenges from "../../../../components/GiantLabyrinthChallenges.astro";
 import Placing from "../../../../components/Placing.astro";
+import MapArtThumbnail from "../../../../components/MapArtThumbnail.astro";
 import ResponsiveImg from "../../../../components/ResponsiveImg.astro";
 import { i18n, LANG_PARAMS } from "../../../../i18n/lang.ts";
 import { nameIn } from "../../../../i18n/names.ts";
@@ -44,7 +45,7 @@ const articles = await getArticles(lang);
 const events = articles
   .filter((e) => e.data.parent === KAKURE_ONI_ID && e.data.eventDate)
   .sort(newestFirst);
-const eventNo = new Map(events.map((e, i) => [e.id, events.length - i]));
+const eventNo: ReadonlyMap<string, number> = new Map(events.map((e, i) => [e.id, events.length - i]));
 const accounts = [data.uuid, ...data.formerAccounts.map((a) => a.uuid)];
 const joined = events.filter((e) => data.kakureOni.includes(e.id)).map((event) => {
   const no = replayNumber(event);
@@ -181,7 +182,7 @@ const mentioned = articles
                 <li class="ko-card">
                   <a href={path(chijoePath(w.data.no))} class="ko-card-link">
                     <div class="ko-card-media ko-card-media-square">
-                      {w.data.image && <ResponsiveImg src={w.data.image} sizes="(min-width: 900px) 170px, 33vw" loading="lazy" />}
+                      <MapArtThumbnail work={w} />
                     </div>
                     <div class="ko-card-body">
                       <h3>{w.data.title}</h3>

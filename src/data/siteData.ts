@@ -28,15 +28,23 @@ export type Featured = ({ slug: string } | { youtube: string }) & {
   wide?: boolean;
 };
 
-export const siteData = {
-  title: { ja: "ナルミンチョの創作記録", en: "Narumincho's Creations", eo: "Kreaĵoj de Narumincho" } satisfies Localized,
+export const siteData: {
+  title: Localized;
+  author: string;
+  url: string;
+  description: Localized;
+  accounts: ReadonlyArray<AccountLink>;
+  featured: ReadonlyArray<Featured>;
+  contributions: ReadonlyArray<Contribution>;
+} = {
+  title: { ja: "ナルミンチョの創作記録", en: "Narumincho's Creations", eo: "Kreaĵoj de Narumincho" },
   author: "ナルミンチョ",
   url: "https://narumincho.com",
   description: {
     ja: "ナルミンチョの創作記録。マイクラのサーバー「もりのパーティ!」の隠れ鬼と地上絵、Webアプリ、definy、プチコン3号の作品などを紹介しています。",
     en: "Things made by Narumincho: hide-and-tag games and map art on the Minecraft server \"Morino Party!\", web apps, definy, works for Petitcom 3, and more.",
     eo: "Aferoj faritaj de Narumincho: kaŝkaptoludoj kaj mapbildoj en la Minecraft-servilo \"Morino Party!\", retaplikaĵoj, definy, verkoj por Petitcom 3 kaj pli.",
-  } satisfies Localized,
+  },
   accounts: [
     {
       id: "twitter",
@@ -86,7 +94,7 @@ export const siteData = {
       iconSvg:
         `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M11.97 2L16.94 13.87L13.9 13.87L11.95 8.97L6.79 22L3.74 22ZM11.26 14.52C13.42 14.26 15.87 14.39 17.35 15.74C17.74 16.13 18.32 17.48 20.26 22L17.19 22C16 19.03 15.61 18.39 14.84 17.61C13.94 16.84 12.26 16.9 10.13 17.23Z"/></svg>`,
     },
-  ] as AccountLink[],
+  ],
 
   // 先頭は縦横 2 マス。横 4 マスの枠がちょうど埋まるように、wide で大きさを調整する
   featured: [
@@ -97,7 +105,7 @@ export const siteData = {
     { slug: "blender-dodecadodecahedron" },
     { youtube: "C0m7bQSy8eM", wide: true }, // 観光地紹介 前編
     { youtube: "gKvEyCuBEow", wide: true }, // 観光地紹介 後編
-  ] as Featured[],
+  ],
   contributions: [
     {
       title: {
@@ -113,5 +121,5 @@ export const siteData = {
         label: { ja: "Deno 2.4 のブログ", en: "Deno 2.4 blog post", eo: "Blogaĵo pri Deno 2.4" },
       },
     },
-  ] as Contribution[],
+  ],
 };

@@ -4,16 +4,17 @@ import { type Role, ROLE_DEFINITIONS } from "../../types.ts";
 import { t } from "../../i18n.ts";
 
 /** 出来事の種類の色 */
-const TONE_COLORS: Readonly<Record<Exclude<Tone, Role>, string>> = {
-  LIE: "#e06a8b",
-  VOTE: "#7fb2e5",
-  NIGHT: "#a58bd6",
-};
-
 export function toneColor(tone: Tone): string {
-  return tone in TONE_COLORS
-    ? TONE_COLORS[tone as keyof typeof TONE_COLORS]
-    : ROLE_DEFINITIONS[tone as Role].color;
+  switch (tone) {
+    case "LIE":
+      return "#e06a8b";
+    case "VOTE":
+      return "#7fb2e5";
+    case "NIGHT":
+      return "#a58bd6";
+    default:
+      return ROLE_DEFINITIONS[tone].color;
+  }
 }
 
 /** その色を --tone として、中の CSS で使えるようにする */

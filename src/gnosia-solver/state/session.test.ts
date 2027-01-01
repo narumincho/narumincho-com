@@ -18,7 +18,7 @@ const eventsOf = (
   ...events: ReadonlyArray<NewGameEvent>
 ): ReadonlyArray<GameEvent> =>
   recalculateDays(
-    events.map((ev, i) => ({ ...ev, id: `e${i}`, day: 1 }) as GameEvent),
+    events.map((ev, i): GameEvent => ({ ...ev, id: `e${i}`, day: 1 })),
   );
 
 const EVENTS = eventsOf(
