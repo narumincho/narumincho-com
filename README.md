@@ -54,7 +54,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)。`viewer.ts` が全体をまとめて毎回の描画をし、再生位置は `playback.ts`、どこから見るかは `camera.ts`、キーやドラッグの操作は `controls.ts`、描画は `stage.ts`、参加者の表は `table.ts`、カメラを選ぶボタンは `chooser.ts`、自動カメラのカットの帯は `reel.ts`、見せ場のボタンは `highlights.ts` にある
 - `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.ts` が Flashback の録画から作る。`camera.bin` は自動カメラのカット割りと音を鳴らす時刻で、`scripts/auto-camera.ts` が作る。`skins/` と `gear/` は、参加者のスキンと、防具・マントの絵
 - `src/labyrinth/`: 巨大迷宮の配布マップを 3D で見る画面 (`/giant-labyrinth/3d/`)。世界の描き方は `src/replay/world.ts` を使い回し、フロアの一覧は `floors.ts`、歩く体は `body.ts`、看板の文字は `signs.ts`、天井を外したときの壁の切り口は `caps.ts` にある。リンクに `?floor=4` を付けるとフロアを、`?at=x_y_z_向き_見下ろす角度` を付けると場所を開く (座標はゲームの中と同じ)
-- `public/labyrinth/`: その画面が読むデータ。`node scripts/labyrinth.ts <ワールドの zip>` が、配布マップの Java 版のワールドから作る
+- `public/labyrinth/`: その画面が読むデータ。`node scripts/labyrinth.ts <ワールドの zip>` が、配布マップの Java 版のワールドから作る。元にした zip (v1.1) は、R2 (`old-narumincho-com` バケット) の `maps/narumincho-labyrinth-java-v1.1.zip` に控えがあり、巨大迷宮のページからもダウンロードできる。SHA-256 は `c709ea6976119ff631d592ff2579bbe73af757924d03598bc179dba6d42f5c65`
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.ts` の `sitemap` が、ビルドのたびに全ページから作る
 - `public/minecraft-skins/`: Minecraft のユーザーの顔 (`head/`) と全身 (`body/`) の画像 (ファイル名は UUID)。取得済みのスキンは `src/data/minecraft-skins.json`

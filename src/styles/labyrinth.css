@@ -92,6 +92,12 @@
   background: #99f6e4;
 }
 
+.lab-copy {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
 .lab a:focus-visible {
   outline: 2px solid var(--prismarine);
   outline-offset: 2px;
