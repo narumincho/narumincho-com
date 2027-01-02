@@ -1,21 +1,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LANGS } from "../i18n/lang.ts";
-import { signs } from "./labyrinth-blocks.ts";
-import { ANIMALS, BEAMS, BRIDGE_SIGNS, bridgeSign, FIGURE_NAMES, iceLayer, labyrinthFigure, LAST_PASSWORD, ROUTES, walkable } from "./labyrinth-figures.ts";
+import { Body } from "../labyrinth/body.ts";
+import { World } from "../replay/world.ts";
+import { labyrinth, signs } from "./labyrinth-blocks.ts";
+import { ANIMALS, BEAMS, BRIDGE_SIGNS, bridgeSign, FIGURE_NAMES, iceLayer, labyrinthFigure, LAST_PASSWORD, ROUTES } from "./labyrinth-figures.ts";
 
-test("道順は壁を通り抜けない", () => {
+test("道順のとおりに歩ける", () => {
+  const [OX, OY, OZ] = labyrinth.data.origin;
+  const body = new Body(new World(labyrinth), labyrinth.data);
   for (const { name, y, points, gaps = [] } of ROUTES) {
-    points.slice(1).forEach(([toX, toZ], i) => {
-      const [x, z] = points[i]!;
-      const steps = Math.ceil(Math.hypot(toX - x, toZ - z) * 4);
-      for (let n = 0; n <= steps; n++) {
-        const [a, b] = [x + ((toX - x) * n) / steps, z + ((toZ - z) * n) / steps];
+    const [start] = points;
+    body.put(start![0] - OX, y - OY, start![1] - OZ);
+    for (const [toX, toZ] of points.slice(1)) {
+      const [x, z] = [body.x + OX, body.z + OZ];
+      const steps = Math.ceil(Math.hypot(toX - x, toZ - z) * 10);
+      for (let n = 0; n < steps; n++) {
         // 滝の裏の穴は、しゃがんで通る
-        if (gaps.some(([gapX, gapZ]) => Math.hypot(a - gapX, b - gapZ) < 2)) continue;
-        assert.ok(walkable(Math.floor(a), y, Math.floor(b)), `${name} の ${a}, ${b}`);
+        body.crouch(gaps.some(([gapX, gapZ]) => Math.hypot(body.x + OX - gapX, body.z + OZ - gapZ) < 2));
+        body.walk((toX - x) / steps, (toZ - z) / steps);
+        for (let i = 0; i < 60 && body.sink(1 / 60); i++);
       }
-    });
+      const [endX, endZ] = [body.x + OX, body.z + OZ];
+      assert.ok(Math.hypot(endX - toX, endZ - toZ) < 0.05, `${name}: ${toX}, ${toZ} へ行く途中、${endX.toFixed(1)}, ${endZ.toFixed(1)} で止まる`);
+    }
   }
 });
 

@@ -1,5 +1,5 @@
 // 巨大迷宮のヒントの図を、HTML の中の SVG で描く。astro.config.ts が、記事の <div data-labyrinth-figure="<図の名前>" data-lang="<言語>"></div> をこれに置き換える。
-// 壁・看板・ランプ・かぼちゃの位置は、3D のデータ (public/labyrinth/) のブロックから読む。道順だけは手で書いてあり、壁を通り抜けていないことを labyrinth-figures.test.ts で確かめている。
+// 壁・看板・ランプ・かぼちゃの位置は、3D のデータ (public/labyrinth/) のブロックから読む。道順だけは手で書いてあり、そのとおりに歩けることを labyrinth-figures.test.ts で確かめている。
 // 地図は北が上で、SVG の座標はゲームの中の x と z のまま。見た目は src/styles/article.css の .map-* と .lab-*
 import type { Lang } from "../i18n/lang.ts";
 import { LANGS } from "../i18n/lang.ts";
@@ -22,7 +22,7 @@ const PASSABLE = /door|sign|torch|carpet|ladder|vine|button|lever|pressure|grass
 const passable = (block: PaletteEntry | undefined) => !block || (block.k === "w" ? !block.e : block.k === "b" && PASSABLE.test(block.n));
 
 /** そこに立てるか。足元に 1 段の段差があってもよい */
-export const walkable = (x: number, y: number, z: number): boolean => {
+const walkable = (x: number, y: number, z: number): boolean => {
   const open = (up: number) => passable(blockAt(x, y + up, z));
   return open(1) && (open(0) || open(2));
 };
@@ -103,9 +103,9 @@ const line = (name: string, points: ReadonlyArray<Point>) => `<path class="${nam
 const head = (name: string, [x, z]: Point, [dx, dz]: Point, size: number) =>
   `<path class="${name}" transform="translate(${x} ${z}) rotate(${Math.round((Math.atan2(dz, dx) * 180) / Math.PI)})" d="M${size} 0L${-size * 0.7} ${size}V${-size}z"/>`;
 
-/** 道順。長い区間のまんなかに、進む向きを付ける */
-const way = (points: ReadonlyArray<Point>, size: number) =>
-  `<g style="--size:${size}">${line("lab-route", points)}${points
+/** 道順。長い区間のまんなかに、進む向きを付ける。other: もう 1 通りの道順なので、色を変える */
+const way = (points: ReadonlyArray<Point>, size: number, other = false) =>
+  `<g${other ? ' class="lab-other"' : ""} style="--size:${size}">${line("lab-route", points)}${points
     .slice(1)
     .map((to, i) => {
       const from = points[i]!;
@@ -172,13 +172,22 @@ const desertArrows = (t: Translate) =>
 
 const DESERT: Box = [-1, -2, 70, 68];
 const DESERT_FLOOR = 63;
+/** 窓のある壁 (z = 29) は越えられないので、噴水の部屋の西の端を通って北へ出る */
 const DESERT_ROUTE: ReadonlyArray<Point> = [
-  [3, 48.5], [9.5, 48.5], [9.5, 57.5], [21.5, 57.5], [21.5, 46.5], [14.5, 46.5], [14.5, 44.5], [9.5, 44.5], [9.5, 31.5], [17.5, 31.5], [17.5, 26.5], [11.5, 26.5], [11.5, 7.5], [18.5, 7.5], [18.5, 15.5], [25.5, 15.5],
+  [3, 48.5], [9.5, 48.5], [9.5, 57.5], [21.5, 57.5], [21.5, 46.5], [14.5, 46.5], [14.5, 44.5], [9.5, 44.5], [9.5, 31.5], [21.5, 31.5], [21.5, 26.5], [11.5, 26.5], [11.5, 7.5], [18.5, 7.5], [18.5, 15.5], [25.5, 15.5],
   [25.5, 7.5], [30.5, 7.5], [30.5, 2.5], [35.5, 2.5], [35.5, 0.5], [40.5, 0.5], [40.5, 2.5], [44.5, 2.5], [44.5, 4.5], [48.5, 4.5], [48.5, 12.5], [53.5, 12.5], [53.5, 15.5], [56.5, 15.5], [56.5, 10.5], [61.5, 10.5],
   [61.5, 1.5], [65.5, 1.5], [65.5, 10.5], [66.5, 10.5], [66.5, 17.5], [64.5, 17.5], [64.5, 22.5], [66.5, 22.5], [66.5, 26.5], [64.5, 26.5], [64.5, 33.5], [66.5, 33.5], [66.5, 37.5], [65.5, 37.5], [65.5, 42.5], [61.5, 42.5],
   [61.5, 41.5], [57.5, 41.5], [57.5, 43.5], [53.5, 43.5], [53.5, 37.5], [58.5, 37.5], [58.5, 34.5], [53.5, 34.5], [53.5, 30.5], [49.5, 30.5], [49.5, 37.5], [44.5, 37.5], [44.5, 42.5], [45.5, 42.5], [45.5, 51.5], [49.5, 51.5],
   [49.5, 58.5], [53.5, 58.5], [53.5, 54.5], [57.5, 54.5], [57.5, 62.5], [52.5, 62.5], [52.5, 63.5], [45.5, 63.5], [45.5, 59.5], [40.5, 59.5], [40.5, 58.5], [36.5, 58.5], [36.5, 57.5],
 ];
+/** もう 1 通りの道順。ゴールの手前で分かれて西へ回り、また合流する。こちらにも天井の矢印がある */
+const DESERT_WEST: ReadonlyArray<Point> = [
+  [45.5, 45.5], [39.5, 45.5], [39.5, 48.5], [35.5, 48.5], [35.5, 51.5], [30.5, 51.5], [30.5, 57.5], [25.5, 57.5], [25.5, 61.5], [26.5, 61.5], [26.5, 63.5], [31.5, 63.5], [31.5, 61.5], [35.5, 61.5], [35.5, 62.5], [40.5, 62.5], [40.5, 63.5], [45.5, 63.5],
+];
+
+/** 低い通路との間の壁にある、窓の下の段。通路からは 1.5 ブロックの高さがあって上れないので、地図では壁にする */
+const desertSill = (x: number, z: number) =>
+  blockAt(x, DESERT_FLOOR, z)?.k === "f" && [-1, 1].some((dz) => !blockAt(x, DESERT_FLOOR, z + dz) && blockAt(x, DESERT_FLOOR - 1, z + dz)?.n === "sandstone_slab");
 
 const ceilingLantern = (x: number, z: number) => {
   for (let y = DESERT_FLOOR + 2; y < DESERT_FLOOR + 10; y++) {
@@ -193,27 +202,32 @@ const desertMap = (t: Translate) => {
   // 西の壁 (x = 7) の外は、入口の小屋だけを描く
   const maze: ReadonlySet<string> = new Set([...floor].filter((cell) => {
     const [x = 0, z = 0] = cell.split(",").map(Number);
-    return z >= 0 && z < 64 && (x > 7 || (x >= 1 && z >= 47 && z <= 50));
+    return z >= 0 && z < 64 && (x > 7 || (x >= 1 && z >= 47 && z <= 50)) && !desertSill(x, z);
   }));
   return figure(
     t("0F の地図と道順", "Map of 0F and the route", "Mapo de 0F kaj la vojo"),
-    t("水色の点が、天井のシーランタン。矢印のとおりに進むと、噴水の部屋を外れて外側を回る", "The pale dots are the sea lanterns on the ceiling. Following the arrows takes you around the outside, away from the fountain room", "La helaj punktoj estas la marlanternoj sur la plafono. Laŭ la sagoj vi iras ĉirkaŭ la ekstero, for de la fontana ĉambro"),
+    t("水色の点が、天井のシーランタン。矢印のとおりに進むと、噴水の部屋の西の端から北へ出て、外側を回る。ゴールの手前で道が 2 つに分かれるが、どちらからでも行ける", "The pale dots are the sea lanterns on the ceiling. Following the arrows takes you north from the west edge of the fountain room and around the outside. The way splits in two before the goal, and either one gets you there", "La helaj punktoj estas la marlanternoj sur la plafono. Laŭ la sagoj vi iras norden de la okcidenta rando de la fontana ĉambro kaj ĉirkaŭ la ekstero. Antaŭ la celo la vojo dividiĝas en du, kaj ambaŭ kondukas tien"),
     svg(
       DESERT,
-      t("0F 砂漠の遺跡の地図。入口からゴールまでの道順", "Map of 0F Desert Ruins with the route from the entrance to the goal", "Mapo de 0F Dezertaj Ruinoj kun la vojo de la enirejo ĝis la celo"),
+      t("0F 砂漠の遺跡の地図。入口からゴールまでの 2 通りの道順", "Map of 0F Desert Ruins with the two routes from the entrance to the goal", "Mapo de 0F Dezertaj Ruinoj kun la du vojoj de la enirejo ĝis la celo"),
       [
         rooms(maze, DESERT),
         fill("map-water", cellsIn([26, 29, 7, 6], (x, z) => maze.has(key(x, z)) && blockAt(x, DESERT_FLOOR + 1, z)?.k === "w")),
         fill("lab-lantern-dim", cellsIn(DESERT, (x, z) => maze.has(key(x, z)) && ceilingLantern(x, z))),
+        way(DESERT_WEST, 0.8, true),
         way(DESERT_ROUTE, 0.8),
         spot(DESERT_ROUTE[0]!, 1.2),
         text("lab-label", t("入口", "Entrance", "Enirejo"), -0.4, 44, 2.7, "start"),
         text("lab-label", t("噴水", "Fountain", "Fontano"), 30, 27.2, 2.7),
         spot([36.5, 55.5], 1.2, "lab-goal"),
-        text("lab-label", t("1F へ", "To 1F", "Al 1F"), 36.5, 51.4, 2.7),
+        text("lab-label", t("1F へ", "To 1F", "Al 1F"), 38.6, 55.5, 2.7, "start"),
       ],
       { wall: WALLS.sand, max: 640 },
-    ),
+    ) +
+      legend([
+        [way([[1, 3], [5, 3]], 1.4), t("東へ回る道順", "eastern route", "orienta vojo")],
+        [way([[1, 3], [5, 3]], 1.4, true), t("西へ回る道順", "western route", "okcidenta vojo")],
+      ]),
   );
 };
 
@@ -725,9 +739,10 @@ const FIGURES = {
 
 export const FIGURE_NAMES: ReadonlyArray<string> = Object.keys(FIGURES);
 
-/** 道順が通る高さ。テストで、壁を通り抜けていないことを確かめる */
+/** 道順と、歩き始めるところの足の高さ。テストで、そのとおりに歩けることを確かめる */
 export const ROUTES: ReadonlyArray<{ name: string; y: number; points: ReadonlyArray<Point>; gaps?: ReadonlyArray<Point> }> = [
   { name: "0F", y: DESERT_FLOOR, points: DESERT_ROUTE },
+  { name: "0F の西へ回る道", y: DESERT_FLOOR, points: DESERT_WEST },
   { name: "2F の迷路", y: WOOD_FLOOR, points: WOOD_ROUTE },
   { name: "2F のはしごの上", y: ATTIC_FLOOR, points: ATTIC_ROUTE },
   ...TEMPLE_ROUTES.map((points, i) => ({ name: `4F の ${i + 1} つめの滝`, y: TEMPLE_FLOOR, points, gaps: TEMPLE_GAPS.map(([x, z]): Point => [x, z]) })),

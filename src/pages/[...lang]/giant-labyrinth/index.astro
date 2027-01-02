@@ -1,6 +1,5 @@
 ---
 // 巨大迷宮 (配布マップ) のページ。題・説明文・シェアの画像は記事 (src/content/articles/) から取り、中身はここに書く
-import GiantLabyrinthChallenges from "../../../components/GiantLabyrinthChallenges.astro";
 import LabyrinthNav from "../../../components/LabyrinthNav.astro";
 import LikeButton from "../../../components/LikeButton.astro";
 import RelatedArticles from "../../../components/RelatedArticles.astro";
@@ -23,7 +22,10 @@ const articles = await getArticles(lang);
 const page = articles.find((a) => a.id === GIANT_LABYRINTH_ID);
 if (!page) throw new Error("巨大迷宮のページがありません");
 
-const floors = floorsIn(locale).filter((f) => !f.late);
+const allFloors = floorsIn(locale);
+const floors = allFloors.filter((f) => !f.late);
+/** 終盤のフロア。ネタバレになるので、階も名前も出さずに枠だけを並べる。頂上はフロアに数えない */
+const secretFloors = allFloors.filter((f) => f.late && f.id !== "top");
 const downloads = {
   java: "https://minecraft-mcworld.com/15136/",
   bedrock: "https://minecraft-mcworld.com/20236/",
@@ -58,7 +60,7 @@ const videos = [
           <a class="lab-button is-main" href={downloads.java} target="_blank" rel="noopener">{t("Java 版をダウンロード", "Download for Java", "Elŝuti por Java")}</a>
           <a class="lab-button" href={downloads.bedrock} target="_blank" rel="noopener">{t("統合版をダウンロード", "Download for Bedrock", "Elŝuti por Bedrock")}</a>
         </p>
-        <p class="lab-copy">{t("Java 版の配布サイトが開けないときは、", "If the Java map site is down, ", "Se la retejo de la Java-mapo ne funkcias, ")}<a href={downloads.javaCopy}>{t("控えの zip (1.9 MB)", "download this copy (zip, 1.9 MB)", "elŝutu ĉi tiun kopion (zip, 1,9 MB)")}</a>{t(" をどうぞ。", ".", ".")}</p>
+        <p class="lab-copy">{t("Java 版の配布サイトが開けないときは、", "If the Java map site is down, ", "Se la retejo de la Java-mapo ne funkcias, ")}<a href={downloads.javaCopy}>{t("このリンクをクリックしてワールドデータをダウンロード (1.9 MB)", "click this link to download the world data (zip, 1.9 MB)", "alklaku ĉi tiun ligilon por elŝuti la mondon (zip, 1,9 MB)")}</a>{t("", ".", ".")}</p>
       </div>
     </header>
 
@@ -97,7 +99,12 @@ const videos = [
             <li>
               {f.image && <ResponsiveImg src={f.image} sizes="(min-width: 900px) 340px, (min-width: 560px) 46vw, calc(100vw - 40px)" loading="lazy" />}
               <h3><span>{f.short}</span> {f.name}</h3>
-              <p>{f.about}</p>
+            </li>
+          ))}
+          {secretFloors.map(() => (
+            <li>
+              <div class="lab-secret" aria-hidden="true">?</div>
+              <h3>???</h3>
             </li>
           ))}
         </ol>
@@ -141,8 +148,6 @@ const videos = [
         </div>
         <ResponsiveImg src="/notion/33c2a682-0d11-4aab-8984-b89dffb5ed29.webp" sizes="(min-width: 800px) 420px, 100vw" alt={t("青空の下に立つ、建築者 3 人の姿をした巨大な像", "Three giant statues of the builders under a blue sky", "Tri gigantaj statuoj de la konstruintoj sub blua ĉielo")} loading="lazy" />
       </section>
-
-      <GiantLabyrinthChallenges />
 
       <LikeButton id={page.id} />
       <div data-pagefind-ignore="all"><RelatedArticles articles={relatedArticles(page, articles)} /></div>
