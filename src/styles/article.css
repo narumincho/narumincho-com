@@ -814,6 +814,8 @@ mark[class^="notion-"] {
 }
 
 .lab-route-head { fill: #fff; stroke: #be185d; stroke-width: 0.25; paint-order: stroke; }
+.lab-other .lab-route { stroke: #60a5fa; }
+.lab-other .lab-route-head { stroke: #1d4ed8; }
 .lab-spot { fill: #fff; stroke: #be185d; stroke-width: 0.5; }
 .lab-goal { fill: #facc15; stroke: #0b1220; stroke-width: 0.5; }
 .lab-ring { fill: none; stroke: #facc15; stroke-width: 0.6; }
