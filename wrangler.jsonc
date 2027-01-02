@@ -2,6 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "narumincho-com",
   "compatibility_date": "2026-12-20",
+  // 本番は narumincho.com だけで公開し、同じ内容が見える narumincho-com.narumincho.workers.dev は無効にする。
+  // ここに書かないと、ダッシュボードで無効にしても次の wrangler deploy で有効に戻る
+  "workers_dev": false,
+  // プルリクエストのプレビューの URL も workers.dev にある。上の設定につられて無効にならないように、有効と書いておく
+  "preview_urls": true,
   // astro build の出力を静的アセットとして配信する。
   // ページへのリクエストは Worker が先に受けて、アクセスログを取ってからアセットを返す。
   // アセットに無いパスは、昔の URL なら今のページへ転送する
