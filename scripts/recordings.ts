@@ -13,6 +13,8 @@ import { EVENTS } from "./replay/games.ts";
 
 const args = process.argv.slice(2);
 const slugs = Object.keys(EVENTS);
+/** R2 に上げない録画か。場所だけを見せるもの (EVENTS の scenery) は、手元にだけ置く */
+const localOnly = (id: number | string): boolean => EVENTS[id]?.scenery !== undefined;
 /** 回か催しの slug。どちらでもなければ undefined */
 const parseId = (arg: string): number | string | undefined => (slugs.includes(arg) ? arg : /^\d+$/.test(arg) && Number(arg) > 0 ? Number(arg) : undefined);
 const command = args[0] === undefined || parseId(args[0]) !== undefined ? "local" : args.shift();
@@ -28,7 +30,7 @@ const list = readList();
 const urls: Map<number | string, string> = new Map(readUrls());
 // 催しの録画は記事に URL が無いので、隠れ鬼の録画と同じバケットの URL にする
 const [someUrl] = urls.values();
-if (someUrl) for (const slug of slugs) urls.set(slug, new URL(`/${keyOf(slug)}`, someUrl).href);
+if (someUrl) for (const slug of slugs) if (!localOnly(slug)) urls.set(slug, new URL(`/${keyOf(slug)}`, someUrl).href);
 /** R2 でのパスから、回か催しの slug を取り出す */
 const idOf = (key: string) => numberOf(key) ?? slugs.find((slug) => keyOf(slug) === key);
 const nameOf = (id: number | string) => (typeof id === "number" ? `第${id}回` : id);
@@ -76,13 +78,13 @@ const check = async () => {
   if (!list && command !== "save") throw new Error(`一覧 (${LIST_NAME}) がまだありません。録画のあるパソコンで npm run recordings update を実行して作り、コミットしてください`);
   const listed = Object.keys(list ?? {}).flatMap((key) => idOf(key) ?? []);
   const totals: Record<string, number> = {};
-  for (const no of sorted(chosen.length ? chosen : [...urls.keys(), ...listed, ...local])) {
+  for (const no of sorted(chosen.length ? chosen : [...urls.keys(), ...listed, ...local].filter((id) => command === "local" || !localOnly(id)))) {
     const entry = list?.[keyOf(no)];
     const url = urls.get(no);
     let result: Result;
     try {
       if (command === "local") result = await checkFile(localFile(no), entry);
-      else if (!url) result = { status: "unknown", detail: "記事に録画の URL がありません" };
+      else if (!url) result = { status: "unknown", detail: localOnly(no) ? "R2 に上げていない録画です" : "記事に録画の URL がありません" };
       else if (command === "save") result = await saveRemote(url, entry, localFile(no));
       else result = await (command === "r2" ? checkRemote(url, entry, localFile(no)) : checkDownload(url, entry));
     } catch (error) {
