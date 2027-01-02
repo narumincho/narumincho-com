@@ -374,11 +374,12 @@ export class World {
     const corner = [1, 1, 1, 1];
     const face = (to: Part, x: number, y: number, z: number, f: number, tile: number, color: ReadonlyArray<number>, lit: boolean) => {
       const { c, s } = FACES[f]!;
+      // 光るブロックは、暗いところでも明るく、角の影も付かない。面の向きによる明るさの差は、ゲームと同じくほかのブロックと変わらない
       if (lit) corner.fill(1);
       else this.#cornerLight(x, y, z, f, corner);
       for (const k of CORNER_ORDER) {
         const [lx, ly, lz] = c[k]!;
-        const m = corner[k]! * (lit ? 1 : s);
+        const m = corner[k]! * s;
         to.p.push(x + lx, y + ly, z + lz);
         to.c.push(color[0]! * m, color[1]! * m, color[2]! * m);
         const [u, v] = faceUV(f, lx, ly, lz);

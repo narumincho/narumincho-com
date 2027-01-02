@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Cue } from "../../src/replay/cue.ts";
+import type { LabyrinthData } from "../../src/labyrinth/data.ts";
 import type { ReplayData, SpanKind } from "../../src/replay/data.ts";
 
 /** ゲーム 1 つの時間 [tick]。end が無ければ、録画の終わりまで */
@@ -65,6 +66,8 @@ export interface GameInfo {
   tail?: number;
   area?: [x0: number, y0: number, z0: number, x1: number, y1: number, z1: number];
   view?: NonNullable<ReplayData["view"]>;
+  /** 場所だけを見せる録画。人・チャット・時間は書き出さず、/minecraft/places/<slug>/3d/ の画面で見る。start は歩き始めるところ */
+  scenery?: { start: NonNullable<LabyrinthData["start"]> };
   race?: ReadonlyArray<Racer>;
   film?: Film;
 }
@@ -150,6 +153,15 @@ export const EVENTS: Record<string, Omit<GameInfo, "marks">> = {
       cuts: [[400, 15210, "Scene 1"], [24870, 24980, "fall-fps"], [24980, 25180, "south-west"], [25180, 25380, "left-fps"], [25380, 25700, "fall-fps"], [25700, 26690, "left-fps"], [26690, 29892, "after"]],
     },
     note: "帯は、頂上 (Y=320) をめざして登り始めてから着くまでの時間で、数字は順位です。時刻と賞金は主催者の記録のとおりで、エリトラで飛んで着いた人は対象外です。録画した人から離れていて、映っていない時間もあります。モブは再現していません。",
+  },
+  "frederica-irving-statue": {
+    games: [],
+    /** 像 (高さは Y=270 まで) と、南の線路まで */
+    area: [4532, 50, 2740, 4788, 276, 2996],
+    view: [4660, 160, 2856, 12, 8, 225],
+    /** 線路の横の足場。録画した人が最後に像を見ていたところ */
+    scenery: { start: [4662.5, 103, 2953.5, 180, -30] },
+    note: "",
   },
 };
 

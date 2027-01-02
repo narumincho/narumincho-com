@@ -53,7 +53,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `public/_headers`: ブラウザに画像などを取っておかせる時間。`/thumbs/` のようにファイル名にハッシュが入るものは 1 年、`/notion/` のように同じ名前で差し替えられるものは 1 日。同じ名前で差し替えた画像は、前に見た人には 1 日ほど古いまま出ることがある。この時間は 404 にも付くので、公開の直後にまだ無いと画面が崩れる `/_astro/` と `/fonts/` は、`worker/index.ts` を通して、404 を取っておかせない (`wrangler.jsonc` の `run_worker_first`)
 - `src/replay/`: 隠れ鬼の録画を 3D で再生するビューアー (`/kakure-oni/<回>/replay/`)。`viewer.ts` が全体をまとめて毎回の描画をし、再生位置は `playback.ts`、どこから見るかは `camera.ts`、キーやドラッグの操作は `controls.ts`、描画は `stage.ts`、参加者の表は `table.ts`、カメラを選ぶボタンは `chooser.ts`、自動カメラのカットの帯は `reel.ts`、見せ場のボタンは `highlights.ts` にある
 - `public/replay/<回>/`: ビューアーが読むデータ。`scripts/replay/convert.ts` が Flashback の録画から作る。`camera.bin` は自動カメラのカット割りと音を鳴らす時刻で、`scripts/auto-camera.ts` が作る。`skins/` と `gear/` は、参加者のスキンと、防具・マントの絵
-- `src/labyrinth/`: 巨大迷宮の配布マップを 3D で見る画面 (`/giant-labyrinth/3d/`)。世界の描き方は `src/replay/world.ts` を使い回し、フロアの一覧は `floors.ts`、歩く体は `body.ts`、看板の文字は `signs.ts`、天井を外したときの壁の切り口は `caps.ts` にある。リンクに `?floor=4` を付けるとフロアを、`?at=x_y_z_向き_見下ろす角度` を付けると場所を開く (座標はゲームの中と同じ)
+- `src/labyrinth/`: 巨大迷宮の配布マップを 3D で見る画面 (`/giant-labyrinth/3d/`)。場所だけを見せる 3D (`/minecraft/places/<slug>/3d/`) でも使う。世界の描き方は `src/replay/world.ts` を使い回し、フロアの一覧は `floors.ts`、歩く体は `body.ts`、看板の文字は `signs.ts`、天井を外したときの壁の切り口は `caps.ts` にある。リンクに `?floor=4` を付けるとフロアを、`?at=x_y_z_向き_見下ろす角度` を付けると場所を開く (座標はゲームの中と同じ)
 - `public/labyrinth/`: その画面が読むデータ。`node scripts/labyrinth.ts <ワールドの zip>` が、配布マップの Java 版のワールドから作る。元にした zip (v1.1) は、R2 (`old-narumincho-com` バケット) の `maps/narumincho-labyrinth-java-v1.1.zip` に控えがあり、巨大迷宮のページからもダウンロードできる。SHA-256 は `c709ea6976119ff631d592ff2579bbe73af757924d03598bc179dba6d42f5c65`
 - `public/link-icons/`: リンクカードに付けるサイトのアイコン (ファイル名はホスト名)
 - `public/robots.txt`: 検索エンジン向けに `/sitemap.xml` の場所を書いたもの。`sitemap.xml` は `astro.config.ts` の `sitemap` が、ビルドのたびに全ページから作る
@@ -97,6 +97,7 @@ npm run auto-camera -- 48           # 動きが変わったらカット割りも
 ```
 
 - 隠れ鬼ではない催しの録画も、同じ画面で再生できる。録画を `r2-upload/flashback/<場所の slug>.zip` に置き、`scripts/replay/games.ts` の `EVENTS` に時間・範囲・説明を書いて、`node scripts/replay/convert.ts domino-map-art-2025` のように実行すると、`/minecraft/places/<slug>/replay/` ができ、場所のページに入口が出る (入口の絵は `public/assets/replay-<slug>.webp`)。録画の確認は、回の代わりに slug を書いて `npm run recordings update domino-map-art-2025` のようにする (R2 では隠れ鬼と同じバケットの `flashback/<slug>.zip`)。自動カメラには対応していない。落ちるブロックは `data.bin` の `falls` に入れ、`src/replay/falls.ts` が描く。画面は隠れ鬼と共通の `src/components/ReplayScreen.astro`
+- 場所だけを 3D で見せたい録画は、`EVENTS` に `area`・`view` と `scenery` (歩き始めるところ) を書く。`node scripts/replay/convert.ts frederica-irving-statue` のように実行すると、地形だけが `public/replay/places/<slug>/` にでき (人・チャット・録画した人の名前・日時・看板の文字は入れない)、`/minecraft/places/<slug>/3d/` のページと、場所のページの入口ができる (入口の絵は `public/assets/3d-<slug>.webp`)。画面は巨大迷宮の 3D と共通の `src/components/Scenery.astro` と `src/labyrinth/viewer.ts`。元の録画は R2 に上げず (`npm run recordings r2` などの対象にもしない)、手元の `r2-upload/flashback/` にだけ置く。ページの表示には要らず、データを作り直すときに使う
 - 変換は Mac と Windows の Modrinth App に対応している。別のところにあるときは、環境変数 `MINECRAFT_META` に `meta` フォルダを書く
 - 録画は git に入れない代わりに、大きさと SHA-256 と MD5 を `src/data/recordings.json` に書いておき、手元と R2 が同じかを `scripts/recordings.ts` で確かめる。比べ方は `src/lib/recordings.ts`。どれも、回と催しの slug を省くと全部が対象になる
   - `npm run recordings`: 手元の録画を一覧と比べる。`convert.ts` も、作る前に同じように比べ、違っていたら止まる (一覧に無い回は、知らせるだけ)

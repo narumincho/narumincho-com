@@ -49,6 +49,14 @@ export const hasPlaceReplay = (slug: string): boolean => fs.existsSync(`public/r
 /** 場所のページの下に置く、そこでの催しのリプレイ */
 export const placeReplayPath = (slug: string): string => `/minecraft/places/${slug}/replay/`;
 
+/** 場所だけを見せる 3D (scripts/replay/games.ts の scenery) がある場所か */
+export const hasScenery = (slug: string): boolean => fs.existsSync(`public${sceneryData(slug)}data.bin`);
+
+/** その 3D のデータのあるところ。public/replay/ の下なので、Worker を通さずに配られる */
+export const sceneryData = (slug: string): string => `/replay/places/${slug}/`;
+
+export const sceneryPath = (slug: string): string => `/minecraft/places/${slug}/3d/`;
+
 /** リプレイがある、隠れ鬼ではない催しの場所の slug */
 export const PLACE_REPLAYS: ReadonlyArray<string> = fs.readdirSync("public/replay").filter((name) => !Number(name) && hasPlaceReplay(name));
 

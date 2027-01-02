@@ -1,4 +1,4 @@
-/* 巨大迷宮の 3D (/giant-labyrinth/3d/) */
+/* 巨大迷宮と、場所だけを見せる 3D の画面 (src/components/Scenery.astro) */
 
 .l3 {
   position: relative;
@@ -38,7 +38,7 @@ body:has(.l3) footer {
   cursor: grabbing;
 }
 
-.l3 button {
+.l3 :is(button, .l3-back) {
   min-width: 44px;
   min-height: 40px;
   padding: 0 12px;
@@ -52,7 +52,7 @@ body:has(.l3) footer {
   cursor: pointer;
 }
 
-.l3 button:hover {
+.l3 :is(button, .l3-back):hover {
   background: #1e2942e6;
 }
 
@@ -61,7 +61,7 @@ body:has(.l3) footer {
   background: #115e59;
 }
 
-.l3 :is(button, input):focus-visible {
+.l3 :is(button, input, .l3-back):focus-visible {
   outline: 2px solid #5eead4;
   outline-offset: 2px;
 }
@@ -86,7 +86,18 @@ body:has(.l3) footer {
   pointer-events: none;
 }
 
-.l3-top button {
+/* フロアの切り替えが無い場所 */
+.l3:not(:has(.l3-floors)) .l3-top {
+  left: 12px;
+}
+
+.l3 .l3-back {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.l3-top :is(button, .l3-back) {
   flex-shrink: 0;
   pointer-events: auto;
 }
