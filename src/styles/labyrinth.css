@@ -206,10 +206,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.lab-floors p {
+.lab-secret {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border: 2px dashed color-mix(in srgb, var(--prismarine) 45%, transparent);
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-size: 0.94rem;
-  line-height: 1.6;
+  font-size: 3rem;
 }
 
 /* ---------- 3D ---------- */
