@@ -3,5 +3,10 @@
     "bytes": 33850374,
     "sha256": "d1fcf99550133d66d0da8f27a5d6cdca82605a974eb6464ea2635bbb6bbdb893",
     "md5": "286332a02254177360c4a51bc9f42bd0"
+  },
+  "flashback/frederica-irving-statue.zip": {
+    "bytes": 5233589,
+    "sha256": "da93e9e53e701aee1b3fb6710440483c780a6ae696b133512f02d7a925e46dc1",
+    "md5": "7701bcf91a2fc14641984d4d562e4c4d"
   }
 }

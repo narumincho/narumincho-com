@@ -1,0 +1,70 @@
+---
+// 巨大迷宮と、場所だけを見せる 3D の画面。中身は src/labyrinth/viewer.ts が描く。画面の左上に置くもの (戻るリンクなど) は slot に入れる
+import { i18n } from "../i18n/lang.ts";
+import type { Floor } from "../labyrinth/floors.ts";
+import "../styles/labyrinth-3d.css";
+
+interface Props {
+  /** データのあるところ。/ で終わる */
+  data: string;
+  title: string;
+  /** 全体を見ているときに、画面の上に出す名前 */
+  name: string;
+  /** 上から順。無ければ、フロアの切り替えと、天井を外す高さを出さない */
+  floors?: ReadonlyArray<Floor>;
+}
+
+const { data, title, name, floors = [] } = Astro.props;
+const { t } = i18n(Astro.url.pathname);
+---
+
+<main class="l3" data-labyrinth={data} data-name={name} data-mode="above">
+  <h1 class="l3-hidden">{title}</h1>
+  <canvas data-l="canvas" aria-label={title}></canvas>
+
+  {floors.length > 0 && (
+    <div class="l3-floors" role="group" aria-label={t("フロア", "Floor", "Etaĝo")}>
+      {floors.map((f) => <button type="button" data-floor={f.id} title={f.name} aria-pressed="false">{f.short}</button>)}
+      <button type="button" data-floor="" aria-pressed="true">{t("全体", "All", "Ĉio")}</button>
+    </div>
+  )}
+
+  <div class="l3-top">
+    <slot />
+    <p class="l3-where" data-l="where" aria-live="polite"></p>
+    <button type="button" data-l="share" title={t("いま見ているところへのリンクをコピーする", "Copy a link to what you are looking at", "Kopii ligilon al tio, kion vi rigardas")}>🔗<span class="l3-wide"> {t("リンク", "Link", "Ligilo")}</span></button>
+    <button type="button" data-l="full" aria-label={t("全画面", "Full screen", "Tuta ekrano")} title={t("全画面", "Full screen", "Tuta ekrano")}>⛶</button>
+  </div>
+
+  <div class="l3-bottom">
+    <p class="l3-help" data-for="above">{t("ドラッグで回す・右ドラッグか 2 本指で動かす。", "Drag to turn, right-drag or use two fingers to move. ", "Trenu por turni, dekstre trenu aŭ uzu du fingrojn por movi. ")}{floors.length > 0 ? t("床を押すと、そこに降りて歩けます", "Press a floor to step down and walk there", "Premu plankon por malsupreniri kaj promeni tie") : t("好きなところを押すと、そこに降りて歩けます", "Press anywhere to step down and walk there", "Premu ie ajn por malsupreniri kaj promeni tie")}</p>
+    <p class="l3-help is-keys" data-for="walk">{t("W A S D で歩く・W を 2 回で速く・Shift でしゃがむ・ドラッグで見回す。Space で飛ぶ", "W A S D to walk, W twice quickly to go faster, Shift to sneak, drag to look around, Space to fly", "W A S D por marŝi, W rapide dufoje por rapidi, Shift por kaŭri, trenu por ĉirkaŭrigardi, Space por flugi")}</p>
+    <p class="l3-help is-keys" data-for="fly">{t("W A S D で進む・Space と Shift で上下・ドラッグで見回す。壁も通り抜けます", "W A S D to move, Space and Shift for up and down, drag to look around. You pass through walls", "W A S D por moviĝi, Space kaj Shift por supren kaj malsupren, trenu por ĉirkaŭrigardi. Vi trairas murojn")}</p>
+    <div class="l3-modes" role="group" aria-label={t("見かた", "How to look", "Rigardmaniero")}>
+      <button type="button" data-mode="above" aria-pressed="true">{t("見下ろす", "From above", "Desupre")}</button>
+      <button type="button" data-mode="walk" aria-pressed="false">{t("歩く", "Walk", "Marŝi")}</button>
+      <button type="button" data-mode="fly" aria-pressed="false">{t("飛ぶ", "Fly", "Flugi")}</button>
+    </div>
+    {floors.length > 0 && (
+      <label class="l3-height">
+        <span>{t("天井を外す高さ", "Cut height", "Tranĉa alto")}</span>
+        <input type="range" data-l="height" min="4" max="232" step="1" value="232" />
+      </label>
+    )}
+  </div>
+
+  <div class="l3-pad">
+    <div class="l3-stick" data-l="stick" role="application" aria-label={t("歩く向き", "Direction to walk", "Direkto de marŝo")}><i></i></div>
+    <div class="l3-updown">
+      <button type="button" data-l="up" aria-label={t("上へ飛ぶ", "Fly up", "Flugi supren")}>▲</button>
+      <button type="button" data-l="down" aria-label={t("しゃがむ。飛んでいるときは下へ", "Sneak, or go down while flying", "Kaŭri, aŭ malsupreniri dum flugo")}>▼</button>
+    </div>
+  </div>
+
+  <div class="l3-message" data-l="message" role="status">{t("読み込んでいます…", "Loading…", "Ŝargante…")}</div>
+  <noscript><p class="l3-message">{t("見るには JavaScript が要ります。", "This page needs JavaScript.", "Ĉi tiu paĝo bezonas JavaScript.")}</p></noscript>
+</main>
+
+<script>
+  import "../labyrinth/viewer.ts";
+</script>

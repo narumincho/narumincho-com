@@ -1,0 +1,34 @@
+---
+// 場所だけを、ブラウザの 3D で見るページ。データは scripts/replay/convert.ts が、録画 (Flashback) から public/replay/places/<場所の slug>/ に作る
+import { getCollection } from "astro:content";
+import Scenery from "../../../../../components/Scenery.astro";
+import { i18n, LANG_PARAMS } from "../../../../../i18n/lang.ts";
+import { nameIn } from "../../../../../i18n/names.ts";
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import { minecraftPlacePath } from "../../../../../lib/entries.ts";
+import { hasScenery, sceneryData } from "../../../../../lib/replays.ts";
+
+export async function getStaticPaths() {
+  const places = (await getCollection("minecraftPlaces")).filter(({ data }) => hasScenery(data.slug));
+  return LANG_PARAMS.flatMap((lang) => places.map((place) => ({ params: { lang, slug: place.data.slug }, props: { place } })));
+}
+
+const { slug, name: japanese } = Astro.props.place.data;
+const { lang, t, path } = i18n(Astro.url.pathname);
+const name = nameIn(lang, japanese);
+const title = t(`${name}を 3D で見る`, `See ${name} in 3D`, `Vidi en 3D: ${name}`);
+---
+
+<BaseLayout
+  title={title}
+  description={t(
+    `Minecraft の場所「${name}」を、ブラウザの中で 3D で見られます。まわりから眺めたり、歩いたり、飛んだりできます。`,
+    `See the Minecraft place "${name}" in 3D right in your browser. Look at it from all around, walk, or fly.`,
+    `Vidu la Minecraft-lokon "${name}" en 3D rekte en via retumilo. Rigardu ĝin de ĉiuj flankoj, marŝu aŭ flugu.`,
+  )}
+  image={`/assets/3d-${slug}.webp`}
+>
+  <Scenery data={sceneryData(slug)} title={title} name={name}>
+    <a class="l3-back" href={path(minecraftPlacePath(slug))} aria-label={t("この場所について", "About this place", "Pri ĉi tiu loko")} title={t("この場所について", "About this place", "Pri ĉi tiu loko")}>←</a>
+  </Scenery>
+</BaseLayout>

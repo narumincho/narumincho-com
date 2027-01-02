@@ -1,6 +1,7 @@
 // 隠れ鬼の Flashback の録画を、サイトの 3D リプレイ (/kakure-oni/<回>/replay/) のデータにする
 //   node scripts/replay/convert.ts 1 2 3   (回を省くとすべて)
 //   node scripts/replay/convert.ts domino-map-art-2025   (隠れ鬼ではない催し。games.ts の EVENTS)
+//   node scripts/replay/convert.ts frederica-irving-statue   (場所だけを見せるもの。EVENTS の scenery)
 import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -27,11 +28,14 @@ import { motionOf, pack } from "./motion.ts";
 import { accountOf, users, uuidByName } from "./names.ts";
 import { checkFile, LOCAL_DIR, readList } from "../../src/lib/recordings.ts";
 import { startOf } from "./when.ts";
+import type { LabyrinthData } from "../../src/labyrinth/data.ts";
 import { FINE, type Item, type ReplayData, type ReplayPlayer, type Shot, type SpanKind } from "../../src/replay/data.ts";
 
 const ROOT = path.join(import.meta.dirname, "../..");
 const CACHE = path.join(ROOT, "node_modules/.cache/replay");
 const OUT = path.join(ROOT, "public/replay");
+/** 場所だけを見せるものの置き場所 */
+const PLACES = path.join(OUT, "places");
 const ARTICLES = path.join(ROOT, "src/content/articles");
 
 /** 隠れ鬼の回か、催しの slug */
@@ -271,7 +275,7 @@ async function convert(no: No) {
 
   // 同じ名前のものは 1 人にまとめる (寝たり回ったりしている間は、別の UUID の分身が現れる)
   const byName = new Map<string, Profile[]>();
-  for (const uuid of rec.players.keys()) {
+  for (const uuid of info.scenery ? [] : rec.players.keys()) {
     const profile = rec.profiles.get(uuid);
     if (!profile?.name || !/^[A-Za-z0-9_]{2,16}$/.test(profile.name)) continue;
     if (!byName.has(profile.name)) byName.set(profile.name, []);
@@ -591,6 +595,9 @@ async function convert(no: No) {
   const lastAt = new Map<string, number>();
   changes.forEach(([t, i], k) => lastAt.set(`${t},${i}`, k));
   changes = changes.filter(([t, i], k) => lastAt.get(`${t},${i}`) === k);
+
+  // 場所だけを見せるときは、最後の様子にしておく
+  if (info.scenery) for (const [, i, v] of changes.splice(0)) look[i] = v;
 
   // 見えないところは 1 種類のブロックで埋め、変化も除く
   const seen = new Uint8Array(size);
@@ -928,7 +935,7 @@ async function convert(no: No) {
 
   // ---- 書き出し
   atlas.layout();
-  const out = path.join(OUT, String(no));
+  const out = path.join(info.scenery ? PLACES : OUT, String(no));
   fs.mkdirSync(out, { recursive: true });
   const finished = palette.map((e) => blocks.finish(e));
   const finishedItems = items.map(({ at, use, ...e }) => {
@@ -948,7 +955,7 @@ async function convert(no: No) {
   const png = await atlas.png();
   fs.writeFileSync(path.join(out, "blocks.webp"), await sharp(png).webp({ lossless: true, exact: true, effort: 6 }).toBuffer());
   fs.writeFileSync(path.join(out, "world.bin"), gz(Buffer.concat([Buffer.from(look.buffer, look.byteOffset, look.byteLength).filter((_, i) => i % 2 === 0), Buffer.from(look.buffer, look.byteOffset, look.byteLength).filter((_, i) => i % 2 === 1), grid])));
-  fs.writeFileSync(path.join(out, "tracks.bin"), gz(Buffer.concat(parts)));
+  if (!info.scenery) fs.writeFileSync(path.join(out, "tracks.bin"), gz(Buffer.concat(parts)));
 
   const data = {
     version: 1,
@@ -957,8 +964,8 @@ async function convert(no: No) {
     recorder: local?.name,
     startedAt: startOf(rec.meta.name, rec.zip.entries.get("metadata.json")!.saved, rec.ticks),
     ticks,
-    origin: [x0, y0, z0],
-    size: [NX, NY, NZ],
+    origin: [x0, y0, z0] satisfies Place,
+    size: [NX, NY, NZ] satisfies Place,
     games,
     note: info.note,
     ...(versus.length ? { versus } : {}),
@@ -977,7 +984,7 @@ async function convert(no: No) {
     horns: rec.horns.filter(([t]) => t <= ticks),
     palette: [...index.keys()].map((v) => finished[v]),
     events: changes.map(([t, i, v]) => [t, i, index.get(v)]),
-    biome: { dims: [bx, bz, by], tint: tints, names },
+    biome: { dims: [bx, bz, by] satisfies Place, tint: tints, names },
     sky: skyOf(rec, ticks, dimension, names[0]),
     fireworks: fireworksOf(rec, ticks, dimension, [x0, y0, z0], [NX, NY, NZ]),
     atlas: { w: atlas.w, h: atlas.h, cell: CELL, pad: PAD, per: PER, white, gside },
@@ -991,7 +998,29 @@ async function convert(no: No) {
       ? { video: { off: video.off, len: video.len, shots: video.shots.map(({ player, with: others = [], a, b, panes }) => ({ a, b, cast: [player, ...others].map((name) => list.findIndex((p) => p.name === name)), panes })) } }
       : {}),
   };
-  fs.writeFileSync(path.join(out, "data.bin"), gz(JSON.stringify(data)));
+  const { view } = info;
+  /** 場所だけを見せるものには、録画した人や日時も入れない */
+  const scene: LabyrinthData | undefined = info.scenery && {
+    origin: data.origin,
+    size: data.size,
+    ...(view ? { view: [view[0] - x0, view[1] - y0, view[2] - z0, view[3], view[4], view[5]] } : {}),
+    start: info.scenery.start,
+    // 水だけは tm が面ごとの並びではなく 1 つの数で、ビューアーは使わない
+    palette: data.palette.map((entry) => {
+      if (!entry) return null;
+      const { tm, ...rest } = entry;
+      return typeof tm === "object" ? { ...rest, tm } : rest;
+    }),
+    events: [],
+    biome: data.biome,
+    ...(data.sky ? { sky: data.sky } : {}),
+    atlas: data.atlas,
+    ...(data.maps ? { maps: data.maps } : {}),
+    ...(data.frames ? { frames: data.frames } : {}),
+    ...(data.paintings ? { paintings: data.paintings } : {}),
+    signs: [],
+  };
+  fs.writeFileSync(path.join(out, "data.bin"), gz(JSON.stringify(scene ?? data)));
   const bytes = fs.readdirSync(out).reduce((a, f) => a + fs.statSync(path.join(out, f)).size, 0);
   console.log(
     `${nameOf(no)} ${rec.meta.version_string} ${(ticks / 1200).toFixed(1)}分 ${NX}x${NY}x${NZ} (${dimension.replace("minecraft:", "")}) 参加者 ${list.length}/${rows.length} ` +
