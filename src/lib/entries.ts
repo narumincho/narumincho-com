@@ -52,10 +52,11 @@ export const LABYRINTH_PATHS = {
   "3d": `${GIANT_LABYRINTH_PATH}3d/`,
   hints: `${GIANT_LABYRINTH_PATH}hints/`,
   building: `${GIANT_LABYRINTH_PATH}building/`,
+  challengers: `${GIANT_LABYRINTH_PATH}challengers/`,
 } as const;
 
-/** 巨大迷宮への挑戦 1 件の、巨大迷宮のページの中での位置 */
-export const giantLabyrinthChallengePath = (id: string): string => `${GIANT_LABYRINTH_PATH}#challenge-${id}`;
+/** 巨大迷宮への挑戦 1 件の、挑戦者のページの中での位置 */
+export const giantLabyrinthChallengePath = (id: string): string => `${LABYRINTH_PATHS.challengers}#challenge-${id}`;
 
 /** もりのパーティ! 地上絵 のページ ID */
 export const CHIJOE_ID = "13433257b9cf80449116fd2f70664468";

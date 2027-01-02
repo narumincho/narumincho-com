@@ -1,5 +1,5 @@
 ---
-// 巨大迷宮の 4 つのページをつなぐタブ
+// 巨大迷宮の 5 つのページをつなぐタブ
 import { i18n } from "../i18n/lang.ts";
 import { LABYRINTH_PATHS } from "../lib/entries.ts";
 
@@ -14,6 +14,7 @@ const tabs = [
   { key: "3d", label: t("3D で見る", "See in 3D", "Vidi en 3D"), spoiler: true },
   { key: "hints", label: t("ヒントと答え", "Hints and answers", "Helpetoj kaj solvoj"), spoiler: true },
   { key: "building", label: t("建築風景", "How it was built", "Konstruado"), spoiler: true },
+  { key: "challengers", label: t("挑戦者", "Challengers", "Provintoj"), spoiler: true },
 ] as const;
 ---
 
@@ -26,6 +27,13 @@ const tabs = [
     </ul>
   </div>
 </nav>
+
+<script>
+  // 幅が狭くてタブがはみ出すときも、いまのページのタブが見えるようにする
+  const list = document.querySelector(".lab-nav ul");
+  const current = list?.querySelector("[aria-current]");
+  if (list && current) list.scrollLeft += Math.max(0, current.getBoundingClientRect().right - list.getBoundingClientRect().right);
+</script>
 
 <style>
   .lab-nav {

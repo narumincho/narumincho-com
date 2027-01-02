@@ -1,0 +1,32 @@
+---
+// 巨大迷宮に挑戦した人の一覧のページ
+import { getEntry } from "astro:content";
+import GiantLabyrinthChallenges from "../../../components/GiantLabyrinthChallenges.astro";
+import LabyrinthNav from "../../../components/LabyrinthNav.astro";
+import { i18n, langStaticPaths } from "../../../i18n/lang.ts";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { GIANT_LABYRINTH_ID } from "../../../lib/entries.ts";
+import "../../../styles/labyrinth.css";
+
+export const getStaticPaths = langStaticPaths;
+
+const { t } = i18n(Astro.url.pathname);
+const page = await getEntry("articles", GIANT_LABYRINTH_ID);
+---
+
+<BaseLayout
+  title={t("巨大迷宮の挑戦者", "Giant Labyrinth Challengers", "Provintoj de la Giganta Labirinto")}
+  description={t(
+    "Minecraft の「巨大迷宮」に挑戦した人の一覧。クリアした日とスクリーンショットを見られます。ネタバレあり。",
+    "Everyone who has taken on the Giant Labyrinth in Minecraft, with the dates they cleared it and screenshots. Contains spoilers.",
+    "Ĉiuj, kiuj provis la Gigantan Labirinton en Minecraft, kun la datoj de sukceso kaj ekrankopioj. Malkaŝas solvojn.",
+  )}
+  image={page?.data.cover}
+>
+  <LabyrinthNav current="challengers" />
+  <main class="lab" data-pagefind-body>
+    <div class="container">
+      <GiantLabyrinthChallenges />
+    </div>
+  </main>
+</BaseLayout>

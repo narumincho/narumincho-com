@@ -1,6 +1,5 @@
 ---
 // 巨大迷宮 (配布マップ) のページ。題・説明文・シェアの画像は記事 (src/content/articles/) から取り、中身はここに書く
-import GiantLabyrinthChallenges from "../../../components/GiantLabyrinthChallenges.astro";
 import LabyrinthNav from "../../../components/LabyrinthNav.astro";
 import LikeButton from "../../../components/LikeButton.astro";
 import RelatedArticles from "../../../components/RelatedArticles.astro";
@@ -141,8 +140,6 @@ const videos = [
         </div>
         <ResponsiveImg src="/notion/33c2a682-0d11-4aab-8984-b89dffb5ed29.webp" sizes="(min-width: 800px) 420px, 100vw" alt={t("青空の下に立つ、建築者 3 人の姿をした巨大な像", "Three giant statues of the builders under a blue sky", "Tri gigantaj statuoj de la konstruintoj sub blua ĉielo")} loading="lazy" />
       </section>
-
-      <GiantLabyrinthChallenges />
 
       <LikeButton id={page.id} />
       <div data-pagefind-ignore="all"><RelatedArticles articles={relatedArticles(page, articles)} /></div>

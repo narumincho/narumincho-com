@@ -41,7 +41,7 @@ main にマージすると、Cloudflare の Workers Builds がビルドし、`np
 - `src/data/map-art-museum.ts`: 地上絵博物館の、どの額縁にどの地上絵が飾られているか。`/map-art/?view=map` の地図に出し、額縁の中の絵は一覧の画像にも使う。間取りと額縁の中の絵は、`src/lib/museum.ts` がビルドのときに、博物館で開いた隠れ鬼の 3D リプレイ (`public/replay/<回>/`) から取り出す。博物館でまた開いて展示が変わったら、`replay` を新しい回にして座標を直す。隠れ鬼ではない録画に写ったものは、`recording` に録画の日付を書いて `node scripts/museum-frames.ts <日付> <録画の zip>` を実行すると、額縁と絵が `public/museum/<日付>/` に入る (`npm run test` が、額縁との食い違いを知らせる)
 - `src/data/kakure-oni-games.json`: 隠れ鬼の、いつ誰が鬼で誰が誰を捕まえたか。`/kakure-oni/` のうまさランキングは、これを `src/lib/oni-ranking.ts` で計算する。数えない回は `scripts/kakure-oni-games.ts` の `SKIPPED`
 - `src/pages/[...lang]/giant-labyrinth/index.astro`: 巨大迷宮のページ。題・説明文・シェアの画像だけを記事 (`src/content/articles/426bcc108ec94e95a8d9733b3190ad47.md`) から取り、中身はここに 3 つの言語で書く。ヒントと建築風景は記事のまま
-- `src/data/giant-labyrinth-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)
+- `src/data/giant-labyrinth-challenges.json`: 巨大迷宮への挑戦 (プレイヤー・クリア日・スクリーンショット)。`/giant-labyrinth/challengers/` と、ユーザーのページに出す
 - `src/data/prismarine-labyrinth.json`: プリズマリンの迷宮の地図 (0F〜3F)。壁の元は Google スプレッドシートで、階段・エメラルド・滝などの位置と、壁の細かい違いは、隠れ鬼 #12 の 3D リプレイのブロックに合わせてある。書き方は `src/lib/prismarine-map.ts` の先頭にあり、記事に `<div data-prismarine-map="ja"></div>` と書いたところへ、これが地図を描いて入れる
 - `src/lib/labyrinth-figures.ts`: 巨大迷宮のヒントの図 (地図・ランタンの矢印・看板の順番など)。記事に `<div data-labyrinth-figure="0f-map" data-lang="ja"></div>` と書いたところへ、`astro.config.ts` がビルドのときに SVG を入れる。壁・看板・ランプ・かぼちゃの位置は 3D のデータ (`public/labyrinth/`) から読み、道順だけが手書き。道順のとおりに歩けることと、図から読める答えは `labyrinth-figures.test.ts` で確かめる
 - `src/data/zenn-articles.json`: Zenn の記事 (トップの一覧に zenn.dev へのリンクとして並べる)
